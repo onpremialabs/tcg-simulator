@@ -1,0 +1,91 @@
+"""Sistema de habilidades: efectos con disparadores.
+
+Cada habilidad tiene un disparador (cuándo se activa) y un efecto (qué hace).
+Los efectos reciben siempre (motor, jugador, fuente, objetivo) para que la
+lógica del juego quede desacoplada de las cartas concretas.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Callable, Optional
+
+# Disparadores
+AL_ENTRAR = "al_entrar"    # el aliado entra en juego
+AL_ATACAR = "al_atacar"    # el aliado es declarado atacante
+AL_MORIR = "al_morir"      # el aliado va al cementerio
+AL_JUGAR = "al_jugar"      # se juega la carta (talismanes y armas)
+
+# Tipos de objetivo que puede requerir un efecto
+OBJ_ALIADO_PROPIO = "aliado_propio"
+OBJ_ALIADO_RIVAL = "aliado_rival"
+
+
+@dataclass(frozen=True)
+class Habilidad:
+    nombre: str
+    descripcion: str
+    disparador: str
+    efecto: Callable
+    objetivo: Optional[str] = None  # None si no necesita objetivo
+
+
+# --- Fábricas de efectos -----------------------------------------------------
+
+def dana_castillo_rival(cantidad: int) -> Callable:
+    def efecto(motor, jugador, fuente, objetivo=None):
+        rival = motor.rival(jugador)
+        motor.dana_castillo(rival, cantidad)
+    return efecto
+
+
+def cura_castillo(cantidad: int) -> Callable:
+    def efecto(motor, jugador, fuente, objetivo=None):
+        motor.cura_castillo(jugador, cantidad)
+    return efecto
+
+
+def roba_cartas(cantidad: int) -> Callable:
+    def efecto(motor, jugador, fuente, objetivo=None):
+        motor.robar(jugador, cantidad)
+    return efecto
+
+
+def rival_descarta(cantidad: int) -> Callable:
+    def efecto(motor, jugador, fuente, objetivo=None):
+        rival = motor.rival(jugador)
+        motor.descartar_al_azar(rival, cantidad)
+    return efecto
+
+
+def modifica_fuerza(cantidad: int) -> Callable:
+    """Suma (o resta, si es negativo) fuerza permanente al objetivo."""
+    def efecto(motor, jugador, fuente, objetivo=None):
+        if objetivo is not None:
+            objetivo.fuerza_extra += cantidad
+            motor.verificar_muertes()
+    return efecto
+
+
+def gana_fuerza_propia(cantidad: int) -> Callable:
+    """El propio aliado fuente gana fuerza permanente."""
+    def efecto(motor, jugador, fuente, objetivo=None):
+        fuente.fuerza_extra += cantidad
+    return efecto
+
+
+def destruye_aliado_debil(fuerza_maxima: int) -> Callable:
+    """Destruye el objetivo si su fuerza es menor o igual al límite."""
+    def efecto(motor, jugador, fuente, objetivo=None):
+        if objetivo is not None:
+            rival = motor.rival(jugador)
+            if motor.fuerza_efectiva(rival, objetivo) <= fuerza_maxima:
+                motor.destruir_aliado(rival, objetivo)
+    return efecto
+
+
+def impide_bloqueos() -> Callable:
+    """Este turno, el rival no puede declarar bloqueadores."""
+    def efecto(motor, jugador, fuente, objetivo=None):
+        motor.sin_bloqueos_de = motor.rival(jugador)
+    return efecto
