@@ -116,6 +116,33 @@ herramientas/
 tests/                   # Combate, habilidades, árbol, mazos, colección y GUI
 ```
 
+## Grafo de conocimiento del proyecto
+
+El proyecto integra [Graphify](https://github.com/safishamsi/graphify)
+(paquete PyPI `graphifyy`) para mantener un **grafo de conocimiento** de todo
+el código: clases, funciones, módulos y sus relaciones (importa, llama, usa,
+contiene), agrupados en comunidades.
+
+```bash
+pip install -r requirements-dev.txt
+graphify update .        # (re)genera el grafo tras cambiar código, sin LLM
+```
+
+Los resultados quedan en `graphify-out/`:
+
+- `graph.html` — visualización interactiva del grafo (ábrela en el navegador).
+- `graph.json` — el grafo completo, consultable desde la CLI.
+- `GRAPH_REPORT.md` — resumen: hubs, "god nodes" y comunidades detectadas.
+
+Consultas útiles sobre el grafo:
+
+```bash
+graphify explain "Motor"                  # un nodo y todas sus conexiones
+graphify query "cómo se resuelve el combate"  # recorrido BFS desde tu pregunta
+graphify path "EscenaPartida" "Aliado"    # camino más corto entre dos nodos
+graphify affected "Jugador"               # qué se ve impactado si cambias algo
+```
+
 ## Tests
 
 ```bash

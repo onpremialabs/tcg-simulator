@@ -1,0 +1,137 @@
+{
+  "criatures_tcg/__init__.py": {
+    "mtime": 1783980229.848454,
+    "ast_hash": "5b04d0eb85c003d0500790b285e2fa25",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/__main__.py": {
+    "mtime": 1784008066.942418,
+    "ast_hash": "7ed32d8cf0e2e96a7d30b408b3c72e84",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/arbol_habilidades.py": {
+    "mtime": 1783980342.4444516,
+    "ast_hash": "8c0e0232d2499708933f4a3cc8878f10",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/cartas.py": {
+    "mtime": 1783980741.1684422,
+    "ast_hash": "1e58a96a8e2ca001cf2977c1303ff310",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/coleccion.py": {
+    "mtime": 1783980775.1524415,
+    "ast_hash": "e8f3e254c73d48aa17e8e2726fdbdf57",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/controladores.py": {
+    "mtime": 1783980421.2884498,
+    "ast_hash": "5e98414fb8b3118833ee95d5403257af",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/datos_cartas.py": {
+    "mtime": 1783980305.7604523,
+    "ast_hash": "7e70959a83b0410591a74b2ba66c29f4",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/habilidades.py": {
+    "mtime": 1783980258.7484534,
+    "ast_hash": "b5d013148188c0f02ec76d34c597b7dd",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/interfaz_grafica/__init__.py": {
+    "mtime": 1783980848.52844,
+    "ast_hash": "f165d0db72c12a9fdd88cb80f86423c7",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/interfaz_grafica/__main__.py": {
+    "mtime": 1784008059.294418,
+    "ast_hash": "1c3e780b58af59a2b8bfb983edfbc0b6",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/interfaz_grafica/app.py": {
+    "mtime": 1784008058.6024182,
+    "ast_hash": "2d89e896b793e5dfa4f6311e697350de",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/interfaz_grafica/dibujo.py": {
+    "mtime": 1784008296.7251952,
+    "ast_hash": "c0220c01df6ec02552d66495c0226dda",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/interfaz_grafica/escenas.py": {
+    "mtime": 1784008296.7249992,
+    "ast_hash": "683ba30a3ebe5224c6e09991d8bef41f",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/interfaz_grafica/tablero.py": {
+    "mtime": 1784008296.7253475,
+    "ast_hash": "8d856ddc6b7e003c8cf7b1e92786fc61",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/interfaz_grafica/widgets.py": {
+    "mtime": 1784007920.8704178,
+    "ast_hash": "23d2f756070321a6eaddcbf53b98bd05",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/jugador.py": {
+    "mtime": 1783980316.652452,
+    "ast_hash": "0458cc81ff39a0709f7527e7c0661f73",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/main.py": {
+    "mtime": 1783980438.9844494,
+    "ast_hash": "cf12b825fd8c1a6db1c7aeec1993e587",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/mazos.py": {
+    "mtime": 1783980795.608441,
+    "ast_hash": "0dd65ecf99108757512399692b6dc968",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/motor.py": {
+    "mtime": 1783980745.3204422,
+    "ast_hash": "adc9b337076c826bbce8f63e22baa317",
+    "semantic_hash": ""
+  },
+  "herramientas/generar_demo.py": {
+    "mtime": 1784008323.4424188,
+    "ast_hash": "69a1a8955a4818ab377bcd1ebff614d4",
+    "semantic_hash": ""
+  },
+  "tests/test_interfaz_grafica.py": {
+    "mtime": 1784008134.7584183,
+    "ast_hash": "a2367fa2dab2e190c97a1aae89715a22",
+    "semantic_hash": ""
+  },
+  "tests/test_juego.py": {
+    "mtime": 1783980473.6284485,
+    "ast_hash": "46068e55ba4dd35115a89c9053744e5f",
+    "semantic_hash": ""
+  },
+  "tests/test_mazos_y_coleccion.py": {
+    "mtime": 1784008121.6984184,
+    "ast_hash": "397269a3224399a176290d4e16f311f1",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1784008388.6144187,
+    "ast_hash": "2eb12d6a2db8fa4fafcb3db18581248e",
+    "semantic_hash": ""
+  },
+  "demo/index.html": {
+    "mtime": 1784008333.8704188,
+    "ast_hash": "a4390d840a20e74880726df0dce74269",
+    "semantic_hash": ""
+  },
+  "requirements.txt": {
+    "mtime": 1784008388.970419,
+    "ast_hash": "d9f988a7b6869ef9cd9a600b809383df",
+    "semantic_hash": ""
+  },
+  "cartas_personalizadas/ejemplo_criatura.png": {
+    "mtime": 1784008158.1264184,
+    "ast_hash": "17aaf39bcddc673a4eb059e753d2df27",
+    "semantic_hash": ""
+  }
+}
