@@ -124,6 +124,30 @@ herramientas/
 tests/                   # Combate, habilidades, árbol, mazos, colección y GUI
 ```
 
+## Desarrollo guiado por especificaciones (Spec Kit)
+
+El proyecto integra [Spec Kit](https://github.com/github/spec-kit) para
+desarrollar funcionalidades nuevas a partir de especificaciones. La
+constitución del proyecto —los principios que toda spec debe respetar— vive en
+`.specify/memory/constitution.md` (motor independiente de la interfaz, español
+consistente, habilidades como datos, pruebas obligatorias, núcleo liviano).
+
+Con Claude Code, el flujo para una funcionalidad nueva es:
+
+1. `/speckit-specify` — describe el *qué* y el *porqué* (crea `specs/NNN-nombre/spec.md`).
+2. `/speckit-clarify` — (opcional) preguntas estructuradas si hay ambigüedad.
+3. `/speckit-plan` — el *cómo* técnico, validado contra la constitución.
+4. `/speckit-tasks` — lista de tareas accionables.
+5. `/speckit-implement` — ejecuta las tareas.
+
+Los skills están en `.claude/skills/speckit-*` y las plantillas y scripts en
+`.specify/`. Para reinstalar o actualizar:
+
+```bash
+uvx --from git+https://github.com/github/spec-kit.git specify init . \
+    --integration claude --script sh --force
+```
+
 ## Grafo de conocimiento del proyecto
 
 El proyecto integra [Graphify](https://github.com/safishamsi/graphify)
