@@ -1,11 +1,11 @@
 # Graph Report - criatures_tcg  (2026-07-14)
 
 ## Corpus Check
-- 24 files · ~11,327 words
+- 24 files · ~11,489 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 317 nodes · 781 edges · 11 communities (9 shown, 2 thin omitted)
+- 318 nodes · 782 edges · 10 communities (8 shown, 2 thin omitted)
 - Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 72 edges (avg confidence: 0.52)
 - Token cost: 0 input · 0 output
 
@@ -24,7 +24,6 @@
 - Criatures TCG — Mitos del Sur
 - app.py
 - ControladorHumano
-- dibujo.py
 - ControladorGrafico
 
 ## God Nodes (most connected - your core abstractions)
@@ -54,11 +53,11 @@
 ## Import Cycles
 - 1-file cycle: `criatures_tcg/__main__.py -> criatures_tcg/__main__.py`
 
-## Communities (11 total, 2 thin omitted)
+## Communities (10 total, 2 thin omitted)
 
 ### Community 0 - "EscenaPartida"
-Cohesion: 0.06
-Nodes (28): Escena, EscenaArbol, EscenaMazos, EscenaMenu, EscenaNuevaCarta, Rect, Escenas de la interfaz: menú, mazos, nueva carta y árbol de habilidades., Izquierda: colección (clic para añadir). Derecha: mazo (clic para quitar). (+20 more)
+Cohesion: 0.07
+Nodes (24): Escena, EscenaArbol, EscenaMazos, EscenaMenu, EscenaNuevaCarta, Rect, Escenas de la interfaz: menú, mazos, nueva carta y árbol de habilidades., Izquierda: colección (clic para añadir). Derecha: mazo (clic para quitar). (+16 more)
 
 ### Community 1 - "Aliado"
 Cohesion: 0.08
@@ -81,31 +80,27 @@ Cohesion: 0.13
 Nodes (10): destruye_aliado_debil(), gana_fuerza_propia(), Habilidad, impide_bloqueos(), modifica_fuerza(), Sistema de habilidades: efectos con disparadores.  Cada habilidad tiene un dispa, Suma (o resta, si es negativo) fuerza permanente al objetivo., El propio aliado fuente gana fuerza permanente. (+2 more)
 
 ### Community 6 - "Criatures TCG — Mitos del Sur"
-Cohesion: 0.14
-Nodes (13): Campo de juego (pygame), Cartas personalizadas con PNG, Construcción de mazos, Criatures TCG — Mitos del Sur, Cómo jugar, Demo HTML, Estructura del código, Habilidades (+5 more)
+Cohesion: 0.13
+Nodes (14): Campo de juego (pygame), Cartas personalizadas con PNG, Construcción de mazos, Criatures TCG — Mitos del Sur, Cómo jugar, Demo HTML, Estructura del código, Grafo de conocimiento del proyecto (+6 more)
 
 ### Community 7 - "app.py"
-Cohesion: 0.27
-Nodes (5): Aplicacion, main(), Aplicación pygame: ventana, bucle principal y estado compartido., Punto de entrada: `python -m criatures_tcg` (consola) o con `--gui` (pygame)., clic()
-
-### Community 9 - "dibujo.py"
-Cohesion: 0.36
-Nodes (8): cargar_imagen(), dibujar_carta(), fuente(), Rect, Utilidades de dibujo: colores, fuentes, y el render de una carta., texto(), Font, Surface
+Cohesion: 0.13
+Nodes (17): Aplicacion, main(), Aplicación pygame: ventana, bucle principal y estado compartido., cargar_imagen(), dibujar_carta(), fuente(), Rect, Utilidades de dibujo: colores, fuentes, y el render de una carta. (+9 more)
 
 ## Knowledge Gaps
-- **13 isolated node(s):** `Nodo`, `Habilidad`, `Campo de juego (pygame)`, `Construcción de mazos`, `Cartas personalizadas con PNG` (+8 more)
+- **14 isolated node(s):** `Nodo`, `Habilidad`, `Campo de juego (pygame)`, `Construcción de mazos`, `Cartas personalizadas con PNG` (+9 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Aliado` connect `Aliado` to `EscenaPartida`, `Coleccion`, `Jugador`, `ControladorIA`, `ControladorHumano`, `dibujo.py`?**
-  _High betweenness centrality (0.185) - this node is a cross-community bridge._
+- **Why does `Aliado` connect `Aliado` to `EscenaPartida`, `Coleccion`, `Jugador`, `ControladorIA`, `app.py`, `ControladorHumano`?**
+  _High betweenness centrality (0.184) - this node is a cross-community bridge._
 - **Why does `Coleccion` connect `Coleccion` to `Aliado`, `app.py`?**
-  _High betweenness centrality (0.143) - this node is a cross-community bridge._
+  _High betweenness centrality (0.142) - this node is a cross-community bridge._
 - **Why does `Carta` connect `Aliado` to `ControladorHumano`, `Coleccion`, `Jugador`, `ControladorIA`?**
-  _High betweenness centrality (0.112) - this node is a cross-community bridge._
+  _High betweenness centrality (0.111) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `Aliado` (e.g. with `Coleccion` and `ControladorHumano`) actually correct?**
   _`Aliado` has 6 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 7 inferred relationships involving `Jugador` (e.g. with `Aliado` and `Carta`) actually correct?**

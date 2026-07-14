@@ -106,7 +106,8 @@ class ControladorHumano:
 
     def _mostrar_estado(self, motor, jugador) -> None:
         rival = motor.rival(jugador)
-        print(f"\n--- Tu castillo: {jugador.castillo} | Castillo rival: {rival.castillo} ---")
+        print(f"\n--- [{jugador.nombre}] Tu castillo: {jugador.castillo} | "
+              f"Castillo rival: {rival.castillo} ---")
         print(f"Oro disponible: {jugador.oro_disponible}/{jugador.oros_en_juego}")
         if jugador.aliados:
             print("Tus aliados: " + ", ".join(str(a) for a in jugador.aliados))
@@ -114,7 +115,8 @@ class ControladorHumano:
             print("Aliados rivales: " + ", ".join(str(a) for a in rival.aliados))
 
     def elegir_oro(self, motor, jugador, oros: list[Carta]) -> Carta | None:
-        respuesta = input(f"\nTienes {len(oros)} oro(s) en mano. ¿Bajar uno? (s/n) > ").strip().lower()
+        respuesta = input(f"\n[{jugador.nombre}] Tienes {len(oros)} oro(s) en mano. "
+                          "¿Bajar uno? (s/n) > ").strip().lower()
         return oros[0] if respuesta in ("s", "si", "sí", "y", "") else None
 
     def fase_principal(self, motor, jugador) -> None:

@@ -28,11 +28,12 @@ class EscenaMenu(Escena):
         self.selector_mazo = Selector(pygame.Rect(cx - 200, 250, 400, 44),
                                       app.gestor_mazos.nombres())
         self.botones = {
-            "jugar": Boton(pygame.Rect(cx - 150, 320, 300, 48), "Jugar contra la IA", 26),
-            "mazos": Boton(pygame.Rect(cx - 150, 385, 300, 48), "Construir mazos", 26),
-            "carta": Boton(pygame.Rect(cx - 150, 450, 300, 48), "Crear carta (PNG)", 26),
-            "arbol": Boton(pygame.Rect(cx - 150, 515, 300, 48), "Árbol de habilidades", 26),
-            "salir": Boton(pygame.Rect(cx - 150, 580, 300, 42), "Salir", 24),
+            "jugar": Boton(pygame.Rect(cx - 150, 315, 300, 46), "Jugar contra la IA", 26),
+            "duelo": Boton(pygame.Rect(cx - 150, 371, 300, 46), "Duelo local (2 jugadores)", 24),
+            "mazos": Boton(pygame.Rect(cx - 150, 427, 300, 46), "Construir mazos", 26),
+            "carta": Boton(pygame.Rect(cx - 150, 483, 300, 46), "Crear carta (PNG)", 26),
+            "arbol": Boton(pygame.Rect(cx - 150, 539, 300, 46), "Árbol de habilidades", 26),
+            "salir": Boton(pygame.Rect(cx - 150, 595, 300, 42), "Salir", 24),
         }
 
     def manejar(self, evento) -> None:
@@ -40,6 +41,8 @@ class EscenaMenu(Escena):
         if self.botones["jugar"].pulsado(evento):
             from .tablero import EscenaPartida
             self.app.cambiar(EscenaPartida(self.app, self.selector_mazo.valor))
+        elif self.botones["duelo"].pulsado(evento):
+            self.app.cambiar(EscenaDuelo(self.app))
         elif self.botones["mazos"].pulsado(evento):
             self.app.cambiar(EscenaMazos(self.app))
         elif self.botones["carta"].pulsado(evento):
@@ -63,6 +66,47 @@ class EscenaMenu(Escena):
         self.selector_mazo.dibujar(pantalla)
         for boton in self.botones.values():
             boton.dibujar(pantalla)
+
+
+# --- Duelo local de dos jugadores -------------------------------------------------
+
+class EscenaDuelo(Escena):
+    """Cada jugador elige su mazo antes de empezar el duelo en el mismo equipo."""
+
+    def __init__(self, app):
+        super().__init__(app)
+        cx = dibujo.ANCHO // 2
+        nombres = app.gestor_mazos.nombres()
+        self.selector_j1 = Selector(pygame.Rect(cx - 200, 250, 400, 44), list(nombres))
+        self.selector_j2 = Selector(pygame.Rect(cx - 200, 350, 400, 44), list(nombres))
+        self.boton_jugar = Boton(pygame.Rect(cx - 150, 440, 300, 50), "¡A jugar!", 28,
+                                 color=(40, 90, 60))
+        self.boton_volver = Boton(pygame.Rect(cx - 150, 510, 300, 44), "Volver", 24)
+
+    def manejar(self, evento) -> None:
+        self.selector_j1.manejar(evento)
+        self.selector_j2.manejar(evento)
+        if self.boton_jugar.pulsado(evento):
+            from .tablero import EscenaPartida
+            self.app.cambiar(EscenaPartida(
+                self.app, self.selector_j1.valor,
+                nombre_mazo_rival=self.selector_j2.valor, dos_jugadores=True))
+        elif self.boton_volver.pulsado(evento):
+            self.app.cambiar(EscenaMenu(self.app))
+
+    def dibujar(self, pantalla) -> None:
+        pantalla.fill(dibujo.FONDO)
+        cx = dibujo.ANCHO // 2
+        dibujo.texto(pantalla, "Duelo local", cx, 110, 52, dibujo.ACENTO, centrado=True)
+        dibujo.texto(pantalla, "Dos jugadores en el mismo equipo. Entre turnos, una "
+                               "pantalla de traspaso protege las manos.",
+                     cx, 165, 22, dibujo.TEXTO_SUAVE, centrado=True)
+        dibujo.texto(pantalla, "Mazo del Jugador 1:", cx - 200, 225, 22, dibujo.TEXTO_SUAVE)
+        self.selector_j1.dibujar(pantalla)
+        dibujo.texto(pantalla, "Mazo del Jugador 2:", cx - 200, 325, 22, dibujo.TEXTO_SUAVE)
+        self.selector_j2.dibujar(pantalla)
+        self.boton_jugar.dibujar(pantalla)
+        self.boton_volver.dibujar(pantalla)
 
 
 # --- Constructor de mazos ------------------------------------------------------

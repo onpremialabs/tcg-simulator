@@ -33,6 +33,17 @@ def jugar_partida(perfil: Perfil) -> None:
     print(f"\n{resultado} Ganas {puntos} punto(s) de habilidad (total: {perfil.puntos}).")
 
 
+def jugar_duelo_local() -> None:
+    print("\nDuelo local: dos jugadores en la misma consola (juego limpio: "
+          "no mires la mano del rival). No otorga puntos de habilidad.")
+    j1 = Jugador("Jugador 1", crear_mazo_basico(), ControladorHumano())
+    j2 = Jugador("Jugador 2", crear_mazo_basico(), ControladorHumano())
+    motor = Motor(j1, j2)
+    ganador = motor.jugar_partida()
+    if ganador is None:
+        print("La partida terminó sin ganador.")
+
+
 def mostrar_arbol(perfil: Perfil) -> None:
     print(f"\nPuntos de habilidad: {perfil.puntos} | "
           f"Victorias: {perfil.victorias} | Derrotas: {perfil.derrotas}")
@@ -70,17 +81,20 @@ def main() -> None:
     perfil = Perfil.cargar(RUTA_PERFIL)
     while True:
         print("\n1. Jugar partida contra la IA")
-        print("2. Árbol de habilidades")
-        print("3. Ver cartas")
-        print("4. Salir")
+        print("2. Duelo local (2 jugadores)")
+        print("3. Árbol de habilidades")
+        print("4. Ver cartas")
+        print("5. Salir")
         eleccion = input("> ").strip()
         if eleccion == "1":
             jugar_partida(perfil)
         elif eleccion == "2":
-            mostrar_arbol(perfil)
+            jugar_duelo_local()
         elif eleccion == "3":
-            mostrar_cartas()
+            mostrar_arbol(perfil)
         elif eleccion == "4":
+            mostrar_cartas()
+        elif eleccion == "5":
             print("¡Hasta la próxima, viajero!")
             return
 

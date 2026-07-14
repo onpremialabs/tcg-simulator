@@ -1231,8 +1231,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "criatures_tcg_interfaz_grafica_dibujo",
-      "community": 9,
-      "community_name": "dibujo.py",
+      "community": 7,
+      "community_name": "app.py",
       "norm_label": "dibujo.py"
     },
     {
@@ -1242,8 +1242,8 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "criatures_tcg_interfaz_grafica_dibujo_fuente",
-      "community": 9,
-      "community_name": "dibujo.py",
+      "community": 7,
+      "community_name": "app.py",
       "norm_label": "fuente()"
     },
     {
@@ -1253,8 +1253,8 @@
       "source_location": "",
       "_origin": "ast",
       "id": "font",
-      "community": 9,
-      "community_name": "dibujo.py",
+      "community": 7,
+      "community_name": "app.py",
       "norm_label": "font"
     },
     {
@@ -1264,8 +1264,8 @@
       "source_location": "L40",
       "_origin": "ast",
       "id": "criatures_tcg_interfaz_grafica_dibujo_texto",
-      "community": 9,
-      "community_name": "dibujo.py",
+      "community": 7,
+      "community_name": "app.py",
       "norm_label": "texto()"
     },
     {
@@ -1275,8 +1275,8 @@
       "source_location": "",
       "_origin": "ast",
       "id": "criatures_tcg_interfaz_grafica_dibujo_py_rect",
-      "community": 9,
-      "community_name": "dibujo.py",
+      "community": 7,
+      "community_name": "app.py",
       "norm_label": "rect"
     },
     {
@@ -1286,8 +1286,8 @@
       "source_location": "L52",
       "_origin": "ast",
       "id": "criatures_tcg_interfaz_grafica_dibujo_cargar_imagen",
-      "community": 9,
-      "community_name": "dibujo.py",
+      "community": 7,
+      "community_name": "app.py",
       "norm_label": "cargar_imagen()"
     },
     {
@@ -1297,8 +1297,8 @@
       "source_location": "",
       "_origin": "ast",
       "id": "surface",
-      "community": 9,
-      "community_name": "dibujo.py",
+      "community": 7,
+      "community_name": "app.py",
       "norm_label": "surface"
     },
     {
@@ -1308,8 +1308,8 @@
       "source_location": "L67",
       "_origin": "ast",
       "id": "criatures_tcg_interfaz_grafica_dibujo_dibujar_carta",
-      "community": 9,
-      "community_name": "dibujo.py",
+      "community": 7,
+      "community_name": "app.py",
       "norm_label": "dibujar_carta()"
     },
     {
@@ -1319,8 +1319,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "criatures_tcg_interfaz_grafica_dibujo_rationale_1",
-      "community": 9,
-      "community_name": "dibujo.py",
+      "community": 7,
+      "community_name": "app.py",
       "norm_label": "utilidades de dibujo: colores, fuentes, y el render de una carta."
     },
     {
@@ -2749,8 +2749,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "herramientas_generar_demo",
-      "community": 0,
-      "community_name": "EscenaPartida",
+      "community": 7,
+      "community_name": "app.py",
       "norm_label": "generar_demo.py"
     },
     {
@@ -2760,8 +2760,8 @@
       "source_location": "L32",
       "_origin": "ast",
       "id": "herramientas_generar_demo_capturar",
-      "community": 0,
-      "community_name": "EscenaPartida",
+      "community": 7,
+      "community_name": "app.py",
       "norm_label": "capturar()"
     },
     {
@@ -2782,8 +2782,8 @@
       "source_location": "L45",
       "_origin": "ast",
       "id": "herramientas_generar_demo_responder_como_jugador",
-      "community": 0,
-      "community_name": "EscenaPartida",
+      "community": 7,
+      "community_name": "app.py",
       "norm_label": "responder_como_jugador()"
     },
     {
@@ -2815,8 +2815,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "herramientas_generar_demo_rationale_1",
-      "community": 0,
-      "community_name": "EscenaPartida",
+      "community": 7,
+      "community_name": "app.py",
       "norm_label": "genera `demo/index.html`: un front html con capturas reales del juego.  ejecuta"
     },
     {
@@ -2826,8 +2826,8 @@
       "source_location": "L46",
       "_origin": "ast",
       "id": "herramientas_generar_demo_rationale_46",
-      "community": 0,
-      "community_name": "EscenaPartida",
+      "community": 7,
+      "community_name": "app.py",
       "norm_label": "juega la partida respondiendo a las solicitudes del motor con jugadas simples."
     },
     {
@@ -3469,10 +3469,21 @@
       "norm_label": "estructura del codigo"
     },
     {
-      "label": "Tests",
+      "label": "Grafo de conocimiento del proyecto",
       "file_type": "document",
       "source_file": "README.md",
       "source_location": "L119",
+      "_origin": "ast",
+      "id": "readme_grafo_de_conocimiento_del_proyecto",
+      "community": 6,
+      "community_name": "Criatures TCG \u2014 Mitos del Sur",
+      "norm_label": "grafo de conocimiento del proyecto"
+    },
+    {
+      "label": "Tests",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L146",
       "_origin": "ast",
       "id": "readme_tests",
       "community": 6,
@@ -3483,7 +3494,7 @@
       "label": "Ideas futuras",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L125",
+      "source_location": "L152",
       "_origin": "ast",
       "id": "readme_ideas_futuras",
       "community": 6,
@@ -11631,6 +11642,16 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "README.md",
+      "source_location": "L119",
+      "weight": 1.0,
+      "source": "readme_criatures_tcg_mitos_del_sur",
+      "target": "readme_grafo_de_conocimiento_del_proyecto",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "README.md",
       "source_location": "L76",
       "weight": 1.0,
       "source": "readme_criatures_tcg_mitos_del_sur",
@@ -11641,7 +11662,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "README.md",
-      "source_location": "L125",
+      "source_location": "L152",
       "weight": 1.0,
       "source": "readme_criatures_tcg_mitos_del_sur",
       "target": "readme_ideas_futuras",
@@ -11661,7 +11682,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "README.md",
-      "source_location": "L119",
+      "source_location": "L146",
       "weight": 1.0,
       "source": "readme_criatures_tcg_mitos_del_sur",
       "target": "readme_tests",

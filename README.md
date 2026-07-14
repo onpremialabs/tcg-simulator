@@ -25,6 +25,14 @@ habilidades.
   cartas de tu mano para jugarlas, clic en tus aliados para marcar atacantes,
   clic en un atacante y luego en tu aliado para asignar bloqueos.
 
+### Duelo local (2 jugadores)
+
+En **Duelo local** dos personas juegan en el mismo equipo (hotseat): cada una
+elige su mazo y, cada vez que le toca decidir al otro jugador, una pantalla de
+traspaso oculta el tablero para que las manos sigan siendo secretas. El duelo
+local es parejo: no aplica los bonos del árbol de habilidades ni otorga puntos.
+También está disponible en la versión de consola (opción 2 del menú).
+
 ### Construcción de mazos
 
 En **Construir mazos** creas mazos propios (parten del básico): clic en la

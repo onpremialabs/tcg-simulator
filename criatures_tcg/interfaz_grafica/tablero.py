@@ -1,8 +1,14 @@
-"""Campo de juego: la escena de partida y el controlador gráfico del humano.
+"""Campo de juego: la escena de partida y el controlador gráfico.
 
-El motor corre en un hilo aparte. Cuando necesita una decisión del humano,
-el ControladorGrafico publica una `Solicitud` y bloquea en una cola hasta que
-la escena (hilo principal de pygame) responde con la elección del jugador.
+El motor corre en un hilo aparte. Cuando necesita una decisión de un jugador
+humano, su ControladorGrafico publica una `Solicitud` y bloquea en una cola
+hasta que la escena (hilo principal de pygame) responde con la elección.
+
+Soporta dos modos:
+- contra la IA (el humano siempre abajo), y
+- duelo local de dos jugadores en el mismo equipo (hotseat): el tablero se
+  dibuja desde la perspectiva de quien debe decidir, y una "cortina" de
+  traspaso oculta la mano al cambiar de jugador.
 """
 
 from __future__ import annotations
@@ -59,7 +65,7 @@ class ControladorGrafico:
             if carta is None:
                 return
             if not motor.jugar_carta(jugador, carta):
-                motor.log("  ✋ No puedes pagar esa carta.")
+                motor.log("  No puedes pagar esa carta.")
 
     def elegir_aliado(self, motor, jugador, candidatos, habilidad):
         return self._pedir("objetivo", candidatos=candidatos, habilidad=habilidad)
@@ -81,18 +87,32 @@ INSTRUCCIONES = {
 
 
 class EscenaPartida:
-    def __init__(self, app, nombre_mazo: str):
+    def __init__(self, app, nombre_mazo: str, nombre_mazo_rival: str | None = None,
+                 dos_jugadores: bool = False):
         self.app = app
         self.registro: list[str] = []
-        self.controlador = ControladorGrafico()
+        self.dos_jugadores = dos_jugadores
 
-        mazo_humano = app.gestor_mazos.construir_mazo(nombre_mazo, app.coleccion)
-        mazo_ia = app.gestor_mazos.construir_mazo(
-            list(app.gestor_mazos.mazos)[0], app.coleccion)
-        self.humano = Jugador("Tú", mazo_humano, self.controlador,
+        gestor, coleccion = app.gestor_mazos, app.coleccion
+        nombre_rival = nombre_mazo_rival or list(gestor.mazos)[0]
+        mazo1 = gestor.construir_mazo(nombre_mazo, coleccion)
+        mazo2 = gestor.construir_mazo(nombre_rival, coleccion)
+
+        if dos_jugadores:
+            # Duelo local sin bonos del perfil, para que sea parejo.
+            self.j1 = Jugador("Jugador 1", mazo1, ControladorGrafico())
+            self.j2 = Jugador("Jugador 2", mazo2, ControladorGrafico())
+        else:
+            self.j1 = Jugador("Tú", mazo1, ControladorGrafico(),
                               bonos=app.perfil.bonos_totales())
-        self.ia = Jugador("La Máquina", mazo_ia, ControladorIA())
-        self.motor = Motor(self.humano, self.ia, al_registrar=self._registrar)
+            self.j2 = Jugador("La Máquina", mazo2, ControladorIA())
+
+        # Alias de compatibilidad para pruebas y herramientas existentes.
+        self.humano, self.ia = self.j1, self.j2
+        self.controlador = self.j1.controlador
+
+        self.motor = Motor(self.j1, self.j2, al_registrar=self._registrar)
+        self.perspectiva = self.j1  # jugador dibujado abajo, con su mano visible
 
         self.hilo = threading.Thread(target=self._correr_motor, daemon=True)
         self.hilo.start()
@@ -101,6 +121,7 @@ class EscenaPartida:
         self.bloqueos: dict = {}           # id(atacante) -> bloqueador
         self.atacante_marcado = None       # para asignar bloqueos
         self.resultado_registrado = False
+        self._solicitud_respondida = None
 
         self.boton_confirmar = Boton(pygame.Rect(560, 596, 150, 40), "Confirmar", 22,
                                      color=(40, 90, 60))
@@ -109,6 +130,9 @@ class EscenaPartida:
         self.boton_no = Boton(pygame.Rect(620, 596, 90, 40), "No", 22)
         self.boton_salir = Boton(pygame.Rect(dibujo.ANCHO - 170, dibujo.ALTO - 50, 150, 38),
                                  "Salir al menú", 20)
+        self.boton_cortina = Boton(
+            pygame.Rect(dibujo.ANCHO // 2 - 170, 400, 340, 56), "Mostrar mi campo", 26,
+            color=(40, 90, 60))
 
         self.rects_mano: list = []
         self.rects_propios: list = []
@@ -129,6 +153,29 @@ class EscenaPartida:
             self.registro.append(limpio)
             del self.registro[:-100]
 
+    # --- Solicitudes ---------------------------------------------------------------
+
+    def _controlador_de(self, jugador) -> ControladorGrafico | None:
+        controlador = jugador.controlador
+        return controlador if isinstance(controlador, ControladorGrafico) else None
+
+    def _solicitud_activa(self):
+        """(jugador, solicitud) del controlador gráfico con una petición pendiente."""
+        for jugador in (self.j1, self.j2):
+            controlador = self._controlador_de(jugador)
+            if controlador is not None and controlador.solicitud is not None:
+                return jugador, controlador.solicitud
+        return None, None
+
+    def _responder(self, jugador, respuesta) -> None:
+        controlador = self._controlador_de(jugador)
+        self._solicitud_respondida = controlador.solicitud
+        controlador.responder(respuesta)
+
+    def _hay_cortina(self, duenio) -> bool:
+        return (self.dos_jugadores and duenio is not None
+                and duenio is not self.perspectiva)
+
     # --- Entrada -------------------------------------------------------------------
 
     def _carta_en(self, pos, pares) -> object | None:
@@ -141,39 +188,47 @@ class EscenaPartida:
         if self.boton_salir.pulsado(evento):
             self._salir()
             return
-        solicitud = self.controlador.solicitud
+        duenio, solicitud = self._solicitud_activa()
+
+        if self._hay_cortina(duenio):
+            if self.boton_cortina.pulsado(evento):
+                # Traspaso: ahora el tablero se ve desde el otro lado.
+                self.perspectiva = duenio
+                self.seleccion, self.bloqueos, self.atacante_marcado = [], {}, None
+            return
+
         if solicitud is None or evento.type != pygame.MOUSEBUTTONDOWN or evento.button != 1:
             return
         # Evita responder dos veces a la misma solicitud (doble clic rápido).
-        if solicitud is getattr(self, "_solicitud_respondida", None):
+        if solicitud is self._solicitud_respondida:
             return
 
         tipo = solicitud.tipo
         if tipo == "oro":
             if self.boton_si.pulsado(evento):
-                self._responder(True)
+                self._responder(duenio, True)
             elif self.boton_no.pulsado(evento):
-                self._responder(False)
+                self._responder(duenio, False)
 
         elif tipo == "principal":
             if self.boton_pasar.pulsado(evento):
-                self._responder(None)
+                self._responder(duenio, None)
                 return
             carta = self._carta_en(evento.pos, self.rects_mano)
             if carta is not None and carta.tipo != TIPO_ORO:
-                self._responder(carta)
+                self._responder(duenio, carta)
 
         elif tipo == "objetivo":
             candidatos = solicitud.datos["candidatos"]
             carta = (self._carta_en(evento.pos, self.rects_propios)
                      or self._carta_en(evento.pos, self.rects_rivales))
             if carta in candidatos:
-                self._responder(carta)
+                self._responder(duenio, carta)
 
         elif tipo == "atacantes":
             if self.boton_confirmar.pulsado(evento):
                 atacantes, self.seleccion = list(self.seleccion), []
-                self._responder(atacantes)
+                self._responder(duenio, atacantes)
                 return
             carta = self._carta_en(evento.pos, self.rects_propios)
             if carta in solicitud.datos["disponibles"]:
@@ -185,7 +240,7 @@ class EscenaPartida:
         elif tipo == "bloqueos":
             if self.boton_confirmar.pulsado(evento):
                 bloqueos, self.bloqueos, self.atacante_marcado = dict(self.bloqueos), {}, None
-                self._responder(bloqueos)
+                self._responder(duenio, bloqueos)
                 return
             atacante = self._carta_en(evento.pos, self.rects_rivales)
             if atacante in solicitud.datos["atacantes"]:
@@ -198,13 +253,11 @@ class EscenaPartida:
                 self.bloqueos[id(self.atacante_marcado)] = bloqueador
                 self.atacante_marcado = None
 
-    def _responder(self, respuesta) -> None:
-        self._solicitud_respondida = self.controlador.solicitud
-        self.controlador.responder(respuesta)
-
     def _salir(self) -> None:
-        if self.controlador.solicitud is not None:
-            self._responder(ABANDONO)
+        for jugador in (self.j1, self.j2):
+            controlador = self._controlador_de(jugador)
+            if controlador is not None and controlador.solicitud is not None:
+                controlador.responder(ABANDONO)
         from .escenas import EscenaMenu
         self.app.cambiar(EscenaMenu(self.app))
 
@@ -225,49 +278,66 @@ class EscenaPartida:
             x += paso
         return pares
 
+    def _dibujar_cortina(self, pantalla, duenio) -> None:
+        pantalla.fill(dibujo.FONDO)
+        cx = dibujo.ANCHO // 2
+        dibujo.texto(pantalla, f"Turno de {duenio.nombre}", cx, 260, 52,
+                     dibujo.ACENTO, centrado=True)
+        dibujo.texto(pantalla, "Pásale el equipo. Las manos son secretas.",
+                     cx, 320, 26, dibujo.TEXTO_SUAVE, centrado=True)
+        self.boton_cortina.dibujar(pantalla)
+        self.boton_salir.dibujar(pantalla)
+
     def dibujar(self, pantalla) -> None:
+        duenio, solicitud = self._solicitud_activa()
+        if self._hay_cortina(duenio) and self.motor.ganador is None:
+            self._dibujar_cortina(pantalla, duenio)
+            return
+
+        abajo = self.perspectiva
+        arriba = self.motor.rival(abajo)
         pantalla.fill((20, 36, 30))  # paño verde oscuro del campo de juego
         panel_x = 812
         pygame.draw.rect(pantalla, dibujo.PANEL, (panel_x, 0, dibujo.ANCHO - panel_x, dibujo.ALTO))
 
-        # Info rival y sus aliados.
+        # Info del rival y sus aliados.
         dibujo.texto(pantalla,
-                     f"{self.ia.nombre} — Castillo {max(0, self.ia.castillo)}  ·  "
-                     f"Oros {self.ia.oros_en_juego}  ·  Mano {len(self.ia.mano)}",
+                     f"{arriba.nombre} — Castillo {max(0, arriba.castillo)}  ·  "
+                     f"Oros {arriba.oros_en_juego}  ·  Mano {len(arriba.mano)}",
                      20, 10, 24, dibujo.PELIGRO)
-        solicitud = self.controlador.solicitud
         marcadas_rival = ()
         if solicitud and solicitud.tipo == "bloqueos":
             marcadas_rival = tuple(solicitud.datos["atacantes"])
         self.rects_rivales = self._fila_cartas(
-            pantalla, list(self.ia.aliados), self.ia, 40, 120,
+            pantalla, list(arriba.aliados), arriba, 40, 120,
             marcadas=([self.atacante_marcado] if self.atacante_marcado else marcadas_rival))
 
         # Línea central e instrucción activa.
         pygame.draw.line(pantalla, dibujo.BORDE, (20, 180), (790, 180))
-        if solicitud is not None:
+        if solicitud is not None and duenio is abajo:
             dibujo.texto(pantalla, INSTRUCCIONES[solicitud.tipo], 20, 192, 24, dibujo.ACENTO)
             if solicitud.tipo == "objetivo":
                 habilidad = solicitud.datos["habilidad"]
                 dibujo.texto(pantalla, f"{habilidad.nombre}: {habilidad.descripcion}",
                              20, 218, 20, dibujo.TEXTO_SUAVE)
         elif self.motor.ganador is None:
-            dibujo.texto(pantalla, "Turno del rival...", 20, 192, 24, dibujo.TEXTO_SUAVE)
+            espera = "Turno del rival..." if not self.dos_jugadores else "Resolviendo..."
+            dibujo.texto(pantalla, espera, 20, 192, 24, dibujo.TEXTO_SUAVE)
 
-        # Mis aliados y mi mano.
+        # Aliados y mano del jugador de abajo.
         marcadas_propias = list(self.seleccion) + list(self.bloqueos.values())
         self.rects_propios = self._fila_cartas(
-            pantalla, list(self.humano.aliados), self.humano, 248, 120, marcadas=marcadas_propias)
+            pantalla, list(abajo.aliados), abajo, 248, 120, marcadas=marcadas_propias)
         pygame.draw.line(pantalla, dibujo.BORDE, (20, 392), (790, 392))
         dibujo.texto(pantalla, "Tu mano", 20, 400, 20, dibujo.TEXTO_SUAVE)
-        self.rects_mano = self._fila_cartas(pantalla, list(self.humano.mano), self.humano, 424, 150)
+        self.rects_mano = self._fila_cartas(pantalla, list(abajo.mano), abajo, 424, 150)
 
-        # Mi info y botones según la solicitud.
+        # Info propia y botones según la solicitud.
         dibujo.texto(pantalla,
-                     f"{self.humano.nombre} — Castillo {max(0, self.humano.castillo)}  ·  "
-                     f"Oro {self.humano.oro_disponible}/{self.humano.oros_en_juego}",
+                     f"{abajo.nombre} — Castillo {max(0, abajo.castillo)}  ·  "
+                     f"Oro {abajo.oro_disponible}/{abajo.oros_en_juego}",
                      20, 604, 24, dibujo.EXITO)
-        if solicitud is not None:
+        if solicitud is not None and duenio is abajo:
             if solicitud.tipo == "oro":
                 self.boton_si.dibujar(pantalla)
                 self.boton_no.dibujar(pantalla)
@@ -307,15 +377,21 @@ class EscenaPartida:
             return
         if not self.resultado_registrado:
             self.resultado_registrado = True
-            victoria = self.motor.ganador is self.humano
-            puntos = self.app.perfil.registrar_resultado(victoria)
-            self.app.perfil.guardar(self.app.ruta_perfil)
-            self._registrar(f"Ganas {puntos} punto(s) de habilidad.")
+            if not self.dos_jugadores:
+                # Solo las partidas contra la IA dan puntos de habilidad.
+                victoria = self.motor.ganador is self.j1
+                puntos = self.app.perfil.registrar_resultado(victoria)
+                self.app.perfil.guardar(self.app.ruta_perfil)
+                self._registrar(f"Ganas {puntos} punto(s) de habilidad.")
         velo = pygame.Surface((790, 120), pygame.SRCALPHA)
         velo.fill((0, 0, 0, 190))
         pantalla.blit(velo, (10, 240))
-        mensaje = "¡VICTORIA!" if self.motor.ganador is self.humano else "DERROTA"
-        color = dibujo.EXITO if self.motor.ganador is self.humano else dibujo.PELIGRO
+        if self.dos_jugadores:
+            mensaje = f"¡{self.motor.ganador.nombre} GANA!"
+            color = dibujo.ACENTO
+        else:
+            mensaje = "¡VICTORIA!" if self.motor.ganador is self.j1 else "DERROTA"
+            color = dibujo.EXITO if self.motor.ganador is self.j1 else dibujo.PELIGRO
         dibujo.texto(pantalla, mensaje, 405, 285, 54, color, centrado=True)
         dibujo.texto(pantalla, "Pulsa 'Salir al menú' para continuar.",
                      405, 330, 22, dibujo.TEXTO, centrado=True)

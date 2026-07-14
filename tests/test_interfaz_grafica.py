@@ -29,6 +29,55 @@ class TestInterfazGrafica(unittest.TestCase):
             escena = clase(self.app)
             escena.dibujar(self.app.pantalla)  # no debe lanzar
 
+    def test_duelo_dos_jugadores_con_cortina_de_traspaso(self):
+        from criatures_tcg.interfaz_grafica.tablero import ABANDONO, EscenaPartida
+        mazo = list(self.app.gestor_mazos.mazos)[0]
+        partida = EscenaPartida(self.app, mazo, nombre_mazo_rival=mazo, dos_jugadores=True)
+        try:
+            controlador_j1 = partida.j1.controlador
+            controlador_j2 = partida.j2.controlador
+
+            def esperar_solicitud(controlador):
+                limite = time.time() + 5
+                while controlador.solicitud is None and time.time() < limite:
+                    time.sleep(0.005)
+                return controlador.solicitud
+
+            # Turno del Jugador 1: se le pide bajar oro; lo respondemos todo.
+            solicitud = esperar_solicitud(controlador_j1)
+            self.assertIsNotNone(solicitud)
+            duenio, _ = partida._solicitud_activa()
+            self.assertIs(duenio, partida.j1)
+            self.assertFalse(partida._hay_cortina(duenio))  # J1 ya es la perspectiva
+            respuestas = {"oro": True, "principal": None, "atacantes": [], "bloqueos": {}}
+            controlador_j1.responder(respuestas[solicitud.tipo])
+            while True:
+                solicitud = esperar_solicitud(controlador_j1)
+                if solicitud is None:
+                    break
+                controlador_j1.responder(respuestas[solicitud.tipo])
+                if solicitud.tipo == "atacantes":
+                    break
+
+            # Ahora decide el Jugador 2: debe aparecer la cortina de traspaso.
+            solicitud_j2 = esperar_solicitud(controlador_j2)
+            self.assertIsNotNone(solicitud_j2)
+            duenio, _ = partida._solicitud_activa()
+            self.assertIs(duenio, partida.j2)
+            self.assertTrue(partida._hay_cortina(duenio))
+            partida.dibujar(self.app.pantalla)  # la cortina se dibuja sin errores
+
+            # El traspaso cambia la perspectiva y retira la cortina.
+            partida.perspectiva = partida.j2
+            self.assertFalse(partida._hay_cortina(duenio))
+            partida.dibujar(self.app.pantalla)  # tablero desde el lado del J2
+        finally:
+            for controlador in (partida.j1.controlador, partida.j2.controlador):
+                if controlador.solicitud is not None:
+                    controlador.responder(ABANDONO)
+            partida.hilo.join(timeout=5)
+        self.assertFalse(partida.hilo.is_alive())
+
     def test_partida_grafica_llega_a_solicitud_y_renderiza(self):
         from criatures_tcg.interfaz_grafica.tablero import EscenaPartida
         partida = EscenaPartida(self.app, list(self.app.gestor_mazos.mazos)[0])

@@ -94,7 +94,8 @@ def generar() -> Path:
                      "Selector de mazo, acceso al constructor, creación de cartas y árbol de habilidades.",
                      capturar(app)))
 
-    from criatures_tcg.interfaz_grafica.escenas import EscenaArbol, EscenaMazos, EscenaNuevaCarta
+    from criatures_tcg.interfaz_grafica.escenas import (
+        EscenaArbol, EscenaDuelo, EscenaMazos, EscenaNuevaCarta)
     app.cambiar(EscenaMazos(app))
     capturas.append(("Constructor de mazos",
                      "Colección a la izquierda (clic para añadir), mazo a la derecha (clic para quitar), validación de 40 cartas.",
@@ -114,6 +115,12 @@ def generar() -> Path:
     app.cambiar(EscenaArbol(app))
     capturas.append(("Árbol de habilidades",
                      "Tres ramas (Guerrero, Machi, Mercader) con nodos encadenados; los puntos se ganan jugando.",
+                     capturar(app)))
+
+    app.cambiar(EscenaDuelo(app))
+    capturas.append(("Duelo local (2 jugadores)",
+                     "Cada jugador elige su mazo; entre decisiones, una pantalla de traspaso "
+                     "oculta las manos para jugar en el mismo equipo.",
                      capturar(app)))
 
     from criatures_tcg.interfaz_grafica.tablero import EscenaPartida
