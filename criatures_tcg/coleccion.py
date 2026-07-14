@@ -14,10 +14,14 @@ from typing import Callable
 
 from . import datos_cartas
 from . import habilidades as h
-from .cartas import Aliado, Carta, TIPO_ALIADO, crear_oro
+from . import vocabulario
+from .cartas import (Aliado, Arma, Carta, Totem, TIPO_ALIADO, TIPO_ARMA,
+                     TIPO_ORO, TIPO_TALISMAN, TIPO_TOTEM, crear_oro)
 
 CARPETA_PERSONALIZADAS = Path("cartas_personalizadas")
 ARCHIVO_PERSONALIZADAS = "cartas.json"
+CARPETA_CARTAS = Path("cartas")  # planilla + imágenes del importador
+ARCHIVO_IMPORTADAS = "coleccion_importada.json"
 
 # Habilidades que puede llevar una carta personalizada.
 PRESETS_HABILIDAD: dict[str, dict] = {
@@ -65,6 +69,7 @@ _FABRICAS_BASE: dict[str, Callable[[], Carta]] = {
     "Erupción del Villarrica": datos_cartas.crear_erupcion,
     "Bendición de la Pincoya": datos_cartas.crear_bendicion_pincoya,
     "Niebla del Caleuche": datos_cartas.crear_niebla_caleuche,
+    "Trafuca": datos_cartas.crear_trafuca,
     "Lanza de Colihue": datos_cartas.crear_lanza_colihue,
     "Cuchillo de la Machi": datos_cartas.crear_cuchillo_machi,
     "Tótem de la Bestia": datos_cartas.crear_totem_bestia,
@@ -75,10 +80,14 @@ _FABRICAS_BASE: dict[str, Callable[[], Carta]] = {
 class Coleccion:
     """Todas las cartas disponibles para armar mazos."""
 
-    def __init__(self, carpeta: str | Path = CARPETA_PERSONALIZADAS):
+    def __init__(self, carpeta: str | Path = CARPETA_PERSONALIZADAS,
+                 carpeta_importadas: str | Path = CARPETA_CARTAS):
         self.carpeta = Path(carpeta)
+        self.carpeta_importadas = Path(carpeta_importadas)
         self.personalizadas: dict[str, dict] = {}
+        self.importadas: dict[str, dict] = {}
         self._cargar_personalizadas()
+        self._cargar_importadas()
 
     # --- Personalizadas -------------------------------------------------------
 
@@ -134,17 +143,67 @@ class Coleccion:
             return True
         return False
 
+    # --- Importadas (planilla Excel/CSV + imágenes en cartas/) --------------------
+
+    def _ruta_importadas(self) -> Path:
+        return self.carpeta_importadas / ARCHIVO_IMPORTADAS
+
+    def _cargar_importadas(self) -> None:
+        ruta = self._ruta_importadas()
+        if not ruta.exists():
+            return
+        for datos in json.loads(ruta.read_text()):
+            nombre = datos.get("nombre", "").strip()
+            if nombre and nombre not in _FABRICAS_BASE:
+                self.importadas[nombre] = datos
+
+    def _guardar_importadas(self) -> None:
+        self.carpeta_importadas.mkdir(parents=True, exist_ok=True)
+        self._ruta_importadas().write_text(
+            json.dumps(list(self.importadas.values()), indent=2, ensure_ascii=False))
+
+    def registrar_importada(self, datos: dict) -> bool:
+        """Crea o actualiza una carta importada. Devuelve True si era nueva."""
+        nombre = datos["nombre"]
+        vocabulario.parsear(datos.get("habilidad"))  # valida antes de guardar
+        nueva = nombre not in self.importadas
+        self.importadas[nombre] = datos
+        self._guardar_importadas()
+        return nueva
+
+    def _crear_importada(self, datos: dict) -> Carta:
+        piezas = vocabulario.parsear(datos.get("habilidad"))
+        tipo = datos["tipo"]
+        descripcion = datos.get("descripcion") or piezas["descripcion"]
+        base = dict(nombre=datos["nombre"], tipo=tipo, coste=int(datos.get("coste", 0)),
+                    descripcion=descripcion, imagen=datos.get("imagen"))
+        if tipo == TIPO_ALIADO:
+            return Aliado(**base, fuerza=int(datos.get("fuerza", 1)),
+                          raza=datos.get("raza") or None,
+                          habilidades=piezas["habilidades"],
+                          imbloqueable=piezas["imbloqueable"])
+        if tipo == TIPO_ARMA:
+            return Arma(**base, bono_fuerza=int(datos.get("fuerza", 1)))
+        if tipo == TIPO_TOTEM:
+            return Totem(**base, bono_continuo=piezas["bono_continuo"] or {})
+        if tipo == TIPO_ORO:
+            return Carta(**base)
+        return Carta(**base, habilidades=piezas["habilidades"])  # Talismán
+
     # --- Consulta -----------------------------------------------------------------
 
     def nombres(self) -> list[str]:
-        return list(_FABRICAS_BASE) + list(self.personalizadas)
+        return list(_FABRICAS_BASE) + list(self.personalizadas) + list(self.importadas)
 
     def existe(self, nombre: str) -> bool:
-        return nombre in _FABRICAS_BASE or nombre in self.personalizadas
+        return (nombre in _FABRICAS_BASE or nombre in self.personalizadas
+                or nombre in self.importadas)
 
     def crear_carta(self, nombre: str) -> Carta:
         if nombre in _FABRICAS_BASE:
             return _FABRICAS_BASE[nombre]()
+        if nombre in self.importadas:
+            return self._crear_importada(self.importadas[nombre])
         datos = self.personalizadas[nombre]
         preset = PRESETS_HABILIDAD[datos.get("habilidad", "ninguna")]
         habilidades = [preset["habilidad"]()] if "habilidad" in preset else []

@@ -188,8 +188,8 @@ class EscenaMazos(Escena):
             detalle = f"coste {carta.coste}"
             if hasattr(carta, "fuerza"):
                 detalle += f" · F{carta.fuerza}"
-            personalizada = nombre in coleccion.personalizadas
-            fondo = (52, 62, 52) if personalizada else dibujo.PANEL
+            propia = nombre in coleccion.personalizadas or nombre in coleccion.importadas
+            fondo = (52, 62, 52) if propia else dibujo.PANEL
             rect = self._fila(pantalla, 20, y, 500, f"{nombre} [{carta.tipo}]", detalle, fondo)
             self.filas_coleccion.append((rect, nombre))
             y += self.ALTO_FILA
@@ -217,6 +217,13 @@ class EscenaMazos(Escena):
         if not valido:
             dibujo.texto(pantalla, motivo, 560, dibujo.ALTO - 56, 20, dibujo.PELIGRO)
         dibujo.texto(pantalla, self.mensaje, 20, dibujo.ALTO - 30, 20, dibujo.TEXTO_SUAVE)
+
+        # Inspección: la carta bajo el cursor se muestra ampliada con su arte.
+        pos = pygame.mouse.get_pos()
+        for rect, nombre in self.filas_coleccion + self.filas_mazo:
+            if rect.collidepoint(pos):
+                dibujo.dibujar_carta_grande(pantalla, coleccion.crear_carta(nombre), pos)
+                break
 
 
 # --- Nueva carta con PNG --------------------------------------------------------

@@ -58,6 +58,10 @@ def responder_como_jugador(escena, maximo_turnos_humano: int = 6) -> None:
         ultima = solicitud
         if solicitud.tipo == "mulligan":
             escena.controlador.responder(False)
+        elif solicitud.tipo == "guerra":
+            escena.controlador.responder(None)
+        elif solicitud.tipo == "anular":
+            escena.controlador.responder(False)
         elif solicitud.tipo == "descartar":
             escena.controlador.responder(escena.humano.mano[0])
         elif solicitud.tipo == "oro":

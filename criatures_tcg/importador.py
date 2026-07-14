@@ -1,0 +1,210 @@
+"""Importador de cartas: planilla Excel/CSV + imágenes PNG/JPG en `cartas/`.
+
+Flujo de trabajo del usuario:
+1. Copia sus imágenes (PNG o JPG) a la carpeta `cartas/`.
+2. Mantiene ahí una planilla (`.xlsx` o `.csv`) con una fila por carta y
+   encabezados: nombre, tipo, coste, fuerza, raza, habilidad, descripcion,
+   imagen (todas por nombre de columna; el orden no importa).
+3. Ejecuta `python -m criatures_tcg.importador` (o con la carpeta como
+   argumento). Las cartas quedan en la colección, listas para los mazos.
+
+Mapeo de imágenes: si la fila trae columna `imagen`, se usa ese archivo; si
+no, se busca un archivo cuyo nombre normalizado coincida con el nombre de la
+carta ("El Trauco Negro" → `el-trauco-negro.png` / `El Trauco Negro.jpg`).
+
+La importación es idempotente: reimportar actualiza por nombre, sin duplicar.
+"""
+
+from __future__ import annotations
+
+import csv
+import sys
+import unicodedata
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from .cartas import TIPO_ALIADO, TIPO_ARMA, TIPO_ORO, TIPO_TALISMAN, TIPO_TOTEM
+from .coleccion import CARPETA_CARTAS, Coleccion
+from .vocabulario import ErrorDeVocabulario, parsear
+
+TIPOS_VALIDOS = {t.lower(): t for t in
+                 (TIPO_ALIADO, TIPO_TALISMAN, TIPO_ARMA, TIPO_TOTEM, TIPO_ORO)}
+# También sin tilde, para planillas escritas rápido.
+TIPOS_VALIDOS.update({"talisman": TIPO_TALISMAN, "totem": TIPO_TOTEM})
+
+EXTENSIONES_IMAGEN = {".png", ".jpg", ".jpeg"}
+
+
+def normalizar(texto: str) -> str:
+    """'El Trauco Negro' → 'el-trauco-negro' (para casar con nombres de archivo)."""
+    sin_tildes = unicodedata.normalize("NFKD", str(texto))
+    sin_tildes = "".join(c for c in sin_tildes if not unicodedata.combining(c))
+    limpio = "".join(c if c.isalnum() else "-" for c in sin_tildes.lower())
+    while "--" in limpio:
+        limpio = limpio.replace("--", "-")
+    return limpio.strip("-")
+
+
+@dataclass
+class Reporte:
+    creadas: list = field(default_factory=list)
+    actualizadas: list = field(default_factory=list)
+    rechazadas: list = field(default_factory=list)   # (fila, nombre, motivo)
+    sin_imagen: list = field(default_factory=list)
+    imagenes_huerfanas: list = field(default_factory=list)
+
+    @property
+    def exito(self) -> bool:
+        return not self.rechazadas
+
+    def resumen(self) -> str:
+        lineas = [f"Cartas creadas: {len(self.creadas)} | actualizadas: "
+                  f"{len(self.actualizadas)} | rechazadas: {len(self.rechazadas)}"]
+        for fila, nombre, motivo in self.rechazadas:
+            lineas.append(f"  ✗ fila {fila} ({nombre or 'sin nombre'}): {motivo}")
+        if self.sin_imagen:
+            lineas.append(f"Sin imagen (usarán el arte por defecto): {', '.join(self.sin_imagen)}")
+        if self.imagenes_huerfanas:
+            lineas.append(f"Imágenes sin carta en la planilla: {', '.join(self.imagenes_huerfanas)}")
+        return "\n".join(lineas)
+
+
+def _leer_planilla(ruta: Path) -> list[dict]:
+    """Lee filas como diccionarios {encabezado: valor} desde .csv o .xlsx."""
+    if ruta.suffix.lower() == ".csv":
+        with open(ruta, newline="", encoding="utf-8-sig") as archivo:
+            return [dict(fila) for fila in csv.DictReader(archivo)]
+    if ruta.suffix.lower() == ".xlsx":
+        import openpyxl
+        libro = openpyxl.load_workbook(ruta, read_only=True, data_only=True)
+        hoja = libro.active
+        filas = hoja.iter_rows(values_only=True)
+        encabezados = [str(c).strip().lower() if c is not None else "" for c in next(filas)]
+        resultado = []
+        for valores in filas:
+            if valores is None or all(v is None for v in valores):
+                continue
+            resultado.append({encabezados[i]: valores[i]
+                              for i in range(min(len(encabezados), len(valores)))})
+        libro.close()
+        return resultado
+    raise ValueError(f"Formato de planilla no soportado: {ruta.name}")
+
+
+def _buscar_planilla(carpeta: Path) -> Path | None:
+    for patron in ("*.xlsx", "*.csv"):
+        candidatas = sorted(carpeta.glob(patron))
+        if candidatas:
+            return candidatas[0]
+    return None
+
+
+def _validar_fila(fila: dict, numero: int, vistos: set) -> tuple[dict | None, str]:
+    datos = {str(k).strip().lower(): v for k, v in fila.items() if k}
+    nombre = str(datos.get("nombre") or "").strip()
+    if not nombre:
+        return None, "falta el nombre"
+    if nombre in vistos:
+        return None, "nombre repetido en la planilla"
+    tipo_crudo = str(datos.get("tipo") or "").strip().lower()
+    tipo = TIPOS_VALIDOS.get(tipo_crudo)
+    if tipo is None:
+        return None, f"tipo inválido '{datos.get('tipo')}' (usa Aliado, Talismán, Arma, Tótem u Oro)"
+
+    def entero(clave, defecto=0):
+        valor = datos.get(clave)
+        if valor is None or str(valor).strip() == "":
+            return defecto
+        return int(float(valor))
+
+    try:
+        coste = entero("coste")
+        fuerza = entero("fuerza", defecto=0)
+    except (TypeError, ValueError):
+        return None, "coste/fuerza deben ser números"
+    if not (0 <= coste <= 15):
+        return None, f"coste fuera de rango: {coste}"
+    if tipo in (TIPO_ALIADO, TIPO_ARMA):
+        if not (1 <= fuerza <= 15):
+            return None, f"{tipo} necesita fuerza entre 1 y 15"
+    habilidad = str(datos.get("habilidad") or "").strip() or None
+    try:
+        piezas = parsear(habilidad)
+    except ErrorDeVocabulario as error:
+        return None, str(error)
+    if tipo == TIPO_TOTEM and habilidad and piezas["bono_continuo"] is None:
+        return None, "un Tótem lleva habilidad 'continua:fuerza_aliados(n[, raza=R])'"
+
+    return {
+        "nombre": nombre,
+        "tipo": tipo,
+        "coste": coste,
+        "fuerza": fuerza,
+        "raza": str(datos.get("raza") or "").strip() or None,
+        "habilidad": habilidad,
+        "descripcion": str(datos.get("descripcion") or "").strip() or None,
+        "imagen": str(datos.get("imagen") or "").strip() or None,
+    }, ""
+
+
+def importar(carpeta: str | Path = CARPETA_CARTAS,
+             coleccion: Coleccion | None = None) -> Reporte:
+    carpeta = Path(carpeta)
+    coleccion = coleccion or Coleccion(carpeta_importadas=carpeta)
+    reporte = Reporte()
+
+    planilla = _buscar_planilla(carpeta)
+    if planilla is None:
+        reporte.rechazadas.append((0, "", f"no hay planilla .xlsx ni .csv en {carpeta}/"))
+        return reporte
+
+    imagenes = {normalizar(ruta.stem): ruta for ruta in sorted(carpeta.iterdir())
+                if ruta.suffix.lower() in EXTENSIONES_IMAGEN}
+    imagenes_usadas: set[str] = set()
+    vistos: set[str] = set()
+
+    for numero, fila in enumerate(_leer_planilla(planilla), start=2):
+        datos, motivo = _validar_fila(fila, numero, vistos)
+        if datos is None:
+            nombre = str((fila.get("nombre") or fila.get("Nombre") or "")).strip()
+            reporte.rechazadas.append((numero, nombre, motivo))
+            continue
+        vistos.add(datos["nombre"])
+
+        # Colisión con cartas base: las del juego no se sobreescriben.
+        if datos["nombre"] not in coleccion.importadas and coleccion.existe(datos["nombre"]):
+            reporte.rechazadas.append(
+                (numero, datos["nombre"], "colisiona con una carta base o personalizada"))
+            continue
+
+        # Mapeo de imagen: columna explícita o coincidencia por nombre de archivo.
+        clave_imagen = None
+        if datos["imagen"]:
+            clave_imagen = normalizar(Path(datos["imagen"]).stem)
+        elif normalizar(datos["nombre"]) in imagenes:
+            clave_imagen = normalizar(datos["nombre"])
+        if clave_imagen and clave_imagen in imagenes:
+            datos["imagen"] = str(imagenes[clave_imagen])
+            imagenes_usadas.add(clave_imagen)
+        else:
+            datos["imagen"] = None
+            reporte.sin_imagen.append(datos["nombre"])
+
+        if coleccion.registrar_importada(datos):
+            reporte.creadas.append(datos["nombre"])
+        else:
+            reporte.actualizadas.append(datos["nombre"])
+
+    reporte.imagenes_huerfanas = [imagenes[c].name for c in sorted(set(imagenes) - imagenes_usadas)]
+    return reporte
+
+
+def main() -> int:
+    carpeta = sys.argv[1] if len(sys.argv) > 1 else str(CARPETA_CARTAS)
+    reporte = importar(carpeta)
+    print(reporte.resumen())
+    return 0 if reporte.exito else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

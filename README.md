@@ -47,6 +47,33 @@ cartas y máximo 3 copias por carta (el Oro es libre). Se guardan en
    habilidad (exploradora, sanadora, feroz, espectral o ninguna).
 3. La carta queda en tu colección y puedes añadirla a cualquier mazo propio.
 
+### Importar tus cartas desde Excel (carpeta `cartas/`)
+
+1. Copia tus imágenes **PNG o JPG** a la carpeta `cartas/`.
+2. Mantén ahí una planilla (`.xlsx` o `.csv`) con una fila por carta y
+   columnas `nombre, tipo, coste, fuerza, raza, habilidad, descripcion,
+   imagen` (mira `cartas/plantilla_cartas.csv`).
+3. Ejecuta:
+
+   ```bash
+   python -m criatures_tcg.importador
+   ```
+
+El mapeo de imágenes es automático: si la fila no trae columna `imagen`, se
+busca un archivo cuyo nombre coincida con el de la carta ("El Trauco Negro" →
+`el-trauco-negro.png`). La columna `habilidad` usa un vocabulario controlado:
+`al_entrar:robar(1)`, `al_atacar:botar_rival(2)`, `imbloqueable`, `anulacion`,
+`continua:fuerza_aliados(1, raza=Bestia)` (tótems), entre otros — los valores
+inválidos se rechazan fila a fila con su motivo. Reimportar actualiza sin
+duplicar, y las cartas quedan disponibles en el constructor de mazos.
+
+### Ver las cartas en grande
+
+Pasa el cursor sobre cualquier carta (tu mano, las líneas del campo, el
+constructor o los cementerios) y se abre un panel con su arte completo y el
+texto íntegro de la habilidad. El botón **Cementerios** del tablero muestra
+los cementerios y destierros de ambos jugadores.
+
 ### Demo HTML
 
 `demo/index.html` es un front HTML autocontenido con capturas reales de la
@@ -150,9 +177,9 @@ Con Claude Code, el flujo para una funcionalidad nueva es:
 
 | Spec | Estado | Contenido |
 |---|---|---|
-| [`specs/001-reglas-oficiales/`](specs/001-reglas-oficiales/spec.md) | **P1–P2 implementadas** | Motor bajo el manual oficial de Mitos y Leyendas: castillo-mazo de 50, líneas de Defensa/Ataque/Apoyo, daño por diferencia, mulligan, armas anexadas, tótems y razas. Pendiente (P3): Guerra de Talismanes y Anulación |
-| [`specs/002-importacion-cartas/`](specs/002-importacion-cartas/spec.md) | Draft | Importar colecciones desde Excel/CSV con mapeo de imágenes PNG/JPG |
-| [`specs/003-visualizacion-arte/`](specs/003-visualizacion-arte/spec.md) | Draft | Inspección ampliada de cartas con su arte (hover), miniaturas reales y visores de zonas |
+| [`specs/001-reglas-oficiales/`](specs/001-reglas-oficiales/spec.md) | **Implementada** | Motor bajo el manual oficial de Mitos y Leyendas: castillo-mazo de 50, líneas, daño por diferencia, mulligan, armas anexadas, tótems, razas, Guerra de Talismanes y Anulación (Trafuca) |
+| [`specs/002-importacion-cartas/`](specs/002-importacion-cartas/spec.md) | **Implementada** | Importación desde Excel/CSV en `cartas/` con mapeo de imágenes PNG/JPG por nombre de archivo |
+| [`specs/003-visualizacion-arte/`](specs/003-visualizacion-arte/spec.md) | **Implementada** | Panel de inspección con el arte al pasar el cursor, visor de cementerios y destierro |
 
 La síntesis de mecánicas del manual oficial está en
 [`docs/reglas_oficiales_resumen.md`](docs/reglas_oficiales_resumen.md)

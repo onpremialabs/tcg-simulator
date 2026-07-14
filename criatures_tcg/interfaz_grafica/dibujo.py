@@ -99,3 +99,66 @@ def dibujar_carta(pantalla, carta, rect: pygame.Rect, seleccionada: bool = False
 
     borde_color = ACENTO if seleccionada else (60, 60, 60)
     pygame.draw.rect(pantalla, borde_color, rect, 3 if seleccionada else 1, border_radius=8)
+
+
+def _envolver_texto(cadena: str, tamano: int, ancho: int) -> list[str]:
+    palabras, lineas, actual = cadena.split(), [], ""
+    for palabra in palabras:
+        candidata = (actual + " " + palabra).strip()
+        if fuente(tamano).size(candidata)[0] > ancho and actual:
+            lineas.append(actual)
+            actual = palabra
+        else:
+            actual = candidata
+    if actual:
+        lineas.append(actual)
+    return lineas
+
+
+def dibujar_carta_grande(pantalla, carta, pos_cursor: tuple[int, int],
+                         fuerza: int | None = None) -> None:
+    """Panel de inspección: la carta ampliada con su arte y el texto completo.
+
+    Se ubica al lado del cursor y se reposiciona para no salirse de pantalla.
+    """
+    ancho_panel, alto_panel = 300, 430
+    x = pos_cursor[0] + 24 if pos_cursor[0] < ANCHO // 2 else pos_cursor[0] - ancho_panel - 24
+    y = min(max(8, pos_cursor[1] - alto_panel // 2), ALTO - alto_panel - 8)
+    rect = pygame.Rect(max(8, x), y, ancho_panel, alto_panel)
+
+    pygame.draw.rect(pantalla, (232, 227, 212), rect, border_radius=10)
+    color_tipo = COLOR_TIPO.get(carta.tipo, PANEL_CLARO)
+    banda = pygame.Rect(rect.x, rect.y, rect.w, 36)
+    pygame.draw.rect(pantalla, color_tipo, banda,
+                     border_top_left_radius=10, border_top_right_radius=10)
+    texto(pantalla, carta.nombre, rect.centerx, rect.y + 18, 26, (255, 255, 255), centrado=True)
+
+    arte = pygame.Rect(rect.x + 12, rect.y + 44, rect.w - 24, 200)
+    imagen = cargar_imagen(carta.imagen, (arte.w, arte.h)) if carta.imagen else None
+    if imagen is not None:
+        pantalla.blit(imagen, arte)
+        pygame.draw.rect(pantalla, BORDE, arte, 1)
+    else:
+        pygame.draw.rect(pantalla, tuple(max(0, c - 60) for c in color_tipo), arte, border_radius=6)
+        texto(pantalla, carta.nombre[0].upper(), arte.centerx, arte.centery, 84,
+              (235, 230, 215), centrado=True)
+
+    # Línea de tipo, raza, coste y fuerza.
+    raza = getattr(carta, "raza", None)
+    subtitulo = carta.tipo + (f" · {raza}" if raza else "")
+    texto(pantalla, subtitulo, rect.x + 14, arte.bottom + 10, 22, (70, 65, 50))
+    pygame.draw.circle(pantalla, COLOR_TIPO[TIPO_ORO], (rect.right - 66, arte.bottom + 20), 15)
+    texto(pantalla, str(carta.coste), rect.right - 66, arte.bottom + 20, 24,
+          (30, 25, 5), centrado=True)
+    if fuerza is not None or isinstance(carta, Aliado):
+        valor = fuerza if fuerza is not None else carta.fuerza_base_total
+        pygame.draw.circle(pantalla, PELIGRO, (rect.right - 28, arte.bottom + 20), 15)
+        texto(pantalla, str(valor), rect.right - 28, arte.bottom + 20, 24,
+              (255, 255, 255), centrado=True)
+
+    # Texto completo de la carta.
+    y_texto = arte.bottom + 42
+    for linea in _envolver_texto(carta.descripcion or "Sin habilidad.", 20, rect.w - 28)[:7]:
+        texto(pantalla, linea, rect.x + 14, y_texto, 20, (55, 50, 40))
+        y_texto += 21
+    pygame.draw.rect(pantalla, (60, 60, 60), rect, 2, border_radius=10)

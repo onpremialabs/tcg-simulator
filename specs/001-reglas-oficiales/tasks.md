@@ -25,4 +25,7 @@
 - [x] T12 Demo bot actualizado, demo HTML y grafo regenerados, README de
       reglas actualizado
 - [x] T13 Suite completa verde + partidas IA vs IA en 20 semillas (SC-001)
-- [ ] Diferido: US5 Guerra de Talismanes y Anulación (iteración siguiente)
+- [x] US5 Guerra de Talismanes: ventana alternada de Talismanes en la
+      Batalla, comenzando por el defensor, hasta doble pase
+- [x] US5 Anulación: talismán de respuesta (Trafuca) que manda la carta
+      rival recién jugada al Cementerio sin efecto

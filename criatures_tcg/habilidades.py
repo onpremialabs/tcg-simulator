@@ -15,6 +15,15 @@ AL_ENTRAR = "al_entrar"    # el aliado entra en juego
 AL_ATACAR = "al_atacar"    # el aliado es declarado atacante
 AL_MORIR = "al_morir"      # el aliado va al cementerio
 AL_JUGAR = "al_jugar"      # se juega la carta (talismanes y armas)
+ANULACION = "anulacion"    # talismán de respuesta: anula la carta rival recién jugada
+
+
+def es_anulacion(carta) -> bool:
+    return any(h.disparador == ANULACION for h in carta.habilidades)
+
+
+def sin_efecto(motor, jugador, fuente, objetivo=None) -> None:
+    """Efecto vacío para habilidades que el motor resuelve de forma especial."""
 
 # Tipos de objetivo que puede requerir un efecto
 OBJ_ALIADO_PROPIO = "aliado_propio"

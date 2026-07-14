@@ -83,6 +83,14 @@ class ControladorGrafico:
     def elegir_bloqueos(self, motor, jugador, atacantes, libres):
         return self._pedir("bloqueos", atacantes=atacantes, libres=libres)
 
+    def elegir_talisman_guerra(self, motor, jugador, jugables):
+        carta = self._pedir("guerra", jugables=jugables)
+        return carta if carta in jugables else None
+
+    def decidir_anulacion(self, motor, jugador, carta_rival, anulaciones):
+        acepta = self._pedir("anular", carta_rival=carta_rival, anulaciones=anulaciones)
+        return anulaciones[0] if acepta else None
+
 
 INSTRUCCIONES = {
     "mulligan": "¿Mulligan? Devuelves tu mano y robas una carta menos.",
@@ -91,6 +99,8 @@ INSTRUCCIONES = {
     "principal": "Fase principal: haz clic en una carta de tu mano para jugarla.",
     "objetivo": "Elige un objetivo para la habilidad.",
     "atacantes": "Elige atacantes (clic para marcar) y confirma.",
+    "guerra": "Guerra de Talismanes: clic en un Talismán de tu mano o pasa.",
+    "anular": "El rival juega una carta. ¿Respondes con tu Anulación?",
     "bloqueos": "Clic en un atacante y luego en tu aliado para bloquear. Confirma al terminar.",
 }
 
@@ -143,9 +153,14 @@ class EscenaPartida:
             pygame.Rect(dibujo.ANCHO // 2 - 170, 400, 340, 56), "Mostrar mi campo", 26,
             color=(40, 90, 60))
 
+        self.ver_cementerios = False
+        self.boton_cementerios = Boton(
+            pygame.Rect(dibujo.ANCHO - 170, dibujo.ALTO - 94, 150, 36), "Cementerios", 20)
+
         self.rects_mano: list = []
         self.rects_propios: list = []
         self.rects_rivales: list = []
+        self.rects_cementerio: list = []
 
     # --- Hilo del motor ----------------------------------------------------------
 
@@ -197,6 +212,9 @@ class EscenaPartida:
         if self.boton_salir.pulsado(evento):
             self._salir()
             return
+        if self.boton_cementerios.pulsado(evento):
+            self.ver_cementerios = not self.ver_cementerios
+            return
         duenio, solicitud = self._solicitud_activa()
 
         if self._hay_cortina(duenio):
@@ -223,6 +241,20 @@ class EscenaPartida:
             carta = self._carta_en(evento.pos, self.rects_mano)
             if carta is not None:
                 self._responder(duenio, carta)
+
+        elif tipo == "guerra":
+            if self.boton_pasar.pulsado(evento):
+                self._responder(duenio, None)
+                return
+            carta = self._carta_en(evento.pos, self.rects_mano)
+            if carta in solicitud.datos["jugables"]:
+                self._responder(duenio, carta)
+
+        elif tipo == "anular":
+            if self.boton_si.pulsado(evento):
+                self._responder(duenio, True)
+            elif self.boton_no.pulsado(evento):
+                self._responder(duenio, False)
 
         elif tipo == "oro":
             if self.boton_si.pulsado(evento):
@@ -364,10 +396,10 @@ class EscenaPartida:
                      f"{totems_abajo}",
                      20, 604, 22, dibujo.EXITO)
         if solicitud is not None and duenio is abajo:
-            if solicitud.tipo in ("oro", "mulligan"):
+            if solicitud.tipo in ("oro", "mulligan", "anular"):
                 self.boton_si.dibujar(pantalla)
                 self.boton_no.dibujar(pantalla)
-            elif solicitud.tipo == "principal":
+            elif solicitud.tipo in ("principal", "guerra"):
                 self.boton_pasar.dibujar(pantalla)
             elif solicitud.tipo in ("atacantes", "bloqueos"):
                 self.boton_confirmar.dibujar(pantalla)
@@ -383,7 +415,45 @@ class EscenaPartida:
         for linea in lineas[-maximo:]:
             dibujo.texto(pantalla, linea, panel_x + 10, y, 18, dibujo.TEXTO_SUAVE)
             y += 19
+        self.boton_cementerios.dibujar(pantalla)
+        self._dibujar_cementerios(pantalla, abajo, arriba)
         self._dibujar_final(pantalla)
+        self._dibujar_inspeccion(pantalla, abajo, arriba)
+
+    def _dibujar_cementerios(self, pantalla, abajo, arriba) -> None:
+        self.rects_cementerio = []
+        if not self.ver_cementerios:
+            return
+        fondo = pygame.Surface((790, 380), pygame.SRCALPHA)
+        fondo.fill((10, 14, 20, 235))
+        pantalla.blit(fondo, (10, 120))
+        pygame.draw.rect(pantalla, dibujo.BORDE, (10, 120, 790, 380), 1)
+        for indice, (dueno, titulo) in enumerate(((arriba, "Cementerio rival"),
+                                                  (abajo, "Tu cementerio"))):
+            y_base = 130 + indice * 190
+            dibujo.texto(pantalla, f"{titulo} ({len(dueno.cementerio)}) — "
+                                   f"Destierro: {len(dueno.destierro)}",
+                         24, y_base, 22, dibujo.ACENTO)
+            x = 24
+            for carta in dueno.cementerio[-13:]:
+                rect = pygame.Rect(x, y_base + 28, 52, 74)
+                dibujo.dibujar_carta(pantalla, carta, rect)
+                self.rects_cementerio.append((rect, carta))
+                x += 58
+
+    def _dibujar_inspeccion(self, pantalla, abajo, arriba) -> None:
+        """Panel ampliado de la carta bajo el cursor (mano, líneas o cementerio)."""
+        pos = pygame.mouse.get_pos()
+        zonas = ((self.rects_cementerio, None), (self.rects_mano, None),
+                 (self.rects_propios, abajo), (self.rects_rivales, arriba))
+        for pares, dueno in zonas:
+            carta = self._carta_en(pos, pares)
+            if carta is not None:
+                fuerza = None
+                if dueno is not None and hasattr(carta, "fuerza"):
+                    fuerza = self.motor.fuerza_efectiva(dueno, carta)
+                dibujo.dibujar_carta_grande(pantalla, carta, pos, fuerza=fuerza)
+                return
 
     def _envolver(self, mensaje: str, ancho: int, tamano: int) -> list[str]:
         palabras, lineas, actual = mensaje.split(), [], ""

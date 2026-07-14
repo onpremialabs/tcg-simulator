@@ -99,7 +99,7 @@ class TestMazos(unittest.TestCase):
         self.gestor.agregar_carta("Persistente", "Oro", self.coleccion)
         recargado = GestorMazos(self.carpeta / "mazos.json")
         self.assertIn("Persistente", recargado.nombres())
-        self.assertEqual(recargado.mazos["Persistente"]["Oro"], 19)
+        self.assertEqual(recargado.mazos["Persistente"]["Oro"], 18)
 
 
 class TestMigracion(unittest.TestCase):

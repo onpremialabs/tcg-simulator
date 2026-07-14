@@ -236,6 +236,17 @@ def crear_niebla_caleuche() -> Carta:
     )
 
 
+def crear_trafuca() -> Carta:
+    return Carta(
+        nombre="Trafuca", tipo=TIPO_TALISMAN, coste=2,
+        descripcion="Engaño chilote. Anula la carta que tu rival acaba de jugar: "
+                    "va al Cementerio sin efecto.",
+        habilidades=[h.Habilidad(
+            "Anulación", "Anula la carta que tu rival acaba de jugar.",
+            h.ANULACION, h.sin_efecto)],
+    )
+
+
 # --- Armas (se anexan a un portador) ----------------------------------------------
 
 def crear_lanza_colihue() -> Arma:
@@ -271,9 +282,9 @@ def crear_altar_espiritus() -> Totem:
 
 
 def crear_mazo_basico() -> list[Carta]:
-    """Mazo (Castillo) de 50 cartas: 18 oros, 22 aliados, 6 talismanes,
+    """Mazo (Castillo) de 50 cartas: 17 oros, 22 aliados, 7 talismanes,
     2 armas y 2 tótems."""
-    mazo: list[Carta] = [crear_oro() for _ in range(18)]
+    mazo: list[Carta] = [crear_oro() for _ in range(17)]
     aliados = [
         crear_colocolo(), crear_colocolo(),
         crear_chonchon(), crear_chonchon(),
@@ -290,6 +301,7 @@ def crear_mazo_basico() -> list[Carta]:
     talismanes = [
         crear_machitun(), crear_nguillatun(), crear_kalku(),
         crear_erupcion(), crear_bendicion_pincoya(), crear_niebla_caleuche(),
+        crear_trafuca(),
     ]
     armas = [crear_lanza_colihue(), crear_cuchillo_machi()]
     totems = [crear_totem_bestia(), crear_altar_espiritus()]

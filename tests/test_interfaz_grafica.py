@@ -51,7 +51,8 @@ class TestInterfazGrafica(unittest.TestCase):
             self.assertFalse(partida._hay_cortina(duenio))  # J1 ya es la perspectiva
             def respuesta_para(escena, jugador, solicitud):
                 tabla = {"mulligan": False, "oro": True, "principal": None,
-                         "atacantes": [], "bloqueos": {}}
+                         "atacantes": [], "bloqueos": {}, "guerra": None,
+                         "anular": False}
                 if solicitud.tipo == "descartar":
                     return jugador.mano[0]
                 return tabla[solicitud.tipo]

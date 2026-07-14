@@ -22,6 +22,17 @@ class ControladorIA:
         # Descarta la carta más cara (la más difícil de jugar pronto).
         return max(jugador.mano, key=lambda c: c.coste)
 
+    def elegir_talisman_guerra(self, motor, jugador, jugables: list[Carta]) -> Carta | None:
+        # En la Guerra de Talismanes juega lo que tenga sentido en combate.
+        for carta in jugables:
+            if self._vale_la_pena(motor, jugador, carta):
+                return carta
+        return None
+
+    def decidir_anulacion(self, motor, jugador, carta_rival, anulaciones: list[Carta]) -> Carta | None:
+        # Anula solo cartas caras: que el Trafuca valga la pena.
+        return anulaciones[0] if carta_rival.coste >= 4 else None
+
     def fase_principal(self, motor, jugador) -> None:
         while True:
             jugables = [
@@ -143,6 +154,19 @@ class ControladorHumano:
                           "¿Poner uno en tu Reserva? Debe ser tu primera carta de la fase (s/n) > "
                           ).strip().lower()
         return oros[0] if respuesta in ("s", "si", "sí", "y", "") else None
+
+    def elegir_talisman_guerra(self, motor, jugador, jugables: list[Carta]) -> Carta | None:
+        opciones = [f"{c} — {c.descripcion}" for c in jugables]
+        eleccion = self._elegir_de_lista(
+            opciones, f"[{jugador.nombre}] Guerra de Talismanes: ¿juegas uno? (0 = pasar)")
+        if eleccion is None:
+            return None
+        return jugables[opciones.index(eleccion)]
+
+    def decidir_anulacion(self, motor, jugador, carta_rival, anulaciones: list[Carta]) -> Carta | None:
+        respuesta = input(f"\n[{jugador.nombre}] El rival juega {carta_rival}. "
+                          f"¿Responder con {anulaciones[0].nombre} para Anularla? (s/n) > ")
+        return anulaciones[0] if respuesta.strip().lower() in ("s", "si", "sí", "y") else None
 
     def elegir_descarte(self, motor, jugador) -> Carta:
         eleccion = self._elegir_de_lista(

@@ -36,5 +36,8 @@
   "34": "check-prerequisites.sh",
   "35": "setup-plan.sh",
   "36": "setup-tasks.sh",
-  "37": "tasks.md"
+  "37": "tasks.md",
+  "38": "User Scenarios & Testing *(mandatory)*",
+  "39": "tasks.md",
+  "40": "tasks.md"
 }

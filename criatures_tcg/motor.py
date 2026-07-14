@@ -23,7 +23,8 @@ import random
 
 from .cartas import (Aliado, Carta, TIPO_ALIADO, TIPO_ARMA, TIPO_ORO,
                      TIPO_TALISMAN, TIPO_TOTEM, Totem)
-from .habilidades import AL_ATACAR, AL_ENTRAR, AL_JUGAR, AL_MORIR, OBJ_ALIADO_PROPIO, OBJ_ALIADO_RIVAL
+from .habilidades import (AL_ATACAR, AL_ENTRAR, AL_JUGAR, AL_MORIR,
+                          OBJ_ALIADO_PROPIO, OBJ_ALIADO_RIVAL, es_anulacion)
 from .jugador import Jugador, LIMITE_MANO
 
 LIMITE_TURNOS = 200  # tope de seguridad para evitar partidas infinitas
@@ -146,6 +147,8 @@ class Motor:
     def jugar_carta(self, jugador: Jugador, carta: Carta) -> bool:
         if carta not in jugador.mano or carta.tipo == TIPO_ORO:
             return False
+        if es_anulacion(carta):
+            return False  # las Anulaciones solo se juegan como respuesta
         if carta.tipo == TIPO_ARMA and not jugador.aliados:
             return False  # un Arma necesita un portador
         if not self.puede_pagar(jugador, carta):
@@ -153,6 +156,12 @@ class Motor:
         jugador.pagar(jugador.coste_de(carta))
         jugador.mano.remove(carta)
         self.log(f"  {jugador.nombre} juega {carta}.")
+
+        # Ventana de respuesta: el rival puede Anular la carta jugada.
+        if self._intentar_anulacion(jugador, carta):
+            jugador.cementerio.append(carta)
+            self.verificar_muertes()
+            return True
 
         if carta.tipo == TIPO_ALIADO:
             carta.mareo = True
@@ -174,6 +183,53 @@ class Motor:
             jugador.cementerio.append(carta)
         self.verificar_muertes()
         return True
+
+    def _intentar_anulacion(self, jugador: Jugador, carta: Carta) -> bool:
+        """Ofrece al rival anular la carta recién jugada. True si fue anulada."""
+        rival = self.rival(jugador)
+        if not rival.esta_vivo():
+            return False
+        anulaciones = [c for c in rival.mano
+                       if es_anulacion(c) and self.puede_pagar(rival, c)]
+        if not anulaciones:
+            return False
+        eleccion = rival.controlador.decidir_anulacion(self, rival, carta, anulaciones)
+        if eleccion is None or eleccion not in anulaciones:
+            return False
+        rival.pagar(rival.coste_de(eleccion))
+        rival.mano.remove(eleccion)
+        rival.cementerio.append(eleccion)
+        self.log(f"  {rival.nombre} responde con {eleccion.nombre}: "
+                 f"¡{carta.nombre} es Anulada y va al Cementerio sin efecto!")
+        return True
+
+    def _guerra_de_talismanes(self, defensor: Jugador, atacante: Jugador) -> None:
+        """Ventana alternada de Talismanes; comienza el defensor."""
+        orden = (defensor, atacante)
+        pases, indice, rondas = 0, 0, 0
+        anunciada = False
+        while pases < 2 and rondas < 20:
+            jugador = orden[indice]
+            if not all(j.esta_vivo() for j in self.jugadores):
+                return
+            jugables = [c for c in jugador.mano
+                        if c.tipo == TIPO_TALISMAN and not es_anulacion(c)
+                        and self.puede_pagar(jugador, c)]
+            eleccion = None
+            if jugables:
+                eleccion = jugador.controlador.elegir_talisman_guerra(self, jugador, jugables)
+            if eleccion is not None and eleccion in jugables:
+                if not anunciada:
+                    self.log("  -- Guerra de Talismanes --")
+                    anunciada = True
+                if self.jugar_carta(jugador, eleccion):
+                    pases = 0
+                else:
+                    pases += 1
+            else:
+                pases += 1
+            indice = 1 - indice
+            rondas += 1
 
     # --- Fases del turno --------------------------------------------------------
 
@@ -225,6 +281,12 @@ class Motor:
             libres = list(rival.linea_defensa)  # solo bloquea la Línea de Defensa
             if bloqueables and libres:
                 bloqueos = rival.controlador.elegir_bloqueos(self, rival, bloqueables, libres)
+
+        # Guerra de Talismanes: empieza el defensor, se alterna hasta doble pase.
+        self._guerra_de_talismanes(rival, jugador)
+        if not all(j.esta_vivo() for j in self.jugadores):
+            return
+        atacantes = [a for a in atacantes if a in jugador.linea_ataque]
 
         for atacante in atacantes:
             if atacante not in jugador.linea_ataque:

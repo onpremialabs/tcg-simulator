@@ -1,0 +1,6 @@
+nombre,tipo,coste,fuerza,raza,habilidad,descripcion,imagen
+Guardián del Bosque,Aliado,4,4,Bestia,al_entrar:robar(1),,
+Espíritu del Volcán,Aliado,5,4,Espíritu,al_atacar:botar_rival(1); imbloqueable,,
+Hacha Ancestral,Arma,2,2,,,El filo de los antiguos. El portador gana +2 de fuerza.,
+Piedra de los Ancestros,Tótem,3,,,"continua:fuerza_aliados(1, raza=Bestia)",,
+Conjuro del Alba,Talismán,2,,,al_jugar:recuperar(3),,
