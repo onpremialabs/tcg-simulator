@@ -1,0 +1,77 @@
+"""Definición de los tipos de carta del juego (reglas oficiales)."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+TIPO_ALIADO = "Aliado"
+TIPO_TALISMAN = "Talismán"
+TIPO_ARMA = "Arma"
+TIPO_TOTEM = "Tótem"
+TIPO_ORO = "Oro"
+
+
+@dataclass
+class Carta:
+    nombre: str
+    tipo: str
+    coste: int = 0
+    descripcion: str = ""
+    habilidades: list = field(default_factory=list)
+    imagen: str | None = None  # ruta a un PNG/JPG con el arte de la carta
+
+    def __str__(self) -> str:
+        return f"{self.nombre} [{self.tipo}, coste {self.coste}]"
+
+
+@dataclass
+class Aliado(Carta):
+    """Criatura que ataca el Castillo rival y defiende el propio."""
+
+    fuerza: int = 1
+    fuerza_extra: int = 0  # bonos permanentes (bendiciones, maleficios)
+    raza: str | None = None
+    armas: list = field(default_factory=list)  # Armas anexadas a este portador
+    mareo: bool = True  # no puede atacar el turno en que entra en juego
+    imbloqueable: bool = False
+
+    @property
+    def fuerza_base_total(self) -> int:
+        return self.fuerza + self.fuerza_extra + sum(a.bono_fuerza for a in self.armas)
+
+    def __str__(self) -> str:
+        raza = f", {self.raza}" if self.raza else ""
+        equipo = f" +{len(self.armas)}arma" if self.armas else ""
+        return f"{self.nombre} [F{self.fuerza_base_total}{raza}, coste {self.coste}]{equipo}"
+
+
+@dataclass
+class Arma(Carta):
+    """Equipo que se anexa a un Aliado portador y le da fuerza extra.
+
+    Si el portador sale del juego, sus armas anexadas van al Cementerio.
+    """
+
+    bono_fuerza: int = 1
+
+
+@dataclass
+class Totem(Carta):
+    """Permanente de la Línea de Apoyo con un efecto continuo.
+
+    `bono_continuo` describe el efecto como datos, por ejemplo
+    {"fuerza_aliados": 1, "raza": "Bestia"} — tus Aliados Bestia ganan +1
+    mientras el Tótem esté en juego (raza None aplica a todos).
+    """
+
+    bono_continuo: dict = field(default_factory=dict)
+
+
+def crear_oro() -> Carta:
+    return Carta(
+        nombre="Oro",
+        tipo=TIPO_ORO,
+        coste=0,
+        descripcion="Riqueza de la tierra. Puedes poner uno por turno en tu Reserva; "
+                    "debe ser la primera carta que juegues en tu Vigilia.",
+    )

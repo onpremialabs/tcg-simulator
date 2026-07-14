@@ -1,0 +1,105 @@
+"""Prueba de humo de la interfaz pygame en modo headless (SDL dummy)."""
+
+import os
+import time
+import unittest
+
+os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
+
+import pygame
+
+from criatures_tcg.interfaz_grafica.app import Aplicacion
+
+
+class TestInterfazGrafica(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = Aplicacion(ruta_perfil="perfil_prueba_gui.json")
+
+    @classmethod
+    def tearDownClass(cls):
+        pygame.quit()
+        from pathlib import Path
+        Path("perfil_prueba_gui.json").unlink(missing_ok=True)
+
+    def test_escenas_renderizan_sin_errores(self):
+        from criatures_tcg.interfaz_grafica.escenas import (
+            EscenaArbol, EscenaMazos, EscenaMenu, EscenaNuevaCarta)
+        for clase in (EscenaMenu, EscenaMazos, EscenaNuevaCarta, EscenaArbol):
+            escena = clase(self.app)
+            escena.dibujar(self.app.pantalla)  # no debe lanzar
+
+    def test_duelo_dos_jugadores_con_cortina_de_traspaso(self):
+        from criatures_tcg.interfaz_grafica.tablero import ABANDONO, EscenaPartida
+        mazo = list(self.app.gestor_mazos.mazos)[0]
+        partida = EscenaPartida(self.app, mazo, nombre_mazo_rival=mazo, dos_jugadores=True)
+        try:
+            controlador_j1 = partida.j1.controlador
+            controlador_j2 = partida.j2.controlador
+
+            def esperar_solicitud(controlador):
+                limite = time.time() + 5
+                while controlador.solicitud is None and time.time() < limite:
+                    time.sleep(0.005)
+                return controlador.solicitud
+
+            # Turno del Jugador 1: se le pide bajar oro; lo respondemos todo.
+            solicitud = esperar_solicitud(controlador_j1)
+            self.assertIsNotNone(solicitud)
+            duenio, _ = partida._solicitud_activa()
+            self.assertIs(duenio, partida.j1)
+            self.assertFalse(partida._hay_cortina(duenio))  # J1 ya es la perspectiva
+            def respuesta_para(escena, jugador, solicitud):
+                tabla = {"mulligan": False, "oro": True, "principal": None,
+                         "atacantes": [], "bloqueos": {}, "guerra": None,
+                         "anular": False}
+                if solicitud.tipo == "descartar":
+                    return jugador.mano[0]
+                return tabla[solicitud.tipo]
+            controlador_j1.responder(respuesta_para(partida, partida.j1, solicitud))
+            # Responde por J1 hasta que la decisión pase al Jugador 2.
+            limite = time.time() + 5
+            while time.time() < limite and controlador_j2.solicitud is None:
+                pendiente = controlador_j1.solicitud
+                if pendiente is not None and pendiente is not solicitud:
+                    solicitud = pendiente
+                    controlador_j1.responder(respuesta_para(partida, partida.j1, solicitud))
+                time.sleep(0.005)
+
+            # Ahora decide el Jugador 2: debe aparecer la cortina de traspaso.
+            solicitud_j2 = esperar_solicitud(controlador_j2)
+            self.assertIsNotNone(solicitud_j2)
+            duenio, _ = partida._solicitud_activa()
+            self.assertIs(duenio, partida.j2)
+            self.assertTrue(partida._hay_cortina(duenio))
+            partida.dibujar(self.app.pantalla)  # la cortina se dibuja sin errores
+
+            # El traspaso cambia la perspectiva y retira la cortina.
+            partida.perspectiva = partida.j2
+            self.assertFalse(partida._hay_cortina(duenio))
+            partida.dibujar(self.app.pantalla)  # tablero desde el lado del J2
+        finally:
+            for controlador in (partida.j1.controlador, partida.j2.controlador):
+                if controlador.solicitud is not None:
+                    controlador.responder(ABANDONO)
+            partida.hilo.join(timeout=5)
+        self.assertFalse(partida.hilo.is_alive())
+
+    def test_partida_grafica_llega_a_solicitud_y_renderiza(self):
+        from criatures_tcg.interfaz_grafica.tablero import EscenaPartida
+        partida = EscenaPartida(self.app, list(self.app.gestor_mazos.mazos)[0])
+        # El motor (en su hilo) debe llegar a pedir una decisión al humano.
+        limite = time.time() + 5
+        while partida.controlador.solicitud is None and time.time() < limite:
+            time.sleep(0.01)
+        self.assertIsNotNone(partida.controlador.solicitud)
+        partida.dibujar(self.app.pantalla)  # el tablero se dibuja sin errores
+        # Abandonar termina el hilo del motor limpiamente.
+        partida.controlador.responder(
+            __import__("criatures_tcg.interfaz_grafica.tablero", fromlist=["ABANDONO"]).ABANDONO)
+        partida.hilo.join(timeout=5)
+        self.assertFalse(partida.hilo.is_alive())
+
+
+if __name__ == "__main__":
+    unittest.main()

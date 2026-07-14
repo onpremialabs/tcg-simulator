@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+perfil.json
+.venv/
+mazos.json
+cartas_personalizadas/cartas.json
+perfil_demo.json
+perfil_prueba_gui.json
+graphify-out/cache/
+cartas/coleccion_importada.json
