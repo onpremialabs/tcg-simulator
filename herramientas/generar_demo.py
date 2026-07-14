@@ -141,8 +141,50 @@ def generar() -> Path:
                      "Aliados rivales arriba, los tuyos al centro, tu mano abajo y el registro de la partida a la derecha. "
                      f"Captura tomada en el turno {partida.motor.turno_numero} de una partida jugada por el motor real.",
                      capturar(app)))
+
+    # Inspección de cartas: cursor simulado sobre una carta de la mano.
+    get_pos_original = pygame.mouse.get_pos
+    partida.dibujar(app.pantalla)
+    if partida.rects_mano:
+        objetivo = max(partida.rects_mano,
+                       key=lambda par: len(par[1].descripcion))[0].center
+        pygame.mouse.get_pos = lambda: objetivo
+        capturas.append(("Inspección de cartas (hover)",
+                         "Al pasar el cursor sobre cualquier carta se abre el panel con su arte "
+                         "completo, tipo, raza, coste, fuerza y el texto íntegro de la habilidad.",
+                         capturar(app)))
+        pygame.mouse.get_pos = get_pos_original
+
+    # Visor de cementerios y destierro.
+    partida.ver_cementerios = True
+    capturas.append(("Visor de Cementerios y Destierro",
+                     "El botón 'Cementerios' abre los cementerios de ambos jugadores con "
+                     "miniaturas inspeccionables y el conteo del Destierro.",
+                     capturar(app)))
+    partida.ver_cementerios = False
     if partida.controlador.solicitud is not None:
         partida.controlador.responder(None)
+
+    # Cartas importadas desde Excel (si la carpeta cartas/ fue importada).
+    if app.coleccion.importadas:
+        escena_mazos = EscenaMazos(app)
+        app.cambiar(escena_mazos)
+        escena_mazos.dibujar(app.pantalla)
+        importada = next((r for r, n in escena_mazos.filas_coleccion
+                          if n in app.coleccion.importadas), None)
+        if importada is None:
+            escena_mazos.desplazamiento = max(0, len(app.coleccion.nombres()) - 20)
+            escena_mazos.dibujar(app.pantalla)
+            importada = next((r for r, n in escena_mazos.filas_coleccion
+                              if n in app.coleccion.importadas), None)
+        if importada is not None:
+            pygame.mouse.get_pos = lambda: importada.center
+            capturas.append(("Cartas importadas desde Excel (carpeta cartas/)",
+                             "Las cartas de la planilla (con su PNG mapeado por nombre de archivo) "
+                             "quedan en la colección, con fondo verde, listas para tus mazos. "
+                             "Se importan con: python -m criatures_tcg.importador",
+                             capturar(app)))
+            pygame.mouse.get_pos = get_pos_original
 
     pygame.quit()
     Path("perfil_demo.json").unlink(missing_ok=True)
