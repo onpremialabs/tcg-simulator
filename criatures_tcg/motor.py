@@ -24,9 +24,11 @@ LIMITE_TURNOS = 200  # tope de seguridad para evitar partidas infinitas
 
 
 class Motor:
-    def __init__(self, jugador1: Jugador, jugador2: Jugador, silencioso: bool = False):
+    def __init__(self, jugador1: Jugador, jugador2: Jugador, silencioso: bool = False,
+                 al_registrar=None):
         self.jugadores = [jugador1, jugador2]
         self.silencioso = silencioso
+        self.al_registrar = al_registrar  # callback opcional para interfaces gráficas
         self.turno_numero = 0
         self.sin_bloqueos_de: Jugador | None = None
         self.ganador: Jugador | None = None
@@ -34,7 +36,9 @@ class Motor:
     # --- Utilidades -----------------------------------------------------------
 
     def log(self, mensaje: str) -> None:
-        if not self.silencioso:
+        if self.al_registrar is not None:
+            self.al_registrar(mensaje)
+        elif not self.silencioso:
             print(mensaje)
 
     def rival(self, jugador: Jugador) -> Jugador:

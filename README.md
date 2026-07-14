@@ -6,14 +6,46 @@ chilena: el Trauco, la Pincoya, el Caleuche, el Camahueto, Cai-Cai Vilú y más.
 
 ## Cómo jugar
 
-Requiere Python 3.10 o superior.
+Requiere Python 3.10 o superior. La interfaz gráfica usa pygame:
 
 ```bash
-python -m criatures_tcg
+pip install -r requirements.txt
+python -m criatures_tcg --gui     # interfaz gráfica (pygame)
+python -m criatures_tcg           # versión de consola
 ```
 
-Del menú principal puedes jugar contra la IA, gastar puntos en el árbol de
-habilidades o revisar las cartas del mazo básico.
+Del menú principal puedes jugar contra la IA en el campo de juego, construir
+mazos, crear cartas con tu propio arte PNG y gastar puntos en el árbol de
+habilidades.
+
+### Campo de juego (pygame)
+
+- Arriba: aliados rivales · centro: tus aliados · abajo: tu mano · derecha: registro.
+- La instrucción amarilla indica qué se espera de ti en cada fase: clic en las
+  cartas de tu mano para jugarlas, clic en tus aliados para marcar atacantes,
+  clic en un atacante y luego en tu aliado para asignar bloqueos.
+
+### Construcción de mazos
+
+En **Construir mazos** creas mazos propios (parten del básico): clic en la
+colección añade cartas y clic en el mazo las quita. Reglas: exactamente 40
+cartas y máximo 3 copias por carta (el Oro es libre). Se guardan en `mazos.json`.
+
+### Cartas personalizadas con PNG
+
+1. Copia tu imagen PNG a la carpeta `cartas_personalizadas/`.
+2. En **Crear carta (PNG)** elige la imagen, define nombre, coste, fuerza y una
+   habilidad (exploradora, sanadora, feroz, espectral o ninguna).
+3. La carta queda en tu colección y puedes añadirla a cualquier mazo propio.
+
+### Demo HTML
+
+`demo/index.html` es un front HTML autocontenido con capturas reales de la
+ejecución (generadas corriendo el juego headless). Para regenerarlo:
+
+```bash
+python herramientas/generar_demo.py
+```
 
 ## Reglas
 
@@ -66,13 +98,22 @@ criatures_tcg/
 ├── cartas.py            # Tipos de carta (Aliado, Talismán, Arma, Oro)
 ├── habilidades.py       # Sistema de habilidades: disparadores y efectos
 ├── datos_cartas.py      # Base de datos de cartas y armado del mazo básico
+├── coleccion.py         # Colección completa + cartas personalizadas (PNG)
+├── mazos.py             # Construcción, validación y persistencia de mazos
 ├── jugador.py           # Estado de un jugador en partida
 ├── arbol_habilidades.py # Árbol de habilidades y perfil persistente
 ├── motor.py             # Motor de turnos, fases y combate
 ├── controladores.py     # Jugador humano (consola) e IA rival
-└── main.py              # Menú principal
-tests/
-└── test_juego.py        # Pruebas de combate, habilidades, árbol y partidas completas
+├── main.py              # Menú principal de consola
+└── interfaz_grafica/
+    ├── app.py           # Ventana y bucle principal de pygame
+    ├── dibujo.py        # Render de cartas, colores y fuentes
+    ├── widgets.py       # Botones, campos de texto y selectores
+    ├── escenas.py       # Menú, mazos, nueva carta y árbol de habilidades
+    └── tablero.py       # Campo de juego + controlador gráfico (motor en hilo)
+herramientas/
+└── generar_demo.py      # Genera demo/index.html con capturas reales (headless)
+tests/                   # Combate, habilidades, árbol, mazos, colección y GUI
 ```
 
 ## Tests

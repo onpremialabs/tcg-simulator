@@ -17,6 +17,7 @@ class Carta:
     coste: int = 0
     descripcion: str = ""
     habilidades: list = field(default_factory=list)
+    imagen: str | None = None  # ruta a un PNG con el arte de la carta
 
     def __str__(self) -> str:
         return f"{self.nombre} [{self.tipo}, coste {self.coste}]"
