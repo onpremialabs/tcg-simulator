@@ -3,6 +3,18 @@
 Según las reglas oficiales, el Castillo ES el mazo: el daño recibido bota
 cartas del Castillo al Cementerio y el jugador pierde cuando su Castillo se
 queda sin cartas.
+
+Las cartas del Castillo están BOCA ABAJO (información oculta): ninguna
+interfaz debe revelar su contenido ni su orden. Una carta solo se revela
+cuando sale del Castillo — botada al Cementerio, enviada a la Remoción o al
+Destierro, robada a la mano, o movida por el efecto de una habilidad.
+
+Zonas fuera del juego y su disposición en la mesa física:
+- Remoción: al lado izquierdo del Oro Pagado, sobre el Cementerio. Reciben
+  aquí las cartas retiradas del juego por efectos (sin morir: no disparan
+  "al morir").
+- Cementerio: cartas destruidas, descartadas y botadas (zona pública).
+- Destierro: debajo del Cementerio; el exilio casi irrecuperable.
 """
 
 from __future__ import annotations
@@ -21,10 +33,11 @@ class Jugador:
         self.controlador = controlador
         self.bonos = dict(bonos or {})
 
-        # Fuera del juego
+        # Fuera del juego (el Castillo permanece boca abajo)
         self.castillo: list[Carta] = list(mazo)  # el final de la lista es el tope
         self.mano: list[Carta] = []
         self.cementerio: list[Carta] = []
+        self.remocion: list[Carta] = []
         self.destierro: list[Carta] = []
 
         # Campo de batalla

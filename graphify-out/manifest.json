@@ -20,23 +20,23 @@
     "semantic_hash": ""
   },
   "criatures_tcg/coleccion.py": {
-    "mtime": 1784029668.521101,
-    "ast_hash": "f2f52cfd107393e8850798061d13e124",
+    "mtime": 1784046945.7707977,
+    "ast_hash": "da4057660d02574ef419ced830e486a6",
     "semantic_hash": ""
   },
   "criatures_tcg/controladores.py": {
-    "mtime": 1784029614.7342243,
-    "ast_hash": "059c25715b9bcbf131d0a0bb41fe8fad",
+    "mtime": 1784046973.4126277,
+    "ast_hash": "dc686f3ae47b162e5fe6b15e71138730",
     "semantic_hash": ""
   },
   "criatures_tcg/datos_cartas.py": {
-    "mtime": 1784029588.9509737,
-    "ast_hash": "07e548da60fe6126b5baec9ecd6b7781",
+    "mtime": 1784046945.4427977,
+    "ast_hash": "4092f3cf462e5d6cfc85b52f36a48c0e",
     "semantic_hash": ""
   },
   "criatures_tcg/habilidades.py": {
-    "mtime": 1784029532.3429751,
-    "ast_hash": "6b1a5f8caf9941543f65e75d90d0860d",
+    "mtime": 1784046927.166798,
+    "ast_hash": "55c0ef48bda371b16b2757f55ab2d539",
     "semantic_hash": ""
   },
   "criatures_tcg/interfaz_grafica/__init__.py": {
@@ -65,8 +65,8 @@
     "semantic_hash": ""
   },
   "criatures_tcg/interfaz_grafica/tablero.py": {
-    "mtime": 1784029767.33189,
-    "ast_hash": "4a1ff23208c904c643de2fd3d2a2011d",
+    "mtime": 1784046973.4124386,
+    "ast_hash": "4e72a105cbf4fc5f029845ef9009ca07",
     "semantic_hash": ""
   },
   "criatures_tcg/interfaz_grafica/widgets.py": {
@@ -75,8 +75,8 @@
     "semantic_hash": ""
   },
   "criatures_tcg/jugador.py": {
-    "mtime": 1784019108.8390784,
-    "ast_hash": "ccf7e8adfa2088b56bd2cbc36f5b5c2c",
+    "mtime": 1784046900.8747988,
+    "ast_hash": "c6c6887d4b8b7d7bad07db2416959eea",
     "semantic_hash": ""
   },
   "criatures_tcg/main.py": {
@@ -90,13 +90,13 @@
     "semantic_hash": ""
   },
   "criatures_tcg/motor.py": {
-    "mtime": 1784029561.0471451,
-    "ast_hash": "3e0f3689d9f3b411b2f775915064211c",
+    "mtime": 1784046921.9987981,
+    "ast_hash": "3daa515746cead594b4c080af9236af5",
     "semantic_hash": ""
   },
   "herramientas/generar_demo.py": {
-    "mtime": 1784029811.862323,
-    "ast_hash": "85154d54f00f1280e5d2fec9f7d36535",
+    "mtime": 1784030346.6869564,
+    "ast_hash": "8934f52392d76f4ae9eeb8168198045b",
     "semantic_hash": ""
   },
   "tests/test_interfaz_grafica.py": {
@@ -115,13 +115,13 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1784030018.397182,
-    "ast_hash": "687c548aa4883391eb728834ff45ba82",
+    "mtime": 1784047005.3061585,
+    "ast_hash": "a9e4ea4e0c88e6d151819391c18ca855",
     "semantic_hash": ""
   },
   "demo/index.html": {
-    "mtime": 1784030019.571546,
-    "ast_hash": "d37f1bba89df31c9f1dbf5f5d570b171",
+    "mtime": 1784047275.6355617,
+    "ast_hash": "88b7527d8c85700aac628967b60d7917",
     "semantic_hash": ""
   },
   "requirements.txt": {
@@ -240,8 +240,8 @@
     "semantic_hash": ""
   },
   ".specify/memory/constitution.md": {
-    "mtime": 1784012036.6193657,
-    "ast_hash": "1c38429bff5b5bceebac4ba402d7e02c",
+    "mtime": 1784047005.3060107,
+    "ast_hash": "d9719bb08dc45bed899670bde7a3b5d4",
     "semantic_hash": ""
   },
   ".specify/templates/checklist-template.md": {
@@ -275,8 +275,8 @@
     "semantic_hash": ""
   },
   "docs/reglas_oficiales_resumen.md": {
-    "mtime": 1784015272.703951,
-    "ast_hash": "bfa585323c2029cec2e1edb5291efac7",
+    "mtime": 1784047005.3056457,
+    "ast_hash": "743b3cabe07f08bf9295507ba67ac8c2",
     "semantic_hash": ""
   },
   "specs/001-reglas-oficiales/plan.md": {
@@ -290,8 +290,8 @@
     "semantic_hash": ""
   },
   "specs/001-reglas-oficiales/tasks.md": {
-    "mtime": 1784030018.3962686,
-    "ast_hash": "60675882c9d798a64f39888c1dcddba2",
+    "mtime": 1784047005.3062737,
+    "ast_hash": "035f98afecc678227585405d91cb3e75",
     "semantic_hash": ""
   },
   "specs/002-importacion-cartas/spec.md": {
@@ -310,13 +310,13 @@
     "semantic_hash": ""
   },
   "criatures_tcg/vocabulario.py": {
-    "mtime": 1784029642.3789725,
-    "ast_hash": "24f708a4ded1134b76d0608418d45f6f",
+    "mtime": 1784046939.5107977,
+    "ast_hash": "bb397b0eb55f1cc889896899c98ed8cf",
     "semantic_hash": ""
   },
   "tests/test_guerra_e_importador.py": {
-    "mtime": 1784029895.7709668,
-    "ast_hash": "9f5bcdaa22679ac842af4b2a17bf1ede",
+    "mtime": 1784047005.3067963,
+    "ast_hash": "0cb4814dc521e89faece9edb1b9dbe45",
     "semantic_hash": ""
   },
   "specs/002-importacion-cartas/tasks.md": {

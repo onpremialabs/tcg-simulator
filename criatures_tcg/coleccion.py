@@ -70,6 +70,7 @@ _FABRICAS_BASE: dict[str, Callable[[], Carta]] = {
     "Bendición de la Pincoya": datos_cartas.crear_bendicion_pincoya,
     "Niebla del Caleuche": datos_cartas.crear_niebla_caleuche,
     "Trafuca": datos_cartas.crear_trafuca,
+    "Soplo del Olvido": datos_cartas.crear_soplo_olvido,
     "Lanza de Colihue": datos_cartas.crear_lanza_colihue,
     "Cuchillo de la Machi": datos_cartas.crear_cuchillo_machi,
     "Tótem de la Bestia": datos_cartas.crear_totem_bestia,

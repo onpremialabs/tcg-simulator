@@ -220,3 +220,34 @@ class TestImportador(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestRemocionYDestierro(unittest.TestCase):
+    def test_remover_no_dispara_al_morir(self):
+        from criatures_tcg.datos_cartas import crear_colocolo, crear_soplo_olvido
+        motor, j1, j2 = motor_simple()
+        victima = crear_colocolo()  # su "al morir" robaría 1 carta
+        j2.linea_defensa.append(victima)
+        soplo = crear_soplo_olvido()
+        j1.mano.append(soplo)
+        j1.reserva_oro = [crear_oro() for _ in range(3)]
+        motor.jugar_carta(j1, soplo)
+        self.assertIn(victima, j2.remocion)          # retirado del juego
+        self.assertNotIn(victima, j2.cementerio)     # no murió
+        self.assertEqual(len(j2.mano), 0)            # "al morir" NO se disparó
+
+    def test_desterrar_va_al_destierro_con_sus_armas_al_cementerio(self):
+        from criatures_tcg.datos_cartas import crear_cuchillo_machi
+        motor, j1, _ = motor_simple()
+        aliado = crear_cuero()
+        arma = crear_cuchillo_machi()
+        aliado.armas.append(arma)
+        j1.linea_defensa.append(aliado)
+        motor.desterrar_aliado(j1, aliado)
+        self.assertIn(aliado, j1.destierro)
+        self.assertIn(arma, j1.cementerio)   # las armas mueren con la salida
+        self.assertNotIn(aliado, j1.aliados)
+
+    def test_vocabulario_remover_y_desterrar(self):
+        piezas = parsear("al_jugar:remover_debil(2); al_entrar:desterrar_debil(1)")
+        self.assertEqual(len(piezas["habilidades"]), 2)

@@ -50,7 +50,9 @@ no basta la biblioteca estándar y verificar su legitimidad en PyPI.
   libre). Cualquier modo de juego nuevo respeta las fases del turno:
   agrupación, vigilia, oro, principal, ataque y final.
 - **Información oculta**: ninguna interfaz debe revelar la mano de un jugador
-  a su rival (en hotseat, mediante la cortina de traspaso).
+  a su rival (en hotseat, mediante la cortina de traspaso) ni el contenido u
+  orden del Castillo de nadie (sus cartas están boca abajo y solo se revelan
+  al salir de él: botadas, removidas, desterradas, robadas o por habilidad).
 - **Progresión justa**: los bonos del árbol de habilidades solo aplican contra
   la IA; los duelos entre humanos se juegan sin bonos.
 - **Compatibilidad de fuentes**: la GUI usa la fuente por defecto de pygame;
@@ -75,4 +77,4 @@ principios; una desviación exige justificación explícita en el plan
 (`Complexity Tracking`) o una enmienda a este documento. Las enmiendas se
 documentan en el propio commit que las introduce, con su motivación.
 
-**Versión**: 1.0.0 | **Ratificada**: 2026-07-14 | **Última enmienda**: 2026-07-14
+**Versión**: 1.1.0 | **Ratificada**: 2026-07-14 | **Última enmienda**: 2026-07-15

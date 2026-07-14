@@ -236,6 +236,17 @@ def crear_niebla_caleuche() -> Carta:
     )
 
 
+def crear_soplo_olvido() -> Carta:
+    return Carta(
+        nombre="Soplo del Olvido", tipo=TIPO_TALISMAN, coste=3,
+        descripcion="El viento borra la memoria del mundo. Envía a la Remoción un "
+                    "aliado rival de fuerza 3 o menos (no muere: no dispara 'al morir').",
+        habilidades=[h.Habilidad(
+            "Olvido", "Envía a la Remoción un aliado rival de fuerza 3 o menos.",
+            h.AL_JUGAR, h.remueve_aliado_debil(3), objetivo=h.OBJ_ALIADO_RIVAL)],
+    )
+
+
 def crear_trafuca() -> Carta:
     return Carta(
         nombre="Trafuca", tipo=TIPO_TALISMAN, coste=2,

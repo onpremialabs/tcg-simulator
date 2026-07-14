@@ -131,6 +131,9 @@ class ControladorHumano:
         print(f"\n--- [{jugador.nombre}] Castillo: {len(jugador.castillo)} cartas | "
               f"Castillo rival: {len(rival.castillo)} ---")
         print(f"Oro: {len(jugador.reserva_oro)} en reserva, {len(jugador.oro_pagado)} pagado")
+        print(f"Zonas: cementerio {len(jugador.cementerio)} | remoción {len(jugador.remocion)} | "
+              f"destierro {len(jugador.destierro)} (rival: {len(rival.cementerio)}/"
+              f"{len(rival.remocion)}/{len(rival.destierro)})")
         if jugador.linea_defensa:
             print("Tu defensa: " + ", ".join(str(a) for a in jugador.linea_defensa))
         if jugador.linea_ataque:

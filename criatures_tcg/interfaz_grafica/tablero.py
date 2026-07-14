@@ -421,25 +421,44 @@ class EscenaPartida:
         self._dibujar_inspeccion(pantalla, abajo, arriba)
 
     def _dibujar_cementerios(self, pantalla, abajo, arriba) -> None:
+        """Visor de las zonas públicas: Cementerio, Remoción y Destierro.
+
+        El Castillo nunca se muestra: sus cartas están boca abajo y solo se
+        revelan al salir de él (botadas, removidas, desterradas o robadas).
+        """
         self.rects_cementerio = []
         if not self.ver_cementerios:
             return
-        fondo = pygame.Surface((790, 380), pygame.SRCALPHA)
+        fondo = pygame.Surface((790, 460), pygame.SRCALPHA)
         fondo.fill((10, 14, 20, 235))
-        pantalla.blit(fondo, (10, 120))
-        pygame.draw.rect(pantalla, dibujo.BORDE, (10, 120, 790, 380), 1)
-        for indice, (dueno, titulo) in enumerate(((arriba, "Cementerio rival"),
-                                                  (abajo, "Tu cementerio"))):
-            y_base = 130 + indice * 190
-            dibujo.texto(pantalla, f"{titulo} ({len(dueno.cementerio)}) — "
-                                   f"Destierro: {len(dueno.destierro)}",
+        pantalla.blit(fondo, (10, 90))
+        pygame.draw.rect(pantalla, dibujo.BORDE, (10, 90, 790, 460), 1)
+        for indice, (dueno, titulo) in enumerate(((arriba, "Rival"), (abajo, "Tú"))):
+            y_base = 100 + indice * 228
+            dibujo.texto(pantalla,
+                         f"{titulo} — Cementerio: {len(dueno.cementerio)}  ·  "
+                         f"Remoción: {len(dueno.remocion)}  ·  "
+                         f"Destierro: {len(dueno.destierro)}",
                          24, y_base, 22, dibujo.ACENTO)
             x = 24
             for carta in dueno.cementerio[-13:]:
-                rect = pygame.Rect(x, y_base + 28, 52, 74)
+                rect = pygame.Rect(x, y_base + 26, 52, 74)
                 dibujo.dibujar_carta(pantalla, carta, rect)
                 self.rects_cementerio.append((rect, carta))
                 x += 58
+            # Segunda fila: Remoción y Destierro (cartas retiradas del juego).
+            x = 24
+            y_retiradas = y_base + 108
+            retiradas = ([("Remoción", c) for c in dueno.remocion[-7:]]
+                         + [("Destierro", c) for c in dueno.destierro[-6:]])
+            if retiradas:
+                dibujo.texto(pantalla, "Removidas / Desterradas:", 24, y_retiradas - 2,
+                             18, dibujo.TEXTO_SUAVE)
+                for zona, carta in retiradas:
+                    rect = pygame.Rect(x, y_retiradas + 18, 52, 74)
+                    dibujo.dibujar_carta(pantalla, carta, rect, atenuada=(zona == "Destierro"))
+                    self.rects_cementerio.append((rect, carta))
+                    x += 58
 
     def _dibujar_inspeccion(self, pantalla, abajo, arriba) -> None:
         """Panel ampliado de la carta bajo el cursor (mano, líneas o cementerio)."""

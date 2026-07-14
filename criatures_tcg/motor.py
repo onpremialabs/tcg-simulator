@@ -106,6 +106,27 @@ class Motor:
         self.log(f"  {aliado.nombre} de {dueno.nombre} es destruido.")
         self.disparar(AL_MORIR, dueno, aliado)
 
+    def _retirar_de_juego(self, dueno: Jugador, aliado: Aliado, zona: list, nombre_zona: str) -> None:
+        """Saca un aliado del juego SIN que muera (no dispara 'al morir').
+
+        Sus armas anexadas sí van al Cementerio, como cuando el portador sale.
+        """
+        if aliado not in dueno.aliados:
+            return
+        dueno.quitar_de_juego(aliado)
+        for arma in aliado.armas:
+            dueno.cementerio.append(arma)
+            self.log(f"  {arma.nombre} se destruye al perder a su portador.")
+        aliado.armas.clear()
+        zona.append(aliado)
+        self.log(f"  {aliado.nombre} de {dueno.nombre} es enviado a la {nombre_zona}.")
+
+    def remover_aliado(self, dueno: Jugador, aliado: Aliado) -> None:
+        self._retirar_de_juego(dueno, aliado, dueno.remocion, "Remoción")
+
+    def desterrar_aliado(self, dueno: Jugador, aliado: Aliado) -> None:
+        self._retirar_de_juego(dueno, aliado, dueno.destierro, "zona de Destierro")
+
     def verificar_muertes(self) -> None:
         for jugador in self.jugadores:
             for aliado in list(jugador.aliados):

@@ -104,6 +104,12 @@ Cada turno tiene cuatro fases:
 4. **Final** — terminan los efectos del turno, robas 1 carta y descartas
    hasta 8.
 
+Zonas públicas fuera del juego: **Cementerio** (destruidas, descartadas y
+botadas), **Remoción** (retiradas del juego por efectos, sin disparar
+"al morir") y **Destierro** (exilio casi irrecuperable). El **Castillo está
+boca abajo**: sus cartas solo se revelan al salir de él. El botón
+**Cementerios** del tablero abre el visor de las tres zonas.
+
 ## Tipos de carta
 
 | Tipo | Descripción |

@@ -34,6 +34,10 @@ EFECTOS = {
                   "un aliado rival pierde {n} de fuerza"),
     "destruir_debil": (h.destruye_aliado_debil, h.OBJ_ALIADO_RIVAL,
                        "destruye un aliado rival de fuerza {n} o menos"),
+    "remover_debil": (h.remueve_aliado_debil, h.OBJ_ALIADO_RIVAL,
+                      "envía a la Remoción un aliado rival de fuerza {n} o menos"),
+    "desterrar_debil": (h.destierra_aliado_debil, h.OBJ_ALIADO_RIVAL,
+                        "destierra un aliado rival de fuerza {n} o menos"),
     "impedir_bloqueos": (lambda n: h.impide_bloqueos(), None,
                          "este turno el rival no puede bloquear"),
 }

@@ -1,16 +1,16 @@
 # Graph Report - criatures_tcg  (2026-07-14)
 
 ## Corpus Check
-- 61 files · ~52,254 words
+- 61 files · ~53,410 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 734 nodes · 1453 edges · 41 communities (34 shown, 7 thin omitted)
-- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 129 edges (avg confidence: 0.52)
+- 748 nodes · 1494 edges · 47 communities (38 shown, 9 thin omitted)
+- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 135 edges (avg confidence: 0.52)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `157e40cc`
+- Built from commit: `24b01874`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -56,63 +56,69 @@
 - User Scenarios & Testing *(mandatory)*
 - tasks.md
 - tasks.md
+- EscenaMenu
+- escenas.py
+- ControladorGrafico
+- EscenaArbol
+- Cómo jugar
+- EscenaMazos
 
 ## God Nodes (most connected - your core abstractions)
-1. `Jugador` - 60 edges
-2. `Motor` - 52 edges
-3. `Carta` - 48 edges
-4. `Aliado` - 48 edges
-5. `Coleccion` - 47 edges
+1. `Jugador` - 64 edges
+2. `Motor` - 56 edges
+3. `Aliado` - 51 edges
+4. `Carta` - 49 edges
+5. `Coleccion` - 48 edges
 6. `crear_mazo_basico()` - 40 edges
-7. `ControladorIA` - 38 edges
+7. `ControladorIA` - 39 edges
 8. `EscenaPartida` - 34 edges
-9. `GestorMazos` - 28 edges
-10. `motor_simple()` - 26 edges
+9. `GestorMazos` - 29 edges
+10. `crear_oro()` - 26 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `TestPartidaCompleta` --uses--> `Perfil`  [INFERRED]
+- `TestArbolHabilidades` --uses--> `Perfil`  [INFERRED]
   tests/test_juego.py → criatures_tcg/arbol_habilidades.py
-- `ControladorGuion` --uses--> `Coleccion`  [INFERRED]
-  tests/test_guerra_e_importador.py → criatures_tcg/coleccion.py
-- `TestAnulacion` --uses--> `Coleccion`  [INFERRED]
-  tests/test_guerra_e_importador.py → criatures_tcg/coleccion.py
-- `TestGuerraDeTalismanes` --uses--> `Coleccion`  [INFERRED]
-  tests/test_guerra_e_importador.py → criatures_tcg/coleccion.py
-- `TestImportador` --uses--> `Coleccion`  [INFERRED]
-  tests/test_guerra_e_importador.py → criatures_tcg/coleccion.py
+- `TestArmasYTotems` --uses--> `Perfil`  [INFERRED]
+  tests/test_juego.py → criatures_tcg/arbol_habilidades.py
+- `TestCastilloEsElMazo` --uses--> `Perfil`  [INFERRED]
+  tests/test_juego.py → criatures_tcg/arbol_habilidades.py
+- `TestCombatePorLineas` --uses--> `Perfil`  [INFERRED]
+  tests/test_juego.py → criatures_tcg/arbol_habilidades.py
+- `TestHabilidades` --uses--> `Perfil`  [INFERRED]
+  tests/test_juego.py → criatures_tcg/arbol_habilidades.py
 
 ## Import Cycles
 - 1-file cycle: `criatures_tcg/__main__.py -> criatures_tcg/__main__.py`
 
-## Communities (41 total, 7 thin omitted)
+## Communities (47 total, 9 thin omitted)
 
 ### Community 0 - "EscenaPartida"
-Cohesion: 0.05
-Nodes (33): Nodo, Árbol de habilidades con progresión persistente entre partidas.  Tres ramas — Gu, Aplicacion, main(), Aplicación pygame: ventana, bucle principal y estado compartido., Escena, EscenaArbol, EscenaDuelo (+25 more)
+Cohesion: 0.19
+Nodes (4): EscenaPartida, (jugador, solicitud) del controlador gráfico con una petición pendiente., Visor de las zonas públicas: Cementerio, Remoción y Destierro.          El Casti, Panel ampliado de la carta bajo el cursor (mano, líneas o cementerio).
 
 ### Community 1 - "Aliado"
-Cohesion: 0.06
-Nodes (24): Perfil, Path, crear_oro(), ControladorIA, Rival con heurísticas simples: desarrolla mesa, remata y bloquea con juicio., crear_caicai_vilu(), crear_colocolo(), crear_cuchillo_machi() (+16 more)
+Cohesion: 0.05
+Nodes (58): Aliado, Arma, Carta, crear_oro(), Definición de los tipos de carta del juego (reglas oficiales)., Criatura que ataca el Castillo rival y defiende el propio., Equipo que se anexa a un Aliado portador y le da fuerza extra.      Si el portad, Permanente de la Línea de Apoyo con un efecto continuo.      `bono_continuo` des (+50 more)
 
 ### Community 2 - "Coleccion"
-Cohesion: 0.07
-Nodes (12): Coleccion, Path, PNGs subidos a la carpeta de cartas personalizadas., Crea o actualiza una carta importada. Devuelve True si era nueva., Todas las cartas disponibles para armar mazos., conteo_mazo_basico(), GestorMazos, Path (+4 more)
+Cohesion: 0.06
+Nodes (17): Coleccion, Path, PNGs subidos a la carpeta de cartas personalizadas., Crea o actualiza una carta importada. Devuelve True si era nueva., Todas las cartas disponibles para armar mazos., construir(), conteo_mazo_basico(), GestorMazos (+9 more)
 
 ### Community 3 - "Jugador"
 Cohesion: 0.09
-Nodes (19): es_anulacion(), Jugador, Todos los aliados en juego (Defensa + Ataque)., Oro inicial a la Reserva, barajar y robar la mano inicial., Devuelve la mano al Castillo y roba una mano con una carta menos., Envía las primeras cartas del Castillo al Cementerio (daño)., jugar_duelo_local(), jugar_partida() (+11 more)
+Nodes (14): es_anulacion(), Jugador, Envía las primeras cartas del Castillo al Cementerio (daño)., Todos los aliados en juego (Defensa + Ataque)., Oro inicial a la Reserva, barajar y robar la mano inicial., Devuelve la mano al Castillo y roba una mano con una carta menos., Motor, Saca un aliado del juego SIN que muera (no dispara 'al morir').          Sus arm (+6 more)
 
 ### Community 4 - "ControladorIA"
-Cohesion: 0.07
-Nodes (43): Aliado, Arma, Carta, Definición de los tipos de carta del juego (reglas oficiales)., Criatura que ataca el Castillo rival y defiende el propio., Equipo que se anexa a un Aliado portador y le da fuerza extra.      Si el portad, Permanente de la Línea de Apoyo con un efecto continuo.      `bono_continuo` des, Totem (+35 more)
+Cohesion: 0.10
+Nodes (12): Nodo, Perfil, Path, Árbol de habilidades con progresión persistente entre partidas.  Tres ramas — Gu, ControladorHumano, Pide las decisiones por consola., jugar_duelo_local(), jugar_partida() (+4 more)
 
 ### Community 5 - "habilidades.py"
-Cohesion: 0.11
-Nodes (14): destruye_aliado_debil(), gana_fuerza_propia(), Habilidad, impide_bloqueos(), modifica_fuerza(), Sistema de habilidades: efectos con disparadores.  Cada habilidad tiene un dispa, Este turno, el rival no puede declarar bloqueadores., Efecto vacío para habilidades que el motor resuelve de forma especial. (+6 more)
+Cohesion: 0.09
+Nodes (18): destierra_aliado_debil(), destruye_aliado_debil(), gana_fuerza_propia(), Habilidad, impide_bloqueos(), modifica_fuerza(), Sistema de habilidades: efectos con disparadores.  Cada habilidad tiene un dispa, Envía el objetivo a la Remoción si su fuerza no supera el límite.      A diferen (+10 more)
 
 ### Community 6 - "Criatures TCG — Mitos del Sur"
-Cohesion: 0.11
-Nodes (19): Campo de juego (pygame), Cartas personalizadas con PNG, Construcción de mazos, Criatures TCG — Mitos del Sur, Cómo jugar, Demo HTML, Desarrollo guiado por especificaciones (Spec Kit), Duelo local (2 jugadores) (+11 more)
+Cohesion: 0.18
+Nodes (11): Criatures TCG — Mitos del Sur, Desarrollo guiado por especificaciones (Spec Kit), Estructura del código, Grafo de conocimiento del proyecto, Habilidades, Ideas futuras, Reglas (oficiales de Mitos y Leyendas), Specs activas (+3 more)
 
 ### Community 7 - "app.py"
 Cohesion: 0.07
@@ -127,16 +133,16 @@ Cohesion: 0.13
 Nodes (5): get_feature_paths(), get_repo_root(), _persist_feature_json(), resolve_specify_init_dir(), common.sh script
 
 ### Community 10 - "ControladorGrafico"
-Cohesion: 0.10
-Nodes (18): cargar_imagen(), dibujar_carta(), dibujar_carta_grande(), _envolver_texto(), fuente(), Rect, Utilidades de dibujo: colores, fuentes, y el render de una carta., Panel de inspección: la carta ampliada con su arte y el texto completo.      Se (+10 more)
+Cohesion: 0.32
+Nodes (11): cargar_imagen(), dibujar_carta(), dibujar_carta_grande(), _envolver_texto(), fuente(), Rect, Utilidades de dibujo: colores, fuentes, y el render de una carta., Panel de inspección: la carta ampliada con su arte y el texto completo.      Se (+3 more)
 
 ### Community 11 - "Execution Steps"
 Cohesion: 0.12
 Nodes (15): 1. Initialize Convergence Context, 2. Load Artifacts (Progressive Disclosure), 3. Build the Intent Inventory, 4. Assess the Codebase and Classify Findings, 5. Assign Severity, 6. Present the In-Session Findings Summary, 7. Append Convergence Tasks (or report converged), 8. Provide Next Actions (Handoff) (+7 more)
 
 ### Community 12 - "User Scenarios & Testing *(mandatory)*"
-Cohesion: 0.25
-Nodes (8): Assumptions, Contexto: delta entre el motor actual y el manual, Feature Specification: Reglas oficiales de Mitos y Leyendas en el motor, Functional Requirements, Key Entities, Measurable Outcomes, Requirements *(mandatory)*, Success Criteria *(mandatory)*
+Cohesion: 0.13
+Nodes (15): Assumptions, Contexto: delta entre el motor actual y el manual, Edge Cases, Feature Specification: Reglas oficiales de Mitos y Leyendas en el motor, Functional Requirements, Key Entities, Measurable Outcomes, Requirements *(mandatory)* (+7 more)
 
 ### Community 13 - "Diseño técnico"
 Cohesion: 0.14
@@ -147,8 +153,8 @@ Cohesion: 0.15
 Nodes (12): Assumptions, Edge Cases, Feature Specification: [FEATURE NAME], Functional Requirements, Key Entities *(include if feature involves data)*, Measurable Outcomes, Requirements *(mandatory)*, Success Criteria *(mandatory)* (+4 more)
 
 ### Community 15 - "Feature Specification: Visualización del arte de las cartas en el juego"
-Cohesion: 0.25
-Nodes (7): Assumptions, Feature Specification: Visualización del arte de las cartas en el juego, Functional Requirements, Key Entities, Measurable Outcomes, Requirements *(mandatory)*, Success Criteria *(mandatory)*
+Cohesion: 0.15
+Nodes (12): Assumptions, Edge Cases, Feature Specification: Visualización del arte de las cartas en el juego, Functional Requirements, Key Entities, Measurable Outcomes, Requirements *(mandatory)*, Success Criteria *(mandatory)* (+4 more)
 
 ### Community 16 - "SKILL.md"
 Cohesion: 0.18
@@ -195,8 +201,8 @@ Cohesion: 0.29
 Nodes (6): Completion Report, Done When, Mandatory Post-Execution Hooks, Outline, Pre-Execution Checks, User Input
 
 ### Community 27 - "Cómo jugar"
-Cohesion: 0.11
-Nodes (19): _buscar_planilla(), importar(), _leer_planilla(), main(), normalizar(), Path, Importador de cartas: planilla Excel/CSV + imágenes PNG/JPG en `cartas/`.  Flujo, El Trauco Negro' → 'el-trauco-negro' (para casar con nombres de archivo). (+11 more)
+Cohesion: 0.09
+Nodes (21): _buscar_planilla(), importar(), _leer_planilla(), main(), normalizar(), Path, Importador de cartas: planilla Excel/CSV + imágenes PNG/JPG en `cartas/`.  Flujo, El Trauco Negro' → 'el-trauco-negro' (para casar con nombres de archivo). (+13 more)
 
 ### Community 28 - "SKILL.md"
 Cohesion: 0.40
@@ -215,32 +221,48 @@ Cohesion: 0.40
 Nodes (5): Edge Cases, User Scenarios & Testing *(mandatory)*, User Story 1 - Importar una tabla de cartas (Priority: P1), User Story 2 - Mapear imágenes PNG/JPG a las cartas (Priority: P1), User Story 3 - Reporte de validación y actualización incremental (Priority: P2)
 
 ### Community 33 - "README.md"
-Cohesion: 0.29
-Nodes (7): Edge Cases, User Scenarios & Testing *(mandatory)*, User Story 1 - El Castillo es el mazo (Priority: P1), User Story 2 - Zonas y combate por líneas (Priority: P1), User Story 3 - Armas anexadas y Tótems (Priority: P2), User Story 4 - Razas y sinergias (Priority: P2), User Story 5 - Guerra de Talismanes y Anulación (Priority: P3)
+Cohesion: 0.20
+Nodes (5): Rect, Boton, Rect, Selector cíclico de opciones con flechas < >., Selector
 
 ### Community 38 - "User Scenarios & Testing *(mandatory)*"
-Cohesion: 0.40
-Nodes (5): Edge Cases, User Scenarios & Testing *(mandatory)*, User Story 1 - Ver la carta en grande al interactuar (Priority: P1), User Story 2 - Arte en miniatura en todas las zonas (Priority: P2), User Story 3 - Inspección desde el cementerio y zonas informativas (Priority: P3)
+Cohesion: 0.18
+Nodes (11): Aplicacion, main(), Aplicación pygame: ventana, bucle principal y estado compartido., Punto de entrada: `python -m criatures_tcg` (consola) o con `--gui` (pygame)., capturar(), clic(), generar(), Path (+3 more)
+
+### Community 41 - "EscenaMenu"
+Cohesion: 0.18
+Nodes (7): EscenaDuelo, EscenaMenu, Cada jugador elige su mazo antes de empezar el duelo en el mismo equipo., PartidaAbandonada, Campo de juego: la escena de partida y el controlador gráfico.  El motor corre e, Solicitud, Exception
+
+### Community 42 - "escenas.py"
+Cohesion: 0.19
+Nodes (5): Escena, Escenas de la interfaz: menú, mazos, nueva carta y árbol de habilidades., Interfaz gráfica del juego con pygame., CampoTexto, Widgets simples para pygame: botones y campos de texto.
+
+### Community 44 - "EscenaArbol"
+Cohesion: 0.27
+Nodes (4): EscenaArbol, EscenaNuevaCarta, Prueba de humo de la interfaz pygame en modo headless (SDL dummy)., TestInterfazGrafica
+
+### Community 45 - "Cómo jugar"
+Cohesion: 0.25
+Nodes (8): Campo de juego (pygame), Cartas personalizadas con PNG, Construcción de mazos, Cómo jugar, Demo HTML, Duelo local (2 jugadores), Importar tus cartas desde Excel (carpeta `cartas/`), Ver las cartas en grande
 
 ## Knowledge Gaps
 - **211 isolated node(s):** `check-prerequisites.sh script`, `common.sh script`, `create-new-feature.sh script`, `setup-plan.sh script`, `setup-tasks.sh script` (+206 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **7 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **9 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Coleccion` connect `Coleccion` to `EscenaPartida`, `Aliado`, `Cómo jugar`, `ControladorIA`?**
+- **Why does `Coleccion` connect `Coleccion` to `Aliado`, `Cómo jugar`, `ControladorIA`, `User Scenarios & Testing *(mandatory)*`?**
   _High betweenness centrality (0.059) - this node is a cross-community bridge._
-- **Why does `Aliado` connect `ControladorIA` to `EscenaPartida`, `Aliado`, `Coleccion`, `Jugador`, `ControladorGrafico`?**
-  _High betweenness centrality (0.054) - this node is a cross-community bridge._
-- **Why does `Jugador` connect `Jugador` to `Aliado`, `ControladorGrafico`, `Cómo jugar`, `ControladorIA`?**
-  _High betweenness centrality (0.043) - this node is a cross-community bridge._
-- **Are the 15 inferred relationships involving `Jugador` (e.g. with `Aliado` and `Carta`) actually correct?**
-  _`Jugador` has 15 INFERRED edges - model-reasoned connections that need verification._
-- **Are the 17 inferred relationships involving `Motor` (e.g. with `Aliado` and `Carta`) actually correct?**
-  _`Motor` has 17 INFERRED edges - model-reasoned connections that need verification._
-- **Are the 6 inferred relationships involving `Carta` (e.g. with `Coleccion` and `ControladorHumano`) actually correct?**
-  _`Carta` has 6 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `Aliado` connect `Aliado` to `Coleccion`, `Jugador`, `ControladorIA`, `ControladorGrafico`, `escenas.py`, `EscenaArbol`?**
+  _High betweenness centrality (0.055) - this node is a cross-community bridge._
+- **Why does `Jugador` connect `Jugador` to `Aliado`, `Coleccion`, `ControladorIA`, `EscenaMenu`, `Cómo jugar`?**
+  _High betweenness centrality (0.045) - this node is a cross-community bridge._
+- **Are the 16 inferred relationships involving `Jugador` (e.g. with `Aliado` and `Carta`) actually correct?**
+  _`Jugador` has 16 INFERRED edges - model-reasoned connections that need verification._
+- **Are the 18 inferred relationships involving `Motor` (e.g. with `Aliado` and `Carta`) actually correct?**
+  _`Motor` has 18 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 7 inferred relationships involving `Aliado` (e.g. with `Coleccion` and `ControladorHumano`) actually correct?**
   _`Aliado` has 7 INFERRED edges - model-reasoned connections that need verification._
+- **Are the 6 inferred relationships involving `Carta` (e.g. with `Coleccion` and `ControladorHumano`) actually correct?**
+  _`Carta` has 6 INFERRED edges - model-reasoned connections that need verification._

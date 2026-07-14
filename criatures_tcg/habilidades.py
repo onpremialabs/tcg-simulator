@@ -102,6 +102,30 @@ def destruye_aliado_debil(fuerza_maxima: int) -> Callable:
     return efecto
 
 
+def remueve_aliado_debil(fuerza_maxima: int) -> Callable:
+    """Envía el objetivo a la Remoción si su fuerza no supera el límite.
+
+    A diferencia de destruir, la carta no muere: no dispara "al morir".
+    """
+    def efecto(motor, jugador, fuente, objetivo=None):
+        if objetivo is not None:
+            rival = motor.rival(jugador)
+            if motor.fuerza_efectiva(rival, objetivo) <= fuerza_maxima:
+                motor.remover_aliado(rival, objetivo)
+    return efecto
+
+
+def destierra_aliado_debil(fuerza_maxima: int) -> Callable:
+    """Envía el objetivo al Destierro (exilio casi irrecuperable) si su
+    fuerza no supera el límite. Tampoco dispara "al morir"."""
+    def efecto(motor, jugador, fuente, objetivo=None):
+        if objetivo is not None:
+            rival = motor.rival(jugador)
+            if motor.fuerza_efectiva(rival, objetivo) <= fuerza_maxima:
+                motor.desterrar_aliado(rival, objetivo)
+    return efecto
+
+
 def impide_bloqueos() -> Callable:
     """Este turno, el rival no puede declarar bloqueadores."""
     def efecto(motor, jugador, fuente, objetivo=None):

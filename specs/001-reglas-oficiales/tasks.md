@@ -29,3 +29,9 @@
       Batalla, comenzando por el defensor, hasta doble pase
 - [x] US5 Anulación: talismán de respuesta (Trafuca) que manda la carta
       rival recién jugada al Cementerio sin efecto
+- [x] Enmienda del usuario: zona de Remoción (junto al Oro Pagado, sobre el
+      Cementerio) además del Destierro (bajo el Cementerio); retirar a esas
+      zonas no dispara "al morir". Efectos remover_debil/desterrar_debil en
+      el vocabulario, carta "Soplo del Olvido", visor de zonas en la GUI y
+      conteos en consola. Castillo boca abajo documentado como regla de
+      información oculta (constitución 1.1.0).

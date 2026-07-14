@@ -26,8 +26,16 @@ derechos de autor; este documento solo recoge hechos de las reglas.
 
 ## Zonas del juego
 
-Fuera del juego: **Castillo** (mazo), **Mano**, **Cementerio**, **Destierro**
-(exilio, prácticamente irrecuperable).
+Fuera del juego: **Castillo** (mazo), **Mano**, **Cementerio**, **Remoción**
+(cartas retiradas del juego por efectos, ubicada al lado izquierdo del Oro
+Pagado y sobre el Cementerio) y **Destierro** (exilio prácticamente
+irrecuperable, ubicado debajo del Cementerio).
+
+**El Castillo está boca abajo**: sus cartas son información oculta y solo se
+revelan cuando salen de él — botadas al Cementerio por daño, enviadas a la
+Remoción o al Destierro, robadas a la mano, o movidas por el efecto de una
+habilidad. Retirar una carta a la Remoción o al Destierro no la "mata": no
+dispara las habilidades de "al morir".
 
 Campo de batalla: **Línea de Defensa** (los Aliados entran aquí y solo aquí
 pueden bloquear), **Línea de Ataque** (los atacantes se mueven aquí; mientras
