@@ -49,15 +49,21 @@ class TestInterfazGrafica(unittest.TestCase):
             duenio, _ = partida._solicitud_activa()
             self.assertIs(duenio, partida.j1)
             self.assertFalse(partida._hay_cortina(duenio))  # J1 ya es la perspectiva
-            respuestas = {"oro": True, "principal": None, "atacantes": [], "bloqueos": {}}
-            controlador_j1.responder(respuestas[solicitud.tipo])
-            while True:
-                solicitud = esperar_solicitud(controlador_j1)
-                if solicitud is None:
-                    break
-                controlador_j1.responder(respuestas[solicitud.tipo])
-                if solicitud.tipo == "atacantes":
-                    break
+            def respuesta_para(escena, jugador, solicitud):
+                tabla = {"mulligan": False, "oro": True, "principal": None,
+                         "atacantes": [], "bloqueos": {}}
+                if solicitud.tipo == "descartar":
+                    return jugador.mano[0]
+                return tabla[solicitud.tipo]
+            controlador_j1.responder(respuesta_para(partida, partida.j1, solicitud))
+            # Responde por J1 hasta que la decisión pase al Jugador 2.
+            limite = time.time() + 5
+            while time.time() < limite and controlador_j2.solicitud is None:
+                pendiente = controlador_j1.solicitud
+                if pendiente is not None and pendiente is not solicitud:
+                    solicitud = pendiente
+                    controlador_j1.responder(respuesta_para(partida, partida.j1, solicitud))
+                time.sleep(0.005)
 
             # Ahora decide el Jugador 2: debe aparecer la cortina de traspaso.
             solicitud_j2 = esperar_solicitud(controlador_j2)

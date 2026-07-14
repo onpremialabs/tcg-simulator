@@ -25,8 +25,8 @@
     "semantic_hash": ""
   },
   "criatures_tcg/controladores.py": {
-    "mtime": 1783980421.2884498,
-    "ast_hash": "5e98414fb8b3118833ee95d5403257af",
+    "mtime": 1784010447.140978,
+    "ast_hash": "ee828050aedef0f73748f5223677063b",
     "semantic_hash": ""
   },
   "criatures_tcg/datos_cartas.py": {
@@ -60,13 +60,13 @@
     "semantic_hash": ""
   },
   "criatures_tcg/interfaz_grafica/escenas.py": {
-    "mtime": 1784008296.7249992,
-    "ast_hash": "683ba30a3ebe5224c6e09991d8bef41f",
+    "mtime": 1784010414.2449782,
+    "ast_hash": "94fd747d5130785267aa52084f3caf44",
     "semantic_hash": ""
   },
   "criatures_tcg/interfaz_grafica/tablero.py": {
-    "mtime": 1784008296.7253475,
-    "ast_hash": "8d856ddc6b7e003c8cf7b1e92786fc61",
+    "mtime": 1784010391.7489784,
+    "ast_hash": "46b2ed7c2a5b7835c12ac7edcc918b6d",
     "semantic_hash": ""
   },
   "criatures_tcg/interfaz_grafica/widgets.py": {
@@ -80,8 +80,8 @@
     "semantic_hash": ""
   },
   "criatures_tcg/main.py": {
-    "mtime": 1783980438.9844494,
-    "ast_hash": "cf12b825fd8c1a6db1c7aeec1993e587",
+    "mtime": 1784010431.6169782,
+    "ast_hash": "59808ee1fe80edb8fec8e068f509dc68",
     "semantic_hash": ""
   },
   "criatures_tcg/mazos.py": {
@@ -95,13 +95,13 @@
     "semantic_hash": ""
   },
   "herramientas/generar_demo.py": {
-    "mtime": 1784008323.4424188,
-    "ast_hash": "69a1a8955a4818ab377bcd1ebff614d4",
+    "mtime": 1784010517.3289776,
+    "ast_hash": "d46a9bfaa3d8362f0d6a3ad9d16752e7",
     "semantic_hash": ""
   },
   "tests/test_interfaz_grafica.py": {
-    "mtime": 1784008134.7584183,
-    "ast_hash": "a2367fa2dab2e190c97a1aae89715a22",
+    "mtime": 1784010462.648978,
+    "ast_hash": "347a46221d44cd67e60c85e27b20dd6a",
     "semantic_hash": ""
   },
   "tests/test_juego.py": {
@@ -115,13 +115,13 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1784010059.1889803,
-    "ast_hash": "bf801116c23d0374757e37c32f105e96",
+    "mtime": 1784010526.5089777,
+    "ast_hash": "60572b1b13092cc2132de7c93f64e518",
     "semantic_hash": ""
   },
   "demo/index.html": {
-    "mtime": 1784008333.8704188,
-    "ast_hash": "a4390d840a20e74880726df0dce74269",
+    "mtime": 1784010529.0939977,
+    "ast_hash": "8a4278d498ecd4812db321b499676901",
     "semantic_hash": ""
   },
   "requirements.txt": {

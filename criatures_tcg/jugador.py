@@ -1,53 +1,112 @@
-"""Estado de un jugador durante la partida."""
+"""Estado de un jugador durante la partida, organizado por zonas.
+
+Según las reglas oficiales, el Castillo ES el mazo: el daño recibido bota
+cartas del Castillo al Cementerio y el jugador pierde cuando su Castillo se
+queda sin cartas.
+"""
 
 from __future__ import annotations
 
 import random
 
-from .cartas import Aliado, Carta
+from .cartas import Aliado, Carta, TIPO_ORO, TIPO_TALISMAN
 
-CASTILLO_BASE = 20
-MANO_INICIAL = 6
+MANO_INICIAL = 8
+LIMITE_MANO = 8
 
 
 class Jugador:
     def __init__(self, nombre: str, mazo: list[Carta], controlador, bonos: dict | None = None):
         self.nombre = nombre
-        self.mazo = list(mazo)
         self.controlador = controlador
         self.bonos = dict(bonos or {})
 
-        self.castillo = CASTILLO_BASE + self.bonos.get("castillo_extra", 0)
-        self.castillo_maximo = self.castillo
+        # Fuera del juego
+        self.castillo: list[Carta] = list(mazo)  # el final de la lista es el tope
         self.mano: list[Carta] = []
-        self.aliados: list[Aliado] = []
         self.cementerio: list[Carta] = []
-        self.oros_en_juego = self.bonos.get("oro_inicial", 0)
-        self.oro_disponible = 0
-        self.sin_cartas = False  # intentó robar con el mazo vacío
+        self.destierro: list[Carta] = []
+
+        # Campo de batalla
+        self.linea_defensa: list[Aliado] = []
+        self.linea_ataque: list[Aliado] = []
+        self.linea_apoyo: list[Carta] = []   # Tótems
+        self.reserva_oro: list[Carta] = []
+        self.oro_pagado: list[Carta] = []
+
+        self.proteccion_restante = self.bonos.get("proteccion_por_turno", 0)
+
+    # --- Zonas -----------------------------------------------------------------
+
+    @property
+    def aliados(self) -> list[Aliado]:
+        """Todos los aliados en juego (Defensa + Ataque)."""
+        return self.linea_defensa + self.linea_ataque
+
+    def quitar_de_juego(self, aliado: Aliado) -> None:
+        if aliado in self.linea_defensa:
+            self.linea_defensa.remove(aliado)
+        if aliado in self.linea_ataque:
+            self.linea_ataque.remove(aliado)
+
+    # --- Preparación --------------------------------------------------------------
 
     def preparar(self, barajar: bool = True) -> None:
+        """Oro inicial a la Reserva, barajar y robar la mano inicial."""
+        oros_iniciales = 1 + self.bonos.get("oro_inicial", 0)
+        for _ in range(oros_iniciales):
+            oro = next((c for c in self.castillo
+                        if c.tipo == TIPO_ORO and not c.habilidades), None)
+            if oro is None:
+                break
+            self.castillo.remove(oro)
+            self.reserva_oro.append(oro)
         if barajar:
-            random.shuffle(self.mazo)
+            random.shuffle(self.castillo)
         self.robar(MANO_INICIAL + self.bonos.get("mano_extra", 0))
+
+    def mulligan(self, repeticion: int) -> None:
+        """Devuelve la mano al Castillo y roba una mano con una carta menos."""
+        self.castillo.extend(self.mano)
+        self.mano.clear()
+        random.shuffle(self.castillo)
+        cantidad = max(1, MANO_INICIAL + self.bonos.get("mano_extra", 0) - repeticion)
+        self.robar(cantidad)
+
+    # --- Cartas -----------------------------------------------------------------
 
     def robar(self, cantidad: int = 1) -> list[Carta]:
         robadas: list[Carta] = []
         for _ in range(cantidad):
-            if not self.mazo:
-                self.sin_cartas = True
+            if not self.castillo:
                 break
-            robadas.append(self.mazo.pop())
+            robadas.append(self.castillo.pop())
         self.mano.extend(robadas)
         return robadas
 
-    def coste_de(self, carta: Carta) -> int:
-        from .cartas import TIPO_TALISMAN
+    def botar(self, cantidad: int = 1) -> list[Carta]:
+        """Envía las primeras cartas del Castillo al Cementerio (daño)."""
+        botadas: list[Carta] = []
+        for _ in range(cantidad):
+            if not self.castillo:
+                break
+            carta = self.castillo.pop()
+            self.cementerio.append(carta)
+            botadas.append(carta)
+        return botadas
 
+    def coste_de(self, carta: Carta) -> int:
         coste = carta.coste
         if carta.tipo == TIPO_TALISMAN:
             coste -= self.bonos.get("descuento_talismanes", 0)
         return max(0, coste)
 
+    def pagar(self, coste: int) -> bool:
+        if len(self.reserva_oro) < coste:
+            return False
+        for _ in range(coste):
+            self.oro_pagado.append(self.reserva_oro.pop())
+        return True
+
     def esta_vivo(self) -> bool:
-        return self.castillo > 0 and not self.sin_cartas
+        return len(self.castillo) > 0

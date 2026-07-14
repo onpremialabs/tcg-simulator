@@ -1,7 +1,7 @@
 """Construcción y persistencia de mazos.
 
 Un mazo se guarda como un conteo {nombre de carta: copias} en `mazos.json`.
-Reglas: exactamente 40 cartas, máximo 3 copias por carta (el Oro es libre).
+Reglas oficiales: exactamente 50 cartas, máximo 3 copias por carta (el Oro es libre).
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ from .cartas import Carta
 from .coleccion import Coleccion
 from .datos_cartas import crear_mazo_basico
 
-TAMANO_MAZO = 40
+TAMANO_MAZO = 50
 COPIAS_MAXIMAS = 3
 RUTA_MAZOS = "mazos.json"
 NOMBRE_MAZO_BASICO = "Mazo Básico"
@@ -59,7 +59,14 @@ class GestorMazos:
             return
         datos = json.loads(self.ruta.read_text())
         for nombre, conteo in datos.items():
-            self.mazos[nombre] = {c: int(n) for c, n in conteo.items()}
+            conteo = {c: int(n) for c, n in conteo.items()}
+            # Migración de mazos del formato antiguo (40 cartas): se rellenan
+            # con Oros hasta el tamaño oficial; los excedentes quedan como
+            # inválidos y el constructor lo señala.
+            faltantes = TAMANO_MAZO - sum(conteo.values())
+            if faltantes > 0:
+                conteo["Oro"] = conteo.get("Oro", 0) + faltantes
+            self.mazos[nombre] = conteo
         # El mazo básico siempre existe y no se corrompe.
         self.mazos[NOMBRE_MAZO_BASICO] = conteo_mazo_basico()
 

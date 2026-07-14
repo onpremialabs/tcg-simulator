@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .cartas import Aliado, Carta, TIPO_ALIADO, TIPO_ORO
+from .cartas import Aliado, Carta, TIPO_ALIADO, TIPO_ARMA, TIPO_ORO
 
 
 # --- IA ------------------------------------------------------------------------
@@ -10,8 +10,17 @@ from .cartas import Aliado, Carta, TIPO_ALIADO, TIPO_ORO
 class ControladorIA:
     """Rival con heurísticas simples: desarrolla mesa, remata y bloquea con juicio."""
 
+    def decidir_mulligan(self, motor, jugador) -> bool:
+        # Cambia la mano si no tiene Oros (máximo dos veces).
+        oros = sum(1 for c in jugador.mano if c.tipo == TIPO_ORO)
+        return oros == 0 and len(jugador.mano) > 6
+
     def elegir_oro(self, motor, jugador, oros: list[Carta]) -> Carta | None:
         return oros[0]
+
+    def elegir_descarte(self, motor, jugador) -> Carta:
+        # Descarta la carta más cara (la más difícil de jugar pronto).
+        return max(jugador.mano, key=lambda c: c.coste)
 
     def fase_principal(self, motor, jugador) -> None:
         while True:
@@ -30,6 +39,8 @@ class ControladorIA:
         rival = motor.rival(jugador)
         if carta.tipo == TIPO_ALIADO:
             return True
+        if carta.tipo == TIPO_ARMA:
+            return bool(jugador.aliados)
         for habilidad in carta.habilidades:
             if habilidad.objetivo == "aliado_rival" and not rival.aliados:
                 return False
@@ -46,11 +57,11 @@ class ControladorIA:
     def elegir_atacantes(self, motor, jugador, disponibles: list[Aliado]) -> list[Aliado]:
         rival = motor.rival(jugador)
         defensa_maxima = max(
-            (motor.fuerza_efectiva(rival, a) for a in rival.aliados if not a.agotado),
+            (motor.fuerza_efectiva(rival, a) for a in rival.linea_defensa),
             default=0,
         )
         ofensiva_total = sum(motor.fuerza_efectiva(jugador, a) for a in disponibles)
-        if ofensiva_total >= rival.castillo:
+        if ofensiva_total >= len(rival.castillo):
             return disponibles  # ataque total en busca del remate
         # Ataca con quienes no mueran gratis contra el mejor bloqueador.
         return [
@@ -63,7 +74,7 @@ class ControladorIA:
         bloqueos: dict = {}
         disponibles = list(libres)
         dano_entrante = sum(motor.fuerza_efectiva(atacante_dueno, a) for a in atacantes)
-        peligro_letal = dano_entrante >= jugador.castillo
+        peligro_letal = dano_entrante >= len(jugador.castillo)
 
         for atacante in sorted(atacantes, key=lambda a: -motor.fuerza_efectiva(atacante_dueno, a)):
             if not disponibles:
@@ -77,7 +88,7 @@ class ControladorIA:
             elif parejos:
                 elegido = parejos[0]
             elif peligro_letal:
-                elegido = min(disponibles, key=lambda b: motor.fuerza_efectiva(jugador, b))
+                elegido = max(disponibles, key=lambda b: motor.fuerza_efectiva(jugador, b))
             else:
                 continue
             bloqueos[id(atacante)] = elegido
@@ -106,18 +117,40 @@ class ControladorHumano:
 
     def _mostrar_estado(self, motor, jugador) -> None:
         rival = motor.rival(jugador)
-        print(f"\n--- [{jugador.nombre}] Tu castillo: {jugador.castillo} | "
-              f"Castillo rival: {rival.castillo} ---")
-        print(f"Oro disponible: {jugador.oro_disponible}/{jugador.oros_en_juego}")
-        if jugador.aliados:
-            print("Tus aliados: " + ", ".join(str(a) for a in jugador.aliados))
+        print(f"\n--- [{jugador.nombre}] Castillo: {len(jugador.castillo)} cartas | "
+              f"Castillo rival: {len(rival.castillo)} ---")
+        print(f"Oro: {len(jugador.reserva_oro)} en reserva, {len(jugador.oro_pagado)} pagado")
+        if jugador.linea_defensa:
+            print("Tu defensa: " + ", ".join(str(a) for a in jugador.linea_defensa))
+        if jugador.linea_ataque:
+            print("Tu ataque: " + ", ".join(str(a) for a in jugador.linea_ataque))
+        if jugador.linea_apoyo:
+            print("Tus tótems: " + ", ".join(t.nombre for t in jugador.linea_apoyo))
         if rival.aliados:
             print("Aliados rivales: " + ", ".join(str(a) for a in rival.aliados))
+        if rival.linea_apoyo:
+            print("Tótems rivales: " + ", ".join(t.nombre for t in rival.linea_apoyo))
+
+    def decidir_mulligan(self, motor, jugador) -> bool:
+        print(f"\n[{jugador.nombre}] Tu mano inicial:")
+        for carta in jugador.mano:
+            print(f"  • {carta}")
+        respuesta = input("¿Mulligan? Devuelves la mano y robas una carta menos (s/n) > ")
+        return respuesta.strip().lower() in ("s", "si", "sí", "y")
 
     def elegir_oro(self, motor, jugador, oros: list[Carta]) -> Carta | None:
-        respuesta = input(f"\n[{jugador.nombre}] Tienes {len(oros)} oro(s) en mano. "
-                          "¿Bajar uno? (s/n) > ").strip().lower()
+        respuesta = input(f"\n[{jugador.nombre}] Tienes {len(oros)} Oro(s) en mano. "
+                          "¿Poner uno en tu Reserva? Debe ser tu primera carta de la fase (s/n) > "
+                          ).strip().lower()
         return oros[0] if respuesta in ("s", "si", "sí", "y", "") else None
+
+    def elegir_descarte(self, motor, jugador) -> Carta:
+        eleccion = self._elegir_de_lista(
+            [str(c) for c in jugador.mano],
+            f"[{jugador.nombre}] Límite de mano (8): elige una carta para descartar",
+            permitir_pasar=False,
+        )
+        return jugador.mano[[str(c) for c in jugador.mano].index(eleccion)]
 
     def fase_principal(self, motor, jugador) -> None:
         while True:
@@ -130,12 +163,12 @@ class ControladorHumano:
                 f"{c} — {c.descripcion}" + ("" if motor.puede_pagar(jugador, c) else " [SIN ORO]")
                 for c in jugables
             ]
-            eleccion = self._elegir_de_lista(opciones, "Fase principal — ¿qué carta juegas?")
+            eleccion = self._elegir_de_lista(opciones, "Vigilia — ¿qué carta juegas?")
             if eleccion is None:
                 return
             carta = jugables[opciones.index(eleccion)]
             if not motor.jugar_carta(jugador, carta):
-                print("No puedes pagar esa carta.")
+                print("No puedes jugar esa carta (oro insuficiente o sin portador).")
 
     def elegir_aliado(self, motor, jugador, candidatos: list[Aliado], habilidad) -> Aliado | None:
         eleccion = self._elegir_de_lista(
@@ -151,7 +184,7 @@ class ControladorHumano:
         while restantes:
             eleccion = self._elegir_de_lista(
                 [str(a) for a in restantes],
-                "Fase de ataque — elige un atacante (0 para terminar):",
+                "Batalla — elige un atacante; pasará a tu Línea de Ataque (0 para terminar):",
             )
             if eleccion is None:
                 break
@@ -164,14 +197,15 @@ class ControladorHumano:
         bloqueos: dict = {}
         disponibles = list(libres)
         atacante_dueno = motor.rival(jugador)
-        print(f"\n¡{atacante_dueno.nombre} te ataca! Tu castillo: {jugador.castillo}")
+        print(f"\n¡{atacante_dueno.nombre} te ataca! Tu castillo: {len(jugador.castillo)} cartas")
         for atacante in atacantes:
             if not disponibles:
                 break
             fuerza = motor.fuerza_efectiva(atacante_dueno, atacante)
             eleccion = self._elegir_de_lista(
                 [str(b) for b in disponibles],
-                f"¿Con quién bloqueas a {atacante.nombre} (F{fuerza})? (0 para no bloquear)",
+                f"¿Con quién bloqueas a {atacante.nombre} (F{fuerza})? "
+                "Si tu bloqueador es más débil, la diferencia daña tu castillo (0 = no bloquear)",
             )
             if eleccion is None:
                 continue

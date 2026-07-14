@@ -39,9 +39,18 @@ def dana_castillo_rival(cantidad: int) -> Callable:
     return efecto
 
 
-def cura_castillo(cantidad: int) -> Callable:
+def recupera_castillo(cantidad: int) -> Callable:
+    """Devuelve cartas del Cementerio al fondo del Castillo (la "curación")."""
     def efecto(motor, jugador, fuente, objetivo=None):
-        motor.cura_castillo(jugador, cantidad)
+        recuperadas = 0
+        for _ in range(cantidad):
+            if not jugador.cementerio:
+                break
+            carta = jugador.cementerio.pop()
+            jugador.castillo.insert(0, carta)
+            recuperadas += 1
+        if recuperadas:
+            motor.log(f"  {jugador.nombre} recupera {recuperadas} carta(s) a su Castillo.")
     return efecto
 
 

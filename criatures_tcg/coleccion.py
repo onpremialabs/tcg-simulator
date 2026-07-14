@@ -28,9 +28,10 @@ PRESETS_HABILIDAD: dict[str, dict] = {
             "Exploración", "Al entrar, roba 1 carta.", h.AL_ENTRAR, h.roba_cartas(1)),
     },
     "sanadora": {
-        "descripcion": "Al entrar, cura 2 a tu castillo.",
+        "descripcion": "Al entrar, recupera 2 cartas de tu cementerio a tu castillo.",
         "habilidad": lambda: h.Habilidad(
-            "Sanación", "Al entrar, cura 2 a tu castillo.", h.AL_ENTRAR, h.cura_castillo(2)),
+            "Sanación", "Al entrar, recupera 2 cartas a tu castillo.",
+            h.AL_ENTRAR, h.recupera_castillo(2)),
     },
     "feroz": {
         "descripcion": "Al atacar, gana +1 de fuerza permanente.",
@@ -66,6 +67,8 @@ _FABRICAS_BASE: dict[str, Callable[[], Carta]] = {
     "Niebla del Caleuche": datos_cartas.crear_niebla_caleuche,
     "Lanza de Colihue": datos_cartas.crear_lanza_colihue,
     "Cuchillo de la Machi": datos_cartas.crear_cuchillo_machi,
+    "Tótem de la Bestia": datos_cartas.crear_totem_bestia,
+    "Altar de los Espíritus": datos_cartas.crear_altar_espiritus,
 }
 
 

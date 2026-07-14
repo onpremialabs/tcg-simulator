@@ -67,7 +67,7 @@ class TestMazos(unittest.TestCase):
         conteo = self.gestor.mazos[NOMBRE_MAZO_BASICO]
         valido, motivo = mod_mazos.validar(conteo, self.coleccion)
         self.assertTrue(valido, motivo)
-        self.assertEqual(len(self.gestor.construir_mazo(NOMBRE_MAZO_BASICO, self.coleccion)), 40)
+        self.assertEqual(len(self.gestor.construir_mazo(NOMBRE_MAZO_BASICO, self.coleccion)), 50)
 
     def test_basico_no_editable(self):
         exito, _ = self.gestor.agregar_carta(NOMBRE_MAZO_BASICO, "Trauco", self.coleccion)
@@ -91,7 +91,7 @@ class TestMazos(unittest.TestCase):
         exito, _ = self.gestor.agregar_carta("Con Personalizada", "Nahuelito", self.coleccion)
         self.assertTrue(exito)
         mazo = self.gestor.construir_mazo("Con Personalizada", self.coleccion)
-        self.assertEqual(len(mazo), 40)
+        self.assertEqual(len(mazo), 50)
         self.assertIn("Nahuelito", [c.nombre for c in mazo])
 
     def test_persistencia_de_mazos(self):
@@ -99,7 +99,24 @@ class TestMazos(unittest.TestCase):
         self.gestor.agregar_carta("Persistente", "Oro", self.coleccion)
         recargado = GestorMazos(self.carpeta / "mazos.json")
         self.assertIn("Persistente", recargado.nombres())
-        self.assertEqual(recargado.mazos["Persistente"]["Oro"], 15)
+        self.assertEqual(recargado.mazos["Persistente"]["Oro"], 19)
+
+
+class TestMigracion(unittest.TestCase):
+    def test_mazo_antiguo_de_40_se_rellena_con_oros(self):
+        import json
+        with tempfile.TemporaryDirectory() as carpeta:
+            ruta = Path(carpeta) / "mazos.json"
+            ruta.write_text(json.dumps({"Viejo": {"Oro": 14, "Trauco": 3, "El Cuero": 3,
+                                                  "Alicanto": 3, "Pincoya": 3, "Fiura": 3,
+                                                  "Colo Colo": 3, "Chonchón": 3,
+                                                  "Peuchén": 3, "Invunche": 1, "Camahueto": 1}}))
+            gestor = GestorMazos(ruta)
+            conteo = gestor.mazos["Viejo"]
+            self.assertEqual(sum(conteo.values()), 50)
+            coleccion = Coleccion(Path(carpeta) / "personalizadas")
+            valido, motivo = mod_mazos.validar(conteo, coleccion)
+            self.assertTrue(valido, motivo)
 
 
 if __name__ == "__main__":

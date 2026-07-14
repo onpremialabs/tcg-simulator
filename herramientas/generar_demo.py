@@ -56,7 +56,11 @@ def responder_como_jugador(escena, maximo_turnos_humano: int = 6) -> None:
             time.sleep(0.005)
             continue
         ultima = solicitud
-        if solicitud.tipo == "oro":
+        if solicitud.tipo == "mulligan":
+            escena.controlador.responder(False)
+        elif solicitud.tipo == "descartar":
+            escena.controlador.responder(escena.humano.mano[0])
+        elif solicitud.tipo == "oro":
             escena.controlador.responder(True)
         elif solicitud.tipo == "principal":
             jugador = escena.humano
@@ -98,7 +102,7 @@ def generar() -> Path:
         EscenaArbol, EscenaDuelo, EscenaMazos, EscenaNuevaCarta)
     app.cambiar(EscenaMazos(app))
     capturas.append(("Constructor de mazos",
-                     "Colección a la izquierda (clic para añadir), mazo a la derecha (clic para quitar), validación de 40 cartas.",
+                     "Colección a la izquierda (clic para añadir), mazo a la derecha (clic para quitar), validación de 50 cartas.",
                      capturar(app)))
 
     nueva = EscenaNuevaCarta(app)

@@ -1,26 +1,33 @@
-"""Motor de la partida: fases de turno, combate y resolución de habilidades.
+"""Motor de la partida según las reglas oficiales.
 
-Estructura de un turno (inspirada en Mitos y Leyendas):
-  1. Agrupación: los aliados se enderezan y pierden el mareo de invocación.
-  2. Vigilia:    el jugador activo roba 1 carta.
-  3. Oro:        puede bajar 1 carta de oro de su mano.
-  4. Principal:  juega aliados, talismanes y armas pagando oro.
-  5. Ataque:     declara atacantes; el rival asigna bloqueadores.
-  6. Final:      efectos de fin de turno.
+Estructura del turno:
+  1. Agrupación:  los Oros pagados vuelven a la Reserva y los Aliados de la
+                  Línea de Ataque vuelven a la Línea de Defensa.
+  2. Vigilia:     (A) puede ponerse UN Oro de la mano en la Reserva — debe ser
+                  la primera carta de la fase; (B) se juegan cartas pagando
+                  con los Oros de la Reserva (Reserva → Oro Pagado).
+  3. Batalla Mitológica: se declaran atacantes (pasan a la Línea de Ataque),
+                  el defensor bloquea desde su Línea de Defensa y el daño se
+                  asigna comparando fuerzas: la diferencia (o toda la fuerza
+                  si no hay bloqueo) bota cartas del Castillo defensor.
+  4. Fase Final:  efectos de fin de turno, el jugador activo roba 1 carta y
+                  descarta hasta el límite de mano (8).
 
-Se gana reduciendo el castillo rival a 0 o cuando el rival intenta
-robar con el mazo vacío.
+El Castillo ES el mazo: cada punto de daño bota su primera carta al
+Cementerio. Un jugador pierde cuando su Castillo se queda sin cartas.
 """
 
 from __future__ import annotations
 
 import random
 
-from .cartas import Aliado, Carta, TIPO_ALIADO, TIPO_ARMA, TIPO_ORO, TIPO_TALISMAN
+from .cartas import (Aliado, Carta, TIPO_ALIADO, TIPO_ARMA, TIPO_ORO,
+                     TIPO_TALISMAN, TIPO_TOTEM, Totem)
 from .habilidades import AL_ATACAR, AL_ENTRAR, AL_JUGAR, AL_MORIR, OBJ_ALIADO_PROPIO, OBJ_ALIADO_RIVAL
-from .jugador import Jugador
+from .jugador import Jugador, LIMITE_MANO
 
 LIMITE_TURNOS = 200  # tope de seguridad para evitar partidas infinitas
+MULLIGANS_MAXIMOS = 7
 
 
 class Motor:
@@ -45,26 +52,36 @@ class Motor:
         return self.jugadores[1] if jugador is self.jugadores[0] else self.jugadores[0]
 
     def fuerza_efectiva(self, dueno: Jugador, aliado: Aliado) -> int:
-        return max(0, aliado.fuerza_base_total + dueno.bonos.get("fuerza_aliados", 0))
+        """Fuerza base + armas anexadas + tótems propios (por raza) + árbol."""
+        fuerza = aliado.fuerza_base_total + dueno.bonos.get("fuerza_aliados", 0)
+        for totem in dueno.linea_apoyo:
+            bono = getattr(totem, "bono_continuo", {})
+            raza = bono.get("raza")
+            if raza is None or raza == aliado.raza:
+                fuerza += bono.get("fuerza_aliados", 0)
+        return max(0, fuerza)
 
     # --- Acciones básicas -------------------------------------------------------
 
     def dana_castillo(self, jugador: Jugador, cantidad: int) -> None:
-        jugador.castillo -= cantidad
-        self.log(f"  💥 El castillo de {jugador.nombre} recibe {cantidad} de daño ({max(0, jugador.castillo)} restante).")
-
-    def cura_castillo(self, jugador: Jugador, cantidad: int) -> None:
-        curado = min(cantidad, jugador.castillo_maximo - jugador.castillo)
-        if curado > 0:
-            jugador.castillo += curado
-            self.log(f"  ✨ El castillo de {jugador.nombre} se cura {curado} ({jugador.castillo}).")
+        if jugador.proteccion_restante > 0:
+            absorbido = min(jugador.proteccion_restante, cantidad)
+            jugador.proteccion_restante -= absorbido
+            cantidad -= absorbido
+            if absorbido:
+                self.log(f"  El castillo de {jugador.nombre} resiste {absorbido} de daño.")
+        if cantidad <= 0:
+            return
+        botadas = jugador.botar(cantidad)
+        self.log(f"  El castillo de {jugador.nombre} bota {len(botadas)} carta(s) "
+                 f"({len(jugador.castillo)} restantes).")
 
     def robar(self, jugador: Jugador, cantidad: int = 1) -> None:
         robadas = jugador.robar(cantidad)
         if robadas:
-            self.log(f"  🃏 {jugador.nombre} roba {len(robadas)} carta(s).")
-        if jugador.sin_cartas:
-            self.log(f"  ☠️ ¡{jugador.nombre} no tiene cartas para robar!")
+            self.log(f"  {jugador.nombre} roba {len(robadas)} carta(s).")
+        if not jugador.castillo:
+            self.log(f"  ¡El castillo de {jugador.nombre} se quedó sin cartas!")
 
     def descartar_al_azar(self, jugador: Jugador, cantidad: int = 1) -> None:
         for _ in range(cantidad):
@@ -73,14 +90,19 @@ class Motor:
             carta = random.choice(jugador.mano)
             jugador.mano.remove(carta)
             jugador.cementerio.append(carta)
-            self.log(f"  🗑️ {jugador.nombre} descarta {carta.nombre}.")
+            self.log(f"  {jugador.nombre} descarta {carta.nombre}.")
 
     def destruir_aliado(self, dueno: Jugador, aliado: Aliado) -> None:
         if aliado not in dueno.aliados:
             return
-        dueno.aliados.remove(aliado)
+        dueno.quitar_de_juego(aliado)
+        # Las armas anexadas van al Cementerio junto con su portador.
+        for arma in aliado.armas:
+            dueno.cementerio.append(arma)
+            self.log(f"  {arma.nombre} se destruye junto a su portador.")
+        aliado.armas.clear()
         dueno.cementerio.append(aliado)
-        self.log(f"  ⚰️ {aliado.nombre} de {dueno.nombre} es destruido.")
+        self.log(f"  {aliado.nombre} de {dueno.nombre} es destruido.")
         self.disparar(AL_MORIR, dueno, aliado)
 
     def verificar_muertes(self) -> None:
@@ -98,7 +120,7 @@ class Motor:
             objetivo = self._elegir_objetivo(habilidad, jugador, fuente)
             if habilidad.objetivo is not None and objetivo is None:
                 continue  # sin objetivos válidos: el efecto se pierde
-            self.log(f"  ⚡ {fuente.nombre} activa '{habilidad.nombre}'.")
+            self.log(f"  {fuente.nombre} activa '{habilidad.nombre}'.")
             habilidad.efecto(self, jugador, fuente, objetivo)
 
     def _elegir_objetivo(self, habilidad, jugador: Jugador, fuente: Carta):
@@ -119,23 +141,35 @@ class Motor:
     # --- Jugar cartas -------------------------------------------------------------
 
     def puede_pagar(self, jugador: Jugador, carta: Carta) -> bool:
-        return jugador.oro_disponible >= jugador.coste_de(carta)
+        return len(jugador.reserva_oro) >= jugador.coste_de(carta)
 
     def jugar_carta(self, jugador: Jugador, carta: Carta) -> bool:
         if carta not in jugador.mano or carta.tipo == TIPO_ORO:
             return False
+        if carta.tipo == TIPO_ARMA and not jugador.aliados:
+            return False  # un Arma necesita un portador
         if not self.puede_pagar(jugador, carta):
             return False
-        jugador.oro_disponible -= jugador.coste_de(carta)
+        jugador.pagar(jugador.coste_de(carta))
         jugador.mano.remove(carta)
-        self.log(f"  ▶️ {jugador.nombre} juega {carta}.")
+        self.log(f"  {jugador.nombre} juega {carta}.")
 
         if carta.tipo == TIPO_ALIADO:
             carta.mareo = True
-            carta.agotado = False
-            jugador.aliados.append(carta)
+            jugador.linea_defensa.append(carta)
             self.disparar(AL_ENTRAR, jugador, carta)
-        elif carta.tipo in (TIPO_TALISMAN, TIPO_ARMA):
+        elif carta.tipo == TIPO_ARMA:
+            portador = jugador.controlador.elegir_aliado(
+                self, jugador, list(jugador.aliados), _HABILIDAD_EQUIPAR)
+            if portador is not None:
+                portador.armas.append(carta)
+                self.log(f"  {carta.nombre} se anexa a {portador.nombre}.")
+            else:
+                jugador.cementerio.append(carta)
+        elif carta.tipo == TIPO_TOTEM:
+            jugador.linea_apoyo.append(carta)
+            self.disparar(AL_ENTRAR, jugador, carta)
+        elif carta.tipo == TIPO_TALISMAN:
             self.disparar(AL_JUGAR, jugador, carta)
             jugador.cementerio.append(carta)
         self.verificar_muertes()
@@ -144,85 +178,107 @@ class Motor:
     # --- Fases del turno --------------------------------------------------------
 
     def fase_agrupacion(self, jugador: Jugador) -> None:
-        for aliado in jugador.aliados:
-            aliado.agotado = False
+        jugador.reserva_oro.extend(jugador.oro_pagado)
+        jugador.oro_pagado.clear()
+        jugador.linea_defensa.extend(jugador.linea_ataque)
+        jugador.linea_ataque.clear()
+        for aliado in jugador.linea_defensa:
             aliado.mareo = False
+        jugador.proteccion_restante = jugador.bonos.get("proteccion_por_turno", 0)
 
     def fase_vigilia(self, jugador: Jugador) -> None:
-        self.robar(jugador, 1)
-
-    def fase_oro(self, jugador: Jugador) -> None:
+        # (A) Un Oro opcional: debe ser la primera carta jugada de la fase.
         oros = [c for c in jugador.mano if c.tipo == TIPO_ORO]
-        if not oros:
-            return
-        oro = jugador.controlador.elegir_oro(self, jugador, oros)
-        if oro is not None:
-            jugador.mano.remove(oro)
-            jugador.oros_en_juego += 1
-            self.log(f"  🪙 {jugador.nombre} baja un oro ({jugador.oros_en_juego} en juego).")
-
-    def fase_principal(self, jugador: Jugador) -> None:
-        jugador.oro_disponible = jugador.oros_en_juego
+        if oros:
+            oro = jugador.controlador.elegir_oro(self, jugador, oros)
+            if oro is not None:
+                jugador.mano.remove(oro)
+                jugador.reserva_oro.append(oro)
+                self.log(f"  {jugador.nombre} pone un Oro en su Reserva "
+                         f"({len(jugador.reserva_oro)} disponibles).")
+        # (B) Jugar cartas sin límite, pagando costes.
         jugador.controlador.fase_principal(self, jugador)
 
-    def fase_ataque(self, jugador: Jugador) -> None:
+    def fase_batalla(self, jugador: Jugador) -> None:
         rival = self.rival(jugador)
-        disponibles = [a for a in jugador.aliados if not a.agotado and not a.mareo]
+        disponibles = [a for a in jugador.linea_defensa if not a.mareo]
         if not disponibles or not rival.esta_vivo():
             return
         atacantes = jugador.controlador.elegir_atacantes(self, jugador, disponibles)
+        atacantes = [a for a in atacantes if a in disponibles]
         if not atacantes:
             return
+        for atacante in atacantes:
+            jugador.linea_defensa.remove(atacante)
+            jugador.linea_ataque.append(atacante)
         nombres = ", ".join(a.nombre for a in atacantes)
-        self.log(f"  ⚔️ {jugador.nombre} ataca con: {nombres}.")
+        self.log(f"  {jugador.nombre} ataca con: {nombres}.")
 
         for atacante in atacantes:
-            atacante.agotado = True
             self.disparar(AL_ATACAR, jugador, atacante)
         self.verificar_muertes()
-        atacantes = [a for a in atacantes if a in jugador.aliados]
+        atacantes = [a for a in atacantes if a in jugador.linea_ataque]
 
         bloqueos: dict = {}
         if self.sin_bloqueos_de is not rival:
             bloqueables = [a for a in atacantes if not a.imbloqueable]
-            libres = [a for a in rival.aliados if not a.agotado]
+            libres = list(rival.linea_defensa)  # solo bloquea la Línea de Defensa
             if bloqueables and libres:
                 bloqueos = rival.controlador.elegir_bloqueos(self, rival, bloqueables, libres)
 
         for atacante in atacantes:
-            if atacante not in jugador.aliados:
-                continue  # murió durante el combate
+            if atacante not in jugador.linea_ataque:
+                continue  # murió durante la batalla
             bloqueador = bloqueos.get(id(atacante))
-            if bloqueador is not None and bloqueador in rival.aliados:
+            if bloqueador is not None and bloqueador in rival.linea_defensa:
                 self._combate(jugador, atacante, rival, bloqueador)
             else:
                 self.dana_castillo(rival, self.fuerza_efectiva(jugador, atacante))
             if not rival.esta_vivo():
                 return
 
-    def _combate(self, atacante_dueno: Jugador, atacante: Aliado, defensor_dueno: Jugador, bloqueador: Aliado) -> None:
+    def _combate(self, atacante_dueno: Jugador, atacante: Aliado,
+                 defensor_dueno: Jugador, bloqueador: Aliado) -> None:
+        """Tabla oficial: la diferencia de fuerzas daña el Castillo defensor."""
         fuerza_atacante = self.fuerza_efectiva(atacante_dueno, atacante)
         fuerza_bloqueador = self.fuerza_efectiva(defensor_dueno, bloqueador)
-        self.log(f"  🛡️ {bloqueador.nombre} (F{fuerza_bloqueador}) bloquea a {atacante.nombre} (F{fuerza_atacante}).")
-        if fuerza_atacante >= fuerza_bloqueador:
-            self.destruir_aliado(defensor_dueno, bloqueador)
-        if fuerza_bloqueador >= fuerza_atacante:
+        self.log(f"  {bloqueador.nombre} (F{fuerza_bloqueador}) bloquea a "
+                 f"{atacante.nombre} (F{fuerza_atacante}).")
+        if fuerza_bloqueador > fuerza_atacante:
             self.destruir_aliado(atacante_dueno, atacante)
+        elif fuerza_bloqueador == fuerza_atacante:
+            self.destruir_aliado(atacante_dueno, atacante)
+            self.destruir_aliado(defensor_dueno, bloqueador)
+        else:
+            self.destruir_aliado(defensor_dueno, bloqueador)
+            self.dana_castillo(defensor_dueno, fuerza_atacante - fuerza_bloqueador)
 
     def fase_final(self, jugador: Jugador) -> None:
-        curacion = jugador.bonos.get("curacion_final_turno", 0)
-        if curacion:
-            self.cura_castillo(jugador, curacion)
+        recuperacion = jugador.bonos.get("recuperacion_final_turno", 0)
+        for _ in range(recuperacion):
+            if not jugador.cementerio:
+                break
+            carta = jugador.cementerio.pop()
+            jugador.castillo.insert(0, carta)  # al fondo del Castillo
+            self.log(f"  {jugador.nombre} recupera {carta.nombre} a su Castillo.")
+        self.robar(jugador, 1)
+        while len(jugador.mano) > LIMITE_MANO:
+            carta = jugador.controlador.elegir_descarte(self, jugador)
+            if carta not in jugador.mano:
+                carta = jugador.mano[0]
+            jugador.mano.remove(carta)
+            jugador.cementerio.append(carta)
+            self.log(f"  {jugador.nombre} descarta {carta.nombre} (límite de mano).")
         self.sin_bloqueos_de = None
 
     # --- Bucle de la partida --------------------------------------------------------
 
     def turno(self, jugador: Jugador) -> None:
         self.turno_numero += 1
+        rival = self.rival(jugador)
         self.log(f"\n===== Turno {self.turno_numero}: {jugador.nombre} "
-                 f"(castillo {jugador.castillo} | rival {self.rival(jugador).castillo}) =====")
-        fases = (self.fase_agrupacion, self.fase_vigilia, self.fase_oro,
-                 self.fase_principal, self.fase_ataque, self.fase_final)
+                 f"(castillo {len(jugador.castillo)} | rival {len(rival.castillo)}) =====")
+        fases = (self.fase_agrupacion, self.fase_vigilia, self.fase_batalla, self.fase_final)
         for fase in fases:
             fase(jugador)
             if self._revisar_fin():
@@ -235,13 +291,36 @@ class Motor:
                 return True
         return False
 
-    def jugar_partida(self) -> Jugador | None:
+    def preparar_jugadores(self) -> None:
         for jugador in self.jugadores:
             jugador.preparar()
+            repeticion = 0
+            while (repeticion < MULLIGANS_MAXIMOS
+                   and jugador.mano
+                   and jugador.controlador.decidir_mulligan(self, jugador)):
+                repeticion += 1
+                jugador.mulligan(repeticion)
+                self.log(f"  {jugador.nombre} hace mulligan y roba {len(jugador.mano)} cartas.")
+
+    def jugar_partida(self) -> Jugador | None:
+        self.preparar_jugadores()
         activo = 0
         while self.ganador is None and self.turno_numero < LIMITE_TURNOS:
             self.turno(self.jugadores[activo])
             activo = 1 - activo
         if self.ganador:
-            self.log(f"\n🏆 ¡{self.ganador.nombre} gana la partida!")
+            self.log(f"\n¡{self.ganador.nombre} gana la partida!")
         return self.ganador
+
+
+# Pseudo-habilidad usada solo para pedir el portador de un Arma al controlador.
+from .habilidades import Habilidad as _Habilidad  # noqa: E402
+
+
+def _sin_efecto(motor, jugador, fuente, objetivo=None):
+    pass
+
+
+_HABILIDAD_EQUIPAR = _Habilidad(
+    "Equipar", "Elige el Aliado que portará esta Arma.",
+    AL_JUGAR, _sin_efecto, objetivo=OBJ_ALIADO_PROPIO)

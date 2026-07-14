@@ -36,8 +36,9 @@ También está disponible en la versión de consola (opción 2 del menú).
 ### Construcción de mazos
 
 En **Construir mazos** creas mazos propios (parten del básico): clic en la
-colección añade cartas y clic en el mazo las quita. Reglas: exactamente 40
-cartas y máximo 3 copias por carta (el Oro es libre). Se guardan en `mazos.json`.
+colección añade cartas y clic en el mazo las quita. Reglas: exactamente 50
+cartas y máximo 3 copias por carta (el Oro es libre). Se guardan en
+`mazos.json` (los mazos antiguos de 40 se rellenan con Oros al cargar).
 
 ### Cartas personalizadas con PNG
 
@@ -55,31 +56,36 @@ ejecución (generadas corriendo el juego headless). Para regenerarlo:
 python herramientas/generar_demo.py
 ```
 
-## Reglas
+## Reglas (oficiales de Mitos y Leyendas)
 
-- Cada jugador tiene un **castillo** con 20 puntos de vida y un **mazo de 40
-  cartas** (oros, aliados, talismanes y armas).
-- Ganas si el castillo rival llega a 0, o si el rival debe robar con el mazo vacío.
+- **Tu Castillo ES tu mazo**: una baraja de exactamente **50 cartas**. Cada
+  punto de daño que recibes "bota" la primera carta de tu Castillo al
+  Cementerio. **Pierdes cuando tu Castillo se queda sin cartas.**
+- Preparación: 1 Oro del Castillo a tu Reserva, mano inicial de 8 con
+  **mulligan** (una carta menos por repetición) y límite de mano de 8.
 
-Cada turno tiene seis fases:
+Cada turno tiene cuatro fases:
 
-1. **Agrupación** — tus aliados se enderezan y pierden el mareo de invocación.
-2. **Vigilia** — robas 1 carta.
-3. **Oro** — puedes bajar 1 carta de oro (tu recurso para pagar cartas).
-4. **Principal** — juegas aliados, talismanes y armas pagando su coste en oro.
-5. **Ataque** — declaras atacantes; el rival asigna bloqueadores. En combate,
-   cada aliado inflige su fuerza al otro: muere quien recibe daño igual o mayor
-   a su fuerza. El daño no bloqueado golpea el castillo.
-6. **Final** — efectos de fin de turno.
+1. **Agrupación** — los Oros pagados vuelven a tu Reserva y tus atacantes
+   vuelven a la Línea de Defensa.
+2. **Vigilia** — puedes poner **un** Oro en tu Reserva (debe ser tu primera
+   carta de la fase) y luego jugar cuantas cartas puedas pagar.
+3. **Batalla Mitológica** — declaras atacantes (pasan a tu Línea de Ataque y
+   no podrán bloquear); el rival bloquea desde su Línea de Defensa. Por pareja:
+   el más fuerte destruye al más débil, iguales mueren ambos, y **la diferencia
+   de fuerzas daña el Castillo defensor**. Sin bloqueo, pega toda la fuerza.
+4. **Final** — terminan los efectos del turno, robas 1 carta y descartas
+   hasta 8.
 
 ## Tipos de carta
 
 | Tipo | Descripción |
 |---|---|
-| **Oro** | Recurso permanente. Uno por turno; el oro disponible se renueva cada turno. |
-| **Aliado** | Criatura con fuerza (ataque y vida a la vez) y habilidades propias. |
-| **Talismán** | Hechizo de un solo uso: sanar, robar, destruir, dañar el castillo… |
-| **Arma** | Equipo que da fuerza permanente a un aliado. |
+| **Oro** | Recurso: pagar mueve Oros de tu Reserva a Oro Pagado hasta tu próxima Agrupación. |
+| **Aliado** | Criatura con fuerza y **raza** (Bestia, Espíritu, Brujo, Serpiente). |
+| **Talismán** | Hechizo de un solo uso: recuperar cartas, robar, destruir, botar el castillo rival… |
+| **Arma** | Se **anexa** a un portador; se destruye con él. |
+| **Tótem** | Permanente de la Línea de Apoyo con efectos continuos (p. ej. +1 a una raza). |
 
 ## Habilidades
 
@@ -144,7 +150,7 @@ Con Claude Code, el flujo para una funcionalidad nueva es:
 
 | Spec | Estado | Contenido |
 |---|---|---|
-| [`specs/001-reglas-oficiales/`](specs/001-reglas-oficiales/spec.md) | Draft | Adaptar el motor al manual oficial de Mitos y Leyendas: castillo-mazo de 50, líneas de Defensa/Ataque/Apoyo, daño por diferencia, mulligan, armas anexadas, tótems, razas, Guerra de Talismanes y Anulación |
+| [`specs/001-reglas-oficiales/`](specs/001-reglas-oficiales/spec.md) | **P1–P2 implementadas** | Motor bajo el manual oficial de Mitos y Leyendas: castillo-mazo de 50, líneas de Defensa/Ataque/Apoyo, daño por diferencia, mulligan, armas anexadas, tótems y razas. Pendiente (P3): Guerra de Talismanes y Anulación |
 | [`specs/002-importacion-cartas/`](specs/002-importacion-cartas/spec.md) | Draft | Importar colecciones desde Excel/CSV con mapeo de imágenes PNG/JPG |
 | [`specs/003-visualizacion-arte/`](specs/003-visualizacion-arte/spec.md) | Draft | Inspección ampliada de cartas con su arte (hover), miniaturas reales y visores de zonas |
 

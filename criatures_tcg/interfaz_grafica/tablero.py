@@ -56,8 +56,15 @@ class ControladorGrafico:
 
     # --- Interfaz que espera el motor ---------------------------------------
 
+    def decidir_mulligan(self, motor, jugador):
+        return bool(self._pedir("mulligan", mano=list(jugador.mano)))
+
     def elegir_oro(self, motor, jugador, oros):
         return oros[0] if self._pedir("oro", cantidad=len(oros)) else None
+
+    def elegir_descarte(self, motor, jugador):
+        carta = self._pedir("descartar")
+        return carta if carta in jugador.mano else jugador.mano[0]
 
     def fase_principal(self, motor, jugador) -> None:
         while True:
@@ -78,7 +85,9 @@ class ControladorGrafico:
 
 
 INSTRUCCIONES = {
-    "oro": "¿Bajar un oro este turno?",
+    "mulligan": "¿Mulligan? Devuelves tu mano y robas una carta menos.",
+    "oro": "¿Poner un Oro en tu Reserva? (debe ser tu primera carta de la fase)",
+    "descartar": "Límite de mano (8): haz clic en la carta que descartas.",
     "principal": "Fase principal: haz clic en una carta de tu mano para jugarla.",
     "objetivo": "Elige un objetivo para la habilidad.",
     "atacantes": "Elige atacantes (clic para marcar) y confirma.",
@@ -204,7 +213,18 @@ class EscenaPartida:
             return
 
         tipo = solicitud.tipo
-        if tipo == "oro":
+        if tipo == "mulligan":
+            if self.boton_si.pulsado(evento):
+                self._responder(duenio, True)
+            elif self.boton_no.pulsado(evento):
+                self._responder(duenio, False)
+
+        elif tipo == "descartar":
+            carta = self._carta_en(evento.pos, self.rects_mano)
+            if carta is not None:
+                self._responder(duenio, carta)
+
+        elif tipo == "oro":
             if self.boton_si.pulsado(evento):
                 self._responder(duenio, True)
             elif self.boton_no.pulsado(evento):
@@ -271,7 +291,7 @@ class EscenaPartida:
         for carta in cartas:
             rect = pygame.Rect(x, y, ancho_carta, alto_carta)
             fuerza = self.motor.fuerza_efectiva(dueno, carta) if hasattr(carta, "fuerza") else None
-            atenuada = bool(getattr(carta, "agotado", False))
+            atenuada = carta in dueno.linea_ataque
             dibujo.dibujar_carta(pantalla, carta, rect, seleccionada=carta in marcadas,
                                  atenuada=atenuada, fuerza_mostrada=fuerza)
             pares.append((rect, carta))
@@ -301,10 +321,13 @@ class EscenaPartida:
         pygame.draw.rect(pantalla, dibujo.PANEL, (panel_x, 0, dibujo.ANCHO - panel_x, dibujo.ALTO))
 
         # Info del rival y sus aliados.
+        totems_arriba = f"  ·  Tótems: {', '.join(t.nombre for t in arriba.linea_apoyo)}" \
+            if arriba.linea_apoyo else ""
         dibujo.texto(pantalla,
-                     f"{arriba.nombre} — Castillo {max(0, arriba.castillo)}  ·  "
-                     f"Oros {arriba.oros_en_juego}  ·  Mano {len(arriba.mano)}",
-                     20, 10, 24, dibujo.PELIGRO)
+                     f"{arriba.nombre} — Castillo {len(arriba.castillo)} cartas  ·  "
+                     f"Oro {len(arriba.reserva_oro)}/{len(arriba.reserva_oro) + len(arriba.oro_pagado)}"
+                     f"  ·  Mano {len(arriba.mano)}{totems_arriba}",
+                     20, 10, 22, dibujo.PELIGRO)
         marcadas_rival = ()
         if solicitud and solicitud.tipo == "bloqueos":
             marcadas_rival = tuple(solicitud.datos["atacantes"])
@@ -333,12 +356,15 @@ class EscenaPartida:
         self.rects_mano = self._fila_cartas(pantalla, list(abajo.mano), abajo, 424, 150)
 
         # Info propia y botones según la solicitud.
+        totems_abajo = f"  ·  Tótems: {', '.join(t.nombre for t in abajo.linea_apoyo)}" \
+            if abajo.linea_apoyo else ""
         dibujo.texto(pantalla,
-                     f"{abajo.nombre} — Castillo {max(0, abajo.castillo)}  ·  "
-                     f"Oro {abajo.oro_disponible}/{abajo.oros_en_juego}",
-                     20, 604, 24, dibujo.EXITO)
+                     f"{abajo.nombre} — Castillo {len(abajo.castillo)} cartas  ·  "
+                     f"Oro {len(abajo.reserva_oro)}/{len(abajo.reserva_oro) + len(abajo.oro_pagado)}"
+                     f"{totems_abajo}",
+                     20, 604, 22, dibujo.EXITO)
         if solicitud is not None and duenio is abajo:
-            if solicitud.tipo == "oro":
+            if solicitud.tipo in ("oro", "mulligan"):
                 self.boton_si.dibujar(pantalla)
                 self.boton_no.dibujar(pantalla)
             elif solicitud.tipo == "principal":

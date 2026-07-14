@@ -38,7 +38,7 @@ ARBOL: dict[str, Nodo] = {
         "Tus aliados tienen +1 de fuerza.", {"fuerza_aliados": 1}),
     "piel_cuero": Nodo(
         "piel_cuero", "Piel de Cuero", RAMA_GUERRERO, 2,
-        "Tu castillo comienza con 3 puntos extra.", {"castillo_extra": 3},
+        "Tu castillo resiste 1 punto de daño por turno.", {"proteccion_por_turno": 1},
         requisito="grito_guerra"),
     "furia_camahueto": Nodo(
         "furia_camahueto", "Furia del Camahueto", RAMA_GUERRERO, 3,
@@ -48,28 +48,29 @@ ARBOL: dict[str, Nodo] = {
     # Rama Machi: sanación y magia
     "yerbas": Nodo(
         "yerbas", "Yerbas Medicinales", RAMA_MACHI, 1,
-        "Curas 1 al castillo al final de cada uno de tus turnos.",
-        {"curacion_final_turno": 1}),
+        "Al final de tu turno, recuperas 1 carta del cementerio a tu castillo.",
+        {"recuperacion_final_turno": 1}),
     "machitun_mayor": Nodo(
         "machitun_mayor", "Machitún Mayor", RAMA_MACHI, 2,
         "Tus talismanes cuestan 1 oro menos.", {"descuento_talismanes": 1},
         requisito="yerbas"),
     "favor_trentren": Nodo(
         "favor_trentren", "Favor de Tren-Tren", RAMA_MACHI, 3,
-        "Tu castillo comienza con 5 puntos extra.", {"castillo_extra": 5},
+        "Tu castillo resiste 1 punto de daño adicional por turno.",
+        {"proteccion_por_turno": 1},
         requisito="machitun_mayor"),
 
     # Rama Mercader: economía y cartas
     "pepitas": Nodo(
         "pepitas", "Pepitas Escondidas", RAMA_MERCADER, 1,
-        "Comienzas la partida con 1 oro en juego.", {"oro_inicial": 1}),
+        "Comienzas la partida con 1 Oro extra en tu Reserva.", {"oro_inicial": 1}),
     "rutas": Nodo(
         "rutas", "Rutas Comerciales", RAMA_MERCADER, 2,
         "Robas 1 carta extra en tu mano inicial.", {"mano_extra": 1},
         requisito="pepitas"),
     "tesoro_alicanto": Nodo(
         "tesoro_alicanto", "Tesoro del Alicanto", RAMA_MERCADER, 3,
-        "Comienzas la partida con otro oro en juego.", {"oro_inicial": 1},
+        "Comienzas la partida con otro Oro extra en tu Reserva.", {"oro_inicial": 1},
         requisito="rutas"),
 }
 
