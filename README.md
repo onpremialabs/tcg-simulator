@@ -140,6 +140,18 @@ Con Claude Code, el flujo para una funcionalidad nueva es:
 4. `/speckit-tasks` — lista de tareas accionables.
 5. `/speckit-implement` — ejecuta las tareas.
 
+### Specs activas
+
+| Spec | Estado | Contenido |
+|---|---|---|
+| [`specs/001-reglas-oficiales/`](specs/001-reglas-oficiales/spec.md) | Draft | Adaptar el motor al manual oficial de Mitos y Leyendas: castillo-mazo de 50, líneas de Defensa/Ataque/Apoyo, daño por diferencia, mulligan, armas anexadas, tótems, razas, Guerra de Talismanes y Anulación |
+| [`specs/002-importacion-cartas/`](specs/002-importacion-cartas/spec.md) | Draft | Importar colecciones desde Excel/CSV con mapeo de imágenes PNG/JPG |
+| [`specs/003-visualizacion-arte/`](specs/003-visualizacion-arte/spec.md) | Draft | Inspección ampliada de cartas con su arte (hover), miniaturas reales y visores de zonas |
+
+La síntesis de mecánicas del manual oficial está en
+[`docs/reglas_oficiales_resumen.md`](docs/reglas_oficiales_resumen.md)
+(el PDF original no se incluye por derechos de autor).
+
 Los skills están en `.claude/skills/speckit-*` y las plantillas y scripts en
 `.specify/`. Para reinstalar o actualizar:
 
