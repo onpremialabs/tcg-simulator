@@ -217,6 +217,12 @@ Los resultados quedan en `graphify-out/`:
 - `graph.json` — el grafo completo, consultable desde la CLI.
 - `GRAPH_REPORT.md` — resumen: hubs, "god nodes" y comunidades detectadas.
 
+El grafo se **regenera automáticamente** en cada push a `development`/`main`
+(workflow de CI en `.github/workflows/ci.yml`, que además corre la suite de
+pruebas en cada PR). Los agentes de IA lo consultan antes de leer archivos
+gracias a la skill instalada en `.claude/skills/graphify/` (ver `CLAUDE.md`),
+lo que reduce el gasto de tokens en la exploración del código.
+
 Consultas útiles sobre el grafo:
 
 ```bash
