@@ -33,17 +33,29 @@ class ControladorIA:
         # Anula solo cartas caras: que el Trafuca valga la pena.
         return anulaciones[0] if carta_rival.coste >= 4 else None
 
+    def elegir_relampago(self, motor, jugador, jugables: list[tuple[Carta, str]]):
+        # En una ventana de prioridad juega la primera carta relámpago que valga
+        # la pena; si ninguna sirve, pasa.
+        for carta, zona in jugables:
+            if self._vale_la_pena(motor, jugador, carta):
+                return (carta, zona)
+        return None
+
     def fase_principal(self, motor, jugador) -> None:
         while True:
-            jugables = [
-                c for c in jugador.mano
-                if c.tipo != TIPO_ORO and motor.puede_pagar(jugador, c) and self._vale_la_pena(motor, jugador, c)
+            opciones = [
+                (c, "mano") for c in jugador.mano
+                if c.tipo != TIPO_ORO and motor.puede_pagar(jugador, c)
+                and self._vale_la_pena(motor, jugador, c)
             ]
-            if not jugables:
+            # También cartas jugables desde otras zonas (exhumar/retorno).
+            opciones += [(c, z) for c, z in motor.zonas_jugables(jugador)
+                         if self._vale_la_pena(motor, jugador, c)]
+            if not opciones:
                 return
             # Juega primero la carta más cara que pueda pagar.
-            carta = max(jugables, key=lambda c: jugador.coste_de(c))
-            if not motor.jugar_carta(jugador, carta):
+            carta, zona = max(opciones, key=lambda cz: jugador.coste_de(cz[0]))
+            if not motor.jugar_carta(jugador, carta, zona_origen=zona):
                 return
 
     def _vale_la_pena(self, motor, jugador, carta: Carta) -> bool:
@@ -171,6 +183,15 @@ class ControladorHumano:
                           f"¿Responder con {anulaciones[0].nombre} para Anularla? (s/n) > ")
         return anulaciones[0] if respuesta.strip().lower() in ("s", "si", "sí", "y") else None
 
+    def elegir_relampago(self, motor, jugador, jugables: list[tuple[Carta, str]]):
+        opciones = [f"{c} (desde {z}) — {c.descripcion}" for c, z in jugables]
+        eleccion = self._elegir_de_lista(
+            opciones,
+            f"[{jugador.nombre}] Prioridad: ¿juegas una carta Relámpago? (0 = pasar)")
+        if eleccion is None:
+            return None
+        return jugables[opciones.index(eleccion)]
+
     def elegir_descarte(self, motor, jugador) -> Carta:
         eleccion = self._elegir_de_lista(
             [str(c) for c in jugador.mano],
@@ -182,19 +203,23 @@ class ControladorHumano:
     def fase_principal(self, motor, jugador) -> None:
         while True:
             self._mostrar_estado(motor, jugador)
-            jugables = [c for c in jugador.mano if c.tipo != TIPO_ORO]
+            jugables = [(c, "mano") for c in jugador.mano if c.tipo != TIPO_ORO]
+            # Cartas jugables desde otras zonas (exhumar desde Cementerio,
+            # retorno desde Destierro).
+            jugables += list(motor.zonas_jugables(jugador))
             if not jugables:
-                print("No tienes cartas jugables en mano.")
+                print("No tienes cartas jugables.")
                 return
             opciones = [
-                f"{c} — {c.descripcion}" + ("" if motor.puede_pagar(jugador, c) else " [SIN ORO]")
-                for c in jugables
+                f"{c}" + ("" if z == "mano" else f" (desde {z})") + f" — {c.descripcion}"
+                + ("" if motor.puede_pagar(jugador, c) else " [SIN ORO]")
+                for c, z in jugables
             ]
             eleccion = self._elegir_de_lista(opciones, "Vigilia — ¿qué carta juegas?")
             if eleccion is None:
                 return
-            carta = jugables[opciones.index(eleccion)]
-            if not motor.jugar_carta(jugador, carta):
+            carta, zona = jugables[opciones.index(eleccion)]
+            if not motor.jugar_carta(jugador, carta, zona_origen=zona):
                 print("No puedes jugar esa carta (oro insuficiente o sin portador).")
 
     def elegir_aliado(self, motor, jugador, candidatos: list[Aliado], habilidad) -> Aliado | None:

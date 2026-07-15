@@ -15,6 +15,7 @@ rechaza la fila con un mensaje que lista las opciones disponibles.
 from __future__ import annotations
 
 import re
+import unicodedata
 
 from . import habilidades as h
 
@@ -44,7 +45,31 @@ EFECTOS = {
 
 PALABRAS_CLAVE = {"imbloqueable", "anulacion"}
 
+# Palabras clave de estado del juego oficial (se guardan sin tildes en la carta).
+# Se aceptan con o sin tilde en la planilla: 'única'/'unica', 'relámpago'/...
+PALABRAS_CLAVE_ESTADO = {
+    "exhumar", "relampago", "inmunidad", "unica", "retorno",
+    "furia", "absorcion", "mercenario", "barrera",
+}
+
+DESCRIPCIONES_PALABRAS = {
+    "exhumar": "puede jugarse desde el Cementerio (si es Talismán, se remueve)",
+    "relampago": "puede jugarse en cualquier fase, incluso en el turno rival",
+    "inmunidad": "no puede ser elegido como objetivo por efectos del rival",
+    "unica": "solo una copia por mazo",
+    "retorno": "puede jugarse desde el Destierro (si es Talismán, se remueve)",
+    "furia": "puede atacar el turno en que entra en juego",
+    "absorcion": "cuando bloquea, reduce a cero el daño que se filtra",
+    "mercenario": "sin límite de copias por mazo",
+    "barrera": "al ser botada por daño, detiene la secuencia de daño en curso",
+}
+
 _PATRON = re.compile(r"^(\w+):(\w+)\((\d+)(?:\s*,\s*raza\s*=\s*([^)]+))?\)$")
+
+
+def _sin_tildes(texto: str) -> str:
+    forma = unicodedata.normalize("NFKD", texto)
+    return "".join(c for c in forma if not unicodedata.combining(c))
 
 
 class ErrorDeVocabulario(ValueError):
@@ -56,7 +81,7 @@ def _error(pieza: str) -> ErrorDeVocabulario:
         f"habilidad desconocida: '{pieza}'. Usa disparador:efecto(n) con "
         f"disparadores {sorted(DISPARADORES)} y efectos {sorted(EFECTOS)}, "
         f"'continua:fuerza_aliados(n[, raza=R])' para tótems, o las palabras "
-        f"clave {sorted(PALABRAS_CLAVE)}.")
+        f"clave {sorted(PALABRAS_CLAVE | PALABRAS_CLAVE_ESTADO)}.")
 
 
 def parsear(especificacion: str | None) -> dict:
@@ -66,7 +91,7 @@ def parsear(especificacion: str | None) -> dict:
     "bono_continuo": dict | None, "descripcion": str}.
     """
     resultado = {"habilidades": [], "imbloqueable": False,
-                 "bono_continuo": None, "descripcion": ""}
+                 "bono_continuo": None, "palabras_clave": set(), "descripcion": ""}
     if not especificacion or not str(especificacion).strip():
         return resultado
 
@@ -74,6 +99,11 @@ def parsear(especificacion: str | None) -> dict:
     for pieza in str(especificacion).split(";"):
         pieza = pieza.strip().lower()
         if not pieza:
+            continue
+        token = _sin_tildes(pieza)
+        if token in PALABRAS_CLAVE_ESTADO:
+            resultado["palabras_clave"].add(token)
+            descripciones.append(DESCRIPCIONES_PALABRAS[token])
             continue
         if pieza == "imbloqueable":
             resultado["imbloqueable"] = True

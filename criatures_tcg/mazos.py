@@ -26,6 +26,22 @@ def conteo_mazo_basico() -> dict[str, int]:
     return conteo
 
 
+def limite_copias(nombre: str, coleccion: Coleccion) -> int | None:
+    """Máximo de copias permitido en el mazo. None = sin límite.
+
+    'mercenario' (y el Oro) son libres; 'unica' permite una sola copia; el
+    resto usa el tope oficial de COPIAS_MAXIMAS.
+    """
+    if nombre == "Oro":
+        return None
+    palabras = coleccion.palabras_clave_de(nombre)
+    if "mercenario" in palabras:
+        return None
+    if "unica" in palabras:
+        return 1
+    return COPIAS_MAXIMAS
+
+
 def validar(conteo: dict[str, int], coleccion: Coleccion) -> tuple[bool, str]:
     total = sum(conteo.values())
     if total != TAMANO_MAZO:
@@ -35,8 +51,10 @@ def validar(conteo: dict[str, int], coleccion: Coleccion) -> tuple[bool, str]:
             return False, f"Carta desconocida: {nombre}."
         if copias < 1:
             return False, f"Copias inválidas de {nombre}."
-        if nombre != "Oro" and copias > COPIAS_MAXIMAS:
-            return False, f"Máximo {COPIAS_MAXIMAS} copias de '{nombre}' (tiene {copias})."
+        tope = limite_copias(nombre, coleccion)
+        if tope is not None and copias > tope:
+            unidad = "copia" if tope == 1 else "copias"
+            return False, f"Máximo {tope} {unidad} de '{nombre}' (tiene {copias})."
     return True, "Mazo válido."
 
 
@@ -100,10 +118,12 @@ class GestorMazos:
             return False, "El mazo básico no se puede editar; crea uno propio."
         conteo = self.mazos[mazo]
         copias = conteo.get(carta, 0)
-        if carta != "Oro" and copias >= COPIAS_MAXIMAS:
-            return False, f"Máximo {COPIAS_MAXIMAS} copias por carta."
         if not coleccion.existe(carta):
             return False, "Esa carta no existe."
+        tope = limite_copias(carta, coleccion)
+        if tope is not None and copias >= tope:
+            unidad = "copia" if tope == 1 else "copias"
+            return False, f"Máximo {tope} {unidad} por carta."
         conteo[carta] = copias + 1
         self.guardar()
         return True, f"+1 {carta}."

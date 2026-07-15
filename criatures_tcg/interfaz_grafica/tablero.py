@@ -71,7 +71,12 @@ class ControladorGrafico:
             carta = self._pedir("principal")
             if carta is None:
                 return
-            if not motor.jugar_carta(jugador, carta):
+            zona = "mano"
+            if carta in jugador.cementerio:
+                zona = "cementerio"
+            elif carta in jugador.destierro:
+                zona = "destierro"
+            if not motor.jugar_carta(jugador, carta, zona_origen=zona):
                 motor.log("  No puedes pagar esa carta.")
 
     def elegir_aliado(self, motor, jugador, candidatos, habilidad):
@@ -87,6 +92,12 @@ class ControladorGrafico:
         carta = self._pedir("guerra", jugables=jugables)
         return carta if carta in jugables else None
 
+    def elegir_relampago(self, motor, jugador, jugables):
+        # jugables es lista de (carta, zona); la escena responde con la tupla
+        # elegida o None.
+        eleccion = self._pedir("relampago", jugables=jugables)
+        return eleccion if eleccion in jugables else None
+
     def decidir_anulacion(self, motor, jugador, carta_rival, anulaciones):
         acepta = self._pedir("anular", carta_rival=carta_rival, anulaciones=anulaciones)
         return anulaciones[0] if acepta else None
@@ -100,6 +111,7 @@ INSTRUCCIONES = {
     "objetivo": "Elige un objetivo para la habilidad.",
     "atacantes": "Elige atacantes (clic para marcar) y confirma.",
     "guerra": "Guerra de Talismanes: clic en un Talismán de tu mano o pasa.",
+    "relampago": "Prioridad: clic en una carta Relámpago de tu mano o pasa.",
     "anular": "El rival juega una carta. ¿Respondes con tu Anulación?",
     "bloqueos": "Clic en un atacante y luego en tu aliado para bloquear. Confirma al terminar.",
 }
@@ -250,6 +262,16 @@ class EscenaPartida:
             carta = self._carta_en(evento.pos, self.rects_mano)
             if carta in solicitud.datos["jugables"]:
                 self._responder(duenio, carta)
+
+        elif tipo == "relampago":
+            if self.boton_pasar.pulsado(evento):
+                self._responder(duenio, None)
+                return
+            carta = self._carta_en(evento.pos, self.rects_mano)
+            # jugables es lista de (carta, zona); se responde con la tupla.
+            par = next((cz for cz in solicitud.datos["jugables"] if cz[0] is carta), None)
+            if par is not None:
+                self._responder(duenio, par)
 
         elif tipo == "anular":
             if self.boton_si.pulsado(evento):
@@ -451,7 +473,7 @@ class EscenaPartida:
             if solicitud.tipo in ("oro", "mulligan", "anular"):
                 self.boton_si.dibujar(pantalla)
                 self.boton_no.dibujar(pantalla)
-            elif solicitud.tipo in ("principal", "guerra"):
+            elif solicitud.tipo in ("principal", "guerra", "relampago"):
                 self.boton_pasar.dibujar(pantalla)
             elif solicitud.tipo in ("atacantes", "bloqueos"):
                 self.boton_confirmar.dibujar(pantalla)

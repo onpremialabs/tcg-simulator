@@ -4,7 +4,9 @@ Flujo de trabajo del usuario:
 1. Copia sus imágenes (PNG o JPG) a la carpeta `cartas/`.
 2. Mantiene ahí una planilla (`.xlsx` o `.csv`) con una fila por carta y
    encabezados: nombre, tipo, coste, fuerza, raza, habilidad, descripcion,
-   imagen (todas por nombre de columna; el orden no importa).
+   imagen (todas por nombre de columna; el orden no importa). También se
+   aceptan los encabezados verbosos de la plantilla de curación que genera el
+   skill `/parsear-cartas` (ver ALIAS_ENCABEZADOS).
 3. Ejecuta `python -m criatures_tcg.importador` (o con la carpeta como
    argumento). Las cartas quedan en la colección, listas para los mazos.
 
@@ -33,6 +35,17 @@ TIPOS_VALIDOS = {t.lower(): t for t in
 TIPOS_VALIDOS.update({"talisman": TIPO_TALISMAN, "totem": TIPO_TOTEM})
 
 EXTENSIONES_IMAGEN = {".png", ".jpg", ".jpeg"}
+
+# La plantilla de curación (`herramientas/escribir_plantilla.py`, skill
+# `/parsear-cartas`) usa encabezados verbosos en español. Aquí los traducimos a
+# las claves simples que espera el importador, para poder importar esa planilla
+# directamente. El formato simple (nombre, tipo, coste...) sigue funcionando: los
+# encabezados no listados se dejan tal cual.
+ALIAS_ENCABEZADOS = {
+    "nombre de archivo (índice)": "imagen",
+    "nombre de la carta": "nombre",
+    "descripción (texto de ambientación / flavor text)": "descripcion",
+}
 
 
 def normalizar(texto: str) -> str:
@@ -100,7 +113,12 @@ def _buscar_planilla(carpeta: Path) -> Path | None:
 
 
 def _validar_fila(fila: dict, numero: int, vistos: set) -> tuple[dict | None, str]:
-    datos = {str(k).strip().lower(): v for k, v in fila.items() if k}
+    datos = {}
+    for clave, valor in fila.items():
+        if not clave:
+            continue
+        normalizada = str(clave).strip().lower()
+        datos[ALIAS_ENCABEZADOS.get(normalizada, normalizada)] = valor
     nombre = str(datos.get("nombre") or "").strip()
     if not nombre:
         return None, "falta el nombre"
