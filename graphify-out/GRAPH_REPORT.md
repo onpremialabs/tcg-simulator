@@ -1,16 +1,16 @@
-# Graph Report - criatures_tcg  (2026-07-14)
+# Graph Report - criatures_tcg  (2026-07-15)
 
 ## Corpus Check
-- 61 files · ~53,410 words
+- 61 files · ~54,044 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 748 nodes · 1494 edges · 47 communities (38 shown, 9 thin omitted)
+- 759 nodes · 1514 edges · 47 communities (39 shown, 8 thin omitted)
 - Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 135 edges (avg confidence: 0.52)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `24b01874`
+- Built from commit: `6066d480`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -71,7 +71,7 @@
 5. `Coleccion` - 48 edges
 6. `crear_mazo_basico()` - 40 edges
 7. `ControladorIA` - 39 edges
-8. `EscenaPartida` - 34 edges
+8. `EscenaPartida` - 37 edges
 9. `GestorMazos` - 29 edges
 10. `crear_oro()` - 26 edges
 
@@ -90,27 +90,27 @@
 ## Import Cycles
 - 1-file cycle: `criatures_tcg/__main__.py -> criatures_tcg/__main__.py`
 
-## Communities (47 total, 9 thin omitted)
+## Communities (47 total, 8 thin omitted)
 
 ### Community 0 - "EscenaPartida"
-Cohesion: 0.19
-Nodes (4): EscenaPartida, (jugador, solicitud) del controlador gráfico con una petición pendiente., Visor de las zonas públicas: Cementerio, Remoción y Destierro.          El Casti, Panel ampliado de la carta bajo el cursor (mano, líneas o cementerio).
+Cohesion: 0.13
+Nodes (8): EscenaPartida, (jugador, solicitud) del controlador gráfico con una petición pendiente., Dibuja cartas dentro de un rectángulo y devuelve (rect, carta) por cada una., Una línea del campo (Ataque/Defensa/Apoyo), como en la Arena de Juego., Un slot de zona de la columna izquierda (Mazo, Oros, Cementerio...)., La mitad de un jugador: columna de zonas + las tres líneas.          `espejada`, Visor de las zonas públicas: Cementerio, Remoción y Destierro.          El Casti, Panel ampliado de la carta bajo el cursor (mano, líneas o cementerio).
 
 ### Community 1 - "Aliado"
-Cohesion: 0.05
-Nodes (58): Aliado, Arma, Carta, crear_oro(), Definición de los tipos de carta del juego (reglas oficiales)., Criatura que ataca el Castillo rival y defiende el propio., Equipo que se anexa a un Aliado portador y le da fuerza extra.      Si el portad, Permanente de la Línea de Apoyo con un efecto continuo.      `bono_continuo` des (+50 more)
+Cohesion: 0.06
+Nodes (29): crear_oro(), ControladorIA, Rival con heurísticas simples: desarrolla mesa, remata y bloquea con juicio., crear_colocolo(), crear_cuchillo_machi(), crear_cuero(), crear_soplo_olvido(), crear_trafuca() (+21 more)
 
 ### Community 2 - "Coleccion"
-Cohesion: 0.06
-Nodes (17): Coleccion, Path, PNGs subidos a la carpeta de cartas personalizadas., Crea o actualiza una carta importada. Devuelve True si era nueva., Todas las cartas disponibles para armar mazos., construir(), conteo_mazo_basico(), GestorMazos (+9 more)
+Cohesion: 0.07
+Nodes (13): Coleccion, Path, PNGs subidos a la carpeta de cartas personalizadas., Crea o actualiza una carta importada. Devuelve True si era nueva., Todas las cartas disponibles para armar mazos., conteo_mazo_basico(), GestorMazos, Path (+5 more)
 
 ### Community 3 - "Jugador"
 Cohesion: 0.09
 Nodes (14): es_anulacion(), Jugador, Envía las primeras cartas del Castillo al Cementerio (daño)., Todos los aliados en juego (Defensa + Ataque)., Oro inicial a la Reserva, barajar y robar la mano inicial., Devuelve la mano al Castillo y roba una mano con una carta menos., Motor, Saca un aliado del juego SIN que muera (no dispara 'al morir').          Sus arm (+6 more)
 
 ### Community 4 - "ControladorIA"
-Cohesion: 0.10
-Nodes (12): Nodo, Perfil, Path, Árbol de habilidades con progresión persistente entre partidas.  Tres ramas — Gu, ControladorHumano, Pide las decisiones por consola., jugar_duelo_local(), jugar_partida() (+4 more)
+Cohesion: 0.16
+Nodes (11): Nodo, Perfil, Path, Árbol de habilidades con progresión persistente entre partidas.  Tres ramas — Gu, jugar_duelo_local(), jugar_partida(), main(), mostrar_arbol() (+3 more)
 
 ### Community 5 - "habilidades.py"
 Cohesion: 0.09
@@ -133,8 +133,8 @@ Cohesion: 0.13
 Nodes (5): get_feature_paths(), get_repo_root(), _persist_feature_json(), resolve_specify_init_dir(), common.sh script
 
 ### Community 10 - "ControladorGrafico"
-Cohesion: 0.32
-Nodes (11): cargar_imagen(), dibujar_carta(), dibujar_carta_grande(), _envolver_texto(), fuente(), Rect, Utilidades de dibujo: colores, fuentes, y el render de una carta., Panel de inspección: la carta ampliada con su arte y el texto completo.      Se (+3 more)
+Cohesion: 0.25
+Nodes (15): cargar_imagen(), dibujar_carta(), dibujar_carta_grande(), dibujar_dorso(), dibujar_pila_oro(), _envolver_texto(), fuente(), Rect (+7 more)
 
 ### Community 11 - "Execution Steps"
 Cohesion: 0.12
@@ -201,8 +201,8 @@ Cohesion: 0.29
 Nodes (6): Completion Report, Done When, Mandatory Post-Execution Hooks, Outline, Pre-Execution Checks, User Input
 
 ### Community 27 - "Cómo jugar"
-Cohesion: 0.09
-Nodes (21): _buscar_planilla(), importar(), _leer_planilla(), main(), normalizar(), Path, Importador de cartas: planilla Excel/CSV + imágenes PNG/JPG en `cartas/`.  Flujo, El Trauco Negro' → 'el-trauco-negro' (para casar con nombres de archivo). (+13 more)
+Cohesion: 0.14
+Nodes (13): _buscar_planilla(), importar(), _leer_planilla(), main(), normalizar(), Path, Importador de cartas: planilla Excel/CSV + imágenes PNG/JPG en `cartas/`.  Flujo, El Trauco Negro' → 'el-trauco-negro' (para casar con nombres de archivo). (+5 more)
 
 ### Community 28 - "SKILL.md"
 Cohesion: 0.40
@@ -226,37 +226,41 @@ Nodes (5): Rect, Boton, Rect, Selector cíclico de opciones con flechas < >., Se
 
 ### Community 38 - "User Scenarios & Testing *(mandatory)*"
 Cohesion: 0.18
-Nodes (11): Aplicacion, main(), Aplicación pygame: ventana, bucle principal y estado compartido., Punto de entrada: `python -m criatures_tcg` (consola) o con `--gui` (pygame)., capturar(), clic(), generar(), Path (+3 more)
+Nodes (10): Aplicacion, main(), Aplicación pygame: ventana, bucle principal y estado compartido., capturar(), clic(), generar(), Path, Genera `demo/index.html`: un front HTML con capturas reales del juego.  Ejecuta (+2 more)
 
 ### Community 41 - "EscenaMenu"
-Cohesion: 0.18
-Nodes (7): EscenaDuelo, EscenaMenu, Cada jugador elige su mazo antes de empezar el duelo en el mismo equipo., PartidaAbandonada, Campo de juego: la escena de partida y el controlador gráfico.  El motor corre e, Solicitud, Exception
+Cohesion: 0.22
+Nodes (6): Interfaz gráfica del juego con pygame., PartidaAbandonada, Campo de juego: la escena de partida y el controlador gráfico.  El motor corre e, Solicitud, Widgets simples para pygame: botones y campos de texto., Exception
 
 ### Community 42 - "escenas.py"
-Cohesion: 0.19
-Nodes (5): Escena, Escenas de la interfaz: menú, mazos, nueva carta y árbol de habilidades., Interfaz gráfica del juego con pygame., CampoTexto, Widgets simples para pygame: botones y campos de texto.
+Cohesion: 0.17
+Nodes (7): Escena, EscenaDuelo, EscenaMazos, Escenas de la interfaz: menú, mazos, nueva carta y árbol de habilidades., Izquierda: colección (clic para añadir). Derecha: mazo (clic para quitar)., Cada jugador elige su mazo antes de empezar el duelo en el mismo equipo., CampoTexto
 
 ### Community 44 - "EscenaArbol"
-Cohesion: 0.27
-Nodes (4): EscenaArbol, EscenaNuevaCarta, Prueba de humo de la interfaz pygame en modo headless (SDL dummy)., TestInterfazGrafica
+Cohesion: 0.19
+Nodes (5): EscenaArbol, EscenaMenu, EscenaNuevaCarta, Prueba de humo de la interfaz pygame en modo headless (SDL dummy)., TestInterfazGrafica
 
 ### Community 45 - "Cómo jugar"
 Cohesion: 0.25
 Nodes (8): Campo de juego (pygame), Cartas personalizadas con PNG, Construcción de mazos, Cómo jugar, Demo HTML, Duelo local (2 jugadores), Importar tus cartas desde Excel (carpeta `cartas/`), Ver las cartas en grande
 
+### Community 46 - "EscenaMazos"
+Cohesion: 0.07
+Nodes (43): Aliado, Arma, Carta, Definición de los tipos de carta del juego (reglas oficiales)., Criatura que ataca el Castillo rival y defiende el propio., Equipo que se anexa a un Aliado portador y le da fuerza extra.      Si el portad, Permanente de la Línea de Apoyo con un efecto continuo.      `bono_continuo` des, Totem (+35 more)
+
 ## Knowledge Gaps
 - **211 isolated node(s):** `check-prerequisites.sh script`, `common.sh script`, `create-new-feature.sh script`, `setup-plan.sh script`, `setup-tasks.sh script` (+206 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **9 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **8 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Coleccion` connect `Coleccion` to `Aliado`, `Cómo jugar`, `ControladorIA`, `User Scenarios & Testing *(mandatory)*`?**
-  _High betweenness centrality (0.059) - this node is a cross-community bridge._
-- **Why does `Aliado` connect `Aliado` to `Coleccion`, `Jugador`, `ControladorIA`, `ControladorGrafico`, `escenas.py`, `EscenaArbol`?**
-  _High betweenness centrality (0.055) - this node is a cross-community bridge._
-- **Why does `Jugador` connect `Jugador` to `Aliado`, `Coleccion`, `ControladorIA`, `EscenaMenu`, `Cómo jugar`?**
+- **Why does `Coleccion` connect `Coleccion` to `User Scenarios & Testing *(mandatory)*`, `Aliado`, `Cómo jugar`, `EscenaMazos`?**
+  _High betweenness centrality (0.058) - this node is a cross-community bridge._
+- **Why does `Aliado` connect `EscenaMazos` to `Aliado`, `Coleccion`, `Jugador`, `ControladorGrafico`, `escenas.py`, `EscenaArbol`?**
+  _High betweenness centrality (0.057) - this node is a cross-community bridge._
+- **Why does `EscenaPartida` connect `EscenaPartida` to `README.md`, `Jugador`, `User Scenarios & Testing *(mandatory)*`, `EscenaMenu`, `escenas.py`, `EscenaArbol`?**
   _High betweenness centrality (0.045) - this node is a cross-community bridge._
 - **Are the 16 inferred relationships involving `Jugador` (e.g. with `Aliado` and `Carta`) actually correct?**
   _`Jugador` has 16 INFERRED edges - model-reasoned connections that need verification._

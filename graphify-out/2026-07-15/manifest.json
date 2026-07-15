@@ -1,0 +1,347 @@
+{
+  "criatures_tcg/__init__.py": {
+    "mtime": 1783980229.848454,
+    "ast_hash": "5b04d0eb85c003d0500790b285e2fa25",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/__main__.py": {
+    "mtime": 1784008066.942418,
+    "ast_hash": "7ed32d8cf0e2e96a7d30b408b3c72e84",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/arbol_habilidades.py": {
+    "mtime": 1784028140.628492,
+    "ast_hash": "61d1834868d9730c6ff7cde6ba6b571e",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/cartas.py": {
+    "mtime": 1784028115.480279,
+    "ast_hash": "9b4173bebbc9dd60a9e4aa8c4fd4a82a",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/coleccion.py": {
+    "mtime": 1784046945.7707977,
+    "ast_hash": "da4057660d02574ef419ced830e486a6",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/controladores.py": {
+    "mtime": 1784046973.4126277,
+    "ast_hash": "dc686f3ae47b162e5fe6b15e71138730",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/datos_cartas.py": {
+    "mtime": 1784046945.4427977,
+    "ast_hash": "4092f3cf462e5d6cfc85b52f36a48c0e",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/habilidades.py": {
+    "mtime": 1784046927.166798,
+    "ast_hash": "55c0ef48bda371b16b2757f55ab2d539",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/interfaz_grafica/__init__.py": {
+    "mtime": 1783980848.52844,
+    "ast_hash": "f165d0db72c12a9fdd88cb80f86423c7",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/interfaz_grafica/__main__.py": {
+    "mtime": 1784008059.294418,
+    "ast_hash": "1c3e780b58af59a2b8bfb983edfbc0b6",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/interfaz_grafica/app.py": {
+    "mtime": 1784008058.6024182,
+    "ast_hash": "2d89e896b793e5dfa4f6311e697350de",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/interfaz_grafica/dibujo.py": {
+    "mtime": 1784029735.8549705,
+    "ast_hash": "a205b24dcc03f25b9c03c1dad524599d",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/interfaz_grafica/escenas.py": {
+    "mtime": 1784029767.332264,
+    "ast_hash": "ea749c7c15b97723d34ee9ddb81df349",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/interfaz_grafica/tablero.py": {
+    "mtime": 1784046973.4124386,
+    "ast_hash": "4e72a105cbf4fc5f029845ef9009ca07",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/interfaz_grafica/widgets.py": {
+    "mtime": 1784007920.8704178,
+    "ast_hash": "23d2f756070321a6eaddcbf53b98bd05",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/jugador.py": {
+    "mtime": 1784046900.8747988,
+    "ast_hash": "c6c6887d4b8b7d7bad07db2416959eea",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/main.py": {
+    "mtime": 1784010431.6169782,
+    "ast_hash": "59808ee1fe80edb8fec8e068f509dc68",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/mazos.py": {
+    "mtime": 1784028161.8562791,
+    "ast_hash": "3c1e3b1636d2450128c453503646604c",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/motor.py": {
+    "mtime": 1784046921.9987981,
+    "ast_hash": "3daa515746cead594b4c080af9236af5",
+    "semantic_hash": ""
+  },
+  "herramientas/generar_demo.py": {
+    "mtime": 1784030346.6869564,
+    "ast_hash": "8934f52392d76f4ae9eeb8168198045b",
+    "semantic_hash": ""
+  },
+  "tests/test_interfaz_grafica.py": {
+    "mtime": 1784029811.8625805,
+    "ast_hash": "c7eb437b89a087e03332d86bfb549e50",
+    "semantic_hash": ""
+  },
+  "tests/test_juego.py": {
+    "mtime": 1784028401.9082794,
+    "ast_hash": "9583f821a67af8bab8092452fa4c1c76",
+    "semantic_hash": ""
+  },
+  "tests/test_mazos_y_coleccion.py": {
+    "mtime": 1784029891.794967,
+    "ast_hash": "9c4677046e83a1abb9145ebbde16e0da",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1784047005.3061585,
+    "ast_hash": "a9e4ea4e0c88e6d151819391c18ca855",
+    "semantic_hash": ""
+  },
+  "demo/index.html": {
+    "mtime": 1784047275.6355617,
+    "ast_hash": "88b7527d8c85700aac628967b60d7917",
+    "semantic_hash": ""
+  },
+  "requirements.txt": {
+    "mtime": 1784029516.2589755,
+    "ast_hash": "1ffc3eaa52250520a4279a67495da4c2",
+    "semantic_hash": ""
+  },
+  "cartas_personalizadas/ejemplo_criatura.png": {
+    "mtime": 1784008158.1264184,
+    "ast_hash": "17aaf39bcddc673a4eb059e753d2df27",
+    "semantic_hash": ""
+  },
+  "requirements-dev.txt": {
+    "mtime": 1784010045.1289804,
+    "ast_hash": "ddb59903ad8d3aff9d63086fbf6f8cd3",
+    "semantic_hash": ""
+  },
+  ".specify/init-options.json": {
+    "mtime": 1784011954.4587305,
+    "ast_hash": "e2f4167746d4d1bf45d281865ca8cd48",
+    "semantic_hash": ""
+  },
+  ".specify/integration.json": {
+    "mtime": 1784011954.4150417,
+    "ast_hash": "9ae013acb08691bbdfa1d70f75dc7cb0",
+    "semantic_hash": ""
+  },
+  ".specify/integrations/claude.manifest.json": {
+    "mtime": 1784011954.413979,
+    "ast_hash": "35faa3e4f7295cc4679b340bceee1a8f",
+    "semantic_hash": ""
+  },
+  ".specify/integrations/speckit.manifest.json": {
+    "mtime": 1784011954.426422,
+    "ast_hash": "6191943e41e2cee19f2b0eb3fc7ba690",
+    "semantic_hash": ""
+  },
+  ".specify/scripts/bash/check-prerequisites.sh": {
+    "mtime": 1784011954.4228797,
+    "ast_hash": "28ca44f9f7b45846582c6bccc1883126",
+    "semantic_hash": ""
+  },
+  ".specify/scripts/bash/common.sh": {
+    "mtime": 1784011954.422136,
+    "ast_hash": "694d93e1ffecbdbaec66aeadd481e2de",
+    "semantic_hash": ""
+  },
+  ".specify/scripts/bash/create-new-feature.sh": {
+    "mtime": 1784011954.423598,
+    "ast_hash": "ee565195b7ac6f8b7b0f6b86aaab4df0",
+    "semantic_hash": ""
+  },
+  ".specify/scripts/bash/setup-plan.sh": {
+    "mtime": 1784011954.4214337,
+    "ast_hash": "1b67d9a24a580f91ed8c5d1596ad3bd5",
+    "semantic_hash": ""
+  },
+  ".specify/scripts/bash/setup-tasks.sh": {
+    "mtime": 1784011954.4203496,
+    "ast_hash": "f658662656684d96aaabfa13bb73f5fb",
+    "semantic_hash": ""
+  },
+  ".specify/workflows/workflow-registry.json": {
+    "mtime": 1784011954.4577017,
+    "ast_hash": "ad34a1e69a5d5a90ed672970b9dfdf23",
+    "semantic_hash": ""
+  },
+  ".claude/skills/speckit-analyze/SKILL.md": {
+    "mtime": 1784011954.3832808,
+    "ast_hash": "a91d5b2641651d5ac248a38bf478635d",
+    "semantic_hash": ""
+  },
+  ".claude/skills/speckit-checklist/SKILL.md": {
+    "mtime": 1784011954.3993676,
+    "ast_hash": "e1752eefcc4ba332e94724f0ca7bb01d",
+    "semantic_hash": ""
+  },
+  ".claude/skills/speckit-clarify/SKILL.md": {
+    "mtime": 1784011954.3875659,
+    "ast_hash": "dc3d07d1cda70db9747d37d93153189b",
+    "semantic_hash": ""
+  },
+  ".claude/skills/speckit-constitution/SKILL.md": {
+    "mtime": 1784011954.390239,
+    "ast_hash": "4e7aa596a7c54188e7a463437446e10b",
+    "semantic_hash": ""
+  },
+  ".claude/skills/speckit-converge/SKILL.md": {
+    "mtime": 1784011954.3959997,
+    "ast_hash": "a89b89fc98732c8417e79bd5245de98d",
+    "semantic_hash": ""
+  },
+  ".claude/skills/speckit-implement/SKILL.md": {
+    "mtime": 1784011954.393044,
+    "ast_hash": "0a12d069bbb1a0044ec7b25e06fb2458",
+    "semantic_hash": ""
+  },
+  ".claude/skills/speckit-plan/SKILL.md": {
+    "mtime": 1784011954.3985484,
+    "ast_hash": "54a594edc5fb973fd4ceda6d3617a167",
+    "semantic_hash": ""
+  },
+  ".claude/skills/speckit-specify/SKILL.md": {
+    "mtime": 1784011954.4077191,
+    "ast_hash": "9e6028f0c2702d0e7774d90c8f063dab",
+    "semantic_hash": ""
+  },
+  ".claude/skills/speckit-tasks/SKILL.md": {
+    "mtime": 1784011954.4111357,
+    "ast_hash": "80224b0e4ca9aa6c244d2ce514e742cc",
+    "semantic_hash": ""
+  },
+  ".claude/skills/speckit-taskstoissues/SKILL.md": {
+    "mtime": 1784011954.4133053,
+    "ast_hash": "3e754a9752b222ba9119deff190376e9",
+    "semantic_hash": ""
+  },
+  ".specify/memory/constitution.md": {
+    "mtime": 1784047005.3060107,
+    "ast_hash": "d9719bb08dc45bed899670bde7a3b5d4",
+    "semantic_hash": ""
+  },
+  ".specify/templates/checklist-template.md": {
+    "mtime": 1784011954.4255018,
+    "ast_hash": "f3658c718343613cc4b5a9e45813ba38",
+    "semantic_hash": ""
+  },
+  ".specify/templates/constitution-template.md": {
+    "mtime": 1784011954.4246686,
+    "ast_hash": "dcefb6b60e7cb3db2e966977b6f02f18",
+    "semantic_hash": ""
+  },
+  ".specify/templates/plan-template.md": {
+    "mtime": 1784011954.425933,
+    "ast_hash": "311db0670c3d19d2f5b781de97529b79",
+    "semantic_hash": ""
+  },
+  ".specify/templates/spec-template.md": {
+    "mtime": 1784011954.4251058,
+    "ast_hash": "45ac8538bc1220324c9f0d610145b53f",
+    "semantic_hash": ""
+  },
+  ".specify/templates/tasks-template.md": {
+    "mtime": 1784011954.4242485,
+    "ast_hash": "f8b4f62d384defa0a559bdbbaacb0540",
+    "semantic_hash": ""
+  },
+  ".specify/workflows/speckit/workflow.yml": {
+    "mtime": 1784011938.203368,
+    "ast_hash": "eba6943b2a2f6407162ae12e0218bdac",
+    "semantic_hash": ""
+  },
+  "docs/reglas_oficiales_resumen.md": {
+    "mtime": 1784047005.3056457,
+    "ast_hash": "743b3cabe07f08bf9295507ba67ac8c2",
+    "semantic_hash": ""
+  },
+  "specs/001-reglas-oficiales/plan.md": {
+    "mtime": 1784019048.1230748,
+    "ast_hash": "8220ecb99f022c4a42175a25133cfcae",
+    "semantic_hash": ""
+  },
+  "specs/001-reglas-oficiales/spec.md": {
+    "mtime": 1784015352.963949,
+    "ast_hash": "50708af7fd05c8a623b309735856ee67",
+    "semantic_hash": ""
+  },
+  "specs/001-reglas-oficiales/tasks.md": {
+    "mtime": 1784047005.3062737,
+    "ast_hash": "035f98afecc678227585405d91cb3e75",
+    "semantic_hash": ""
+  },
+  "specs/002-importacion-cartas/spec.md": {
+    "mtime": 1784015402.1239479,
+    "ast_hash": "d0cdbf24f702376c9a7695d6cb0600cb",
+    "semantic_hash": ""
+  },
+  "specs/003-visualizacion-arte/spec.md": {
+    "mtime": 1784015447.347947,
+    "ast_hash": "a652db2a568a953a9060e111746f07b2",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/importador.py": {
+    "mtime": 1784029710.262971,
+    "ast_hash": "26b3c556497d924fe9a43549dd67e52c",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/vocabulario.py": {
+    "mtime": 1784046939.5107977,
+    "ast_hash": "bb397b0eb55f1cc889896899c98ed8cf",
+    "semantic_hash": ""
+  },
+  "tests/test_guerra_e_importador.py": {
+    "mtime": 1784047005.3067963,
+    "ast_hash": "0cb4814dc521e89faece9edb1b9dbe45",
+    "semantic_hash": ""
+  },
+  "specs/002-importacion-cartas/tasks.md": {
+    "mtime": 1784030018.3967128,
+    "ast_hash": "55945ef62465c6b62a71662ccdd79566",
+    "semantic_hash": ""
+  },
+  "specs/003-visualizacion-arte/tasks.md": {
+    "mtime": 1784030018.3970351,
+    "ast_hash": "5f933a47a1d0c794478ced1c5052d714",
+    "semantic_hash": ""
+  },
+  "cartas/espiritu-del-volcan.png": {
+    "mtime": 1784029811.7909687,
+    "ast_hash": "ba5705adab805b127998e4fad20195f1",
+    "semantic_hash": ""
+  },
+  "cartas/guardian-del-bosque.png": {
+    "mtime": 1784029811.7869687,
+    "ast_hash": "10ae47db07ce02559f730012a67547f5",
+    "semantic_hash": ""
+  },
+  "cartas/hacha-ancestral.png": {
+    "mtime": 1784029811.7949681,
+    "ast_hash": "13398b2e8cd2810013db1bc775ed3645",
+    "semantic_hash": ""
+  }
+}

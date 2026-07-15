@@ -66,31 +66,47 @@ def cargar_imagen(ruta: str, tamano: tuple[int, int]) -> pygame.Surface | None:
 
 def dibujar_carta(pantalla, carta, rect: pygame.Rect, seleccionada: bool = False,
                   atenuada: bool = False, fuerza_mostrada: int | None = None) -> None:
+    compacta = rect.w < 68  # cartas chicas de las franjas y los slots de zona
+    alto_banda = 15 if compacta else 24
+    tam_nombre = 13 if compacta else 17
+    radio = 8 if compacta else 12
+    tam_stats = 14 if compacta else 20
+
     color_tipo = COLOR_TIPO.get(carta.tipo, PANEL_CLARO)
-    pygame.draw.rect(pantalla, (225, 220, 205), rect, border_radius=8)
-    banda = pygame.Rect(rect.x, rect.y, rect.w, 24)
-    pygame.draw.rect(pantalla, color_tipo, banda, border_top_left_radius=8, border_top_right_radius=8)
+    pygame.draw.rect(pantalla, (225, 220, 205), rect, border_radius=6)
+    banda = pygame.Rect(rect.x, rect.y, rect.w, alto_banda)
+    pygame.draw.rect(pantalla, color_tipo, banda, border_top_left_radius=6, border_top_right_radius=6)
 
-    nombre = carta.nombre if len(carta.nombre) <= 16 else carta.nombre[:15] + "..."
-    texto(pantalla, nombre, rect.centerx, rect.y + 12, 17, (255, 255, 255), centrado=True)
+    # El nombre se recorta por ancho real en píxeles, no por caracteres.
+    nombre = carta.nombre
+    while nombre and fuente(tam_nombre).size(nombre)[0] > rect.w - 6:
+        nombre = nombre[:-1]
+    texto(pantalla, nombre, rect.centerx, rect.y + alto_banda // 2, tam_nombre,
+          (255, 255, 255), centrado=True)
 
-    arte = pygame.Rect(rect.x + 6, rect.y + 28, rect.w - 12, rect.h - 62)
-    imagen = cargar_imagen(carta.imagen, (arte.w, arte.h)) if carta.imagen else None
+    base_stats = radio * 2 + 6
+    arte = pygame.Rect(rect.x + 4, rect.y + alto_banda + 3,
+                       rect.w - 8, rect.h - alto_banda - 6 - base_stats)
+    imagen = cargar_imagen(carta.imagen, (arte.w, arte.h)) if carta.imagen and arte.h > 8 else None
     if imagen is not None:
         pantalla.blit(imagen, arte)
         pygame.draw.rect(pantalla, BORDE, arte, 1)
-    else:
+    elif arte.h > 8:
         pygame.draw.rect(pantalla, tuple(max(0, c - 60) for c in color_tipo), arte, border_radius=4)
         inicial = carta.nombre[0].upper()
-        texto(pantalla, inicial, arte.centerx, arte.centery, 44, (235, 230, 215), centrado=True)
+        texto(pantalla, inicial, arte.centerx, arte.centery, 24 if compacta else 44,
+              (235, 230, 215), centrado=True)
 
     # Coste (círculo dorado) y fuerza (círculo rojo) en la base.
-    pygame.draw.circle(pantalla, COLOR_TIPO[TIPO_ORO], (rect.x + 15, rect.bottom - 16), 12)
-    texto(pantalla, str(carta.coste), rect.x + 15, rect.bottom - 16, 20, (30, 25, 5), centrado=True)
+    pygame.draw.circle(pantalla, COLOR_TIPO[TIPO_ORO],
+                       (rect.x + radio + 3, rect.bottom - radio - 4), radio)
+    texto(pantalla, str(carta.coste), rect.x + radio + 3, rect.bottom - radio - 4,
+          tam_stats, (30, 25, 5), centrado=True)
     if isinstance(carta, Aliado):
         fuerza = fuerza_mostrada if fuerza_mostrada is not None else carta.fuerza_base_total
-        pygame.draw.circle(pantalla, PELIGRO, (rect.right - 15, rect.bottom - 16), 12)
-        texto(pantalla, str(fuerza), rect.right - 15, rect.bottom - 16, 20, (255, 255, 255), centrado=True)
+        pygame.draw.circle(pantalla, PELIGRO, (rect.right - radio - 3, rect.bottom - radio - 4), radio)
+        texto(pantalla, str(fuerza), rect.right - radio - 3, rect.bottom - radio - 4,
+              tam_stats, (255, 255, 255), centrado=True)
 
     if atenuada:
         velo = pygame.Surface((rect.w, rect.h), pygame.SRCALPHA)
@@ -99,6 +115,26 @@ def dibujar_carta(pantalla, carta, rect: pygame.Rect, seleccionada: bool = False
 
     borde_color = ACENTO if seleccionada else (60, 60, 60)
     pygame.draw.rect(pantalla, borde_color, rect, 3 if seleccionada else 1, border_radius=8)
+
+
+def dibujar_dorso(pantalla, rect: pygame.Rect, cantidad: int) -> None:
+    """Pila de cartas boca abajo (el Mazo Castillo) con su conteo."""
+    pygame.draw.rect(pantalla, (36, 32, 56), rect, border_radius=5)
+    pygame.draw.rect(pantalla, ACENTO, rect, 2, border_radius=5)
+    pygame.draw.polygon(pantalla, (54, 48, 84),
+                        [(rect.centerx, rect.y + 5), (rect.right - 5, rect.centery),
+                         (rect.centerx, rect.bottom - 5), (rect.x + 5, rect.centery)])
+    texto(pantalla, str(cantidad), rect.centerx, rect.centery, 26, ACENTO, centrado=True)
+
+
+def dibujar_pila_oro(pantalla, rect: pygame.Rect, cantidad: int, agotado: bool = False) -> None:
+    """Moneda con el conteo de Oros (Reserva brillante, Oro Pagado apagado)."""
+    color = (108, 92, 38) if agotado else COLOR_TIPO[TIPO_ORO]
+    centro = rect.center
+    radio = min(rect.w, rect.h) // 2 - 2
+    pygame.draw.circle(pantalla, color, centro, radio)
+    pygame.draw.circle(pantalla, (60, 50, 15), centro, radio, 2)
+    texto(pantalla, str(cantidad), centro[0], centro[1], 24, (25, 20, 5), centrado=True)
 
 
 def _envolver_texto(cadena: str, tamano: int, ancho: int) -> list[str]:
