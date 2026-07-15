@@ -73,9 +73,22 @@ class Motor:
                 self.log(f"  El castillo de {jugador.nombre} resiste {absorbido} de daño.")
         if cantidad <= 0:
             return
-        botadas = jugador.botar(cantidad)
+        # Se bota de a una carta para respetar 'barrera': si una carta botada
+        # tiene barrera, la secuencia de daño en curso se detiene.
+        botadas: list[Carta] = []
+        detenido = False
+        for _ in range(cantidad):
+            sacadas = jugador.botar(1)
+            if not sacadas:
+                break
+            botadas.append(sacadas[0])
+            if sacadas[0].tiene("barrera"):
+                detenido = True
+                break
         self.log(f"  El castillo de {jugador.nombre} bota {len(botadas)} carta(s) "
                  f"({len(jugador.castillo)} restantes).")
+        if detenido:
+            self.log(f"  ¡{botadas[-1].nombre} activa Barrera: el daño se detiene!")
 
     def robar(self, jugador: Jugador, cantidad: int = 1) -> None:
         robadas = jugador.robar(cantidad)
@@ -153,7 +166,9 @@ class Motor:
             if not candidatos:
                 candidatos = list(jugador.aliados)
         elif habilidad.objetivo == OBJ_ALIADO_RIVAL:
-            candidatos = list(self.rival(jugador).aliados)
+            # 'inmunidad': el aliado no puede ser elegido por efectos del rival.
+            candidatos = [a for a in self.rival(jugador).aliados
+                          if not a.tiene("inmunidad")]
         else:
             candidatos = []
         if not candidatos:
@@ -165,8 +180,35 @@ class Motor:
     def puede_pagar(self, jugador: Jugador, carta: Carta) -> bool:
         return len(jugador.reserva_oro) >= jugador.coste_de(carta)
 
-    def jugar_carta(self, jugador: Jugador, carta: Carta) -> bool:
-        if carta not in jugador.mano or carta.tipo == TIPO_ORO:
+    def _zona_lista(self, jugador: Jugador, zona_origen: str) -> list | None:
+        return {"mano": jugador.mano, "cementerio": jugador.cementerio,
+                "destierro": jugador.destierro}.get(zona_origen)
+
+    def zonas_jugables(self, jugador: Jugador) -> list[tuple[Carta, str]]:
+        """Cartas jugables ahora FUERA de la mano: (carta, zona).
+
+        'exhumar' habilita jugar desde el Cementerio; 'retorno' desde el
+        Destierro. Se filtran por coste pagable.
+        """
+        extra: list[tuple[Carta, str]] = []
+        for carta in jugador.cementerio:
+            if (carta.tiene("exhumar") and carta.tipo != TIPO_ORO
+                    and self.puede_pagar(jugador, carta)):
+                extra.append((carta, "cementerio"))
+        for carta in jugador.destierro:
+            if (carta.tiene("retorno") and carta.tipo != TIPO_ORO
+                    and self.puede_pagar(jugador, carta)):
+                extra.append((carta, "destierro"))
+        return extra
+
+    def jugar_carta(self, jugador: Jugador, carta: Carta, zona_origen: str = "mano") -> bool:
+        origen = self._zona_lista(jugador, zona_origen)
+        if origen is None or carta not in origen or carta.tipo == TIPO_ORO:
+            return False
+        # Jugar desde otra zona exige la palabra clave correspondiente.
+        if zona_origen == "cementerio" and not carta.tiene("exhumar"):
+            return False
+        if zona_origen == "destierro" and not carta.tiene("retorno"):
             return False
         if es_anulacion(carta):
             return False  # las Anulaciones solo se juegan como respuesta
@@ -175,7 +217,7 @@ class Motor:
         if not self.puede_pagar(jugador, carta):
             return False
         jugador.pagar(jugador.coste_de(carta))
-        jugador.mano.remove(carta)
+        origen.remove(carta)
         self.log(f"  {jugador.nombre} juega {carta}.")
 
         # Ventana de respuesta: el rival puede Anular la carta jugada.
@@ -184,8 +226,9 @@ class Motor:
             self.verificar_muertes()
             return True
 
+        desde_otra_zona = zona_origen != "mano"
         if carta.tipo == TIPO_ALIADO:
-            carta.mareo = True
+            carta.mareo = not carta.tiene("furia")  # 'furia': ataca al entrar
             jugador.linea_defensa.append(carta)
             self.disparar(AL_ENTRAR, jugador, carta)
         elif carta.tipo == TIPO_ARMA:
@@ -201,7 +244,12 @@ class Motor:
             self.disparar(AL_ENTRAR, jugador, carta)
         elif carta.tipo == TIPO_TALISMAN:
             self.disparar(AL_JUGAR, jugador, carta)
-            jugador.cementerio.append(carta)
+            if desde_otra_zona:
+                # 'exhumar'/'retorno': si es Talismán, se remueve tras jugarse.
+                jugador.remocion.append(carta)
+                self.log(f"  {carta.nombre} se remueve tras jugarse desde {zona_origen}.")
+            else:
+                jugador.cementerio.append(carta)
         self.verificar_muertes()
         return True
 
@@ -244,6 +292,48 @@ class Motor:
                     self.log("  -- Guerra de Talismanes --")
                     anunciada = True
                 if self.jugar_carta(jugador, eleccion):
+                    pases = 0
+                else:
+                    pases += 1
+            else:
+                pases += 1
+            indice = 1 - indice
+            rondas += 1
+
+    def _relampago_jugables(self, jugador: Jugador) -> list[tuple[Carta, str]]:
+        """(carta, zona) con 'relámpago' que el jugador puede jugar ahora."""
+        resultado: list[tuple[Carta, str]] = []
+        for carta in jugador.mano:
+            if (carta.tiene("relampago") and carta.tipo != TIPO_ORO
+                    and not es_anulacion(carta) and self.puede_pagar(jugador, carta)):
+                resultado.append((carta, "mano"))
+        for carta, zona in self.zonas_jugables(jugador):
+            if carta.tiene("relampago") and not es_anulacion(carta):
+                resultado.append((carta, zona))
+        return resultado
+
+    def _ventana_relampago(self, activo: Jugador) -> None:
+        """Ventana de prioridad para cartas 'relámpago' (interrupción total).
+
+        Ambos jugadores pueden jugar cartas relámpago; empieza el rival
+        (reactivo) y termina tras doble pase. No prompta a quien no tenga
+        cartas relámpago jugables. Se abre en los puntos de prioridad del turno
+        (inicio de fase y sub-pasos de combate), nunca dentro de `jugar_carta`,
+        para no recurir.
+        """
+        orden = (self.rival(activo), activo)
+        pases, indice, rondas = 0, 0, 0
+        while pases < 2 and rondas < 30:
+            if not all(j.esta_vivo() for j in self.jugadores):
+                return
+            jugador = orden[indice]
+            jugables = self._relampago_jugables(jugador)
+            eleccion = None
+            if jugables:
+                eleccion = jugador.controlador.elegir_relampago(self, jugador, jugables)
+            if eleccion is not None and eleccion in jugables:
+                carta, zona = eleccion
+                if self.jugar_carta(jugador, carta, zona_origen=zona):
                     pases = 0
                 else:
                     pases += 1
@@ -296,6 +386,12 @@ class Motor:
         self.verificar_muertes()
         atacantes = [a for a in atacantes if a in jugador.linea_ataque]
 
+        # Punto de prioridad: responder a los atacantes con cartas 'relámpago'.
+        self._ventana_relampago(jugador)
+        if not all(j.esta_vivo() for j in self.jugadores):
+            return
+        atacantes = [a for a in atacantes if a in jugador.linea_ataque]
+
         bloqueos: dict = {}
         if self.sin_bloqueos_de is not rival:
             bloqueables = [a for a in atacantes if not a.imbloqueable]
@@ -334,7 +430,11 @@ class Motor:
             self.destruir_aliado(defensor_dueno, bloqueador)
         else:
             self.destruir_aliado(defensor_dueno, bloqueador)
-            self.dana_castillo(defensor_dueno, fuerza_atacante - fuerza_bloqueador)
+            # 'absorción': el bloqueador reduce a cero el daño que se filtra.
+            if bloqueador.tiene("absorcion"):
+                self.log(f"  {bloqueador.nombre} absorbe el daño: no se filtra al Castillo.")
+            else:
+                self.dana_castillo(defensor_dueno, fuerza_atacante - fuerza_bloqueador)
 
     def fase_final(self, jugador: Jugador) -> None:
         recuperacion = jugador.bonos.get("recuperacion_final_turno", 0)
@@ -363,6 +463,10 @@ class Motor:
                  f"(castillo {len(jugador.castillo)} | rival {len(rival.castillo)}) =====")
         fases = (self.fase_agrupacion, self.fase_vigilia, self.fase_batalla, self.fase_final)
         for fase in fases:
+            # Punto de prioridad: cualquiera puede jugar cartas 'relámpago'.
+            self._ventana_relampago(jugador)
+            if self._revisar_fin():
+                return
             fase(jugador)
             if self._revisar_fin():
                 return

@@ -19,6 +19,13 @@ class Carta:
     descripcion: str = ""
     habilidades: list = field(default_factory=list)
     imagen: str | None = None  # ruta a un PNG/JPG con el arte de la carta
+    # Palabras clave de estado (exhumar, relámpago, inmunidad, única, retorno,
+    # furia, absorción, mercenario, barrera). Se guardan sin tildes.
+    palabras_clave: set = field(default_factory=set)
+
+    def tiene(self, palabra: str) -> bool:
+        """True si la carta porta la palabra clave indicada (sin tildes)."""
+        return palabra in self.palabras_clave
 
     def __str__(self) -> str:
         return f"{self.nombre} [{self.tipo}, coste {self.coste}]"

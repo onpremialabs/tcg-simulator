@@ -177,7 +177,8 @@ class Coleccion:
         tipo = datos["tipo"]
         descripcion = datos.get("descripcion") or piezas["descripcion"]
         base = dict(nombre=datos["nombre"], tipo=tipo, coste=int(datos.get("coste", 0)),
-                    descripcion=descripcion, imagen=datos.get("imagen"))
+                    descripcion=descripcion, imagen=datos.get("imagen"),
+                    palabras_clave=set(piezas["palabras_clave"]))
         if tipo == TIPO_ALIADO:
             return Aliado(**base, fuerza=int(datos.get("fuerza", 1)),
                           raza=datos.get("raza") or None,
@@ -199,6 +200,12 @@ class Coleccion:
     def existe(self, nombre: str) -> bool:
         return (nombre in _FABRICAS_BASE or nombre in self.personalizadas
                 or nombre in self.importadas)
+
+    def palabras_clave_de(self, nombre: str) -> set:
+        """Palabras clave de una carta (para límites de mazo). Vacío si no existe."""
+        if not self.existe(nombre):
+            return set()
+        return set(self.crear_carta(nombre).palabras_clave)
 
     def crear_carta(self, nombre: str) -> Carta:
         if nombre in _FABRICAS_BASE:
