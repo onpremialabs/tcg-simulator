@@ -14,7 +14,13 @@ class Aplicacion:
     def __init__(self, ruta_perfil: str = "perfil.json"):
         pygame.init()
         pygame.display.set_caption("Criatures TCG — Mitos del Sur")
-        self.pantalla = pygame.display.set_mode((dibujo.ANCHO, dibujo.ALTO))
+        try:
+            # Redimensionable y con escalado: se adapta a pantallas pequeñas
+            # conservando la resolución lógica (el input no cambia).
+            self.pantalla = pygame.display.set_mode(
+                (dibujo.ANCHO, dibujo.ALTO), pygame.RESIZABLE | pygame.SCALED)
+        except pygame.error:
+            self.pantalla = pygame.display.set_mode((dibujo.ANCHO, dibujo.ALTO))
         self.reloj = pygame.time.Clock()
         self.terminar = False
 

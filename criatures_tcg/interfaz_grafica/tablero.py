@@ -142,11 +142,11 @@ class EscenaPartida:
         self.resultado_registrado = False
         self._solicitud_respondida = None
 
-        self.boton_confirmar = Boton(pygame.Rect(560, 596, 150, 40), "Confirmar", 22,
+        self.boton_confirmar = Boton(pygame.Rect(618, 240, 176, 34), "Confirmar", 22,
                                      color=(40, 90, 60))
-        self.boton_pasar = Boton(pygame.Rect(560, 596, 150, 40), "Terminar fase", 22)
-        self.boton_si = Boton(pygame.Rect(520, 596, 90, 40), "Sí", 22, color=(40, 90, 60))
-        self.boton_no = Boton(pygame.Rect(620, 596, 90, 40), "No", 22)
+        self.boton_pasar = Boton(pygame.Rect(618, 240, 176, 34), "Terminar fase", 22)
+        self.boton_si = Boton(pygame.Rect(618, 240, 84, 34), "Sí", 22, color=(40, 90, 60))
+        self.boton_no = Boton(pygame.Rect(710, 240, 84, 34), "No", 22)
         self.boton_salir = Boton(pygame.Rect(dibujo.ANCHO - 170, dibujo.ALTO - 50, 150, 38),
                                  "Salir al menú", 20)
         self.boton_cortina = Boton(
@@ -161,6 +161,7 @@ class EscenaPartida:
         self.rects_propios: list = []
         self.rects_rivales: list = []
         self.rects_cementerio: list = []
+        self.rects_zonas: list = []  # cartas visibles en los slots y la Línea de Apoyo
 
     # --- Hilo del motor ----------------------------------------------------------
 
@@ -315,20 +316,98 @@ class EscenaPartida:
 
     # --- Dibujo ---------------------------------------------------------------------
 
-    def _fila_cartas(self, pantalla, cartas, dueno, y, alto_carta, marcadas=()) -> list:
+    ALTO_FRANJA = 72
+    X_FRANJAS = 172
+
+    def _cartas_en_franja(self, pantalla, cartas, dueno, rect, marcadas=()) -> list:
+        """Dibuja cartas dentro de un rectángulo y devuelve (rect, carta) por cada una."""
         pares = []
+        alto_carta = rect.h - 6
         ancho_carta = int(alto_carta * 0.72)
-        paso = min(ancho_carta + 8, max(40, 780 // max(1, len(cartas))))
-        x = 20
+        paso = min(ancho_carta + 6, max(28, (rect.w - 16) // max(1, len(cartas))))
+        x = rect.x + 8
         for carta in cartas:
-            rect = pygame.Rect(x, y, ancho_carta, alto_carta)
+            r = pygame.Rect(x, rect.y + 3, ancho_carta, alto_carta)
             fuerza = self.motor.fuerza_efectiva(dueno, carta) if hasattr(carta, "fuerza") else None
-            atenuada = carta in dueno.linea_ataque
-            dibujo.dibujar_carta(pantalla, carta, rect, seleccionada=carta in marcadas,
-                                 atenuada=atenuada, fuerza_mostrada=fuerza)
-            pares.append((rect, carta))
+            dibujo.dibujar_carta(pantalla, carta, r, seleccionada=carta in marcadas,
+                                 fuerza_mostrada=fuerza)
+            pares.append((r, carta))
             x += paso
         return pares
+
+    def _dibujar_franja(self, pantalla, cartas, dueno, y, titulo, color_borde, marcadas=()) -> list:
+        """Una línea del campo (Ataque/Defensa/Apoyo), como en la Arena de Juego."""
+        rect = pygame.Rect(self.X_FRANJAS, y, 800 - self.X_FRANJAS, self.ALTO_FRANJA)
+        pygame.draw.rect(pantalla, (16, 30, 25), rect, border_radius=4)
+        pygame.draw.rect(pantalla, color_borde, rect, 1, border_radius=4)
+        if not cartas:
+            # Franja vacía: la etiqueta centrada, como en el paño físico.
+            dibujo.texto(pantalla, titulo.upper(), rect.centerx, rect.centery, 24,
+                         (98, 110, 102), centrado=True)
+            return []
+        # Con cartas dentro, la etiqueta pasa a la esquina derecha para no taparlas.
+        ancho_titulo = dibujo.fuente(14).size(titulo)[0]
+        dibujo.texto(pantalla, titulo, rect.right - ancho_titulo - 6, rect.y + 2,
+                     14, dibujo.TEXTO_SUAVE)
+        return self._cartas_en_franja(pantalla, cartas, dueno, rect, marcadas)
+
+    def _dibujar_slot(self, pantalla, x, y, etiqueta, tipo, jugador) -> None:
+        """Un slot de zona de la columna izquierda (Mazo, Oros, Cementerio...)."""
+        rect = pygame.Rect(x, y, 78, self.ALTO_FRANJA)
+        pygame.draw.rect(pantalla, (14, 26, 22), rect, border_radius=4)
+        pygame.draw.rect(pantalla, dibujo.BORDE, rect, 1, border_radius=4)
+        dibujo.texto(pantalla, etiqueta, rect.centerx, rect.bottom - 8, 14,
+                     dibujo.TEXTO_SUAVE, centrado=True)
+        contenido = pygame.Rect(rect.x + 16, rect.y + 4, 46, rect.h - 20)
+        if tipo == "mazo":
+            dibujo.dibujar_dorso(pantalla, contenido, len(jugador.castillo))
+        elif tipo == "reserva":
+            dibujo.dibujar_pila_oro(pantalla, contenido, len(jugador.reserva_oro))
+        elif tipo == "pagado":
+            dibujo.dibujar_pila_oro(pantalla, contenido, len(jugador.oro_pagado), agotado=True)
+        else:
+            pila = getattr(jugador, tipo)  # cementerio / remocion / destierro
+            if pila:
+                dibujo.dibujar_carta(pantalla, pila[-1], contenido)
+                self.rects_zonas.append((contenido.copy(), pila[-1]))
+                dibujo.texto(pantalla, str(len(pila)), rect.right - 9, rect.y + 9, 18,
+                             dibujo.ACENTO, centrado=True)
+
+    def _dibujar_mitad(self, pantalla, jugador, y0, espejada, marcadas=()) -> list:
+        """La mitad de un jugador: columna de zonas + las tres líneas.
+
+        `espejada` (el rival) invierte el orden vertical para que la Línea de
+        Ataque de ambos mire al centro del tablero, como en la mesa física.
+        """
+        franjas = [("Línea de Ataque", list(jugador.linea_ataque), (152, 64, 54)),
+                   ("Línea de Defensa", list(jugador.linea_defensa), dibujo.BORDE),
+                   ("Línea de Apoyo", list(jugador.linea_apoyo), (58, 118, 70))]
+        filas_slots = [(("Remoción", "remocion"), ("O. Pagado", "pagado")),
+                       (("Cementerio", "cementerio"), ("Castillo", "mazo")),
+                       (("Destierro", "destierro"), ("Reserva", "reserva"))]
+        if espejada:
+            franjas.reverse()
+            filas_slots.reverse()
+
+        pares_lineas: list = []
+        for indice, (titulo, cartas, color) in enumerate(franjas):
+            y = y0 + indice * (self.ALTO_FRANJA + 6)
+            pares = self._dibujar_franja(pantalla, cartas, jugador, y, titulo, color, marcadas)
+            if titulo == "Línea de Apoyo":
+                self.rects_zonas.extend(pares)  # tótems: solo hover, sin clics de combate
+            else:
+                pares_lineas.extend(pares)
+            (etiqueta_a, tipo_a), (etiqueta_b, tipo_b) = filas_slots[indice]
+            self._dibujar_slot(pantalla, 8, y, etiqueta_a, tipo_a, jugador)
+            self._dibujar_slot(pantalla, 88, y, etiqueta_b, tipo_b, jugador)
+
+        # Nombre y mano del rival en su borde exterior (la mano propia se ve abajo).
+        if espejada:
+            dibujo.texto(pantalla, f"{jugador.nombre}  ·  Mano: {len(jugador.mano)}",
+                         798 - dibujo.fuente(16).size(
+                             f"{jugador.nombre}  ·  Mano: {len(jugador.mano)}")[0],
+                         y0 + 2, 16, dibujo.PELIGRO)
+        return pares_lineas
 
     def _dibujar_cortina(self, pantalla, duenio) -> None:
         pantalla.fill(dibujo.FONDO)
@@ -348,54 +427,27 @@ class EscenaPartida:
 
         abajo = self.perspectiva
         arriba = self.motor.rival(abajo)
-        pantalla.fill((20, 36, 30))  # paño verde oscuro del campo de juego
+        pantalla.fill((20, 36, 30))  # paño verde oscuro de la Arena de Juego
         panel_x = 812
         pygame.draw.rect(pantalla, dibujo.PANEL, (panel_x, 0, dibujo.ANCHO - panel_x, dibujo.ALTO))
+        self.rects_zonas = []
 
-        # Info del rival y sus aliados.
-        totems_arriba = f"  ·  Tótems: {', '.join(t.nombre for t in arriba.linea_apoyo)}" \
-            if arriba.linea_apoyo else ""
-        dibujo.texto(pantalla,
-                     f"{arriba.nombre} — Castillo {len(arriba.castillo)} cartas  ·  "
-                     f"Oro {len(arriba.reserva_oro)}/{len(arriba.reserva_oro) + len(arriba.oro_pagado)}"
-                     f"  ·  Mano {len(arriba.mano)}{totems_arriba}",
-                     20, 10, 22, dibujo.PELIGRO)
+        # Mitad rival (espejada: su Línea de Ataque mira al centro).
         marcadas_rival = ()
         if solicitud and solicitud.tipo == "bloqueos":
             marcadas_rival = tuple(solicitud.datos["atacantes"])
-        self.rects_rivales = self._fila_cartas(
-            pantalla, list(arriba.aliados), arriba, 40, 120,
-            marcadas=([self.atacante_marcado] if self.atacante_marcado else marcadas_rival))
+        if self.atacante_marcado:
+            marcadas_rival = (self.atacante_marcado,)
+        self.rects_rivales = self._dibujar_mitad(pantalla, arriba, 4, espejada=True,
+                                                 marcadas=marcadas_rival)
 
-        # Línea central e instrucción activa.
-        pygame.draw.line(pantalla, dibujo.BORDE, (20, 180), (790, 180))
+        # Banda central: instrucción de la fase y botones de decisión.
         if solicitud is not None and duenio is abajo:
-            dibujo.texto(pantalla, INSTRUCCIONES[solicitud.tipo], 20, 192, 24, dibujo.ACENTO)
+            dibujo.texto(pantalla, INSTRUCCIONES[solicitud.tipo], 12, 242, 21, dibujo.ACENTO)
             if solicitud.tipo == "objetivo":
                 habilidad = solicitud.datos["habilidad"]
                 dibujo.texto(pantalla, f"{habilidad.nombre}: {habilidad.descripcion}",
-                             20, 218, 20, dibujo.TEXTO_SUAVE)
-        elif self.motor.ganador is None:
-            espera = "Turno del rival..." if not self.dos_jugadores else "Resolviendo..."
-            dibujo.texto(pantalla, espera, 20, 192, 24, dibujo.TEXTO_SUAVE)
-
-        # Aliados y mano del jugador de abajo.
-        marcadas_propias = list(self.seleccion) + list(self.bloqueos.values())
-        self.rects_propios = self._fila_cartas(
-            pantalla, list(abajo.aliados), abajo, 248, 120, marcadas=marcadas_propias)
-        pygame.draw.line(pantalla, dibujo.BORDE, (20, 392), (790, 392))
-        dibujo.texto(pantalla, "Tu mano", 20, 400, 20, dibujo.TEXTO_SUAVE)
-        self.rects_mano = self._fila_cartas(pantalla, list(abajo.mano), abajo, 424, 150)
-
-        # Info propia y botones según la solicitud.
-        totems_abajo = f"  ·  Tótems: {', '.join(t.nombre for t in abajo.linea_apoyo)}" \
-            if abajo.linea_apoyo else ""
-        dibujo.texto(pantalla,
-                     f"{abajo.nombre} — Castillo {len(abajo.castillo)} cartas  ·  "
-                     f"Oro {len(abajo.reserva_oro)}/{len(abajo.reserva_oro) + len(abajo.oro_pagado)}"
-                     f"{totems_abajo}",
-                     20, 604, 22, dibujo.EXITO)
-        if solicitud is not None and duenio is abajo:
+                             12, 262, 16, dibujo.TEXTO_SUAVE)
             if solicitud.tipo in ("oro", "mulligan", "anular"):
                 self.boton_si.dibujar(pantalla)
                 self.boton_no.dibujar(pantalla)
@@ -403,6 +455,25 @@ class EscenaPartida:
                 self.boton_pasar.dibujar(pantalla)
             elif solicitud.tipo in ("atacantes", "bloqueos"):
                 self.boton_confirmar.dibujar(pantalla)
+        elif self.motor.ganador is None:
+            espera = "Turno del rival..." if not self.dos_jugadores else "Resolviendo..."
+            dibujo.texto(pantalla, espera, 12, 248, 22, dibujo.TEXTO_SUAVE)
+
+        # Mitad propia.
+        marcadas_propias = list(self.seleccion) + list(self.bloqueos.values())
+        self.rects_propios = self._dibujar_mitad(pantalla, abajo, 282, espejada=False,
+                                                 marcadas=marcadas_propias)
+
+        # Franja de la mano propia.
+        rect_mano = pygame.Rect(8, 516, 792, 158)
+        pygame.draw.rect(pantalla, (16, 30, 25), rect_mano, border_radius=4)
+        pygame.draw.rect(pantalla, dibujo.BORDE, rect_mano, 1, border_radius=4)
+        dibujo.texto(pantalla, f"Tu mano  ·  {abajo.nombre}", rect_mano.x + 6,
+                     rect_mano.y + 3, 15, dibujo.TEXTO_SUAVE)
+        self.rects_mano = self._cartas_en_franja(
+            pantalla, list(abajo.mano), abajo,
+            pygame.Rect(rect_mano.x, rect_mano.y + 18, rect_mano.w, rect_mano.h - 22))
+
         self.boton_salir.dibujar(pantalla)
 
         # Registro de la partida (panel derecho).
@@ -463,7 +534,8 @@ class EscenaPartida:
     def _dibujar_inspeccion(self, pantalla, abajo, arriba) -> None:
         """Panel ampliado de la carta bajo el cursor (mano, líneas o cementerio)."""
         pos = pygame.mouse.get_pos()
-        zonas = ((self.rects_cementerio, None), (self.rects_mano, None),
+        zonas = ((self.rects_cementerio, None), (self.rects_zonas, None),
+                 (self.rects_mano, None),
                  (self.rects_propios, abajo), (self.rects_rivales, arriba))
         for pares, dueno in zonas:
             carta = self._carta_en(pos, pares)
