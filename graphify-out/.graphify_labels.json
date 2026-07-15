@@ -45,5 +45,21 @@
   "43": "ControladorGrafico",
   "44": "EscenaArbol",
   "45": "Cómo jugar",
-  "46": "EscenaMazos"
+  "46": "EscenaMazos",
+  "47": "Carta",
+  "48": "test_guerra_e_importador.py",
+  "49": "cartas.py",
+  "50": "test_juego.py",
+  "51": "graphify reference: extra exports and benchmark",
+  "52": "User Scenarios & Testing *(mandatory)*",
+  "53": "graphify reference: query, path, explain",
+  "54": "Criatures TCG — guía para agentes",
+  "55": "User Scenarios & Testing *(mandatory)*",
+  "56": "TestArbolHabilidades",
+  "57": "graphify reference: add a URL and watch a folder",
+  "58": "graphify reference: commit hook and native CLAUDE.md integration",
+  "59": "graphify reference: incremental update and cluster-only",
+  "60": "graphify reference: GitHub clone and cross-repo merge",
+  "61": "graphify reference: transcribe video and audio",
+  "62": "extraction-spec.md"
 }
