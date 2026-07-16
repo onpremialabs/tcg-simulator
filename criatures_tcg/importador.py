@@ -25,9 +25,10 @@ import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .cartas import TIPO_ALIADO, TIPO_ARMA, TIPO_ORO, TIPO_TALISMAN, TIPO_TOTEM
+from .cartas import (JUGABLE, PENDIENTE, TIPO_ALIADO, TIPO_ARMA, TIPO_ORO,
+                     TIPO_TALISMAN, TIPO_TOTEM)
 from .coleccion import CARPETA_CARTAS, Coleccion
-from .vocabulario import ErrorDeVocabulario, parsear
+from .vocabulario import parsear_tolerante
 
 TIPOS_VALIDOS = {t.lower(): t for t in
                  (TIPO_ALIADO, TIPO_TALISMAN, TIPO_ARMA, TIPO_TOTEM, TIPO_ORO)}
@@ -74,7 +75,7 @@ class Reporte:
         lineas = [f"Cartas creadas: {len(self.creadas)} | actualizadas: "
                   f"{len(self.actualizadas)} | rechazadas: {len(self.rechazadas)}"]
         for fila, nombre, motivo in self.rechazadas:
-            lineas.append(f"  ✗ fila {fila} ({nombre or 'sin nombre'}): {motivo}")
+            lineas.append(f"  - fila {fila} ({nombre or 'sin nombre'}): {motivo}")
         if self.sin_imagen:
             lineas.append(f"Sin imagen (usarán el arte por defecto): {', '.join(self.sin_imagen)}")
         if self.imagenes_huerfanas:
@@ -142,16 +143,15 @@ def _validar_fila(fila: dict, numero: int, vistos: set) -> tuple[dict | None, st
         return None, "coste/fuerza deben ser números"
     if not (0 <= coste <= 15):
         return None, f"coste fuera de rango: {coste}"
-    if tipo in (TIPO_ALIADO, TIPO_ARMA):
-        if not (1 <= fuerza <= 15):
-            return None, f"{tipo} necesita fuerza entre 1 y 15"
+    # En MyL solo los Aliados llevan fuerza (y puede ser 0). Armas, Talismanes,
+    # Tótems y Oros no tienen fuerza: no se les exige ni se les fabrica.
+    if tipo == TIPO_ALIADO and not (0 <= fuerza <= 15):
+        return None, "Aliado necesita fuerza entre 0 y 15"
     habilidad = str(datos.get("habilidad") or "").strip() or None
-    try:
-        piezas = parsear(habilidad)
-    except ErrorDeVocabulario as error:
-        return None, str(error)
-    if tipo == TIPO_TOTEM and habilidad and piezas["bono_continuo"] is None:
-        return None, "un Tótem lleva habilidad 'continua:fuerza_aliados(n[, raza=R])'"
+    # Parseo tolerante: el texto de reglas natural aún no soportado NO rechaza la
+    # fila; la carta se marca pendiente y conserva su texto (degradación explícita).
+    piezas = parsear_tolerante(habilidad)
+    estado = JUGABLE if piezas["soporte"] == "completo" else PENDIENTE
 
     return {
         "nombre": nombre,
@@ -160,6 +160,8 @@ def _validar_fila(fila: dict, numero: int, vistos: set) -> tuple[dict | None, st
         "fuerza": fuerza,
         "raza": str(datos.get("raza") or "").strip() or None,
         "habilidad": habilidad,
+        "texto_reglas": habilidad or "",
+        "estado_jugabilidad": estado,
         "descripcion": str(datos.get("descripcion") or "").strip() or None,
         "imagen": str(datos.get("imagen") or "").strip() or None,
     }, ""

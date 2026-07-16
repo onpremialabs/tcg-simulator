@@ -15,6 +15,10 @@ AL_ENTRAR = "al_entrar"    # el aliado entra en juego
 AL_ATACAR = "al_atacar"    # el aliado es declarado atacante
 AL_MORIR = "al_morir"      # el aliado va al cementerio
 AL_JUGAR = "al_jugar"      # se juega la carta (talismanes y armas)
+AL_BLOQUEAR = "al_bloquear"        # el aliado bloquea o es bloqueado
+AL_INICIO_FASE = "al_inicio_fase"  # al comienzo de una fase del turno
+AL_SALIR = "al_salir"              # la carta sale del juego (cualquier zona)
+ACTIVADA = "activada"              # el jugador la dispara pagando su(s) coste(s)
 ANULACION = "anulacion"    # talismán de respuesta: anula la carta rival recién jugada
 
 
@@ -37,6 +41,11 @@ class Habilidad:
     disparador: str
     efecto: Callable
     objetivo: Optional[str] = None  # None si no necesita objetivo
+    # Costes que el jugador paga para activarla (habilidades ACTIVADA). Se cobran
+    # todos o ninguno: si alguno no puede pagarse, la habilidad no se activa.
+    costes: tuple = ()
+    # True para "puedes…" y para la réplica (coste opcional al jugar la carta).
+    opcional: bool = False
 
 
 # --- Fábricas de efectos -----------------------------------------------------

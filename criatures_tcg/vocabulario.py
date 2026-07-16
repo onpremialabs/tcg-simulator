@@ -142,3 +142,25 @@ def parsear(especificacion: str | None) -> dict:
 
     resultado["descripcion"] = "; ".join(descripciones).capitalize() + "." if descripciones else ""
     return resultado
+
+
+def parsear_tolerante(especificacion: str | None) -> dict:
+    """Como `parsear`, pero nunca lanza: degrada de forma explícita.
+
+    Añade la clave ``soporte`` al resultado:
+    - ``"completo"``: toda la especificación se representó como datos.
+    - ``"ninguno"``: no se pudo representar (texto de reglas natural aún no
+      soportado). El resultado queda vacío pero válido; la carta se marca como
+      pendiente y conserva su texto de reglas, sin fabricar comportamiento.
+
+    Se usa al importar cartas oficiales (MyL), cuyo texto de reglas todavía no
+    cabe en el vocabulario. El modo estricto (`parsear`, que lanza
+    `ErrorDeVocabulario`) se mantiene para las cartas de diseño propio.
+    """
+    try:
+        resultado = parsear(especificacion)
+        resultado["soporte"] = "completo"
+    except ErrorDeVocabulario:
+        resultado = parsear(None)  # resultado vacío pero válido
+        resultado["soporte"] = "ninguno"
+    return resultado

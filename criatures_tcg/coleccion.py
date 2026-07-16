@@ -15,8 +15,8 @@ from typing import Callable
 from . import datos_cartas
 from . import habilidades as h
 from . import vocabulario
-from .cartas import (Aliado, Arma, Carta, Totem, TIPO_ALIADO, TIPO_ARMA,
-                     TIPO_ORO, TIPO_TALISMAN, TIPO_TOTEM, crear_oro)
+from .cartas import (Aliado, Arma, Carta, Totem, PENDIENTE, TIPO_ALIADO,
+                     TIPO_ARMA, TIPO_ORO, TIPO_TALISMAN, TIPO_TOTEM, crear_oro)
 
 CARPETA_PERSONALIZADAS = Path("cartas_personalizadas")
 ARCHIVO_PERSONALIZADAS = "cartas.json"
@@ -166,26 +166,30 @@ class Coleccion:
     def registrar_importada(self, datos: dict) -> bool:
         """Crea o actualiza una carta importada. Devuelve True si era nueva."""
         nombre = datos["nombre"]
-        vocabulario.parsear(datos.get("habilidad"))  # valida antes de guardar
+        # Parseo tolerante: las cartas oficiales con texto de reglas aún no
+        # soportado no se rechazan (degradación explícita); conservan su texto.
+        vocabulario.parsear_tolerante(datos.get("habilidad"))
         nueva = nombre not in self.importadas
         self.importadas[nombre] = datos
         self._guardar_importadas()
         return nueva
 
     def _crear_importada(self, datos: dict) -> Carta:
-        piezas = vocabulario.parsear(datos.get("habilidad"))
+        piezas = vocabulario.parsear_tolerante(datos.get("habilidad"))
         tipo = datos["tipo"]
         descripcion = datos.get("descripcion") or piezas["descripcion"]
         base = dict(nombre=datos["nombre"], tipo=tipo, coste=int(datos.get("coste", 0)),
                     descripcion=descripcion, imagen=datos.get("imagen"),
-                    palabras_clave=set(piezas["palabras_clave"]))
+                    palabras_clave=set(piezas["palabras_clave"]),
+                    texto_reglas=datos.get("texto_reglas") or datos.get("habilidad") or "",
+                    estado_jugabilidad=datos.get("estado_jugabilidad") or PENDIENTE)
         if tipo == TIPO_ALIADO:
-            return Aliado(**base, fuerza=int(datos.get("fuerza", 1)),
+            return Aliado(**base, fuerza=int(datos.get("fuerza") or 0),
                           raza=datos.get("raza") or None,
                           habilidades=piezas["habilidades"],
                           imbloqueable=piezas["imbloqueable"])
         if tipo == TIPO_ARMA:
-            return Arma(**base, bono_fuerza=int(datos.get("fuerza", 1)))
+            return Arma(**base, bono_fuerza=int(datos.get("fuerza") or 0))
         if tipo == TIPO_TOTEM:
             return Totem(**base, bono_continuo=piezas["bono_continuo"] or {})
         if tipo == TIPO_ORO:

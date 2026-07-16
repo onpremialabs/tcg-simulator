@@ -10,6 +10,12 @@ TIPO_ARMA = "Arma"
 TIPO_TOTEM = "Tótem"
 TIPO_ORO = "Oro"
 
+# Estado de jugabilidad de una carta importada (cobertura del motor):
+# cuánto de su habilidad oficial se representa como datos ejecutables.
+JUGABLE = "jugable"      # su habilidad se representa por completo
+PARCIAL = "parcial"      # se representa en parte
+PENDIENTE = "pendiente"  # efecto aún no soportado (conserva su texto de reglas)
+
 
 @dataclass
 class Carta:
@@ -22,6 +28,11 @@ class Carta:
     # Palabras clave de estado (exhumar, relámpago, inmunidad, única, retorno,
     # furia, absorción, mercenario, barrera). Se guardan sin tildes.
     palabras_clave: set = field(default_factory=set)
+    # Texto de reglas original transcrito de la carta física (fuente de verdad).
+    # Se conserva siempre, aunque su comportamiento aún no se ejecute.
+    texto_reglas: str = ""
+    # Cuánto de su habilidad oficial ejecuta el motor: JUGABLE/PARCIAL/PENDIENTE.
+    estado_jugabilidad: str = PENDIENTE
 
     def tiene(self, palabra: str) -> bool:
         """True si la carta porta la palabra clave indicada (sin tildes)."""
