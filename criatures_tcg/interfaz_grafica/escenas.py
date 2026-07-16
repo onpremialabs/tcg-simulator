@@ -25,16 +25,19 @@ class EscenaMenu(Escena):
     def __init__(self, app):
         super().__init__(app)
         cx = dibujo.ANCHO // 2
-        self.selector_mazo = Selector(pygame.Rect(cx - 200, 250, 400, 44),
-                                      app.gestor_mazos.nombres())
+        nombres = app.gestor_mazos.nombres()
+        self.selector_mazo = Selector(pygame.Rect(cx - 200, 250, 400, 44), nombres)
         self.botones = {
-            "jugar": Boton(pygame.Rect(cx - 150, 315, 300, 46), "Jugar contra la IA", 26),
-            "duelo": Boton(pygame.Rect(cx - 150, 371, 300, 46), "Duelo local (2 jugadores)", 24),
+            "jugar": Boton(pygame.Rect(cx - 150, 315, 300, 46), "Jugar contra la IA", 26,
+                            color=(40, 90, 60), habilitado=bool(nombres)),
+            "duelo": Boton(pygame.Rect(cx - 150, 371, 300, 46), "Duelo local (2 jugadores)", 24,
+                           habilitado=bool(nombres)),
             "mazos": Boton(pygame.Rect(cx - 150, 427, 300, 46), "Construir mazos", 26),
             "carta": Boton(pygame.Rect(cx - 150, 483, 300, 46), "Crear carta (PNG)", 26),
             "arbol": Boton(pygame.Rect(cx - 150, 539, 300, 46), "Árbol de habilidades", 26),
             "salir": Boton(pygame.Rect(cx - 150, 595, 300, 42), "Salir", 24),
         }
+        self.mensaje = "Crea un mazo primero para poder jugar."
 
     def manejar(self, evento) -> None:
         self.selector_mazo.manejar(evento)
@@ -64,6 +67,8 @@ class EscenaMenu(Escena):
                      cx, 200, 24, dibujo.TEXTO, centrado=True)
         dibujo.texto(pantalla, "Mazo:", cx - 260, 272, 24, dibujo.TEXTO_SUAVE)
         self.selector_mazo.dibujar(pantalla)
+        if not self.selector_mazo.opciones:
+            dibujo.texto(pantalla, self.mensaje, cx, 350, 22, dibujo.PELIGRO, centrado=True)
         for boton in self.botones.values():
             boton.dibujar(pantalla)
 
@@ -80,8 +85,9 @@ class EscenaDuelo(Escena):
         self.selector_j1 = Selector(pygame.Rect(cx - 200, 250, 400, 44), list(nombres))
         self.selector_j2 = Selector(pygame.Rect(cx - 200, 350, 400, 44), list(nombres))
         self.boton_jugar = Boton(pygame.Rect(cx - 150, 440, 300, 50), "¡A jugar!", 28,
-                                 color=(40, 90, 60))
+                                 color=(40, 90, 60), habilitado=bool(nombres))
         self.boton_volver = Boton(pygame.Rect(cx - 150, 510, 300, 44), "Volver", 24)
+        self.mensaje = "Crea un mazo primero para poder jugar."
 
     def manejar(self, evento) -> None:
         self.selector_j1.manejar(evento)
@@ -107,6 +113,8 @@ class EscenaDuelo(Escena):
         self.selector_j2.dibujar(pantalla)
         self.boton_jugar.dibujar(pantalla)
         self.boton_volver.dibujar(pantalla)
+        if not self.selector_j1.opciones:
+            dibujo.texto(pantalla, self.mensaje, cx, 420, 22, dibujo.PELIGRO, centrado=True)
 
 
 # --- Constructor de mazos ------------------------------------------------------
@@ -122,10 +130,15 @@ class EscenaMazos(Escena):
         self.campo_nuevo = CampoTexto(pygame.Rect(640, 12, 220, 40), "nombre del mazo...")
         self.boton_nuevo = Boton(pygame.Rect(870, 12, 100, 40), "Crear")
         self.boton_volver = Boton(pygame.Rect(980, 12, 105, 40), "Volver")
-        self.mensaje = "Clic izquierdo en la colección añade; clic en el mazo quita."
+        self.boton_agregar = Boton(pygame.Rect(640, 60, 300, 40), "Añadir seleccionadas", 20)
+        self.mensaje = "Clic normal añade. Ctrl+clic selecciona para añadir en bloque."
         self.desplazamiento = 0
         self.filas_coleccion: list[tuple[pygame.Rect, str]] = []
         self.filas_mazo: list[tuple[pygame.Rect, str]] = []
+        self.seleccion_coleccion: set[str] = set()
+        self.vista = "lista"
+        self.dragging_name: str | None = None
+        self.dragging_pos: tuple[int, int] = (0, 0)
 
     @property
     def mazo_actual(self) -> str:
@@ -147,16 +160,84 @@ class EscenaMazos(Escena):
                 self.selector.indice = len(self.selector.opciones) - 1
                 self.campo_nuevo.texto = ""
             return
+        if self.boton_agregar.pulsado(evento):
+            if not self.mazo_actual:
+                self.mensaje = "Crea o selecciona un mazo primero."
+                return
+            if not self.seleccion_coleccion:
+                self.mensaje = "Selecciona cartas en la colección para añadir."
+                return
+            mensajes: list[str] = []
+            for nombre in sorted(self.seleccion_coleccion):
+                exito, msg = self.app.gestor_mazos.agregar_carta(self.mazo_actual, nombre, self.app.coleccion)
+                if not exito:
+                    mensajes.append(msg)
+            if mensajes:
+                self.mensaje = mensajes[-1]
+            else:
+                self.mensaje = f"Añadidas {len(self.seleccion_coleccion)} cartas a '{self.mazo_actual}'."
+            self.seleccion_coleccion.clear()
+            return
         if evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
-            for rect, nombre in self.filas_coleccion:
+            # check collection rows (including +/- buttons)
+            for entry in self.filas_coleccion:
+                # entry is (rect, nombre, rect_plus, rect_minus) or legacy (rect,nombre)
+                if len(entry) == 4:
+                    rect, nombre, rect_plus, rect_minus = entry
+                else:
+                    rect, nombre = entry
+                    rect_plus = rect_minus = pygame.Rect(0, 0, 0, 0)
+                if rect_plus.collidepoint(evento.pos):
+                    if not self.mazo_actual:
+                        self.mensaje = "Crea o selecciona un mazo primero."
+                        return
+                    exito, msg = self.app.gestor_mazos.agregar_carta(self.mazo_actual, nombre, self.app.coleccion)
+                    self.mensaje = msg
+                    return
+                if rect_minus.collidepoint(evento.pos):
+                    if not self.mazo_actual:
+                        self.mensaje = "Crea o selecciona un mazo primero."
+                        return
+                    exito, msg = self.app.gestor_mazos.quitar_carta(self.mazo_actual, nombre)
+                    self.mensaje = msg
+                    return
                 if rect.collidepoint(evento.pos):
-                    _, self.mensaje = self.app.gestor_mazos.agregar_carta(
-                        self.mazo_actual, nombre, self.app.coleccion)
+                    # start dragging or toggle selection
+                    mods = pygame.key.get_mods()
+                    if mods & pygame.KMOD_CTRL:
+                        if nombre in self.seleccion_coleccion:
+                            self.seleccion_coleccion.remove(nombre)
+                        else:
+                            self.seleccion_coleccion.add(nombre)
+                        self.mensaje = f"{len(self.seleccion_coleccion)} cartas seleccionadas."
+                        return
+                    # normal click -> add single copy and start drag feedback
+                    if not self.mazo_actual:
+                        self.mensaje = "Crea o selecciona un mazo primero."
+                        return
+                    exito, msg = self.app.gestor_mazos.agregar_carta(self.mazo_actual, nombre, self.app.coleccion)
+                    self.mensaje = msg
+                    self.dragging_name = nombre
+                    self.dragging_pos = evento.pos
                     return
             for rect, nombre in self.filas_mazo:
                 if rect.collidepoint(evento.pos):
                     _, self.mensaje = self.app.gestor_mazos.quitar_carta(self.mazo_actual, nombre)
                     return
+        if evento.type == pygame.MOUSEMOTION:
+            if self.dragging_name:
+                self.dragging_pos = evento.pos
+        if evento.type == pygame.MOUSEBUTTONUP and evento.button == 1:
+            if self.dragging_name:
+                # if released over right half (mazo area) add the card
+                if evento.pos[0] > 540:
+                    if not self.mazo_actual:
+                        self.mensaje = "Crea o selecciona un mazo primero."
+                    else:
+                        exito, msg = self.app.gestor_mazos.agregar_carta(self.mazo_actual, self.dragging_name, self.app.coleccion)
+                        self.mensaje = msg
+                self.dragging_name = None
+                return
 
     def _fila(self, pantalla, x, y, ancho, principal: str, detalle: str, color_fondo) -> pygame.Rect:
         rect = pygame.Rect(x, y, ancho, self.ALTO_FILA - 2)
@@ -172,10 +253,12 @@ class EscenaMazos(Escena):
         self.selector.dibujar(pantalla)
         self.campo_nuevo.dibujar(pantalla)
         self.boton_nuevo.dibujar(pantalla)
+        self.boton_agregar.habilitado = bool(self.mazo_actual and self.seleccion_coleccion)
+        self.boton_agregar.dibujar(pantalla)
         self.boton_volver.dibujar(pantalla)
 
         gestor, coleccion = self.app.gestor_mazos, self.app.coleccion
-        conteo = gestor.mazos[self.mazo_actual]
+        conteo = gestor.mazos.get(self.mazo_actual, {})
 
         # Colección (mitad izquierda, con scroll). Solo cartas importadas desde cartas/.
         dibujo.texto(pantalla, "Colección importada (clic para añadir)", 20, 64, 24, dibujo.TEXTO_SUAVE)
@@ -189,7 +272,9 @@ class EscenaMazos(Escena):
             if hasattr(carta, "fuerza"):
                 detalle += f" · F{carta.fuerza}"
             rect = pygame.Rect(20, y, 500, self.ALTO_FILA - 2)
-            pygame.draw.rect(pantalla, dibujo.PANEL, rect, border_radius=4)
+            seleccionado = nombre in self.seleccion_coleccion
+            fondo = (80, 115, 90) if seleccionado else dibujo.PANEL
+            pygame.draw.rect(pantalla, fondo, rect, border_radius=4)
 
             texto_x = rect.x + 8
             if carta.imagen:
@@ -203,12 +288,32 @@ class EscenaMazos(Escena):
             else:
                 pygame.draw.rect(pantalla, dibujo.BORDE,
                                  pygame.Rect(rect.x + 6, rect.y + 3, 20, 20), 1)
+            # contador de copias en el mazo actual
+            copias = conteo.get(nombre, 0)
+            tope = mod_mazos.limite_copias(nombre, coleccion)
+            tope_str = str(tope) if tope is not None else "∞"
+            contador = f"[{copias}/{tope_str}]" if copias > 0 else ""
+            if seleccionado:
+                dibujo.texto(pantalla, "✓", rect.x + rect.w - 24, rect.y + 4, 22, dibujo.EXITO)
 
+            # dibujar textos
             dibujo.texto(pantalla, f"{nombre} [{carta.tipo}]", texto_x, y + 4, 21)
             dibujo.texto(pantalla, detalle,
-                         rect.x + rect.w - 8 - dibujo.fuente(21).size(detalle)[0],
+                         rect.x + rect.w - 8 - dibujo.fuente(21).size(detalle)[0] - 80,
                          y + 4, 21, dibujo.TEXTO_SUAVE)
-            self.filas_coleccion.append((rect, nombre))
+            # indicador de copias
+            if contador:
+                dibujo.texto(pantalla, contador, rect.x + rect.w - 68, y + 4, 20, dibujo.EXITO)
+
+            # botones + / -
+            rect_plus = pygame.Rect(rect.right - 36, rect.y + 4, 28, rect.h - 8)
+            rect_minus = pygame.Rect(rect.right - 68, rect.y + 4, 28, rect.h - 8)
+            pygame.draw.rect(pantalla, dibujo.PANEL_CLARO, rect_minus, border_radius=4)
+            pygame.draw.rect(pantalla, dibujo.PANEL_CLARO, rect_plus, border_radius=4)
+            dibujo.texto(pantalla, "-", rect_minus.centerx, rect_minus.centery, 20)
+            dibujo.texto(pantalla, "+", rect_plus.centerx, rect_plus.centery, 20)
+
+            self.filas_coleccion.append((rect, nombre, rect_plus, rect_minus))
             y += self.ALTO_FILA
         if self.desplazamiento > 0:
             dibujo.texto(pantalla, "(rueda del ratón para subir)", 20, 78, 18, dibujo.TEXTO_SUAVE)
@@ -234,6 +339,20 @@ class EscenaMazos(Escena):
         if not valido:
             dibujo.texto(pantalla, motivo, 560, dibujo.ALTO - 56, 20, dibujo.PELIGRO)
         dibujo.texto(pantalla, self.mensaje, 20, dibujo.ALTO - 30, 20, dibujo.TEXTO_SUAVE)
+
+        # Drag feedback: mostrar miniatura mientras se arrastra
+        if self.dragging_name:
+            try:
+                carta_drag = coleccion.crear_carta(self.dragging_name)
+                mini = dibujo.cargar_imagen(carta_drag.imagen, (80, 80)) if carta_drag.imagen else None
+                mx, my = self.dragging_pos
+                if mini is not None:
+                    pantalla.blit(mini, (mx - mini.get_width() // 2, my - mini.get_height() // 2))
+                else:
+                    pygame.draw.rect(pantalla, dibujo.PANEL_CLARO, pygame.Rect(mx - 40, my - 20, 80, 40))
+                    dibujo.texto(pantalla, carta_drag.nombre[:18], mx, my, 16)
+            except Exception:
+                pass
 
         # Inspección: la carta bajo el cursor se muestra ampliada con su arte.
         pos = pygame.mouse.get_pos()
