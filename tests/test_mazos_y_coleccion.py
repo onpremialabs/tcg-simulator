@@ -1,5 +1,6 @@
-"""Pruebas de la colección, cartas personalizadas con PNG y gestor de mazos."""
+"""Pruebas de la colección importada y el gestor de mazos."""
 
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,108 +12,82 @@ from criatures_tcg.mazos import GestorMazos
 
 class TestColeccion(unittest.TestCase):
     def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.carpeta = Path(self._tmp.name)
-        self.coleccion = Coleccion(self.carpeta)
+        # Colección real: carga las cartas importadas de cartas/ + el Oro base.
+        self.coleccion = Coleccion()
 
-    def tearDown(self):
-        self._tmp.cleanup()
+    def test_oro_siempre_disponible(self):
+        self.assertTrue(self.coleccion.existe("Oro"))
+        self.assertEqual(self.coleccion.crear_carta("Oro").tipo, "Oro")
 
-    def test_cartas_base_disponibles(self):
-        self.assertIn("Trauco", self.coleccion.nombres())
-        carta = self.coleccion.crear_carta("Trauco")
-        self.assertEqual(carta.fuerza, 3)
+    def test_carga_cartas_importadas(self):
+        self.assertGreater(len(self.coleccion.importadas), 0)
+        nombre = next(iter(self.coleccion.importadas))
+        carta = self.coleccion.crear_carta(nombre)
+        self.assertEqual(carta.nombre, nombre)
 
-    def test_crear_personalizada_con_png(self):
-        png = self.carpeta / "mi_criatura.png"
-        png.write_bytes(b"png falso")
-        exito, _ = self.coleccion.crear_personalizada(
-            "Nahuelito", coste=4, fuerza=4, habilidad="feroz", imagen=str(png))
-        self.assertTrue(exito)
-        carta = self.coleccion.crear_carta("Nahuelito")
-        self.assertEqual(carta.imagen, str(png))
-        self.assertEqual(len(carta.habilidades), 1)
-        # Persiste: otra instancia de la colección la ve.
-        recargada = Coleccion(self.carpeta)
-        self.assertTrue(recargada.existe("Nahuelito"))
-
-    def test_espectral_es_imbloqueable(self):
-        self.coleccion.crear_personalizada("Fantasma", 2, 2, "espectral")
-        self.assertTrue(self.coleccion.crear_carta("Fantasma").imbloqueable)
-
-    def test_rechaza_nombres_duplicados_y_stats_invalidos(self):
-        self.assertFalse(self.coleccion.crear_personalizada("Trauco", 2, 2)[0])
-        self.assertFalse(self.coleccion.crear_personalizada("", 2, 2)[0])
-        self.assertFalse(self.coleccion.crear_personalizada("X", 0, 2)[0])
-        self.assertFalse(self.coleccion.crear_personalizada("X", 2, 99)[0])
-
-    def test_lista_imagenes_png(self):
-        (self.carpeta / "a.png").write_bytes(b"x")
-        (self.carpeta / "b.txt").write_bytes(b"x")
-        nombres = [p.name for p in self.coleccion.imagenes_disponibles()]
-        self.assertEqual(nombres, ["a.png"])
+    def test_carta_desconocida_falla(self):
+        with self.assertRaises(KeyError):
+            self.coleccion.crear_carta("Carta Que No Existe")
 
 
 class TestMazos(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.carpeta = Path(self._tmp.name)
-        self.coleccion = Coleccion(self.carpeta / "personalizadas")
+        self.coleccion = Coleccion()
         self.gestor = GestorMazos(self.carpeta / "mazos.json")
+        # Una carta importada cualquiera para las pruebas de edición.
+        self.carta = next(iter(self.coleccion.importadas))
 
     def tearDown(self):
         self._tmp.cleanup()
 
-    def test_crear_mazo_propio_valido(self):
+    def test_crear_mazo_vacio_y_completar_con_oros(self):
         self.gestor.crear("Mi Mazo")
-        conteo = self.gestor.mazos["Mi Mazo"]
-        valido, motivo = mod_mazos.validar(conteo, self.coleccion)
+        self.assertEqual(self.gestor.mazos["Mi Mazo"], {})
+        for _ in range(50):
+            self.gestor.agregar_carta("Mi Mazo", "Oro", self.coleccion)
+        valido, motivo = mod_mazos.validar(self.gestor.mazos["Mi Mazo"], self.coleccion)
         self.assertTrue(valido, motivo)
         self.assertEqual(len(self.gestor.construir_mazo("Mi Mazo", self.coleccion)), 50)
 
-    def test_editar_mazo_propio(self):
+    def test_editar_mazo_respeta_limite_de_copias(self):
         self.gestor.crear("Mi Mazo")
-        exito, _ = self.gestor.agregar_carta("Mi Mazo", "Trauco", self.coleccion)
-        self.assertTrue(exito)
-        self.assertEqual(self.gestor.mazos["Mi Mazo"]["Trauco"], 3)
-        # Límite de 3 copias.
-        exito, _ = self.gestor.agregar_carta("Mi Mazo", "Trauco", self.coleccion)
+        for _ in range(3):
+            exito, _ = self.gestor.agregar_carta("Mi Mazo", self.carta, self.coleccion)
+            self.assertTrue(exito)
+        self.assertEqual(self.gestor.mazos["Mi Mazo"][self.carta], 3)
+        # Cuarta copia: rechazada (máximo 3).
+        exito, _ = self.gestor.agregar_carta("Mi Mazo", self.carta, self.coleccion)
         self.assertFalse(exito)
-        self.gestor.quitar_carta("Mi Mazo", "Trauco")
-        self.assertEqual(self.gestor.mazos["Mi Mazo"]["Trauco"], 2)
+        self.gestor.quitar_carta("Mi Mazo", self.carta)
+        self.assertEqual(self.gestor.mazos["Mi Mazo"][self.carta], 2)
 
-    def test_carta_personalizada_entra_al_mazo(self):
-        self.coleccion.crear_personalizada("Nahuelito", 4, 4)
-        self.gestor.crear("Con Personalizada")
-        self.gestor.quitar_carta("Con Personalizada", "El Cuero")
-        exito, _ = self.gestor.agregar_carta("Con Personalizada", "Nahuelito", self.coleccion)
-        self.assertTrue(exito)
-        mazo = self.gestor.construir_mazo("Con Personalizada", self.coleccion)
-        self.assertEqual(len(mazo), 50)
-        self.assertIn("Nahuelito", [c.nombre for c in mazo])
+    def test_oro_no_tiene_limite(self):
+        self.gestor.crear("Mazo Oro")
+        for _ in range(20):
+            exito, _ = self.gestor.agregar_carta("Mazo Oro", "Oro", self.coleccion)
+            self.assertTrue(exito)
+        self.assertEqual(self.gestor.mazos["Mazo Oro"]["Oro"], 20)
 
     def test_persistencia_de_mazos(self):
         self.gestor.crear("Persistente")
-        self.gestor.agregar_carta("Persistente", "Oro", self.coleccion)
+        for _ in range(50):
+            self.gestor.agregar_carta("Persistente", "Oro", self.coleccion)
         recargado = GestorMazos(self.carpeta / "mazos.json")
         self.assertIn("Persistente", recargado.nombres())
-        self.assertEqual(recargado.mazos["Persistente"]["Oro"], 18)
+        self.assertEqual(recargado.mazos["Persistente"]["Oro"], 50)
 
 
 class TestMigracion(unittest.TestCase):
-    def test_mazo_antiguo_de_40_se_rellena_con_oros(self):
-        import json
+    def test_mazo_antiguo_se_rellena_con_oros(self):
         with tempfile.TemporaryDirectory() as carpeta:
             ruta = Path(carpeta) / "mazos.json"
-            ruta.write_text(json.dumps({"Viejo": {"Oro": 14, "Trauco": 3, "El Cuero": 3,
-                                                  "Alicanto": 3, "Pincoya": 3, "Fiura": 3,
-                                                  "Colo Colo": 3, "Chonchón": 3,
-                                                  "Peuchén": 3, "Invunche": 1, "Camahueto": 1}}))
+            ruta.write_text(json.dumps({"Viejo": {"Oro": 40}}))
             gestor = GestorMazos(ruta)
             conteo = gestor.mazos["Viejo"]
-            self.assertEqual(sum(conteo.values()), 50)
-            coleccion = Coleccion(Path(carpeta) / "personalizadas")
-            valido, motivo = mod_mazos.validar(conteo, coleccion)
+            self.assertEqual(sum(conteo.values()), 50)  # rellenado con Oros
+            valido, motivo = mod_mazos.validar(conteo, Coleccion())
             self.assertTrue(valido, motivo)
 
 

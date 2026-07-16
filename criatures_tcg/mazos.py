@@ -11,18 +11,10 @@ from pathlib import Path
 
 from .cartas import Carta
 from .coleccion import Coleccion
-from .datos_cartas import crear_mazo_basico
 
 TAMANO_MAZO = 50
 COPIAS_MAXIMAS = 3
 RUTA_MAZOS = "mazos.json"
-
-
-def conteo_mazo_basico() -> dict[str, int]:
-    conteo: dict[str, int] = {}
-    for carta in crear_mazo_basico():
-        conteo[carta.nombre] = conteo.get(carta.nombre, 0) + 1
-    return conteo
 
 
 def limite_copias(nombre: str, coleccion: Coleccion) -> int | None:
@@ -98,7 +90,7 @@ class GestorMazos:
             return False, "El mazo necesita un nombre."
         if nombre in self.mazos:
             return False, f"Ya existe un mazo llamado '{nombre}'."
-        self.mazos[nombre] = conteo_mazo_basico()
+        self.mazos[nombre] = {}  # mazo vacío: se llena desde la colección importada
         self.guardar()
         return True, f"Mazo '{nombre}' creado."
 

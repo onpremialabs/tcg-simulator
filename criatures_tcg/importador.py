@@ -191,10 +191,10 @@ def importar(carpeta: str | Path = CARPETA_CARTAS,
             continue
         vistos.add(datos["nombre"])
 
-        # Colisión con cartas base: las del juego no se sobreescriben.
+        # Colisión con la carta base Oro: el recurso del juego no se sobreescribe.
         if datos["nombre"] not in coleccion.importadas and coleccion.existe(datos["nombre"]):
             reporte.rechazadas.append(
-                (numero, datos["nombre"], "colisiona con una carta base o personalizada"))
+                (numero, datos["nombre"], "colisiona con la carta base 'Oro'"))
             continue
 
         # Mapeo de imagen: columna explícita o coincidencia por nombre de archivo.

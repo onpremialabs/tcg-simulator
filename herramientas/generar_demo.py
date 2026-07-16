@@ -87,6 +87,10 @@ def responder_como_jugador(escena, maximo_turnos_humano: int = 6) -> None:
             escena.controlador.responder(list(solicitud.datos["disponibles"]))
         elif solicitud.tipo == "bloqueos":
             escena.controlador.responder({})
+        elif solicitud.tipo == "fase":
+            escena.controlador.responder(None)   # Continuar a la fase
+        elif solicitud.tipo in ("relampago", "activada"):
+            escena.controlador.responder(None)   # pasar la prioridad
         respondidas += 1
         # Deja de responder cuando el tablero ya tiene desarrollo que mostrar.
         if escena.motor.turno_numero >= maximo_turnos_humano * 2 and solicitud.tipo == "principal":
@@ -95,34 +99,17 @@ def responder_como_jugador(escena, maximo_turnos_humano: int = 6) -> None:
 
 def generar() -> Path:
     random.seed(11)
-    app = Aplicacion(ruta_perfil="perfil_demo.json")
+    app = Aplicacion()
     capturas: list[tuple[str, str, bytes]] = []
 
     capturas.append(("Menú principal",
-                     "Selector de mazo, acceso al constructor, creación de cartas y árbol de habilidades.",
+                     "Selector de mazo, acceso al constructor de mazos y duelo local.",
                      capturar(app)))
 
-    from criatures_tcg.interfaz_grafica.escenas import (
-        EscenaArbol, EscenaDuelo, EscenaMazos, EscenaNuevaCarta)
+    from criatures_tcg.interfaz_grafica.escenas import EscenaDuelo, EscenaMazos
     app.cambiar(EscenaMazos(app))
     capturas.append(("Constructor de mazos",
-                     "Colección a la izquierda (clic para añadir), mazo a la derecha (clic para quitar), validación de 50 cartas.",
-                     capturar(app)))
-
-    nueva = EscenaNuevaCarta(app)
-    nueva.campo_nombre.texto = "Nahuelito"
-    nueva.coste, nueva.fuerza = 4, 5
-    nueva.selector_habilidad.indice = list(nueva.selector_habilidad.opciones).index("feroz")
-    if len(nueva.selector_imagen.opciones) > 1:
-        nueva.selector_imagen.indice = 1
-    app.cambiar(nueva)
-    capturas.append(("Crear carta con tu PNG",
-                     "Copia un PNG a cartas_personalizadas/, elígelo, define coste, fuerza y habilidad; la vista previa se actualiza en vivo.",
-                     capturar(app)))
-
-    app.cambiar(EscenaArbol(app))
-    capturas.append(("Árbol de habilidades",
-                     "Tres ramas (Guerrero, Machi, Mercader) con nodos encadenados; los puntos se ganan jugando.",
+                     "Colección importada a la izquierda (clic para añadir), mazo a la derecha (clic para quitar), validación de 50 cartas.",
                      capturar(app)))
 
     app.cambiar(EscenaDuelo(app))
@@ -134,6 +121,7 @@ def generar() -> Path:
     from criatures_tcg.interfaz_grafica.tablero import EscenaPartida
     partida = EscenaPartida(app, list(app.gestor_mazos.mazos)[0])
     app.cambiar(partida)
+    partida.saltar_pregame(0)  # completa el pregame y arranca el motor
     responder_como_jugador(partida)
     for _ in range(3):
         capturar(app)  # asienta el estado del render
@@ -187,7 +175,6 @@ def generar() -> Path:
             pygame.mouse.get_pos = get_pos_original
 
     pygame.quit()
-    Path("perfil_demo.json").unlink(missing_ok=True)
 
     CARPETA_DEMO.mkdir(exist_ok=True)
     secciones = []

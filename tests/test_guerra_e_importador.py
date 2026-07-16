@@ -8,12 +8,12 @@ from criatures_tcg.cartas import (JUGABLE, PENDIENTE, TIPO_ALIADO, TIPO_ARMA,
                                   TIPO_TALISMAN, TIPO_TOTEM, crear_oro)
 from criatures_tcg.coleccion import Coleccion
 from criatures_tcg.controladores import ControladorIA
-from criatures_tcg.datos_cartas import (crear_camahueto, crear_cuero, crear_kalku,
-                                        crear_nguillatun, crear_trafuca)
 from criatures_tcg.importador import importar, normalizar
 from criatures_tcg.jugador import Jugador
 from criatures_tcg.motor import Motor
 from criatures_tcg.vocabulario import ErrorDeVocabulario, parsear
+from tests._cartas_prueba import (crear_camahueto, crear_cuero, crear_kalku,
+                                  crear_nguillatun, crear_trafuca)
 
 
 def motor_simple(castillo_cartas: int = 10):
@@ -60,7 +60,7 @@ class TestGuerraDeTalismanes(unittest.TestCase):
         j1.controlador = ControladorGuion()
         j2.controlador = ControladorGuion([])
         # El atacante también tiene un talismán jugable, así que es consultado.
-        from criatures_tcg.datos_cartas import crear_machitun
+        from tests._cartas_prueba import crear_machitun
         j1.mano.append(crear_machitun())
         j1.reserva_oro = [crear_oro(), crear_oro()]
         nguillatun = crear_nguillatun()
@@ -132,7 +132,7 @@ class TestImportador(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.carpeta = Path(self._tmp.name)
-        self.coleccion = Coleccion(self.carpeta / "personalizadas", self.carpeta)
+        self.coleccion = Coleccion(self.carpeta)
 
     def tearDown(self):
         self._tmp.cleanup()
@@ -194,8 +194,9 @@ class TestImportador(unittest.TestCase):
         self.assertEqual(self.coleccion.crear_carta("Guardián del Bosque").coste, 5)
         self.assertEqual(len(self.coleccion.importadas), 1)
 
-    def test_no_pisa_cartas_base(self):
-        self._escribir_planilla(["Trauco,Aliado,3,3,,,,"])
+    def test_no_pisa_la_carta_oro(self):
+        # 'Oro' es la única carta no importada: no puede sobreescribirse.
+        self._escribir_planilla(["Oro,Oro,0,,,,,"])
         reporte = importar(self.carpeta, self.coleccion)
         self.assertEqual(len(reporte.rechazadas), 1)
 
@@ -219,12 +220,15 @@ class TestImportador(unittest.TestCase):
         self._escribir_planilla(["Guardián del Bosque,Aliado,4,4,Bestia,,,"])
         importar(self.carpeta, self.coleccion)
         gestor = GestorMazos(self.carpeta / "mazos.json")
-        gestor.crear("Con Importada")
-        gestor.quitar_carta("Con Importada", "El Cuero")
+        gestor.crear("Con Importada")  # mazo vacío
         exito, _ = gestor.agregar_carta("Con Importada", "Guardián del Bosque", self.coleccion)
         self.assertTrue(exito)
+        # Se completa a 50 con Oros (recurso base) y la importada queda dentro.
+        for _ in range(49):
+            gestor.agregar_carta("Con Importada", "Oro", self.coleccion)
         mazo = gestor.construir_mazo("Con Importada", self.coleccion)
         self.assertEqual(len(mazo), 50)
+        self.assertIn("Guardián del Bosque", [c.nombre for c in mazo])
 
 
 if __name__ == "__main__":
@@ -233,7 +237,7 @@ if __name__ == "__main__":
 
 class TestRemocionYDestierro(unittest.TestCase):
     def test_remover_no_dispara_al_morir(self):
-        from criatures_tcg.datos_cartas import crear_colocolo, crear_soplo_olvido
+        from tests._cartas_prueba import crear_colocolo, crear_soplo_olvido
         motor, j1, j2 = motor_simple()
         victima = crear_colocolo()  # su "al morir" robaría 1 carta
         j2.linea_defensa.append(victima)
@@ -246,7 +250,7 @@ class TestRemocionYDestierro(unittest.TestCase):
         self.assertEqual(len(j2.mano), 0)            # "al morir" NO se disparó
 
     def test_desterrar_va_al_destierro_con_sus_armas_al_cementerio(self):
-        from criatures_tcg.datos_cartas import crear_cuchillo_machi
+        from tests._cartas_prueba import crear_cuchillo_machi
         motor, j1, _ = motor_simple()
         aliado = crear_cuero()
         arma = crear_cuchillo_machi()

@@ -4,14 +4,13 @@ from __future__ import annotations
 
 import pygame
 
-from ..arbol_habilidades import Perfil
 from ..coleccion import Coleccion
 from ..mazos import GestorMazos
 from . import dibujo
 
 
 class Aplicacion:
-    def __init__(self, ruta_perfil: str = "perfil.json"):
+    def __init__(self):
         pygame.init()
         pygame.display.set_caption("Criatures TCG — Mitos del Sur")
         try:
@@ -24,8 +23,6 @@ class Aplicacion:
         self.reloj = pygame.time.Clock()
         self.terminar = False
 
-        self.ruta_perfil = ruta_perfil
-        self.perfil = Perfil.cargar(ruta_perfil)
         self.coleccion = Coleccion()
         self.gestor_mazos = GestorMazos()
 

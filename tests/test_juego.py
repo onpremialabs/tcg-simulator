@@ -1,13 +1,13 @@
-"""Pruebas del motor bajo las reglas oficiales, las habilidades y el árbol."""
+"""Pruebas del motor bajo las reglas oficiales y las habilidades."""
 
 import random
 import unittest
 
-from criatures_tcg.arbol_habilidades import Perfil
 from criatures_tcg.cartas import crear_oro
 from criatures_tcg.controladores import ControladorIA
-from criatures_tcg.datos_cartas import (
-    RAZA_BESTIA,
+from criatures_tcg.jugador import Jugador
+from criatures_tcg.motor import Motor
+from tests._cartas_prueba import (
     crear_alicanto,
     crear_caicai_vilu,
     crear_colocolo,
@@ -15,18 +15,16 @@ from criatures_tcg.datos_cartas import (
     crear_cuero,
     crear_fiura,
     crear_machitun,
-    crear_mazo_basico,
+    crear_mazo_prueba,
     crear_pincoya,
     crear_totem_bestia,
 )
-from criatures_tcg.jugador import Jugador
-from criatures_tcg.motor import Motor
 
 
 def partida_ia_vs_ia(semilla: int = 1) -> Motor:
     random.seed(semilla)
-    j1 = Jugador("IA 1", crear_mazo_basico(), ControladorIA())
-    j2 = Jugador("IA 2", crear_mazo_basico(), ControladorIA())
+    j1 = Jugador("IA 1", crear_mazo_prueba(), ControladorIA())
+    j2 = Jugador("IA 2", crear_mazo_prueba(), ControladorIA())
     motor = Motor(j1, j2, silencioso=True)
     motor.jugar_partida()
     return motor
@@ -54,14 +52,14 @@ class TestCastilloEsElMazo(unittest.TestCase):
         self.assertIs(motor.ganador, j2)
 
     def test_preparacion_oficial(self):
-        jugador = Jugador("X", crear_mazo_basico(), ControladorIA())
+        jugador = Jugador("X", crear_mazo_prueba(), ControladorIA())
         jugador.preparar(barajar=False)
         self.assertEqual(len(jugador.reserva_oro), 1)   # oro inicial del castillo
         self.assertEqual(len(jugador.mano), 8)          # mano inicial
         self.assertEqual(len(jugador.castillo), 50 - 1 - 8)
 
     def test_mulligan_decreciente(self):
-        jugador = Jugador("X", crear_mazo_basico(), ControladorIA())
+        jugador = Jugador("X", crear_mazo_prueba(), ControladorIA())
         jugador.preparar(barajar=False)
         jugador.mulligan(repeticion=1)
         self.assertEqual(len(jugador.mano), 7)
@@ -233,40 +231,6 @@ class TestArmasYTotems(unittest.TestCase):
         self.assertEqual(motor.fuerza_efectiva(j1, espiritu), 1)
         j1.linea_apoyo.remove(totem)   # el efecto continuo cesa al salir
         self.assertEqual(motor.fuerza_efectiva(j1, bestia), 1)
-
-
-class TestArbolHabilidades(unittest.TestCase):
-    def test_respeta_requisitos_y_costes(self):
-        perfil = Perfil(puntos=10)
-        self.assertFalse(perfil.desbloquear("piel_cuero")[0])  # requiere grito_guerra
-        self.assertTrue(perfil.desbloquear("grito_guerra")[0])
-        self.assertTrue(perfil.desbloquear("piel_cuero")[0])
-        self.assertEqual(perfil.puntos, 7)
-
-    def test_proteccion_absorbe_dano_por_turno(self):
-        motor, j1, _ = motor_simple(castillo_cartas=10)
-        j1.bonos["proteccion_por_turno"] = 1
-        j1.proteccion_restante = 1
-        motor.dana_castillo(j1, 3)
-        self.assertEqual(len(j1.castillo), 8)   # 3 - 1 absorbido = 2 botadas
-        motor.dana_castillo(j1, 1)              # la protección ya se gastó
-        self.assertEqual(len(j1.castillo), 7)
-        motor.fase_agrupacion(j1)               # se restaura al agruparse
-        self.assertEqual(j1.proteccion_restante, 1)
-
-    def test_recuperacion_final_de_turno(self):
-        motor, j1, _ = motor_simple(castillo_cartas=10)
-        j1.bonos["recuperacion_final_turno"] = 1
-        j1.cementerio = [crear_oro()]
-        motor.fase_final(j1)
-        self.assertEqual(len(j1.cementerio), 0)
-        self.assertEqual(len(j1.castillo), 10)  # +1 recuperada, -1 robada
-
-    def test_oro_inicial_extra(self):
-        jugador = Jugador("X", crear_mazo_basico(), ControladorIA(),
-                          bonos={"oro_inicial": 1})
-        jugador.preparar(barajar=False)
-        self.assertEqual(len(jugador.reserva_oro), 2)
 
 
 class TestPartidaCompleta(unittest.TestCase):

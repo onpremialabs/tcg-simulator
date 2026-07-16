@@ -26,6 +26,15 @@ def es_anulacion(carta) -> bool:
     return any(h.disparador == ANULACION for h in carta.habilidades)
 
 
+def coste_activada(habilidad) -> int:
+    """Oros que cuesta disparar una habilidad ACTIVADA (suma de sus `costes`)."""
+    return sum(habilidad.costes)
+
+
+def es_activada(carta) -> bool:
+    return any(h.disparador == ACTIVADA for h in carta.habilidades)
+
+
 def sin_efecto(motor, jugador, fuente, objetivo=None) -> None:
     """Efecto vacío para habilidades que el motor resuelve de forma especial."""
 
@@ -41,8 +50,10 @@ class Habilidad:
     disparador: str
     efecto: Callable
     objetivo: Optional[str] = None  # None si no necesita objetivo
-    # Costes que el jugador paga para activarla (habilidades ACTIVADA). Se cobran
-    # todos o ninguno: si alguno no puede pagarse, la habilidad no se activa.
+    # Costes que el jugador paga para activarla (habilidades ACTIVADA): tupla de
+    # enteros = Oros a pagar desde la Reserva. El total es `sum(costes)` (ver
+    # `coste_activada`). Se cobran todos o ninguno: si no puede pagarse, la
+    # habilidad no se activa.
     costes: tuple = ()
     # True para "puedes…" y para la réplica (coste opcional al jugar la carta).
     opcional: bool = False
