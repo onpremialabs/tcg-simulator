@@ -16,7 +16,6 @@ from .datos_cartas import crear_mazo_basico
 TAMANO_MAZO = 50
 COPIAS_MAXIMAS = 3
 RUTA_MAZOS = "mazos.json"
-NOMBRE_MAZO_BASICO = "Mazo Básico"
 
 
 def conteo_mazo_basico() -> dict[str, int]:
@@ -69,7 +68,7 @@ def construir(conteo: dict[str, int], coleccion: Coleccion) -> list[Carta]:
 class GestorMazos:
     def __init__(self, ruta: str | Path = RUTA_MAZOS):
         self.ruta = Path(ruta)
-        self.mazos: dict[str, dict[str, int]] = {NOMBRE_MAZO_BASICO: conteo_mazo_basico()}
+        self.mazos: dict[str, dict[str, int]] = {}
         self._cargar()
 
     def _cargar(self) -> None:
@@ -85,12 +84,9 @@ class GestorMazos:
             if faltantes > 0:
                 conteo["Oro"] = conteo.get("Oro", 0) + faltantes
             self.mazos[nombre] = conteo
-        # El mazo básico siempre existe y no se corrompe.
-        self.mazos[NOMBRE_MAZO_BASICO] = conteo_mazo_basico()
 
     def guardar(self) -> None:
-        propios = {n: c for n, c in self.mazos.items() if n != NOMBRE_MAZO_BASICO}
-        self.ruta.write_text(json.dumps(propios, indent=2, ensure_ascii=False),
+        self.ruta.write_text(json.dumps(self.mazos, indent=2, ensure_ascii=False),
                               encoding="utf-8")
 
     def nombres(self) -> list[str]:
@@ -102,21 +98,18 @@ class GestorMazos:
             return False, "El mazo necesita un nombre."
         if nombre in self.mazos:
             return False, f"Ya existe un mazo llamado '{nombre}'."
-        # Un mazo nuevo parte del básico para ser jugable de inmediato.
         self.mazos[nombre] = conteo_mazo_basico()
         self.guardar()
         return True, f"Mazo '{nombre}' creado."
 
     def eliminar(self, nombre: str) -> bool:
-        if nombre in self.mazos and nombre != NOMBRE_MAZO_BASICO:
+        if nombre in self.mazos:
             del self.mazos[nombre]
             self.guardar()
             return True
         return False
 
     def agregar_carta(self, mazo: str, carta: str, coleccion: Coleccion) -> tuple[bool, str]:
-        if mazo == NOMBRE_MAZO_BASICO:
-            return False, "El mazo básico no se puede editar; crea uno propio."
         conteo = self.mazos[mazo]
         copias = conteo.get(carta, 0)
         if not coleccion.existe(carta):
@@ -130,8 +123,6 @@ class GestorMazos:
         return True, f"+1 {carta}."
 
     def quitar_carta(self, mazo: str, carta: str) -> tuple[bool, str]:
-        if mazo == NOMBRE_MAZO_BASICO:
-            return False, "El mazo básico no se puede editar; crea uno propio."
         conteo = self.mazos[mazo]
         if conteo.get(carta, 0) <= 0:
             return False, "No hay copias de esa carta en el mazo."

@@ -152,7 +152,7 @@ def _envolver_texto(cadena: str, tamano: int, ancho: int) -> list[str]:
 
 
 def dibujar_carta_grande(pantalla, carta, pos_cursor: tuple[int, int],
-                         fuerza: int | None = None) -> None:
+                         fuerza: int | None = None, solo_imagen: bool = False) -> None:
     """Panel de inspección: la carta ampliada con su arte y el texto completo.
 
     Se ubica al lado del cursor y se reposiciona para no salirse de pantalla.
@@ -164,6 +164,36 @@ def dibujar_carta_grande(pantalla, carta, pos_cursor: tuple[int, int],
 
     pygame.draw.rect(pantalla, (232, 227, 212), rect, border_radius=10)
     color_tipo = COLOR_TIPO.get(carta.tipo, PANEL_CLARO)
+
+    if solo_imagen:
+        imagen = None
+        if carta.imagen and Path(carta.imagen).exists():
+            try:
+                original = pygame.image.load(str(carta.imagen))
+                ancho_disp = rect.w - 24
+                alto_disp = rect.h - 24
+                w, h = original.get_size()
+                factor = min(1, ancho_disp / w, alto_disp / h)
+                if factor < 1:
+                    imagen = pygame.transform.smoothscale(original, (int(w * factor), int(h * factor)))
+                else:
+                    imagen = original
+            except pygame.error:
+                imagen = None
+
+        if imagen is not None:
+            imagen_rect = imagen.get_rect(center=rect.center)
+            pantalla.blit(imagen, imagen_rect)
+        else:
+            pygame.draw.rect(pantalla, tuple(max(0, c - 60) for c in color_tipo),
+                             pygame.Rect(rect.x + 12, rect.y + 12, rect.w - 24, rect.h - 24),
+                             border_radius=6)
+            texto(pantalla, carta.nombre[0].upper(), rect.centerx, rect.centery,
+                  84, (235, 230, 215), centrado=True)
+
+        pygame.draw.rect(pantalla, (60, 60, 60), rect, 2, border_radius=10)
+        return
+
     banda = pygame.Rect(rect.x, rect.y, rect.w, 36)
     pygame.draw.rect(pantalla, color_tipo, banda,
                      border_top_left_radius=10, border_top_right_radius=10)

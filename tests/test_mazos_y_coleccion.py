@@ -6,7 +6,7 @@ from pathlib import Path
 
 from criatures_tcg.coleccion import Coleccion
 from criatures_tcg import mazos as mod_mazos
-from criatures_tcg.mazos import GestorMazos, NOMBRE_MAZO_BASICO
+from criatures_tcg.mazos import GestorMazos
 
 
 class TestColeccion(unittest.TestCase):
@@ -63,15 +63,12 @@ class TestMazos(unittest.TestCase):
     def tearDown(self):
         self._tmp.cleanup()
 
-    def test_mazo_basico_valido(self):
-        conteo = self.gestor.mazos[NOMBRE_MAZO_BASICO]
+    def test_crear_mazo_propio_valido(self):
+        self.gestor.crear("Mi Mazo")
+        conteo = self.gestor.mazos["Mi Mazo"]
         valido, motivo = mod_mazos.validar(conteo, self.coleccion)
         self.assertTrue(valido, motivo)
-        self.assertEqual(len(self.gestor.construir_mazo(NOMBRE_MAZO_BASICO, self.coleccion)), 50)
-
-    def test_basico_no_editable(self):
-        exito, _ = self.gestor.agregar_carta(NOMBRE_MAZO_BASICO, "Trauco", self.coleccion)
-        self.assertFalse(exito)
+        self.assertEqual(len(self.gestor.construir_mazo("Mi Mazo", self.coleccion)), 50)
 
     def test_editar_mazo_propio(self):
         self.gestor.crear("Mi Mazo")
