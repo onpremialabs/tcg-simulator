@@ -233,7 +233,7 @@ def generar() -> Path:
 </html>
 """
     salida = CARPETA_DEMO / "index.html"
-    salida.write_text(html)
+    salida.write_text(html, encoding="utf-8")
     return salida
 
 

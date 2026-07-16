@@ -75,7 +75,7 @@ class GestorMazos:
     def _cargar(self) -> None:
         if not self.ruta.exists():
             return
-        datos = json.loads(self.ruta.read_text())
+        datos = json.loads(self.ruta.read_text(encoding="utf-8"))
         for nombre, conteo in datos.items():
             conteo = {c: int(n) for c, n in conteo.items()}
             # Migración de mazos del formato antiguo (40 cartas): se rellenan
@@ -90,7 +90,8 @@ class GestorMazos:
 
     def guardar(self) -> None:
         propios = {n: c for n, c in self.mazos.items() if n != NOMBRE_MAZO_BASICO}
-        self.ruta.write_text(json.dumps(propios, indent=2, ensure_ascii=False))
+        self.ruta.write_text(json.dumps(propios, indent=2, ensure_ascii=False),
+                              encoding="utf-8")
 
     def nombres(self) -> list[str]:
         return list(self.mazos)

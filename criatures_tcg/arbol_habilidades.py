@@ -134,14 +134,15 @@ class Perfil:
             "derrotas": self.derrotas,
             "nodos_desbloqueados": self.nodos_desbloqueados,
         }
-        Path(ruta).write_text(json.dumps(datos, indent=2, ensure_ascii=False))
+        Path(ruta).write_text(json.dumps(datos, indent=2, ensure_ascii=False),
+                              encoding="utf-8")
 
     @classmethod
     def cargar(cls, ruta: str | Path = "perfil.json") -> "Perfil":
         ruta = Path(ruta)
         if not ruta.exists():
             return cls()
-        datos = json.loads(ruta.read_text())
+        datos = json.loads(ruta.read_text(encoding="utf-8"))
         return cls(
             puntos=datos.get("puntos", 0),
             victorias=datos.get("victorias", 0),

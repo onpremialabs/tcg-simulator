@@ -99,7 +99,7 @@ class Coleccion:
         ruta = self._ruta_json()
         if not ruta.exists():
             return
-        for datos in json.loads(ruta.read_text()):
+        for datos in json.loads(ruta.read_text(encoding="utf-8")):
             nombre = datos.get("nombre", "").strip()
             if nombre and nombre not in _FABRICAS_BASE:
                 self.personalizadas[nombre] = datos
@@ -107,7 +107,8 @@ class Coleccion:
     def _guardar_personalizadas(self) -> None:
         self.carpeta.mkdir(parents=True, exist_ok=True)
         self._ruta_json().write_text(
-            json.dumps(list(self.personalizadas.values()), indent=2, ensure_ascii=False))
+            json.dumps(list(self.personalizadas.values()), indent=2, ensure_ascii=False),
+            encoding="utf-8")
 
     def imagenes_disponibles(self) -> list[Path]:
         """PNGs subidos a la carpeta de cartas personalizadas."""
@@ -153,7 +154,7 @@ class Coleccion:
         ruta = self._ruta_importadas()
         if not ruta.exists():
             return
-        for datos in json.loads(ruta.read_text()):
+        for datos in json.loads(ruta.read_text(encoding="utf-8")):
             nombre = datos.get("nombre", "").strip()
             if nombre and nombre not in _FABRICAS_BASE:
                 self.importadas[nombre] = datos
@@ -161,7 +162,8 @@ class Coleccion:
     def _guardar_importadas(self) -> None:
         self.carpeta_importadas.mkdir(parents=True, exist_ok=True)
         self._ruta_importadas().write_text(
-            json.dumps(list(self.importadas.values()), indent=2, ensure_ascii=False))
+            json.dumps(list(self.importadas.values()), indent=2, ensure_ascii=False),
+            encoding="utf-8")
 
     def registrar_importada(self, datos: dict) -> bool:
         """Crea o actualiza una carta importada. Devuelve True si era nueva."""
