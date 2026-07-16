@@ -521,9 +521,8 @@ class Motor:
                 jugador.mulligan(repeticion)
                 self.log(f"  {jugador.nombre} hace mulligan y roba {len(jugador.mano)} cartas.")
 
-    def jugar_partida(self) -> Jugador | None:
+    def jugar_partida(self, activo: int = 0) -> Jugador | None:
         self.preparar_jugadores()
-        activo = 0
         while self.ganador is None and self.turno_numero < LIMITE_TURNOS:
             self.turno(self.jugadores[activo])
             activo = 1 - activo
