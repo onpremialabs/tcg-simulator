@@ -1,7 +1,7 @@
 # Graph Report - criatures_tcg  (2026-07-16)
 
 ## Corpus Check
-- 87 files · ~5,484,053 words
+- 87 files · ~5,484,058 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1518cb8a`
+- Built from commit: `9a3ac85a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -133,7 +133,7 @@ Nodes (8): EscenaPartida, (jugador, solicitud) del controlador gráfico con una 
 
 ### Community 1 - "Aliado"
 Cohesion: 0.16
-Nodes (14): crear_caicai_vilu(), crear_colocolo(), crear_cuchillo_machi(), crear_cuero(), crear_fiura(), crear_pincoya(), crear_totem_bestia(), motor_simple() (+6 more)
+Nodes (15): crear_oro(), crear_alicanto(), crear_caicai_vilu(), crear_cuchillo_machi(), crear_cuero(), crear_machitun(), crear_pincoya(), crear_totem_bestia() (+7 more)
 
 ### Community 2 - "Coleccion"
 Cohesion: 0.13
@@ -264,16 +264,16 @@ Cohesion: 0.18
 Nodes (11): Aplicacion, main(), Aplicación pygame: ventana, bucle principal y estado compartido., Punto de entrada: `python -m criatures_tcg` (consola) o con `--gui` (pygame)., capturar(), clic(), generar(), Path (+3 more)
 
 ### Community 41 - "EscenaMenu"
-Cohesion: 0.22
-Nodes (6): Interfaz gráfica del juego con pygame., PartidaAbandonada, Campo de juego: la escena de partida y el controlador gráfico.  El motor corre e, Solicitud, Widgets simples para pygame: botones y campos de texto., Exception
+Cohesion: 0.16
+Nodes (8): Escenas de la interfaz: menú, mazos, nueva carta y árbol de habilidades., Interfaz gráfica del juego con pygame., PartidaAbandonada, Campo de juego: la escena de partida y el controlador gráfico.  El motor corre e, Solicitud, CampoTexto, Widgets simples para pygame: botones y campos de texto., Exception
 
 ### Community 42 - "escenas.py"
-Cohesion: 0.16
-Nodes (7): Escena, EscenaDuelo, EscenaMenu, EscenaNuevaCarta, Escenas de la interfaz: menú, mazos, nueva carta y árbol de habilidades., Cada jugador elige su mazo antes de empezar el duelo en el mismo equipo., CampoTexto
+Cohesion: 0.17
+Nodes (7): EscenaArbol, EscenaDuelo, EscenaMenu, EscenaNuevaCarta, Cada jugador elige su mazo antes de empezar el duelo en el mismo equipo., Prueba de humo de la interfaz pygame en modo headless (SDL dummy)., TestInterfazGrafica
 
 ### Community 44 - "EscenaArbol"
-Cohesion: 0.24
-Nodes (5): EscenaArbol, EscenaMazos, Izquierda: colección (clic para añadir). Derecha: mazo (clic para quitar)., Prueba de humo de la interfaz pygame en modo headless (SDL dummy)., TestInterfazGrafica
+Cohesion: 0.25
+Nodes (3): Escena, EscenaMazos, Izquierda: colección (clic para añadir). Derecha: mazo (clic para quitar).
 
 ### Community 45 - "Cómo jugar"
 Cohesion: 0.08
@@ -345,7 +345,7 @@ Nodes (27): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Descripci
 
 ### Community 66 - "test_guerra_e_importador.py"
 Cohesion: 0.16
-Nodes (14): crear_oro(), crear_camahueto(), crear_kalku(), crear_machitun(), crear_nguillatun(), crear_soplo_olvido(), crear_trafuca(), ControladorGuion (+6 more)
+Nodes (12): crear_camahueto(), crear_kalku(), crear_nguillatun(), crear_soplo_olvido(), crear_trafuca(), ControladorGuion, motor_simple(), Pruebas de la Guerra de Talismanes, la Anulación y el importador de cartas. (+4 more)
 
 ### Community 67 - "Coleccion"
 Cohesion: 0.16
@@ -353,7 +353,7 @@ Nodes (6): Coleccion, Path, PNGs subidos a la carpeta de cartas personalizadas.,
 
 ### Community 68 - "Aliado"
 Cohesion: 0.18
-Nodes (13): Aliado, Criatura que ataca el Castillo rival y defiende el propio., crear_alicanto(), crear_basilisco(), crear_caleuche(), crear_chonchon(), crear_invunche(), crear_mazo_basico() (+5 more)
+Nodes (14): Aliado, Criatura que ataca el Castillo rival y defiende el propio., crear_basilisco(), crear_caleuche(), crear_chonchon(), crear_colocolo(), crear_fiura(), crear_invunche() (+6 more)
 
 ### Community 69 - "Data Model — Motor de ejecución de habilidades MyL (Phase 1)"
 Cohesion: 0.14
@@ -397,9 +397,9 @@ _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Coleccion` connect `Coleccion` to `User Scenarios & Testing *(mandatory)*`, `Coleccion`, `test_guerra_e_importador.py`, `Aliado`, `ControladorIA`, `User Scenarios & Testing *(mandatory)*`, `test_palabras_clave.py`, `TestImportador`, `ImportacionVKSinRechazos`, `TestColeccion`, `Habilidad`, `EscenaMazos`, `TestExportarParaImportador`, `test_guerra_e_importador.py`, `cartas.py`, `test_juego.py`, `TestImportadorAceptaPlantilla`, `Cómo jugar`?**
   _High betweenness centrality (0.082) - this node is a cross-community bridge._
-- **Why does `Aliado` connect `Aliado` to `User Scenarios & Testing *(mandatory)*`, `Aliado`, `test_guerra_e_importador.py`, `Coleccion`, `ControladorIA`, `Jugador`, `test_palabras_clave.py`, `ImportacionVKSinRechazos`, `ControladorGrafico`, `escenas.py`, `Habilidad`, `EscenaMazos`, `Carta`, `test_guerra_e_importador.py`, `cartas.py`?**
+- **Why does `Aliado` connect `Aliado` to `User Scenarios & Testing *(mandatory)*`, `Aliado`, `test_guerra_e_importador.py`, `Coleccion`, `ControladorIA`, `Jugador`, `test_palabras_clave.py`, `EscenaMenu`, `ControladorGrafico`, `escenas.py`, `ImportacionVKSinRechazos`, `Habilidad`, `EscenaMazos`, `Carta`, `test_guerra_e_importador.py`, `cartas.py`?**
   _High betweenness centrality (0.055) - this node is a cross-community bridge._
-- **Why does `Carta` connect `cartas.py` to `User Scenarios & Testing *(mandatory)*`, `test_guerra_e_importador.py`, `Coleccion`, `Aliado`, `ControladorIA`, `Jugador`, `Coleccion`, `test_palabras_clave.py`, `Habilidad`, `EscenaMazos`, `Carta`, `test_guerra_e_importador.py`?**
+- **Why does `Carta` connect `cartas.py` to `User Scenarios & Testing *(mandatory)*`, `Aliado`, `test_guerra_e_importador.py`, `Coleccion`, `Aliado`, `ControladorIA`, `Jugador`, `Coleccion`, `test_palabras_clave.py`, `Habilidad`, `EscenaMazos`, `Carta`, `test_guerra_e_importador.py`?**
   _High betweenness centrality (0.051) - this node is a cross-community bridge._
 - **Are the 25 inferred relationships involving `Jugador` (e.g. with `Aliado` and `Carta`) actually correct?**
   _`Jugador` has 25 INFERRED edges - model-reasoned connections that need verification._
