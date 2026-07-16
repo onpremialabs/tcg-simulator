@@ -67,7 +67,7 @@ class Jugador:
     def preparar(self, barajar: bool = True) -> None:
         """Oro inicial a la Reserva, barajar y robar la mano inicial."""
         oros_iniciales = 1 + self.bonos.get("oro_inicial", 0)
-        for _ in range(oros_iniciales):
+        while len(self.reserva_oro) < oros_iniciales:
             oro = next((c for c in self.castillo
                         if c.tipo == TIPO_ORO and not c.habilidades), None)
             if oro is None:

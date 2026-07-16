@@ -60,7 +60,10 @@ class ControladorGrafico:
         return bool(self._pedir("mulligan", mano=list(jugador.mano)))
 
     def elegir_oro(self, motor, jugador, oros):
-        return oros[0] if self._pedir("oro", cantidad=len(oros)) else None
+        # Pedimos al UI que muestre las opciones concretas: devolvemos la
+        # carta elegida (o None). `_pedir` retornará lo que la escena responda.
+        respuesta = self._pedir("oro", oros=oros, cantidad=len(oros))
+        return respuesta if respuesta in oros else None
 
     def elegir_descarte(self, motor, jugador):
         carta = self._pedir("descartar")
@@ -154,8 +157,15 @@ class EscenaPartida:
         self.motor = Motor(self.j1, self.j2, al_registrar=self._registrar)
         self.perspectiva = self.j1  # jugador dibujado abajo, con su mano visible
 
-        self.hilo = threading.Thread(target=self._correr_motor, daemon=True)
-        self.hilo.start()
+        self.hilo = None
+        self.pregame_inicial = True
+        self.mostrar_seleccion_oro = False
+        self.oro_inicial_seleccionado = None
+        self.oro_inicial_visible = False
+        self.dado_jugador: int | None = None
+        self.dado_oponente: int | None = None
+        self.boton_lanzar_dado = Boton(pygame.Rect(618, 190, 176, 34), "Lanzar dado", 22,
+                                      color=(40, 90, 60))
 
         self.seleccion: list = []          # atacantes marcados
         self.bloqueos: dict = {}           # id(atacante) -> bloqueador
@@ -183,12 +193,19 @@ class EscenaPartida:
         self.rects_rivales: list = []
         self.rects_cementerio: list = []
         self.rects_zonas: list = []  # cartas visibles en los slots y la Línea de Apoyo
+        self.rects_oro_elegibles: list = []
+        self.rects_oro_seleccion: list = []
+        self.rect_mazo_inicial: pygame.Rect | None = None
+        self.dragging_card = None
+        self.dragging_pos = (0, 0)
+        self._mouse_down_card = None
+        self._mouse_down_pos = (0, 0)
 
     # --- Hilo del motor ----------------------------------------------------------
 
-    def _correr_motor(self) -> None:
+    def _correr_motor(self, activo: int = 0) -> None:
         try:
-            self.motor.jugar_partida()
+            self.motor.jugar_partida(activo)
         except PartidaAbandonada:
             pass
 
@@ -230,6 +247,7 @@ class EscenaPartida:
                 return carta
         return None
 
+
     def manejar(self, evento) -> None:
         if self.boton_salir.pulsado(evento):
             self._salir()
@@ -237,6 +255,39 @@ class EscenaPartida:
         if self.boton_cementerios.pulsado(evento):
             self.ver_cementerios = not self.ver_cementerios
             return
+
+        if self.pregame_inicial:
+            if evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 3:
+                if self.rect_mazo_inicial and self.rect_mazo_inicial.collidepoint(evento.pos):
+                    self.mostrar_seleccion_oro = not self.mostrar_seleccion_oro
+                    if not self.mostrar_seleccion_oro:
+                        self.rects_oro_seleccion = []
+                    return
+            if self.mostrar_seleccion_oro and evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
+                carta = self._carta_en(evento.pos, self.rects_oro_seleccion)
+                if carta is not None and getattr(carta, "tipo", None) == TIPO_ORO:
+                    if carta in self.j1.castillo:
+                        self.j1.castillo.remove(carta)
+                        self.j1.reserva_oro.append(carta)
+                    self.oro_inicial_seleccionado = carta
+                    self.mostrar_seleccion_oro = False
+                    self.rects_oro_seleccion = []
+                    self._seleccionar_oro_ia()
+                return
+            if self.oro_inicial_seleccionado and self.boton_lanzar_dado.pulsado(evento):
+                import random
+                self.dado_jugador = random.randint(1, 6)
+                self.dado_oponente = random.randint(1, 6)
+                while self.dado_jugador == self.dado_oponente:
+                    self.dado_jugador = random.randint(1, 6)
+                    self.dado_oponente = random.randint(1, 6)
+                self.oro_inicial_visible = True
+                activo = 0 if self.dado_jugador > self.dado_oponente else 1
+                self.pregame_inicial = False
+                self.hilo = threading.Thread(target=self._correr_motor, args=(activo,), daemon=True)
+                self.hilo.start()
+                return
+
         duenio, solicitud = self._solicitud_activa()
 
         if self._hay_cortina(duenio):
@@ -245,6 +296,39 @@ class EscenaPartida:
                 self.perspectiva = duenio
                 self.seleccion, self.bloqueos, self.atacante_marcado = [], {}, None
             return
+
+        # Drag handling: track mouse-down on hand, start dragging after small move,
+        # and on mouse-up attempt to drop to field if the current request allows it.
+        if evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
+            clicked = self._carta_en(evento.pos, self.rects_mano)
+            if clicked:
+                self._mouse_down_card = clicked
+                self._mouse_down_pos = evento.pos
+            # continue to allow normal click handling below
+
+        if evento.type == pygame.MOUSEMOTION:
+            if self._mouse_down_card and not self.dragging_card:
+                dx = abs(evento.pos[0] - self._mouse_down_pos[0])
+                dy = abs(evento.pos[1] - self._mouse_down_pos[1])
+                if dx + dy > 8:
+                    self.dragging_card = self._mouse_down_card
+                    self.dragging_pos = evento.pos
+            if self.dragging_card:
+                self.dragging_pos = evento.pos
+            # allow other handlers to process motion as needed
+
+        if evento.type == pygame.MOUSEBUTTONUP and evento.button == 1:
+            if self.dragging_card:
+                # Attempt drop: only if there is an active request and it's the player's turn
+                if solicitud is not None and duenio is self.perspectiva and solicitud.tipo in ("principal", "guerra", "relampago"):
+                    # check if released over a zone (field area)
+                    dest = self._carta_en(evento.pos, self.rects_propios + self.rects_rivales + self.rects_zonas)
+                    if dest is not None or evento.pos[0] > self.X_FRANJAS:
+                        # respond with the card to attempt to play it
+                        self._responder(duenio, self.dragging_card)
+                self.dragging_card = None
+                self._mouse_down_card = None
+                return
 
         if solicitud is None or evento.type != pygame.MOUSEBUTTONDOWN or evento.button != 1:
             return
@@ -258,6 +342,24 @@ class EscenaPartida:
                 self._responder(duenio, True)
             elif self.boton_no.pulsado(evento):
                 self._responder(duenio, False)
+
+        elif tipo == "oro":
+            # The request includes the candidate oro cards in solicitud.datos['oros'].
+            # Allow clicking a specific Oro in hand to choose it, or 'No' to skip.
+            if self.boton_no.pulsado(evento):
+                self._responder(duenio, None)
+                return
+            if self.boton_si.pulsado(evento):
+                oros = solicitud.datos.get("oros", [])
+                self._responder(duenio, oros[0] if oros else None)
+                return
+
+            carta = self._carta_en(evento.pos, self.rects_mano)
+            if carta is None:
+                carta = self._carta_en(evento.pos, self.rects_oro_elegibles)
+            if carta is not None and getattr(carta, "tipo", None) == TIPO_ORO:
+                self._responder(duenio, carta)
+                return
 
         elif tipo == "descartar":
             carta = self._carta_en(evento.pos, self.rects_mano)
@@ -283,12 +385,6 @@ class EscenaPartida:
                 self._responder(duenio, par)
 
         elif tipo == "anular":
-            if self.boton_si.pulsado(evento):
-                self._responder(duenio, True)
-            elif self.boton_no.pulsado(evento):
-                self._responder(duenio, False)
-
-        elif tipo == "oro":
             if self.boton_si.pulsado(evento):
                 self._responder(duenio, True)
             elif self.boton_no.pulsado(evento):
@@ -337,6 +433,14 @@ class EscenaPartida:
                 self.bloqueos[id(self.atacante_marcado)] = bloqueador
                 self.atacante_marcado = None
 
+    def _seleccionar_oro_ia(self) -> None:
+        if self.j2.reserva_oro:
+            return
+        oro = next((c for c in self.j2.castillo if c.tipo == TIPO_ORO and not c.habilidades), None)
+        if oro is not None:
+            self.j2.castillo.remove(oro)
+            self.j2.reserva_oro.append(oro)
+
     def _salir(self) -> None:
         for jugador in (self.j1, self.j2):
             controlador = self._controlador_de(jugador)
@@ -360,8 +464,20 @@ class EscenaPartida:
         for carta in cartas:
             r = pygame.Rect(x, rect.y + 3, ancho_carta, alto_carta)
             fuerza = self.motor.fuerza_efectiva(dueno, carta) if hasattr(carta, "fuerza") else None
-            dibujo.dibujar_carta(pantalla, carta, r, seleccionada=carta in marcadas,
-                                 fuerza_mostrada=fuerza)
+            # detect if this is a hand area wanting thumbnails (we decide by rect height)
+            if rect.h >= 140:
+                # normal full card render
+                dibujo.dibujar_carta(pantalla, carta, r, seleccionada=carta in marcadas,
+                                     fuerza_mostrada=fuerza)
+            else:
+                # compact thumbnail: just the art and a simple border
+                imagen = dibujo.cargar_imagen(carta.imagen, (r.w, r.h)) if carta.imagen else None
+                if imagen is not None:
+                    pantalla.blit(imagen, r)
+                    pygame.draw.rect(pantalla, dibujo.BORDE, r, 1)
+                else:
+                    pygame.draw.rect(pantalla, dibujo.PANEL_CLARO, r)
+                    pygame.draw.rect(pantalla, dibujo.BORDE, r, 1)
             pares.append((r, carta))
             x += paso
         return pares
@@ -392,8 +508,22 @@ class EscenaPartida:
         contenido = pygame.Rect(rect.x + 16, rect.y + 4, 46, rect.h - 20)
         if tipo == "mazo":
             dibujo.dibujar_dorso(pantalla, contenido, len(jugador.castillo))
+            if jugador is self.perspectiva and self.pregame_inicial:
+                self.rect_mazo_inicial = contenido.copy()
         elif tipo == "reserva":
-            dibujo.dibujar_pila_oro(pantalla, contenido, len(jugador.reserva_oro))
+            if getattr(jugador, "reserva_oro", None) and not self.oro_inicial_visible:
+                dibujo.dibujar_dorso(pantalla, contenido, len(jugador.reserva_oro))
+            elif getattr(jugador, "reserva_oro", None):
+                oro = jugador.reserva_oro[-1]
+                imagen = dibujo.cargar_imagen(oro.imagen, (contenido.w, contenido.h)) if oro.imagen else None
+                if imagen is not None:
+                    img_rect = imagen.get_rect(center=contenido.center)
+                    pantalla.blit(imagen, img_rect)
+                else:
+                    dibujo.dibujar_pila_oro(pantalla, contenido, len(jugador.reserva_oro))
+                self.rects_zonas.append((contenido.copy(), oro))
+            else:
+                dibujo.dibujar_pila_oro(pantalla, contenido, len(jugador.reserva_oro))
         elif tipo == "pagado":
             dibujo.dibujar_pila_oro(pantalla, contenido, len(jugador.oro_pagado), agotado=True)
         else:
@@ -484,6 +614,23 @@ class EscenaPartida:
                 self.boton_no.dibujar(pantalla)
             elif solicitud.tipo in ("principal", "guerra", "relampago"):
                 self.boton_pasar.dibujar(pantalla)
+            # If asking for initial oro, draw selectable thumbnails for the oros.
+            if solicitud.tipo == "oro":
+                oros = solicitud.datos.get("oros", [])
+                x = 12
+                y = 280
+                self.rects_oro_elegibles = []
+                dibujo.texto(pantalla, "Elige un Oro inicial:", x, y - 20, 18, dibujo.TEXTO_SUAVE)
+                for oro in oros:
+                    r = pygame.Rect(x, y, 48, 68)
+                    imagen = dibujo.cargar_imagen(oro.imagen, (r.w, r.h)) if oro.imagen else None
+                    if imagen:
+                        pantalla.blit(imagen, r)
+                    else:
+                        pygame.draw.rect(pantalla, dibujo.PANEL_CLARO, r)
+                    # do NOT draw borders — requirement: only image miniatura
+                    self.rects_oro_elegibles.append((r, oro))
+                    x += r.w + 8
             elif solicitud.tipo in ("atacantes", "bloqueos"):
                 self.boton_confirmar.dibujar(pantalla)
         elif self.motor.ganador is None:
@@ -501,9 +648,59 @@ class EscenaPartida:
         pygame.draw.rect(pantalla, dibujo.BORDE, rect_mano, 1, border_radius=4)
         dibujo.texto(pantalla, f"Tu mano  ·  {abajo.nombre}", rect_mano.x + 6,
                      rect_mano.y + 3, 15, dibujo.TEXTO_SUAVE)
-        self.rects_mano = self._cartas_en_franja(
-            pantalla, list(abajo.mano), abajo,
-            pygame.Rect(rect_mano.x, rect_mano.y + 18, rect_mano.w, rect_mano.h - 22))
+        mano_rect = pygame.Rect(rect_mano.x, rect_mano.y + 18, rect_mano.w, rect_mano.h - 22)
+        self.rects_mano = self._cartas_en_franja(pantalla, list(abajo.mano), abajo, mano_rect)
+
+        if self.pregame_inicial and self.oro_inicial_seleccionado:
+            dibujo.texto(pantalla, f"Oro inicial elegido: {self.oro_inicial_seleccionado.nombre}", 12, 680 - 30, 18, dibujo.ACENTO)
+            if self.dado_jugador is not None and self.dado_oponente is not None:
+                dibujo.texto(pantalla, f"Tira de dado: Tú {self.dado_jugador}  -  Rival {self.dado_oponente}", 300, 680 - 30, 18, dibujo.TEXTO_SUAVE)
+
+        if self.pregame_inicial:
+            if self.mostrar_seleccion_oro:
+                self.rects_oro_seleccion = []
+                ancho_celda = 40
+                alto_celda = 56
+                columnas = 10
+                x0 = 12
+                y0 = 100
+                pygame.draw.rect(pantalla, (18, 26, 34), (x0 - 8, y0 - 28, columnas * (ancho_celda + 8) + 16, 240), border_radius=10)
+                dibujo.texto(pantalla, "Selecciona tu Oro inicial (haz clic derecho en el mazo)", x0, y0 - 22, 18, dibujo.TEXTO_SUAVE)
+                x, y = x0, y0
+                for carta in list(self.j1.castillo):
+                    r = pygame.Rect(x, y, ancho_celda, alto_celda)
+                    imagen = dibujo.cargar_imagen(carta.imagen, (ancho_celda, alto_celda)) if carta.imagen else None
+                    if imagen is not None:
+                        pantalla.blit(imagen, r)
+                    else:
+                        pygame.draw.rect(pantalla, dibujo.PANEL_CLARO, r)
+                    pygame.draw.rect(pantalla, dibujo.BORDE, r, 1, border_radius=4)
+                    if carta.tipo == TIPO_ORO:
+                        pygame.draw.rect(pantalla, (240, 196, 60), r, 2, border_radius=4)
+                    self.rects_oro_seleccion.append((r, carta))
+                    x += ancho_celda + 8
+                    if x + ancho_celda > x0 + columnas * (ancho_celda + 8):
+                        x = x0
+                        y += alto_celda + 8
+                if self.oro_inicial_seleccionado:
+                    dibujo.texto(pantalla, f"Oro elegido: {self.oro_inicial_seleccionado.nombre}", x0, y + alto_celda + 16, 18, dibujo.ACENTO)
+                self.boton_lanzar_dado.dibujar(pantalla)
+            elif self.oro_inicial_seleccionado:
+                dibujo.texto(pantalla, f"Oro inicial elegido: {self.oro_inicial_seleccionado.nombre}", 12, 680 - 30, 18, dibujo.ACENTO)
+                self.boton_lanzar_dado.dibujar(pantalla)
+
+        # hover preview for hand: show large art when mouse over a hand card
+        pos = pygame.mouse.get_pos()
+        carta_hover = self._carta_en(pos, self.rects_mano)
+        if carta_hover:
+            dibujo.dibujar_carta_grande(pantalla, carta_hover, pos, solo_imagen=True)
+
+        # draw dragging thumbnail if any
+        if self.dragging_card:
+            mx, my = self.dragging_pos
+            imagen = dibujo.cargar_imagen(self.dragging_card.imagen, (100, 100)) if self.dragging_card.imagen else None
+            if imagen:
+                pantalla.blit(imagen, (mx - imagen.get_width() // 2, my - imagen.get_height() // 2))
 
         self.boton_salir.dibujar(pantalla)
 
@@ -574,7 +771,7 @@ class EscenaPartida:
                 fuerza = None
                 if dueno is not None and hasattr(carta, "fuerza"):
                     fuerza = self.motor.fuerza_efectiva(dueno, carta)
-                dibujo.dibujar_carta_grande(pantalla, carta, pos, fuerza=fuerza)
+                dibujo.dibujar_carta_grande(pantalla, carta, pos, fuerza=fuerza, solo_imagen=True)
                 return
 
     def _envolver(self, mensaje: str, ancho: int, tamano: int) -> list[str]:
