@@ -4,7 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from criatures_tcg.cartas import TIPO_ALIADO, TIPO_ARMA, TIPO_TALISMAN, TIPO_TOTEM, crear_oro
+from criatures_tcg.cartas import (JUGABLE, PENDIENTE, TIPO_ALIADO, TIPO_ARMA,
+                                  TIPO_TALISMAN, TIPO_TOTEM, crear_oro)
 from criatures_tcg.coleccion import Coleccion
 from criatures_tcg.controladores import ControladorIA
 from criatures_tcg.datos_cartas import (crear_camahueto, crear_cuero, crear_kalku,
@@ -160,12 +161,14 @@ class TestImportador(unittest.TestCase):
             "Hacha Vieja,Arma,2,2,,,,",
             'Piedra Santa,Tótem,3,,,"continua:fuerza_aliados(1, raza=Bestia)",,',
             "Conjuro,Talismán,2,,,al_jugar:recuperar(3),,",
-            "Malo,Hechizo,1,,,,,",                    # tipo inválido
-            "Peor,Aliado,2,2,,al_entrar:volar(1),,",  # habilidad desconocida
+            "Malo,Hechizo,1,,,,,",                    # tipo inválido: se rechaza
+            "Peor,Aliado,2,2,,al_entrar:volar(1),,",  # habilidad no soportada: pendiente
         ])
         reporte = importar(self.carpeta, self.coleccion)
-        self.assertEqual(len(reporte.creadas), 3)
-        self.assertEqual(len(reporte.rechazadas), 2)
+        # 'Peor' ya no se rechaza: su habilidad aún no soportada degrada a
+        # pendiente (no se fabrica comportamiento). Solo el tipo inválido se rechaza.
+        self.assertEqual(len(reporte.creadas), 4)
+        self.assertEqual(len(reporte.rechazadas), 1)
         self.assertFalse(reporte.exito)
         self.assertIn("suelta.png", reporte.imagenes_huerfanas)
         self.assertEqual(self.coleccion.crear_carta("Hacha Vieja").tipo, TIPO_ARMA)
@@ -173,7 +176,13 @@ class TestImportador(unittest.TestCase):
         piedra = self.coleccion.crear_carta("Piedra Santa")
         self.assertEqual(piedra.tipo, TIPO_TOTEM)
         self.assertEqual(piedra.bono_continuo["raza"], "Bestia")
+        self.assertEqual(piedra.estado_jugabilidad, JUGABLE)
         self.assertEqual(self.coleccion.crear_carta("Conjuro").tipo, TIPO_TALISMAN)
+        # 'Peor' entra como pendiente y conserva su texto de reglas original.
+        peor = self.coleccion.crear_carta("Peor")
+        self.assertEqual(peor.estado_jugabilidad, PENDIENTE)
+        self.assertEqual(peor.habilidades, [])
+        self.assertEqual(peor.texto_reglas, "al_entrar:volar(1)")
 
     def test_reimportar_es_idempotente(self):
         self._escribir_planilla(["Guardián del Bosque,Aliado,4,4,Bestia,,,"])

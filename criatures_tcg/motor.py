@@ -146,6 +146,38 @@ class Motor:
                 if self.fuerza_efectiva(jugador, aliado) <= 0:
                     self.destruir_aliado(jugador, aliado)
 
+    def _zonas_de(self, jugador: Jugador) -> dict:
+        """Mapa nombre → lista de zona, para mover cartas de forma genérica."""
+        return {
+            "mano": jugador.mano,
+            "castillo": jugador.castillo,
+            "cementerio": jugador.cementerio,
+            "destierro": jugador.destierro,
+            "remocion": jugador.remocion,
+            "linea_defensa": jugador.linea_defensa,
+            "linea_ataque": jugador.linea_ataque,
+            "linea_apoyo": jugador.linea_apoyo,
+            "reserva_oro": jugador.reserva_oro,
+            "oro_pagado": jugador.oro_pagado,
+        }
+
+    def mover_a_zona(self, dueno: Jugador, carta: Carta, destino: str) -> bool:
+        """Mueve una carta a otra zona del mismo jugador. Base para los efectos
+        de habilidad que reubican cartas (buscar, barajar, agrupar, etc.).
+
+        No dispara 'al morir': para destrucción usar `destruir_aliado`. Devuelve
+        False si el destino no existe o la carta no está en ninguna zona.
+        """
+        zonas = self._zonas_de(dueno)
+        if destino not in zonas:
+            return False
+        for zona in zonas.values():
+            if carta in zona:
+                zona.remove(carta)
+                zonas[destino].append(carta)
+                return True
+        return False
+
     # --- Habilidades ------------------------------------------------------------
 
     def disparar(self, disparador: str, jugador: Jugador, fuente: Carta) -> None:
