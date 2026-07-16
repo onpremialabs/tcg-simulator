@@ -125,7 +125,16 @@ class EscenaPartida:
         self.dos_jugadores = dos_jugadores
 
         gestor, coleccion = app.gestor_mazos, app.coleccion
-        nombre_rival = nombre_mazo_rival or list(gestor.mazos)[0]
+        if not gestor.mazos:
+            raise ValueError("No hay mazos disponibles para iniciar la partida.")
+        if nombre_mazo not in gestor.mazos:
+            raise ValueError(f"Mazo no encontrado: {nombre_mazo}")
+        if nombre_mazo_rival:
+            if nombre_mazo_rival not in gestor.mazos:
+                raise ValueError(f"Mazo rival no encontrado: {nombre_mazo_rival}")
+            nombre_rival = nombre_mazo_rival
+        else:
+            nombre_rival = next(iter(gestor.mazos))
         mazo1 = gestor.construir_mazo(nombre_mazo, coleccion)
         mazo2 = gestor.construir_mazo(nombre_rival, coleccion)
 
