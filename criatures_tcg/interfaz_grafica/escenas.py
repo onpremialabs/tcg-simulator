@@ -139,6 +139,7 @@ class EscenaMazos(Escena):
         self.vista = "lista"
         self.dragging_name: str | None = None
         self.dragging_pos: tuple[int, int] = (0, 0)
+        self.staged_counts: dict[str, int] = {}
 
     @property
     def mazo_actual(self) -> str:
@@ -147,6 +148,7 @@ class EscenaMazos(Escena):
     def manejar(self, evento) -> None:
         self.selector.manejar(evento)
         self.campo_nuevo.manejar(evento)
+        gestor, coleccion = self.app.gestor_mazos, self.app.coleccion
         if evento.type == pygame.MOUSEWHEEL:
             self.desplazamiento = max(0, self.desplazamiento - evento.y * 3)
         if self.boton_volver.pulsado(evento):
@@ -161,22 +163,43 @@ class EscenaMazos(Escena):
                 self.campo_nuevo.texto = ""
             return
         if self.boton_agregar.pulsado(evento):
-            if not self.mazo_actual:
-                self.mensaje = "Crea o selecciona un mazo primero."
-                return
-            if not self.seleccion_coleccion:
-                self.mensaje = "Selecciona cartas en la colección para añadir."
-                return
+            # determine target mazo with fallback: selected, single existing, or create from campo
+            target = self.mazo_actual
+            if not target:
+                nombres = gestor.nombres()
+                if len(nombres) == 1:
+                    target = nombres[0]
+                elif self.campo_nuevo.texto.strip():
+                    exito, mensaje = gestor.crear(self.campo_nuevo.texto)
+                    if not exito:
+                        self.mensaje = mensaje
+                        return
+                    target = self.campo_nuevo.texto.strip()
+                else:
+                    self.mensaje = "Selecciona o crea un mazo para aplicar las cartas seleccionadas."
+                    return
+
+            # apply staged counts first
             mensajes: list[str] = []
+            for nombre, cantidad in list(self.staged_counts.items()):
+                for _ in range(cantidad):
+                    exito, msg = gestor.agregar_carta(target, nombre, coleccion)
+                    if not exito:
+                        mensajes.append(msg)
+            # apply single selection adds
             for nombre in sorted(self.seleccion_coleccion):
-                exito, msg = self.app.gestor_mazos.agregar_carta(self.mazo_actual, nombre, self.app.coleccion)
+                exito, msg = gestor.agregar_carta(target, nombre, coleccion)
                 if not exito:
                     mensajes.append(msg)
+
             if mensajes:
                 self.mensaje = mensajes[-1]
             else:
-                self.mensaje = f"Añadidas {len(self.seleccion_coleccion)} cartas a '{self.mazo_actual}'."
+                self.mensaje = f"Añadidas cartas a '{target}'."
             self.seleccion_coleccion.clear()
+            self.staged_counts.clear()
+            # refresh selector options if we created a mazo
+            self.selector.opciones = gestor.nombres()
             return
         if evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
             # check collection rows (including +/- buttons)
@@ -188,18 +211,34 @@ class EscenaMazos(Escena):
                     rect, nombre = entry
                     rect_plus = rect_minus = pygame.Rect(0, 0, 0, 0)
                 if rect_plus.collidepoint(evento.pos):
-                    if not self.mazo_actual:
-                        self.mensaje = "Crea o selecciona un mazo primero."
-                        return
-                    exito, msg = self.app.gestor_mazos.agregar_carta(self.mazo_actual, nombre, self.app.coleccion)
-                    self.mensaje = msg
+                    # add to selected mazo if present, otherwise stage
+                    if self.mazo_actual:
+                        exito, msg = self.app.gestor_mazos.agregar_carta(self.mazo_actual, nombre, self.app.coleccion)
+                        self.mensaje = msg
+                    else:
+                        # stage increment respecting limit
+                        current = self.staged_counts.get(nombre, 0)
+                        tope = mod_mazos.limite_copias(nombre, self.app.coleccion) or 999
+                        if current + 1 > tope:
+                            self.mensaje = f"Máximo {tope} copias permitidas (staged)."
+                        else:
+                            self.staged_counts[nombre] = current + 1
+                            self.mensaje = f"Staged +1 {nombre} (total staged {self.staged_counts[nombre]})."
                     return
                 if rect_minus.collidepoint(evento.pos):
-                    if not self.mazo_actual:
-                        self.mensaje = "Crea o selecciona un mazo primero."
-                        return
-                    exito, msg = self.app.gestor_mazos.quitar_carta(self.mazo_actual, nombre)
-                    self.mensaje = msg
+                    if self.mazo_actual:
+                        exito, msg = self.app.gestor_mazos.quitar_carta(self.mazo_actual, nombre)
+                        self.mensaje = msg
+                    else:
+                        current = self.staged_counts.get(nombre, 0)
+                        if current <= 0:
+                            self.mensaje = "No hay copias staged de esa carta."
+                        else:
+                            if current == 1:
+                                del self.staged_counts[nombre]
+                            else:
+                                self.staged_counts[nombre] = current - 1
+                            self.mensaje = f"Staged -1 {nombre} (total staged {self.staged_counts.get(nombre,0)})."
                     return
                 if rect.collidepoint(evento.pos):
                     # start dragging or toggle selection
@@ -211,12 +250,18 @@ class EscenaMazos(Escena):
                             self.seleccion_coleccion.add(nombre)
                         self.mensaje = f"{len(self.seleccion_coleccion)} cartas seleccionadas."
                         return
-                    # normal click -> add single copy and start drag feedback
-                    if not self.mazo_actual:
-                        self.mensaje = "Crea o selecciona un mazo primero."
-                        return
-                    exito, msg = self.app.gestor_mazos.agregar_carta(self.mazo_actual, nombre, self.app.coleccion)
-                    self.mensaje = msg
+                    # normal click -> add single copy (to mazo or staged) and start drag feedback
+                    if self.mazo_actual:
+                        exito, msg = self.app.gestor_mazos.agregar_carta(self.mazo_actual, nombre, self.app.coleccion)
+                        self.mensaje = msg
+                    else:
+                        current = self.staged_counts.get(nombre, 0)
+                        tope = mod_mazos.limite_copias(nombre, self.app.coleccion) or 999
+                        if current + 1 > tope:
+                            self.mensaje = f"Máximo {tope} copias permitidas (staged)."
+                        else:
+                            self.staged_counts[nombre] = current + 1
+                            self.mensaje = f"Staged +1 {nombre} (total staged {self.staged_counts[nombre]})."
                     self.dragging_name = nombre
                     self.dragging_pos = evento.pos
                     return
@@ -231,11 +276,32 @@ class EscenaMazos(Escena):
             if self.dragging_name:
                 # if released over right half (mazo area) add the card
                 if evento.pos[0] > 540:
-                    if not self.mazo_actual:
-                        self.mensaje = "Crea o selecciona un mazo primero."
-                    else:
-                        exito, msg = self.app.gestor_mazos.agregar_carta(self.mazo_actual, self.dragging_name, self.app.coleccion)
-                        self.mensaje = msg
+                    # drop into mazo area -- try to add to selected or fallback
+                    target = self.mazo_actual
+                    if not target:
+                        nombres = gestor.nombres()
+                        if len(nombres) == 1:
+                            target = nombres[0]
+                        elif self.campo_nuevo.texto.strip():
+                            exito, mensaje = gestor.crear(self.campo_nuevo.texto)
+                            if not exito:
+                                self.mensaje = mensaje
+                                self.dragging_name = None
+                                return
+                            target = self.campo_nuevo.texto.strip()
+                        else:
+                            # stage the drag instead
+                            current = self.staged_counts.get(self.dragging_name, 0)
+                            tope = mod_mazos.limite_copias(self.dragging_name, coleccion) or 999
+                            if current + 1 > tope:
+                                self.mensaje = f"Máximo {tope} copias permitidas (staged)."
+                            else:
+                                self.staged_counts[self.dragging_name] = current + 1
+                                self.mensaje = f"Staged +1 {self.dragging_name} (total staged {self.staged_counts[self.dragging_name]})."
+                            self.dragging_name = None
+                            return
+                    exito, msg = gestor.agregar_carta(target, self.dragging_name, coleccion)
+                    self.mensaje = msg
                 self.dragging_name = None
                 return
 
@@ -288,11 +354,18 @@ class EscenaMazos(Escena):
             else:
                 pygame.draw.rect(pantalla, dibujo.BORDE,
                                  pygame.Rect(rect.x + 6, rect.y + 3, 20, 20), 1)
-            # contador de copias en el mazo actual
+            # contador de copias en el mazo actual + staged
             copias = conteo.get(nombre, 0)
+            staged = self.staged_counts.get(nombre, 0)
             tope = mod_mazos.limite_copias(nombre, coleccion)
             tope_str = str(tope) if tope is not None else "∞"
-            contador = f"[{copias}/{tope_str}]" if copias > 0 else ""
+            if copias > 0 or staged > 0:
+                if staged > 0:
+                    contador = f"[{copias}+{staged}/{tope_str}]"
+                else:
+                    contador = f"[{copias}/{tope_str}]"
+            else:
+                contador = ""
             if seleccionado:
                 dibujo.texto(pantalla, "✓", rect.x + rect.w - 24, rect.y + 4, 22, dibujo.EXITO)
 
@@ -321,7 +394,7 @@ class EscenaMazos(Escena):
             dibujo.texto(pantalla, "(rueda del ratón: más cartas)", 20, y + 4, 18, dibujo.TEXTO_SUAVE)
 
         # Mazo actual (mitad derecha)
-        total = sum(conteo.values())
+        total = sum(conteo.values()) + sum(self.staged_counts.values())
         valido, motivo = mod_mazos.validar(conteo, coleccion)
         color_total = dibujo.EXITO if valido else dibujo.PELIGRO
         dibujo.texto(pantalla, f"{self.mazo_actual}: {total}/{mod_mazos.TAMANO_MAZO} cartas",
@@ -356,11 +429,20 @@ class EscenaMazos(Escena):
 
         # Inspección: la carta bajo el cursor se muestra ampliada con su arte.
         pos = pygame.mouse.get_pos()
-        for rect, nombre in self.filas_coleccion + self.filas_mazo:
+        # Colección: entries pueden contener rect, nombre, rect_plus, rect_minus
+        for entry in self.filas_coleccion:
+            rect = entry[0]
+            nombre = entry[1]
             if rect.collidepoint(pos):
                 dibujo.dibujar_carta_grande(pantalla, coleccion.crear_carta(nombre), pos,
                                             solo_imagen=True)
                 break
+        else:
+            for rect, nombre in self.filas_mazo:
+                if rect.collidepoint(pos):
+                    dibujo.dibujar_carta_grande(pantalla, coleccion.crear_carta(nombre), pos,
+                                                solo_imagen=True)
+                    break
 
 
 # --- Nueva carta con PNG --------------------------------------------------------
