@@ -177,10 +177,10 @@ class EscenaMazos(Escena):
         gestor, coleccion = self.app.gestor_mazos, self.app.coleccion
         conteo = gestor.mazos[self.mazo_actual]
 
-        # Colección (mitad izquierda, con scroll)
-        dibujo.texto(pantalla, "Colección (clic para añadir)", 20, 64, 24, dibujo.TEXTO_SUAVE)
+        # Colección (mitad izquierda, con scroll). Solo cartas importadas desde cartas/.
+        dibujo.texto(pantalla, "Colección importada (clic para añadir)", 20, 64, 24, dibujo.TEXTO_SUAVE)
         self.filas_coleccion = []
-        nombres = coleccion.nombres()
+        nombres = sorted(coleccion.importadas)
         y = 96
         visibles = nombres[self.desplazamiento:self.desplazamiento + 20]
         for nombre in visibles:
@@ -188,9 +188,20 @@ class EscenaMazos(Escena):
             detalle = f"coste {carta.coste}"
             if hasattr(carta, "fuerza"):
                 detalle += f" · F{carta.fuerza}"
-            propia = nombre in coleccion.personalizadas or nombre in coleccion.importadas
-            fondo = (52, 62, 52) if propia else dibujo.PANEL
-            rect = self._fila(pantalla, 20, y, 500, f"{nombre} [{carta.tipo}]", detalle, fondo)
+            rect = pygame.Rect(20, y, 500, self.ALTO_FILA - 2)
+            pygame.draw.rect(pantalla, dibujo.PANEL, rect, border_radius=4)
+
+            texto_x = rect.x + 8
+            if carta.imagen:
+                miniatura = dibujo.cargar_imagen(carta.imagen, (20, 20))
+                if miniatura is not None:
+                    pantalla.blit(miniatura, (rect.x + 6, rect.y + 3))
+                    texto_x += 26
+
+            dibujo.texto(pantalla, f"{nombre} [{carta.tipo}]", texto_x, y + 4, 21)
+            dibujo.texto(pantalla, detalle,
+                         rect.x + rect.w - 8 - dibujo.fuente(21).size(detalle)[0],
+                         y + 4, 21, dibujo.TEXTO_SUAVE)
             self.filas_coleccion.append((rect, nombre))
             y += self.ALTO_FILA
         if self.desplazamiento > 0:
