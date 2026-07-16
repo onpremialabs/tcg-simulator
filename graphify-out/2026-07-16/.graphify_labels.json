@@ -41,9 +41,9 @@
   "39": "tasks.md",
   "40": "tasks.md",
   "41": "EscenaMenu",
-  "42": "escenas.py",
-  "43": "ControladorGrafico",
-  "44": "EscenaArbol",
+  "42": "app.py",
+  "43": "EscenaMenu",
+  "44": "ControladorGrafico",
   "45": "Cómo jugar",
   "46": "EscenaMazos",
   "47": "Carta",
@@ -80,5 +80,6 @@
   "78": "exportar",
   "79": "TestExportarParaImportador",
   "80": "Contrato — Reporte de cobertura del importador",
-  "81": "TestImportadorAceptaPlantilla"
+  "81": "TestImportadorAceptaPlantilla",
+  "82": "tablero.py"
 }

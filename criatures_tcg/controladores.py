@@ -41,6 +41,10 @@ class ControladorIA:
                 return (carta, zona)
         return None
 
+    def elegir_activada(self, motor, jugador, activadas):
+        # La IA no dispara habilidades activadas por ahora: pasa la prioridad.
+        return None
+
     def fase_principal(self, motor, jugador) -> None:
         while True:
             opciones = [
@@ -191,6 +195,16 @@ class ControladorHumano:
         if eleccion is None:
             return None
         return jugables[opciones.index(eleccion)]
+
+    def elegir_activada(self, motor, jugador, activadas):
+        opciones = [f"{fuente.nombre}: {hab.nombre} — {hab.descripcion}"
+                    for fuente, hab in activadas]
+        eleccion = self._elegir_de_lista(
+            opciones,
+            f"[{jugador.nombre}] Prioridad: ¿activas una habilidad? (0 = pasar)")
+        if eleccion is None:
+            return None
+        return activadas[opciones.index(eleccion)]
 
     def elegir_descarte(self, motor, jugador) -> Carta:
         eleccion = self._elegir_de_lista(

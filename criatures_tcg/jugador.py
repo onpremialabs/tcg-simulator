@@ -21,17 +21,16 @@ from __future__ import annotations
 
 import random
 
-from .cartas import Aliado, Carta, TIPO_ORO, TIPO_TALISMAN
+from .cartas import Aliado, Carta, TIPO_ORO
 
 MANO_INICIAL = 8
 LIMITE_MANO = 8
 
 
 class Jugador:
-    def __init__(self, nombre: str, mazo: list[Carta], controlador, bonos: dict | None = None):
+    def __init__(self, nombre: str, mazo: list[Carta], controlador):
         self.nombre = nombre
         self.controlador = controlador
-        self.bonos = dict(bonos or {})
 
         # Fuera del juego (el Castillo permanece boca abajo)
         self.castillo: list[Carta] = list(mazo)  # el final de la lista es el tope
@@ -47,7 +46,7 @@ class Jugador:
         self.reserva_oro: list[Carta] = []
         self.oro_pagado: list[Carta] = []
 
-        self.proteccion_restante = self.bonos.get("proteccion_por_turno", 0)
+        self.proteccion_restante = 0
 
     # --- Zonas -----------------------------------------------------------------
 
@@ -66,24 +65,22 @@ class Jugador:
 
     def preparar(self, barajar: bool = True) -> None:
         """Oro inicial a la Reserva, barajar y robar la mano inicial."""
-        oros_iniciales = 1 + self.bonos.get("oro_inicial", 0)
-        while len(self.reserva_oro) < oros_iniciales:
+        if not self.reserva_oro:
             oro = next((c for c in self.castillo
                         if c.tipo == TIPO_ORO and not c.habilidades), None)
-            if oro is None:
-                break
-            self.castillo.remove(oro)
-            self.reserva_oro.append(oro)
+            if oro is not None:
+                self.castillo.remove(oro)
+                self.reserva_oro.append(oro)
         if barajar:
             random.shuffle(self.castillo)
-        self.robar(MANO_INICIAL + self.bonos.get("mano_extra", 0))
+        self.robar(MANO_INICIAL)
 
     def mulligan(self, repeticion: int) -> None:
         """Devuelve la mano al Castillo y roba una mano con una carta menos."""
         self.castillo.extend(self.mano)
         self.mano.clear()
         random.shuffle(self.castillo)
-        cantidad = max(1, MANO_INICIAL + self.bonos.get("mano_extra", 0) - repeticion)
+        cantidad = max(1, MANO_INICIAL - repeticion)
         self.robar(cantidad)
 
     # --- Cartas -----------------------------------------------------------------
@@ -109,10 +106,7 @@ class Jugador:
         return botadas
 
     def coste_de(self, carta: Carta) -> int:
-        coste = carta.coste
-        if carta.tipo == TIPO_TALISMAN:
-            coste -= self.bonos.get("descuento_talismanes", 0)
-        return max(0, coste)
+        return max(0, carta.coste)
 
     def pagar(self, coste: int) -> bool:
         if len(self.reserva_oro) < coste:

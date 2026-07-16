@@ -1,1582 +1,1587 @@
 {
   "criatures_tcg/__init__.py": {
-    "mtime": 1784213553.5639389,
-    "ast_hash": "5b04d0eb85c003d0500790b285e2fa25",
+    "mtime": 1784048806.5092652,
+    "ast_hash": "65aae73673ca14655dd04c9c077eaf38",
     "semantic_hash": ""
   },
   "criatures_tcg/__main__.py": {
-    "mtime": 1784213553.5650966,
-    "ast_hash": "7ed32d8cf0e2e96a7d30b408b3c72e84",
+    "mtime": 1784048806.509765,
+    "ast_hash": "14db839e49c81fbe051c7921d0392eca",
     "semantic_hash": ""
   },
   "criatures_tcg/arbol_habilidades.py": {
-    "mtime": 1784213553.5650966,
-    "ast_hash": "61d1834868d9730c6ff7cde6ba6b571e",
+    "mtime": 1784214275.199236,
+    "ast_hash": "e333f260602ca23502d2ecc635419384",
     "semantic_hash": ""
   },
   "criatures_tcg/cartas.py": {
-    "mtime": 1784213553.5650966,
-    "ast_hash": "ac27e235cdc4b9b8d0c057146f0f04de",
+    "mtime": 1784213566.9008007,
+    "ast_hash": "d4af16798f7a7e69b60dd7ac59d44304",
     "semantic_hash": ""
   },
   "criatures_tcg/coleccion.py": {
-    "mtime": 1784213553.5650966,
-    "ast_hash": "d8894804b39bf057112bd382fc4cca82",
+    "mtime": 1784233614.0580165,
+    "ast_hash": "fd8616d0f8383e877c74be206dfec64d",
     "semantic_hash": ""
   },
   "criatures_tcg/controladores.py": {
-    "mtime": 1784213553.5650966,
-    "ast_hash": "d71c6825091a670cf22ed5f4a5fdc886",
+    "mtime": 1784233579.0170126,
+    "ast_hash": "5e12197e6391f69cbc1230e4f06cc038",
     "semantic_hash": ""
   },
   "criatures_tcg/datos_cartas.py": {
-    "mtime": 1784213553.5650966,
-    "ast_hash": "4092f3cf462e5d6cfc85b52f36a48c0e",
+    "mtime": 1784233579.0175128,
+    "ast_hash": "7b4c54365e1384c46806bed8a29fddc1",
     "semantic_hash": ""
   },
   "criatures_tcg/habilidades.py": {
-    "mtime": 1784213553.5650966,
-    "ast_hash": "4b933c6a094df07edf31336f8233c814",
+    "mtime": 1784233579.0180125,
+    "ast_hash": "f8a5f0d3bba26fb01a5e4e217a7a7861",
     "semantic_hash": ""
   },
   "criatures_tcg/interfaz_grafica/__init__.py": {
-    "mtime": 1784213553.5650966,
-    "ast_hash": "f165d0db72c12a9fdd88cb80f86423c7",
+    "mtime": 1784048806.511765,
+    "ast_hash": "7f0f34d6eefdfc1e006cba4fe72be1b5",
     "semantic_hash": ""
   },
   "criatures_tcg/interfaz_grafica/__main__.py": {
-    "mtime": 1784213553.565659,
-    "ast_hash": "1c3e780b58af59a2b8bfb983edfbc0b6",
+    "mtime": 1784048806.511765,
+    "ast_hash": "d2e2121b0b6ae8019f50655f5a83c495",
     "semantic_hash": ""
   },
   "criatures_tcg/interfaz_grafica/app.py": {
-    "mtime": 1784213553.565659,
-    "ast_hash": "8b009b9b5ff87afc58f8f860e5b126d2",
+    "mtime": 1784134383.2337995,
+    "ast_hash": "ece91e2eefbf2c70ad45adcadcc12a39",
     "semantic_hash": ""
   },
   "criatures_tcg/interfaz_grafica/dibujo.py": {
-    "mtime": 1784213553.565659,
-    "ast_hash": "e2f934da8aee06ab07077c41ab901d27",
+    "mtime": 1784215971.2739708,
+    "ast_hash": "39296e6c19c26961038d2299b42f3f91",
     "semantic_hash": ""
   },
   "criatures_tcg/interfaz_grafica/escenas.py": {
-    "mtime": 1784213553.565659,
-    "ast_hash": "ea749c7c15b97723d34ee9ddb81df349",
+    "mtime": 1784219005.5646467,
+    "ast_hash": "59c11f5d72e9417b1cfb561c4f924d6a",
     "semantic_hash": ""
   },
   "criatures_tcg/interfaz_grafica/tablero.py": {
-    "mtime": 1784213553.565659,
-    "ast_hash": "2dd9a22f4ed556574de7da118e85181d",
+    "mtime": 1784235221.123557,
+    "ast_hash": "17b3aab182633d13fcfcb04f6e6a5c06",
     "semantic_hash": ""
   },
   "criatures_tcg/interfaz_grafica/widgets.py": {
-    "mtime": 1784213553.565659,
-    "ast_hash": "23d2f756070321a6eaddcbf53b98bd05",
+    "mtime": 1784048806.512765,
+    "ast_hash": "1feaf11270745a51711c2b74f2309e69",
     "semantic_hash": ""
   },
   "criatures_tcg/jugador.py": {
-    "mtime": 1784213553.565659,
-    "ast_hash": "c6c6887d4b8b7d7bad07db2416959eea",
+    "mtime": 1784231511.9997125,
+    "ast_hash": "6e59e21f7677eeeb5e14bc28489ab4fe",
     "semantic_hash": ""
   },
   "criatures_tcg/main.py": {
-    "mtime": 1784213553.565659,
-    "ast_hash": "59808ee1fe80edb8fec8e068f509dc68",
+    "mtime": 1784048806.513265,
+    "ast_hash": "e40c25267d596401537bfac0e1bb73a7",
     "semantic_hash": ""
   },
   "criatures_tcg/mazos.py": {
-    "mtime": 1784213553.565659,
-    "ast_hash": "67e0b98921f81c135b93f399f0521e36",
+    "mtime": 1784215971.2749681,
+    "ast_hash": "c378229bd5924578efd7caaf36f13b62",
     "semantic_hash": ""
   },
   "criatures_tcg/motor.py": {
-    "mtime": 1784213553.565659,
-    "ast_hash": "c4a4e8ad1f15145dd19d5920e0a8e062",
+    "mtime": 1784235213.3222938,
+    "ast_hash": "9935c0f2a4163a59dd4a5df1c8d2e916",
     "semantic_hash": ""
   },
   "herramientas/generar_demo.py": {
-    "mtime": 1784213553.5769663,
-    "ast_hash": "8934f52392d76f4ae9eeb8168198045b",
+    "mtime": 1784214275.2007358,
+    "ast_hash": "81a95000afeb191a7648e6501753a96a",
     "semantic_hash": ""
   },
   "tests/test_interfaz_grafica.py": {
-    "mtime": 1784213553.5784876,
-    "ast_hash": "c7eb437b89a087e03332d86bfb549e50",
+    "mtime": 1784234526.9040644,
+    "ast_hash": "e101a18a41781b13005695c37cde9c27",
     "semantic_hash": ""
   },
   "tests/test_juego.py": {
-    "mtime": 1784213553.5784876,
-    "ast_hash": "9583f821a67af8bab8092452fa4c1c76",
+    "mtime": 1784048806.5302649,
+    "ast_hash": "532d025c4bcef10fcebff1430c6f650a",
     "semantic_hash": ""
   },
   "tests/test_mazos_y_coleccion.py": {
-    "mtime": 1784213553.5784876,
-    "ast_hash": "9c4677046e83a1abb9145ebbde16e0da",
+    "mtime": 1784215971.2874691,
+    "ast_hash": "3887430e285f47a77a4989dba0f74704",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1784213552.6755488,
-    "ast_hash": "37073de8e3330651d105896c78f1b482",
+    "mtime": 1784134383.2332993,
+    "ast_hash": "bdc83cdb2d06c5c1592022c95426952c",
     "semantic_hash": ""
   },
   "demo/index.html": {
-    "mtime": 1784213553.5699387,
-    "ast_hash": "461ce1acdbb529b49fca6e409e29c99f",
+    "mtime": 1784134383.2392998,
+    "ast_hash": "b7ddf0604975cfd1b5cff28be76e5aae",
     "semantic_hash": ""
   },
   "requirements.txt": {
-    "mtime": 1784213553.5769663,
-    "ast_hash": "1ffc3eaa52250520a4279a67495da4c2",
+    "mtime": 1784048806.5272648,
+    "ast_hash": "69a0d5633f96c5ffeb1d64bee02a6687",
     "semantic_hash": ""
   },
   "cartas_personalizadas/ejemplo_criatura.png": {
-    "mtime": 1784213553.5639389,
+    "mtime": 1784048806.5092652,
     "ast_hash": "17aaf39bcddc673a4eb059e753d2df27",
     "semantic_hash": ""
   },
   "requirements-dev.txt": {
-    "mtime": 1784213553.5769663,
-    "ast_hash": "ddb59903ad8d3aff9d63086fbf6f8cd3",
+    "mtime": 1784048806.5267649,
+    "ast_hash": "130fb3b9eff0cdb94ec601b9aa3dd050",
     "semantic_hash": ""
   },
   ".specify/init-options.json": {
-    "mtime": 1784213552.674487,
-    "ast_hash": "e2f4167746d4d1bf45d281865ca8cd48",
+    "mtime": 1784048806.503265,
+    "ast_hash": "d504210563e3efefbf8b23b9f3f8194f",
     "semantic_hash": ""
   },
   ".specify/integration.json": {
-    "mtime": 1784213552.674487,
-    "ast_hash": "9ae013acb08691bbdfa1d70f75dc7cb0",
+    "mtime": 1784048806.503265,
+    "ast_hash": "78c2d49b7050b59682177da6d7192811",
     "semantic_hash": ""
   },
   ".specify/integrations/claude.manifest.json": {
-    "mtime": 1784213552.674487,
-    "ast_hash": "35faa3e4f7295cc4679b340bceee1a8f",
+    "mtime": 1784048806.503765,
+    "ast_hash": "f4f4f4876f86211f337ea807c22d0590",
     "semantic_hash": ""
   },
   ".specify/integrations/speckit.manifest.json": {
-    "mtime": 1784213552.674627,
-    "ast_hash": "6191943e41e2cee19f2b0eb3fc7ba690",
+    "mtime": 1784048806.504265,
+    "ast_hash": "fc8f73a014e1623f22394a9fef938bac",
     "semantic_hash": ""
   },
   ".specify/scripts/bash/check-prerequisites.sh": {
-    "mtime": 1784213552.6747923,
-    "ast_hash": "28ca44f9f7b45846582c6bccc1883126",
+    "mtime": 1784048806.504765,
+    "ast_hash": "c145bd82b841fa6a0178667a5f134da0",
     "semantic_hash": ""
   },
   ".specify/scripts/bash/common.sh": {
-    "mtime": 1784213552.6748748,
-    "ast_hash": "694d93e1ffecbdbaec66aeadd481e2de",
+    "mtime": 1784048806.5052648,
+    "ast_hash": "815b8a6772c0bebc5367861a00e1a5fb",
     "semantic_hash": ""
   },
   ".specify/scripts/bash/create-new-feature.sh": {
-    "mtime": 1784213552.6748748,
-    "ast_hash": "ee565195b7ac6f8b7b0f6b86aaab4df0",
+    "mtime": 1784048806.5052648,
+    "ast_hash": "f19aa6901560dab47c09b3b54632504f",
     "semantic_hash": ""
   },
   ".specify/scripts/bash/setup-plan.sh": {
-    "mtime": 1784213552.6748748,
-    "ast_hash": "1b67d9a24a580f91ed8c5d1596ad3bd5",
+    "mtime": 1784048806.505765,
+    "ast_hash": "1f0c10a6b658d229e4479083b8966122",
     "semantic_hash": ""
   },
   ".specify/scripts/bash/setup-tasks.sh": {
-    "mtime": 1784213552.6748748,
-    "ast_hash": "f658662656684d96aaabfa13bb73f5fb",
+    "mtime": 1784048806.505765,
+    "ast_hash": "c6e6f8dad73b07783113a601bacff566",
     "semantic_hash": ""
   },
   ".specify/workflows/workflow-registry.json": {
-    "mtime": 1784213552.6755488,
-    "ast_hash": "ad34a1e69a5d5a90ed672970b9dfdf23",
+    "mtime": 1784048806.5077648,
+    "ast_hash": "e919a4ca3695a2cddd59d4662263d5a3",
     "semantic_hash": ""
   },
   ".claude/skills/speckit-analyze/SKILL.md": {
-    "mtime": 1784213552.6725554,
-    "ast_hash": "a91d5b2641651d5ac248a38bf478635d",
+    "mtime": 1784048806.499265,
+    "ast_hash": "001b78f42227c6e6ad3f023b30ae1593",
     "semantic_hash": ""
   },
   ".claude/skills/speckit-checklist/SKILL.md": {
-    "mtime": 1784213552.6725554,
-    "ast_hash": "e1752eefcc4ba332e94724f0ca7bb01d",
+    "mtime": 1784048806.499265,
+    "ast_hash": "d2af55cad1cac0e9c8f7f3a7d0d7f904",
     "semantic_hash": ""
   },
   ".claude/skills/speckit-clarify/SKILL.md": {
-    "mtime": 1784213552.6729445,
-    "ast_hash": "dc3d07d1cda70db9747d37d93153189b",
+    "mtime": 1784048806.4997652,
+    "ast_hash": "bf1f9c20210dded1800e3b68f4fde606",
     "semantic_hash": ""
   },
   ".claude/skills/speckit-constitution/SKILL.md": {
-    "mtime": 1784213552.6729445,
-    "ast_hash": "4e7aa596a7c54188e7a463437446e10b",
+    "mtime": 1784048806.500265,
+    "ast_hash": "8f8c56131e0b9e0d9f58450917f08697",
     "semantic_hash": ""
   },
   ".claude/skills/speckit-converge/SKILL.md": {
-    "mtime": 1784213552.6729445,
-    "ast_hash": "a89b89fc98732c8417e79bd5245de98d",
+    "mtime": 1784048806.5007648,
+    "ast_hash": "2254c98eaaace22418d7f0b4a6f9dbeb",
     "semantic_hash": ""
   },
   ".claude/skills/speckit-implement/SKILL.md": {
-    "mtime": 1784213552.6729445,
-    "ast_hash": "0a12d069bbb1a0044ec7b25e06fb2458",
+    "mtime": 1784048806.5012653,
+    "ast_hash": "5494912481d98bd60db15e2d80e6e18c",
     "semantic_hash": ""
   },
   ".claude/skills/speckit-plan/SKILL.md": {
-    "mtime": 1784213552.6729445,
-    "ast_hash": "54a594edc5fb973fd4ceda6d3617a167",
+    "mtime": 1784048806.5012653,
+    "ast_hash": "3706e87b1c38a97f3cea6b96b55568e1",
     "semantic_hash": ""
   },
   ".claude/skills/speckit-specify/SKILL.md": {
-    "mtime": 1784213552.6729445,
-    "ast_hash": "9e6028f0c2702d0e7774d90c8f063dab",
+    "mtime": 1784048806.501765,
+    "ast_hash": "921a65ae25dfe63bc002f5eab608c949",
     "semantic_hash": ""
   },
   ".claude/skills/speckit-tasks/SKILL.md": {
-    "mtime": 1784213552.6729445,
-    "ast_hash": "80224b0e4ca9aa6c244d2ce514e742cc",
+    "mtime": 1784048806.5022652,
+    "ast_hash": "c311180aba399f40e1d140bd0284b414",
     "semantic_hash": ""
   },
   ".claude/skills/speckit-taskstoissues/SKILL.md": {
-    "mtime": 1784213552.6729445,
-    "ast_hash": "3e754a9752b222ba9119deff190376e9",
+    "mtime": 1784048806.5022652,
+    "ast_hash": "2fefde78893ac4b6af981ef901c4fd56",
     "semantic_hash": ""
   },
   ".specify/memory/constitution.md": {
-    "mtime": 1784213552.674627,
-    "ast_hash": "d9719bb08dc45bed899670bde7a3b5d4",
+    "mtime": 1784048806.504265,
+    "ast_hash": "579fc8c152566951b5d701aa51895f41",
     "semantic_hash": ""
   },
   ".specify/templates/checklist-template.md": {
-    "mtime": 1784213552.6748748,
-    "ast_hash": "f3658c718343613cc4b5a9e45813ba38",
+    "mtime": 1784048806.5062654,
+    "ast_hash": "2638c459b11896b5a740fd6cc0c0f7ed",
     "semantic_hash": ""
   },
   ".specify/templates/constitution-template.md": {
-    "mtime": 1784213552.675255,
-    "ast_hash": "dcefb6b60e7cb3db2e966977b6f02f18",
+    "mtime": 1784048806.5062654,
+    "ast_hash": "8667511ac346dad1c731438a3081aaa1",
     "semantic_hash": ""
   },
   ".specify/templates/plan-template.md": {
-    "mtime": 1784213552.675255,
-    "ast_hash": "311db0670c3d19d2f5b781de97529b79",
+    "mtime": 1784048806.5067651,
+    "ast_hash": "9ed364791d12e5e96177cb83a44957d6",
     "semantic_hash": ""
   },
   ".specify/templates/spec-template.md": {
-    "mtime": 1784213552.675255,
-    "ast_hash": "45ac8538bc1220324c9f0d610145b53f",
+    "mtime": 1784048806.5067651,
+    "ast_hash": "593b5f4630b0a5bf7714c04861b45d8f",
     "semantic_hash": ""
   },
   ".specify/templates/tasks-template.md": {
-    "mtime": 1784213552.675255,
-    "ast_hash": "f8b4f62d384defa0a559bdbbaacb0540",
+    "mtime": 1784048806.507265,
+    "ast_hash": "0a5a0d55a634eb7178cd7c6d2aa0b0a7",
     "semantic_hash": ""
   },
   ".specify/workflows/speckit/workflow.yml": {
-    "mtime": 1784213552.6755488,
-    "ast_hash": "eba6943b2a2f6407162ae12e0218bdac",
+    "mtime": 1784048806.5077648,
+    "ast_hash": "b5eba131f0b187c5a948c3a946871a53",
     "semantic_hash": ""
   },
   "docs/reglas_oficiales_resumen.md": {
-    "mtime": 1784213553.5699387,
-    "ast_hash": "743b3cabe07f08bf9295507ba67ac8c2",
+    "mtime": 1784048806.5192647,
+    "ast_hash": "33bfa744553585008c73f1a0ac414b27",
     "semantic_hash": ""
   },
   "specs/001-reglas-oficiales/plan.md": {
-    "mtime": 1784213553.5771923,
-    "ast_hash": "8220ecb99f022c4a42175a25133cfcae",
+    "mtime": 1784048806.5277648,
+    "ast_hash": "250517564faacd2a0fb3e94f4cebad91",
     "semantic_hash": ""
   },
   "specs/001-reglas-oficiales/spec.md": {
-    "mtime": 1784213553.5772767,
-    "ast_hash": "50708af7fd05c8a623b309735856ee67",
+    "mtime": 1784048806.5277648,
+    "ast_hash": "c9e1a57a755847bf280d982376faf2f5",
     "semantic_hash": ""
   },
   "specs/001-reglas-oficiales/tasks.md": {
-    "mtime": 1784213553.5772767,
-    "ast_hash": "035f98afecc678227585405d91cb3e75",
+    "mtime": 1784048806.528265,
+    "ast_hash": "e4b6167a7fd0ce56867394a2358fc3d1",
     "semantic_hash": ""
   },
   "specs/002-importacion-cartas/spec.md": {
-    "mtime": 1784213553.5772767,
-    "ast_hash": "d0cdbf24f702376c9a7695d6cb0600cb",
+    "mtime": 1784048806.528265,
+    "ast_hash": "ea8d5f15c150fc686f6fcd65817a43de",
     "semantic_hash": ""
   },
   "specs/003-visualizacion-arte/spec.md": {
-    "mtime": 1784213553.5775476,
-    "ast_hash": "a652db2a568a953a9060e111746f07b2",
+    "mtime": 1784048806.5287647,
+    "ast_hash": "447de3df6300e1547404bdcc6d75ae0f",
     "semantic_hash": ""
   },
   "criatures_tcg/importador.py": {
-    "mtime": 1784213553.5650966,
-    "ast_hash": "9f9cf9bb82a4ef0d8a1649dddc800b68",
+    "mtime": 1784213566.9023006,
+    "ast_hash": "19b4a1092899fde7a755bfcf3532af2e",
     "semantic_hash": ""
   },
   "criatures_tcg/vocabulario.py": {
-    "mtime": 1784213553.565659,
-    "ast_hash": "272110b9a72a11c415865e2f39fca777",
+    "mtime": 1784213566.9033027,
+    "ast_hash": "b59649af9f77b9be0f9d049f8c03b9df",
     "semantic_hash": ""
   },
   "tests/test_guerra_e_importador.py": {
-    "mtime": 1784213553.5779386,
-    "ast_hash": "fa900d29d48ded6ce622d9c5d756c24d",
+    "mtime": 1784213566.908302,
+    "ast_hash": "014f1a03ec5869ac3a0a3cf095c42fc6",
     "semantic_hash": ""
   },
   "specs/002-importacion-cartas/tasks.md": {
-    "mtime": 1784213553.5775476,
-    "ast_hash": "55945ef62465c6b62a71662ccdd79566",
+    "mtime": 1784048806.5287647,
+    "ast_hash": "0b369e39ad57a2025745b3309a9d78f3",
     "semantic_hash": ""
   },
   "specs/003-visualizacion-arte/tasks.md": {
-    "mtime": 1784213553.577679,
-    "ast_hash": "5f933a47a1d0c794478ced1c5052d714",
+    "mtime": 1784048806.5292647,
+    "ast_hash": "e1bacd577acf6b3d5696963230d2bfc7",
     "semantic_hash": ""
   },
   ".claude/skills/graphify/SKILL.md": {
-    "mtime": 1784213552.6722136,
-    "ast_hash": "4c3f621c5b36560c2c5a0c303e2784cd",
+    "mtime": 1784134383.228301,
+    "ast_hash": "9d3c14c4229181af901f6dead4286d73",
     "semantic_hash": ""
   },
   ".claude/skills/graphify/references/add-watch.md": {
-    "mtime": 1784213552.6722136,
-    "ast_hash": "d59d027fe449f06aa03905a01184e779",
+    "mtime": 1784134383.2287996,
+    "ast_hash": "58c888b5ec0689a886543dd765c1acc9",
     "semantic_hash": ""
   },
   ".claude/skills/graphify/references/exports.md": {
-    "mtime": 1784213552.6725554,
-    "ast_hash": "9da2a2152e60a22f07f05fed5158f287",
+    "mtime": 1784134383.2292998,
+    "ast_hash": "ecc0c36852fee4ba6280cdf2b9149039",
     "semantic_hash": ""
   },
   ".claude/skills/graphify/references/extraction-spec.md": {
-    "mtime": 1784213552.6725554,
-    "ast_hash": "42fef56a01698118f7fd722acdadea34",
+    "mtime": 1784134383.2298002,
+    "ast_hash": "024c6f2a3c146b03c72cc871dc56ed3c",
     "semantic_hash": ""
   },
   ".claude/skills/graphify/references/github-and-merge.md": {
-    "mtime": 1784213552.6725554,
-    "ast_hash": "cde13df085e4c492aeb7ba298a996d0d",
+    "mtime": 1784134383.2302992,
+    "ast_hash": "aa0e7ef186392cad062e60483ca7dbbf",
     "semantic_hash": ""
   },
   ".claude/skills/graphify/references/hooks.md": {
-    "mtime": 1784213552.6725554,
-    "ast_hash": "3f545db6ce646650bb9de588f5512a27",
+    "mtime": 1784134383.2302992,
+    "ast_hash": "0045c2f12c69bff3a641a8908a1ac057",
     "semantic_hash": ""
   },
   ".claude/skills/graphify/references/query.md": {
-    "mtime": 1784213552.6725554,
-    "ast_hash": "3c46f8ad006874260614ed8657d02307",
+    "mtime": 1784134383.2307992,
+    "ast_hash": "852ef14334d60a75ae666ea103d4c4f0",
     "semantic_hash": ""
   },
   ".claude/skills/graphify/references/transcribe.md": {
-    "mtime": 1784213552.6725554,
-    "ast_hash": "67b6a5fa6c0974e18f60db9f8932fbd8",
+    "mtime": 1784134383.2312994,
+    "ast_hash": "5c6a9af05d12b5797b2fa8b9493dcc37",
     "semantic_hash": ""
   },
   ".claude/skills/graphify/references/update.md": {
-    "mtime": 1784213552.6725554,
-    "ast_hash": "c698309979460d0f02ba616417844399",
+    "mtime": 1784134383.2317994,
+    "ast_hash": "01c78ea9438925c605b58a2eecbbcf5b",
     "semantic_hash": ""
   },
   ".github/workflows/ci.yml": {
-    "mtime": 1784213552.6742983,
-    "ast_hash": "84ac19d0d5f1150cc38d4f673abe8940",
+    "mtime": 1784134383.2322998,
+    "ast_hash": "bd5ea22687212ee907a2168d249e5f2a",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1784213552.6755488,
-    "ast_hash": "7c722cbdc33a1f414924d21b45677136",
+    "mtime": 1784134383.2327993,
+    "ast_hash": "f09364f8df2d03e08b6a8a2295c03bbf",
     "semantic_hash": ""
   },
   "herramientas/escribir_plantilla.py": {
-    "mtime": 1784213553.5759387,
-    "ast_hash": "6468e850891f913f8db2163b4bb7355b",
+    "mtime": 1784156530.6183684,
+    "ast_hash": "d19978a52c0379b4a3b1a0537039cf31",
     "semantic_hash": ""
   },
   "herramientas/exportar_para_importador.py": {
-    "mtime": 1784213553.5769663,
-    "ast_hash": "3ab0e4301ab54747fa4daa68dca09790",
+    "mtime": 1784156530.6188684,
+    "ast_hash": "0322e18de0062f7bb2c5b58ba98b9bf7",
     "semantic_hash": ""
   },
   "tests/test_palabras_clave.py": {
-    "mtime": 1784213553.5784876,
-    "ast_hash": "580ec5b47d3d639e9e7907ebf7d55f04",
+    "mtime": 1784234558.5093055,
+    "ast_hash": "eec73c90b2d094caae2bd16c78515240",
     "semantic_hash": ""
   },
   "tests/test_plantilla_cartas.py": {
-    "mtime": 1784213553.5784876,
-    "ast_hash": "e11dd7803b799740d975427e4379027c",
+    "mtime": 1784156530.6193686,
+    "ast_hash": "1caaa2db2afebb99c50bd260a2f47ac0",
     "semantic_hash": ""
   },
   ".claude/skills/parsear-cartas/SKILL.md": {
-    "mtime": 1784213552.6725554,
-    "ast_hash": "b41c814011fb05853b72bcb161e41c8b",
+    "mtime": 1784156530.5883665,
+    "ast_hash": "1ec02cedea1bf7953a10717feb2f7e54",
     "semantic_hash": ""
   },
   "cartas/VK 001 - 220.jpg": {
-    "mtime": 1784213552.6789446,
+    "mtime": 1784134842.4484212,
     "ast_hash": "87580df765b80cb5b90842f2bf222877",
     "semantic_hash": ""
   },
   "cartas/VK 002 - 220.jpg": {
-    "mtime": 1784213552.6799445,
+    "mtime": 1784134842.536965,
     "ast_hash": "7b1eb644cfa11bbf0b5935246d2cd646",
     "semantic_hash": ""
   },
   "cartas/VK 003 - 220.jpg": {
-    "mtime": 1784213552.6839445,
+    "mtime": 1784134842.4747941,
     "ast_hash": "d5bf7ad22b659cc4d1007f8c983e3e69",
     "semantic_hash": ""
   },
   "cartas/VK 004 - 220.jpg": {
-    "mtime": 1784213552.6879444,
+    "mtime": 1784134842.4836893,
     "ast_hash": "d039edf51a466beae1835f99b96c9d26",
     "semantic_hash": ""
   },
   ".specify/feature.json": {
-    "mtime": 1784213552.6742983,
-    "ast_hash": "38705cb11729d4ab03865b9c07135539",
+    "mtime": 1784213565.9379199,
+    "ast_hash": "f1128dc13eb1b84babd0f511bbe2f09c",
     "semantic_hash": ""
   },
   "tests/test_modelo_carta_myl.py": {
-    "mtime": 1784213553.5784876,
-    "ast_hash": "d038579e3b05a4a5c8d4f49223da8266",
+    "mtime": 1784213566.908302,
+    "ast_hash": "2242cd79e843d60dd709b3f7635d143d",
     "semantic_hash": ""
   },
   "specs/004-motor-habilidades-myl/checklists/requirements.md": {
-    "mtime": 1784213553.5777514,
-    "ast_hash": "4b9069c059e9bcd2d8101ae77b2296bc",
+    "mtime": 1784213566.9043002,
+    "ast_hash": "c8ff35c6bd287c830af0c025491b022d",
     "semantic_hash": ""
   },
   "specs/004-motor-habilidades-myl/contracts/reporte-cobertura.md": {
-    "mtime": 1784213553.5777514,
-    "ast_hash": "60f63164a4eb4955b1ce2a9866b9f435",
+    "mtime": 1784213566.9048007,
+    "ast_hash": "e27936c7a08a9e467deb24bfc6d8642e",
     "semantic_hash": ""
   },
   "specs/004-motor-habilidades-myl/contracts/vocabulario-habilidades.md": {
-    "mtime": 1784213553.5778904,
-    "ast_hash": "3e8f44bab3c59f2165f7d2be6d37d2ba",
+    "mtime": 1784213566.9053001,
+    "ast_hash": "cbe7d70531e562a9c95bd4043a641e03",
     "semantic_hash": ""
   },
   "specs/004-motor-habilidades-myl/data-model.md": {
-    "mtime": 1784213553.5778904,
-    "ast_hash": "3e63579bccdc932a4615edafaba5edcb",
+    "mtime": 1784213566.9058013,
+    "ast_hash": "c6b53d4adabfa46fa0deb5ff65b74fa8",
     "semantic_hash": ""
   },
   "specs/004-motor-habilidades-myl/plan.md": {
-    "mtime": 1784213553.5778904,
-    "ast_hash": "cf9aff7608a9a2f8e6eeaf712f1414cb",
+    "mtime": 1784213566.9063008,
+    "ast_hash": "35d29583fc84b4ebb76b6ccad64c3ef8",
     "semantic_hash": ""
   },
   "specs/004-motor-habilidades-myl/quickstart.md": {
-    "mtime": 1784213553.5778904,
-    "ast_hash": "1d379aacac4316e5284b5360c62e8a98",
+    "mtime": 1784213566.9063008,
+    "ast_hash": "c4f9142f6261ee214d8ab1693d0f7c71",
     "semantic_hash": ""
   },
   "specs/004-motor-habilidades-myl/research.md": {
-    "mtime": 1784213553.5778904,
-    "ast_hash": "d2a01b95a0a19f470316d796f666b693",
+    "mtime": 1784213566.9068005,
+    "ast_hash": "1d21fc1f85bc0ccfd5b6949c8e198099",
     "semantic_hash": ""
   },
   "specs/004-motor-habilidades-myl/spec.md": {
-    "mtime": 1784213553.5778904,
-    "ast_hash": "fab24369c7e3111227f015f15aa90ea9",
+    "mtime": 1784213566.9073007,
+    "ast_hash": "b6c2f0aa0d06c0a66bfd69cd4a64b963",
     "semantic_hash": ""
   },
   "specs/004-motor-habilidades-myl/tasks.md": {
-    "mtime": 1784213553.5778904,
-    "ast_hash": "aabbe4d1742d755471f0276bf22ffecf",
+    "mtime": 1784213566.9078002,
+    "ast_hash": "648fb8522425a725bda83248ebcd8fb8",
     "semantic_hash": ""
   },
   "cartas/VK 005 - 220.jpg": {
-    "mtime": 1784213552.6919446,
+    "mtime": 1784213565.9424176,
     "ast_hash": "fc6c8d659bbd39d1056015f55f9155a5",
     "semantic_hash": ""
   },
   "cartas/VK 006 - 220.jpg": {
-    "mtime": 1784213552.6949444,
+    "mtime": 1784213565.946918,
     "ast_hash": "faad625476d5ca77aad06eeb732a4e5e",
     "semantic_hash": ""
   },
   "cartas/VK 007 - 220.jpg": {
-    "mtime": 1784213552.6989443,
+    "mtime": 1784213565.9514182,
     "ast_hash": "4f481143837aff063dd8703a7417554b",
     "semantic_hash": ""
   },
   "cartas/VK 008 - 220.jpg": {
-    "mtime": 1784213552.7029445,
+    "mtime": 1784213565.9554179,
     "ast_hash": "c858b25bfa786a1bbbd679c24d227fdd",
     "semantic_hash": ""
   },
   "cartas/VK 009 - 220.jpg": {
-    "mtime": 1784213552.7069445,
+    "mtime": 1784213565.9599187,
     "ast_hash": "592cdeae2539e968d26e421ad1b61241",
     "semantic_hash": ""
   },
   "cartas/VK 010 - 220.jpg": {
-    "mtime": 1784213552.7099442,
+    "mtime": 1784213565.96392,
     "ast_hash": "3a5c6e4c6ae4f7c72201059584cc5007",
     "semantic_hash": ""
   },
   "cartas/VK 011 - 220.jpg": {
-    "mtime": 1784213552.7129443,
+    "mtime": 1784213565.9674196,
     "ast_hash": "0163c3d90b6f4ec433f9fad3ca4b9a41",
     "semantic_hash": ""
   },
   "cartas/VK 012 - 220.jpg": {
-    "mtime": 1784213552.7169442,
+    "mtime": 1784213565.9714181,
     "ast_hash": "f4f6517a77d06e4a8fdcea83525b40a7",
     "semantic_hash": ""
   },
   "cartas/VK 013 - 220.jpg": {
-    "mtime": 1784213552.7199442,
+    "mtime": 1784213565.9749172,
     "ast_hash": "035bf64a627822b1a6f3b3aa0b14249c",
     "semantic_hash": ""
   },
   "cartas/VK 014 - 220.jpg": {
-    "mtime": 1784213552.7239442,
+    "mtime": 1784213565.9794185,
     "ast_hash": "b88bdcefa210e0b7278a422e7839d9eb",
     "semantic_hash": ""
   },
   "cartas/VK 015 - 220.jpg": {
-    "mtime": 1784213552.7279441,
+    "mtime": 1784213565.9839182,
     "ast_hash": "4e33df7c3cfcdd89f68958c4ed291f61",
     "semantic_hash": ""
   },
   "cartas/VK 016 - 220.jpg": {
-    "mtime": 1784213552.7319443,
+    "mtime": 1784213565.988418,
     "ast_hash": "16dcefaaf41ee5193ef67629caeae380",
     "semantic_hash": ""
   },
   "cartas/VK 017 - 220.jpg": {
-    "mtime": 1784213552.7359443,
+    "mtime": 1784213565.9924178,
     "ast_hash": "2f3cd9eb95fadbfbb43d475cab6f864d",
     "semantic_hash": ""
   },
   "cartas/VK 018 - 220.jpg": {
-    "mtime": 1784213552.7389443,
+    "mtime": 1784213565.9959178,
     "ast_hash": "77c8ec7d635f5d003271eb6091076350",
     "semantic_hash": ""
   },
   "cartas/VK 019 - 220.jpg": {
-    "mtime": 1784213552.7429442,
+    "mtime": 1784213566.0009181,
     "ast_hash": "5bc0efde80d7b70eecce2e299a1484da",
     "semantic_hash": ""
   },
   "cartas/VK 020 - 220.jpg": {
-    "mtime": 1784213552.7469442,
+    "mtime": 1784213566.004418,
     "ast_hash": "26aae7b7c41bcd7bc155c8968e384be1",
     "semantic_hash": ""
   },
   "cartas/VK 021 - 220.jpg": {
-    "mtime": 1784213552.7499442,
+    "mtime": 1784213566.0084178,
     "ast_hash": "a45977cbfc7c04cb632dd52342c06155",
     "semantic_hash": ""
   },
   "cartas/VK 022 - 220.jpg": {
-    "mtime": 1784213552.752944,
+    "mtime": 1784213566.0119228,
     "ast_hash": "0367a580bce402fa9503cb3e7373407f",
     "semantic_hash": ""
   },
   "cartas/VK 023 - 220.jpg": {
-    "mtime": 1784213552.756944,
+    "mtime": 1784213566.0159216,
     "ast_hash": "1826dbee1b335bc4ca79f3cd946d4e2e",
     "semantic_hash": ""
   },
   "cartas/VK 024 - 220.jpg": {
-    "mtime": 1784213552.759944,
+    "mtime": 1784213566.0194213,
     "ast_hash": "aad5250453fb593d9fd628449f482f35",
     "semantic_hash": ""
   },
   "cartas/VK 025 - 220.jpg": {
-    "mtime": 1784213552.762944,
+    "mtime": 1784213566.0234206,
     "ast_hash": "8ad8267b52fccb74f71f7c77af4f89cc",
     "semantic_hash": ""
   },
   "cartas/VK 026 - 220.jpg": {
-    "mtime": 1784213552.765944,
+    "mtime": 1784213566.0274293,
     "ast_hash": "7887b7e08d3341c79181c2e57caec6d4",
     "semantic_hash": ""
   },
   "cartas/VK 027 - 220.jpg": {
-    "mtime": 1784213552.769944,
+    "mtime": 1784213566.0314846,
     "ast_hash": "06428b5de4df69ca82eaba6e322c06e4",
     "semantic_hash": ""
   },
   "cartas/VK 028 - 220.jpg": {
-    "mtime": 1784213552.773944,
+    "mtime": 1784213566.035988,
     "ast_hash": "3f3b7a90be6c5da9177ed456d76187d1",
     "semantic_hash": ""
   },
   "cartas/VK 029 - 220.jpg": {
-    "mtime": 1784213552.776944,
+    "mtime": 1784213566.0399878,
     "ast_hash": "4a2107f3bc079bdfa90b0d027b13f362",
     "semantic_hash": ""
   },
   "cartas/VK 030 - 220.jpg": {
-    "mtime": 1784213552.779944,
+    "mtime": 1784213566.0434897,
     "ast_hash": "f537fe4e47e663bc27076dfe0abe4bcb",
     "semantic_hash": ""
   },
   "cartas/VK 031 - 220.jpg": {
-    "mtime": 1784213552.783944,
+    "mtime": 1784213566.047488,
     "ast_hash": "2ad816d5ea923bfffa1c2871ae1a32c6",
     "semantic_hash": ""
   },
   "cartas/VK 032 - 220.jpg": {
-    "mtime": 1784213552.7879438,
+    "mtime": 1784213566.051988,
     "ast_hash": "f31b3535adca089fdaa2cfb0748233f1",
     "semantic_hash": ""
   },
   "cartas/VK 033 - 220.jpg": {
-    "mtime": 1784213552.7909439,
+    "mtime": 1784213566.0559878,
     "ast_hash": "f8e718494d2171dacfa31ee6ec7b7342",
     "semantic_hash": ""
   },
   "cartas/VK 034 - 220.jpg": {
-    "mtime": 1784213552.7949438,
+    "mtime": 1784213566.059488,
     "ast_hash": "cecdccd2c01ed8ebfd8931d4db73bd65",
     "semantic_hash": ""
   },
   "cartas/VK 035 - 220.jpg": {
-    "mtime": 1784213552.7979438,
+    "mtime": 1784213566.06499,
     "ast_hash": "4386e9231e2bc279c603f32ebc531ab7",
     "semantic_hash": ""
   },
   "cartas/VK 036 - 220.jpg": {
-    "mtime": 1784213552.8009439,
+    "mtime": 1784213566.068988,
     "ast_hash": "829a54f5bb7472d67e0ec04d9c696cb3",
     "semantic_hash": ""
   },
   "cartas/VK 037 - 220.jpg": {
-    "mtime": 1784213552.8049438,
+    "mtime": 1784213566.072988,
     "ast_hash": "0792751926e4fdc893a9d59c6f4821d4",
     "semantic_hash": ""
   },
   "cartas/VK 038 - 220.jpg": {
-    "mtime": 1784213552.8079438,
+    "mtime": 1784213566.0769901,
     "ast_hash": "c6bea633a19e1759d3b7e96868a0454f",
     "semantic_hash": ""
   },
   "cartas/VK 039 - 220.jpg": {
-    "mtime": 1784213552.8119438,
+    "mtime": 1784213566.0804882,
     "ast_hash": "c2f0592c675148b92a94d0c574645666",
     "semantic_hash": ""
   },
   "cartas/VK 040 - 220.jpg": {
-    "mtime": 1784213552.8149438,
+    "mtime": 1784213566.083988,
     "ast_hash": "012a585563ed364128c02ad07bde7600",
     "semantic_hash": ""
   },
   "cartas/VK 041 - 220.jpg": {
-    "mtime": 1784213552.8179436,
+    "mtime": 1784213566.087988,
     "ast_hash": "d950f50511433ba14cf7c5ec404ad5c0",
     "semantic_hash": ""
   },
   "cartas/VK 042 - 220.jpg": {
-    "mtime": 1784213552.8219435,
+    "mtime": 1784213566.091488,
     "ast_hash": "37f1eef990e23e9944aa9f297135cf60",
     "semantic_hash": ""
   },
   "cartas/VK 043 - 220.jpg": {
-    "mtime": 1784213552.8249435,
+    "mtime": 1784213566.0954878,
     "ast_hash": "ca9ce9f750a25c2f0d5ed952c131e099",
     "semantic_hash": ""
   },
   "cartas/VK 044 - 220.jpg": {
-    "mtime": 1784213552.8289435,
+    "mtime": 1784213566.0994878,
     "ast_hash": "8e5284580e473f3fa41d898322f942a3",
     "semantic_hash": ""
   },
   "cartas/VK 045 - 220.jpg": {
-    "mtime": 1784213552.8319435,
+    "mtime": 1784213566.1034884,
     "ast_hash": "24a7a6e716543d85d58598e59a1a3e81",
     "semantic_hash": ""
   },
   "cartas/VK 046 - 220.jpg": {
-    "mtime": 1784213552.8359435,
+    "mtime": 1784213566.107488,
     "ast_hash": "f2fb98825f9d0143e528a7c44adf8949",
     "semantic_hash": ""
   },
   "cartas/VK 047 - 220.jpg": {
-    "mtime": 1784213552.8389435,
+    "mtime": 1784213566.110988,
     "ast_hash": "6846adbaccd17f0f8e845aa439c433a9",
     "semantic_hash": ""
   },
   "cartas/VK 048 - 220.jpg": {
-    "mtime": 1784213552.8429434,
+    "mtime": 1784213566.1149902,
     "ast_hash": "7aee358aec994cbacc77328dac29f9fd",
     "semantic_hash": ""
   },
   "cartas/VK 049 - 220.jpg": {
-    "mtime": 1784213552.8459435,
+    "mtime": 1784213566.1189904,
     "ast_hash": "395b7b206127d739987a73dd36b84c09",
     "semantic_hash": ""
   },
   "cartas/VK 050 - 220.jpg": {
-    "mtime": 1784213552.8509433,
+    "mtime": 1784213566.1229904,
     "ast_hash": "58edc95d3b861c331d919d6ead79c8b5",
     "semantic_hash": ""
   },
   "cartas/VK 051 - 220.jpg": {
-    "mtime": 1784213552.8559434,
+    "mtime": 1784213566.1274953,
     "ast_hash": "9509b58bc95a29825861b77385c6de35",
     "semantic_hash": ""
   },
   "cartas/VK 052 - 220.jpg": {
-    "mtime": 1784213552.8602479,
+    "mtime": 1784213566.1309955,
     "ast_hash": "fb6767695c2a7ad6eda55aecd1fb7598",
     "semantic_hash": ""
   },
   "cartas/VK 053 - 220.jpg": {
-    "mtime": 1784213552.8639433,
+    "mtime": 1784213566.1349957,
     "ast_hash": "d90bad7bafaaf21f5b774205d386645b",
     "semantic_hash": ""
   },
   "cartas/VK 054 - 220.jpg": {
-    "mtime": 1784213552.8679433,
+    "mtime": 1784213566.1389956,
     "ast_hash": "ee13e083b7a1887443fd2f44d95d9807",
     "semantic_hash": ""
   },
   "cartas/VK 055 - 220.jpg": {
-    "mtime": 1784213552.8729434,
+    "mtime": 1784213566.1424954,
     "ast_hash": "dcdce941dd41d35f308dd7fdfef5d098",
     "semantic_hash": ""
   },
   "cartas/VK 056 - 220.jpg": {
-    "mtime": 1784213552.8779433,
+    "mtime": 1784213566.1484618,
     "ast_hash": "189c22d3e9e20405b638e2b401037a1c",
     "semantic_hash": ""
   },
   "cartas/VK 057 - 220.jpg": {
-    "mtime": 1784213552.8819432,
+    "mtime": 1784213566.1529653,
     "ast_hash": "857554c5f8dee0f5bead0fe7dc89df01",
     "semantic_hash": ""
   },
   "cartas/VK 058 - 220.jpg": {
-    "mtime": 1784213552.8859432,
+    "mtime": 1784213566.1574657,
     "ast_hash": "2aca1fac7191146544b1e72d5b066b6b",
     "semantic_hash": ""
   },
   "cartas/VK 059 - 220.jpg": {
-    "mtime": 1784213552.8899431,
+    "mtime": 1784213566.1614642,
     "ast_hash": "31f75353102bef5654aabd71dbd70172",
     "semantic_hash": ""
   },
   "cartas/VK 060 - 220.jpg": {
-    "mtime": 1784213552.893943,
+    "mtime": 1784213566.165965,
     "ast_hash": "fdab66f42b8c15c16d6717449ecaff17",
     "semantic_hash": ""
   },
   "cartas/VK 061 - 220.jpg": {
-    "mtime": 1784213552.897943,
+    "mtime": 1784213566.169965,
     "ast_hash": "ec71dc796124c55e99a16de0cd266c5f",
     "semantic_hash": ""
   },
   "cartas/VK 062 - 220.jpg": {
-    "mtime": 1784213552.900943,
+    "mtime": 1784213566.1739643,
     "ast_hash": "d4f1e3b40ee0d8e325c79ebbf5b8a119",
     "semantic_hash": ""
   },
   "cartas/VK 063 - 220.jpg": {
-    "mtime": 1784213552.904943,
+    "mtime": 1784213566.177464,
     "ast_hash": "835d135f0193dddf67ba05511ca6f093",
     "semantic_hash": ""
   },
   "cartas/VK 064 - 220.jpg": {
-    "mtime": 1784213552.907943,
+    "mtime": 1784213566.1814642,
     "ast_hash": "7d3d9c62d63131238c7f0aa9832c2d24",
     "semantic_hash": ""
   },
   "cartas/VK 065 - 220.jpg": {
-    "mtime": 1784213552.910943,
+    "mtime": 1784213566.1854641,
     "ast_hash": "44788a5ce83479efe7ba7bb11a25a65f",
     "semantic_hash": ""
   },
   "cartas/VK 066 - 220.jpg": {
-    "mtime": 1784213552.914943,
+    "mtime": 1784213566.189464,
     "ast_hash": "c0ccc582bad28cc2bb59e3b1a5b045b5",
     "semantic_hash": ""
   },
   "cartas/VK 067 - 220.jpg": {
-    "mtime": 1784213552.917943,
+    "mtime": 1784213566.1929643,
     "ast_hash": "cbff059ddd681cf1d125161b83c4634b",
     "semantic_hash": ""
   },
   "cartas/VK 068 - 220.jpg": {
-    "mtime": 1784213552.921943,
+    "mtime": 1784213566.1969643,
     "ast_hash": "7e54b175b54c3c7096d513a4695c1389",
     "semantic_hash": ""
   },
   "cartas/VK 069 - 220.jpg": {
-    "mtime": 1784213552.924943,
+    "mtime": 1784213566.2009642,
     "ast_hash": "ac3bd4e696effb2f8fa911da8293400c",
     "semantic_hash": ""
   },
   "cartas/VK 070 - 220.jpg": {
-    "mtime": 1784213552.927943,
+    "mtime": 1784213566.2049642,
     "ast_hash": "8c8ad23fa75d165c06676f3a09536fa5",
     "semantic_hash": ""
   },
   "cartas/VK 071 - 220.jpg": {
-    "mtime": 1784213552.9329429,
+    "mtime": 1784213566.2099648,
     "ast_hash": "1169eb2fad785f5b8d4af9783d258fa4",
     "semantic_hash": ""
   },
   "cartas/VK 072 - 220.jpg": {
-    "mtime": 1784213552.9369428,
+    "mtime": 1784213566.21497,
     "ast_hash": "305c0e1322976523d1cd72f68d677133",
     "semantic_hash": ""
   },
   "cartas/VK 073 - 220.jpg": {
-    "mtime": 1784213552.9409428,
+    "mtime": 1784213566.219469,
     "ast_hash": "90ffc882f9cdc2264900f2de5ce4bca1",
     "semantic_hash": ""
   },
   "cartas/VK 074 - 220.jpg": {
-    "mtime": 1784213552.9449427,
+    "mtime": 1784213566.2239697,
     "ast_hash": "8d6b3ba291078b2295190112869db648",
     "semantic_hash": ""
   },
   "cartas/VK 075 - 220.jpg": {
-    "mtime": 1784213552.948943,
+    "mtime": 1784213566.2289753,
     "ast_hash": "3ff3ff5415d1720edb4cb6f86844c11f",
     "semantic_hash": ""
   },
   "cartas/VK 076 - 220.jpg": {
-    "mtime": 1784213552.9539428,
+    "mtime": 1784213566.2339754,
     "ast_hash": "9611c63f1569542d506446deb0ff9fce",
     "semantic_hash": ""
   },
   "cartas/VK 077 - 220.jpg": {
-    "mtime": 1784213552.9579427,
+    "mtime": 1784213566.2384748,
     "ast_hash": "eabef51b4e8b5a13efa8970d094626e6",
     "semantic_hash": ""
   },
   "cartas/VK 078 - 220.jpg": {
-    "mtime": 1784213552.9619427,
+    "mtime": 1784213566.242975,
     "ast_hash": "cf884ca0c4fd0f9fde01316d39f2270a",
     "semantic_hash": ""
   },
   "cartas/VK 079 - 220.jpg": {
-    "mtime": 1784213552.9659426,
+    "mtime": 1784213566.2479744,
     "ast_hash": "49c0106052bb602ba4ddd160898173cd",
     "semantic_hash": ""
   },
   "cartas/VK 080 - 220.jpg": {
-    "mtime": 1784213552.9709427,
+    "mtime": 1784213566.2524753,
     "ast_hash": "9bdc8fdb735e821582408e8b208f816e",
     "semantic_hash": ""
   },
   "cartas/VK 081 - 220.jpg": {
-    "mtime": 1784213552.9749427,
+    "mtime": 1784213566.2569754,
     "ast_hash": "152cc38aff1162b5e5cfa283fca1ce43",
     "semantic_hash": ""
   },
   "cartas/VK 082 - 220.jpg": {
-    "mtime": 1784213552.9789426,
+    "mtime": 1784213566.261475,
     "ast_hash": "2e3c363b6eb90cdded274cc0cc3dc72c",
     "semantic_hash": ""
   },
   "cartas/VK 083 - 220.jpg": {
-    "mtime": 1784213552.9829426,
+    "mtime": 1784213566.265975,
     "ast_hash": "0922b9450587d43a32ede9a962a80d8e",
     "semantic_hash": ""
   },
   "cartas/VK 084 - 220.jpg": {
-    "mtime": 1784213552.9869425,
+    "mtime": 1784213566.2699747,
     "ast_hash": "3db13d77b735dce0e42b70bb2ea30a01",
     "semantic_hash": ""
   },
   "cartas/VK 085 - 220.jpg": {
-    "mtime": 1784213552.9919424,
+    "mtime": 1784213566.274974,
     "ast_hash": "e918774e67165f1d3db8d0426d33d7d5",
     "semantic_hash": ""
   },
   "cartas/VK 086 - 220.jpg": {
-    "mtime": 1784213552.9959426,
+    "mtime": 1784213566.279474,
     "ast_hash": "ad58b377ece5e57df6effe84c03732e7",
     "semantic_hash": ""
   },
   "cartas/VK 087 - 220.jpg": {
-    "mtime": 1784213553.0009425,
+    "mtime": 1784213566.2839742,
     "ast_hash": "9e48f9917a0f68e2a2f4de933f417fd6",
     "semantic_hash": ""
   },
   "cartas/VK 088 - 220.jpg": {
-    "mtime": 1784213553.0049424,
+    "mtime": 1784213566.288475,
     "ast_hash": "5e6108dc12bf68682e6634745aeff636",
     "semantic_hash": ""
   },
   "cartas/VK 089 - 220.jpg": {
-    "mtime": 1784213553.0089424,
+    "mtime": 1784213566.293475,
     "ast_hash": "6341e872447a0624d44ae787fa562dfe",
     "semantic_hash": ""
   },
   "cartas/VK 090 - 220.jpg": {
-    "mtime": 1784213553.0129423,
+    "mtime": 1784213566.2979739,
     "ast_hash": "165890a3bc25c1691220afbbc6531d55",
     "semantic_hash": ""
   },
   "cartas/VK 091 - 220.jpg": {
-    "mtime": 1784213553.0169423,
+    "mtime": 1784213566.3029752,
     "ast_hash": "22cd0c92d60fbe6d2a7847c0c3d67fcb",
     "semantic_hash": ""
   },
   "cartas/VK 092 - 220.jpg": {
-    "mtime": 1784213553.0209422,
+    "mtime": 1784213566.307475,
     "ast_hash": "0c3c315bdc2c8be0965f2637d8a6913e",
     "semantic_hash": ""
   },
   "cartas/VK 093 - 220.jpg": {
-    "mtime": 1784213553.0249424,
+    "mtime": 1784213566.3114774,
     "ast_hash": "6f193d28d4d36dc13af71aceefc87e17",
     "semantic_hash": ""
   },
   "cartas/VK 094 - 220.jpg": {
-    "mtime": 1784213553.0289423,
+    "mtime": 1784213566.3164766,
     "ast_hash": "6be7356d971a8bcdf5f2acdaa5fe4c8c",
     "semantic_hash": ""
   },
   "cartas/VK 095 - 220.jpg": {
-    "mtime": 1784213553.0329423,
+    "mtime": 1784213566.3204765,
     "ast_hash": "408132dd15902d77de57fd6c65519f1e",
     "semantic_hash": ""
   },
   "cartas/VK 096 - 220.jpg": {
-    "mtime": 1784213553.0369422,
+    "mtime": 1784213566.3249774,
     "ast_hash": "d273e3926ea92a894286badaea6124ab",
     "semantic_hash": ""
   },
   "cartas/VK 097 - 220.jpg": {
-    "mtime": 1784213553.0409422,
+    "mtime": 1784213566.329984,
     "ast_hash": "f2d6b903bb2a0a0f117a72e5795dd2c2",
     "semantic_hash": ""
   },
   "cartas/VK 098 - 220.jpg": {
-    "mtime": 1784213553.045942,
+    "mtime": 1784213566.3344836,
     "ast_hash": "01befb972fae4d4ca7ed4a9592bd26c3",
     "semantic_hash": ""
   },
   "cartas/VK 099 - 220.jpg": {
-    "mtime": 1784213553.049942,
+    "mtime": 1784213566.3389826,
     "ast_hash": "6273ce35104511e3479a39527798bd72",
     "semantic_hash": ""
   },
   "cartas/VK 100 - 220.jpg": {
-    "mtime": 1784213553.0549421,
+    "mtime": 1784213566.344484,
     "ast_hash": "bf55b9baac9543b6107bffa11b1f51d5",
     "semantic_hash": ""
   },
   "cartas/VK 101 - 220.jpg": {
-    "mtime": 1784213553.058942,
+    "mtime": 1784213566.348984,
     "ast_hash": "0e741636b4567ae3f02ffddd89debe0e",
     "semantic_hash": ""
   },
   "cartas/VK 102 - 220.jpg": {
-    "mtime": 1784213553.062942,
+    "mtime": 1784213566.3534834,
     "ast_hash": "c178028fa5f3878e3830a53b9129dcce",
     "semantic_hash": ""
   },
   "cartas/VK 103 - 220.jpg": {
-    "mtime": 1784213553.066942,
+    "mtime": 1784213566.3579829,
     "ast_hash": "7ca083f0471485066db49c25ac8df335",
     "semantic_hash": ""
   },
   "cartas/VK 104 - 220.jpg": {
-    "mtime": 1784213553.071942,
+    "mtime": 1784213566.3629827,
     "ast_hash": "d4978d223e81480a62efdd2971d9f022",
     "semantic_hash": ""
   },
   "cartas/VK 105 - 220.jpg": {
-    "mtime": 1784213553.075942,
+    "mtime": 1784213566.3674843,
     "ast_hash": "d82367fc006e95821b6d83fda0d8c604",
     "semantic_hash": ""
   },
   "cartas/VK 106 - 220.jpg": {
-    "mtime": 1784213553.079942,
+    "mtime": 1784213566.3719838,
     "ast_hash": "89db11e1cb9fac3e75f2c0466835fed4",
     "semantic_hash": ""
   },
   "cartas/VK 107 - 220.jpg": {
-    "mtime": 1784213553.083942,
+    "mtime": 1784213566.3764827,
     "ast_hash": "f10e3c25451b4b7da1410c374f7f98b3",
     "semantic_hash": ""
   },
   "cartas/VK 108 - 220.jpg": {
-    "mtime": 1784213553.087942,
+    "mtime": 1784213566.381484,
     "ast_hash": "3e4bc377101c6a990a850a71821eb834",
     "semantic_hash": ""
   },
   "cartas/VK 109 - 220.jpg": {
-    "mtime": 1784213553.0919418,
+    "mtime": 1784213566.3859837,
     "ast_hash": "3bceb03d19cba2b318bac2a6f6331307",
     "semantic_hash": ""
   },
   "cartas/VK 110 - 220.jpg": {
-    "mtime": 1784213553.0959418,
+    "mtime": 1784213566.3904834,
     "ast_hash": "e8ad9b12fe66a725384ac8f18417594f",
     "semantic_hash": ""
   },
   "cartas/VK 111 - 220.jpg": {
-    "mtime": 1784213553.100942,
+    "mtime": 1784213566.3954842,
     "ast_hash": "60b7e5298363dd794df8cffd0e61650f",
     "semantic_hash": ""
   },
   "cartas/VK 112 - 220.jpg": {
-    "mtime": 1784213553.1039417,
+    "mtime": 1784213566.3989835,
     "ast_hash": "c793c697ec5e0ba446a6a0c0402b7445",
     "semantic_hash": ""
   },
   "cartas/VK 113 - 220.jpg": {
-    "mtime": 1784213553.1079419,
+    "mtime": 1784213566.403484,
     "ast_hash": "7d4b80412649fbe7592f30a74297cd6b",
     "semantic_hash": ""
   },
   "cartas/VK 114 - 220.jpg": {
-    "mtime": 1784213553.1119418,
+    "mtime": 1784213566.4079838,
     "ast_hash": "2b575bef1b57104f16c501860cd59a1a",
     "semantic_hash": ""
   },
   "cartas/VK 115 - 220.jpg": {
-    "mtime": 1784213553.1169417,
+    "mtime": 1784213566.4129856,
     "ast_hash": "a52ca2b12fd6b51b42545f29fe22e32a",
     "semantic_hash": ""
   },
   "cartas/VK 116 - 220.jpg": {
-    "mtime": 1784213553.1209416,
+    "mtime": 1784213566.4169848,
     "ast_hash": "589ed17faf81e94d4fd67971b1129304",
     "semantic_hash": ""
   },
   "cartas/VK 117 - 220.jpg": {
-    "mtime": 1784213553.1249416,
+    "mtime": 1784213566.4219859,
     "ast_hash": "6bd3483aa5f5067971ff8e6971698b25",
     "semantic_hash": ""
   },
   "cartas/VK 118 - 220.jpg": {
-    "mtime": 1784213553.1289415,
+    "mtime": 1784213566.4264874,
     "ast_hash": "fbe21b0e65195040415f0a70628323f6",
     "semantic_hash": ""
   },
   "cartas/VK 119 - 220.jpg": {
-    "mtime": 1784213553.1329415,
+    "mtime": 1784213566.4309902,
     "ast_hash": "8bc713de026df3ebe1d99396f433cc9c",
     "semantic_hash": ""
   },
   "cartas/VK 120 - 220.jpg": {
-    "mtime": 1784213553.1379416,
+    "mtime": 1784213566.43499,
     "ast_hash": "97bf7cecaa895de85e850501faf5541c",
     "semantic_hash": ""
   },
   "cartas/VK 121 - 220.jpg": {
-    "mtime": 1784213553.1419415,
+    "mtime": 1784213566.4399903,
     "ast_hash": "26442f4cd1231d7c915360d3545edb9a",
     "semantic_hash": ""
   },
   "cartas/VK 122 - 220.jpg": {
-    "mtime": 1784213553.1459415,
+    "mtime": 1784213566.4449916,
     "ast_hash": "d93076421dc10b7f6e6b6566a972938c",
     "semantic_hash": ""
   },
   "cartas/VK 123 - 220.jpg": {
-    "mtime": 1784213553.1499414,
+    "mtime": 1784213566.4494898,
     "ast_hash": "0205db0f2a7f434c4772c34cbd54c6a7",
     "semantic_hash": ""
   },
   "cartas/VK 124 - 220.jpg": {
-    "mtime": 1784213553.1539414,
+    "mtime": 1784213566.4534907,
     "ast_hash": "2b74e713e0a093592976160fef5966d0",
     "semantic_hash": ""
   },
   "cartas/VK 125 - 220.jpg": {
-    "mtime": 1784213553.1549413,
+    "mtime": 1784213566.4559915,
     "ast_hash": "b58f2a3f7f49b659897e6283fef1d7f5",
     "semantic_hash": ""
   },
   "cartas/VK 126 - 220.jpg": {
-    "mtime": 1784213553.1589415,
+    "mtime": 1784213566.4604905,
     "ast_hash": "b6e80b2a9ac839f093affc5a6248cfd0",
     "semantic_hash": ""
   },
   "cartas/VK 127 - 220.jpg": {
-    "mtime": 1784213553.1639414,
+    "mtime": 1784213566.4654913,
     "ast_hash": "d9429c7f3fca86413cb14344680239f1",
     "semantic_hash": ""
   },
   "cartas/VK 128 - 220.jpg": {
-    "mtime": 1784213553.1679413,
+    "mtime": 1784213566.470491,
     "ast_hash": "d8806564adcf99621ec9a3babb5689fd",
     "semantic_hash": ""
   },
   "cartas/VK 129 - 220.jpg": {
-    "mtime": 1784213553.1729412,
+    "mtime": 1784213566.47549,
     "ast_hash": "87bcc523641620b24a6f6867a1dcb961",
     "semantic_hash": ""
   },
   "cartas/VK 130 - 220.jpg": {
-    "mtime": 1784213553.1769414,
+    "mtime": 1784213566.481491,
     "ast_hash": "1478cc60db3466e95416e84ce08e4f2b",
     "semantic_hash": ""
   },
   "cartas/VK 131 - 220.jpg": {
-    "mtime": 1784213553.1819413,
+    "mtime": 1784213566.4859903,
     "ast_hash": "16796546a8aa09fb2e182bef117a4b1c",
     "semantic_hash": ""
   },
   "cartas/VK 132 - 220.jpg": {
-    "mtime": 1784213553.1859412,
+    "mtime": 1784213566.490991,
     "ast_hash": "ece859060765942a659f2c810f40bd04",
     "semantic_hash": ""
   },
   "cartas/VK 133 - 220.jpg": {
-    "mtime": 1784213553.1899412,
+    "mtime": 1784213566.4954898,
     "ast_hash": "a418fa8db59928b318bcb958ad291953",
     "semantic_hash": ""
   },
   "cartas/VK 134 - 220.jpg": {
-    "mtime": 1784213553.1949413,
+    "mtime": 1784213566.500491,
     "ast_hash": "4addcae63b849505fc926a93eb440816",
     "semantic_hash": ""
   },
   "cartas/VK 135 - 220.jpg": {
-    "mtime": 1784213553.1989412,
+    "mtime": 1784213566.50499,
     "ast_hash": "54d64634ca28afc3732029b04fe715da",
     "semantic_hash": ""
   },
   "cartas/VK 136 - 220.jpg": {
-    "mtime": 1784213553.2029412,
+    "mtime": 1784213566.50949,
     "ast_hash": "0dc6a19aeed6ac77ebd4f51c20e33644",
     "semantic_hash": ""
   },
   "cartas/VK 137 - 220.jpg": {
-    "mtime": 1784213553.2069411,
+    "mtime": 1784213566.5139954,
     "ast_hash": "67178333eb4b14e62339f90e54492e02",
     "semantic_hash": ""
   },
   "cartas/VK 138 - 220.jpg": {
-    "mtime": 1784213553.210941,
+    "mtime": 1784213566.5184946,
     "ast_hash": "455046205cd8693deb7011cb084a7e6a",
     "semantic_hash": ""
   },
   "cartas/VK 139 - 220.jpg": {
-    "mtime": 1784213553.214941,
+    "mtime": 1784213566.5229971,
     "ast_hash": "c1c3eccf97c587007453a1fa0a67d9c5",
     "semantic_hash": ""
   },
   "cartas/VK 140 - 220.jpg": {
-    "mtime": 1784213553.218941,
+    "mtime": 1784213566.5274992,
     "ast_hash": "372c6737103c10af8774e4c8172cc449",
     "semantic_hash": ""
   },
   "cartas/VK 141 - 220.jpg": {
-    "mtime": 1784213553.223941,
+    "mtime": 1784213566.5325003,
     "ast_hash": "ee6e7523c93f141a3d2de650de0d54a3",
     "semantic_hash": ""
   },
   "cartas/VK 142 - 220.jpg": {
-    "mtime": 1784213553.227941,
+    "mtime": 1784213566.537826,
     "ast_hash": "bf1c8b757675b71e46d36da71c71e2e4",
     "semantic_hash": ""
   },
   "cartas/VK 143 - 220.jpg": {
-    "mtime": 1784213553.231941,
+    "mtime": 1784213566.5428298,
     "ast_hash": "9a2b63cb8752b519bbfd42d651897dd0",
     "semantic_hash": ""
   },
   "cartas/VK 144 - 220.jpg": {
-    "mtime": 1784213553.2369409,
+    "mtime": 1784213566.5468297,
     "ast_hash": "7278fd0b1a4f34755f46fb4864aa183f",
     "semantic_hash": ""
   },
   "cartas/VK 145 - 220.jpg": {
-    "mtime": 1784213553.2409408,
+    "mtime": 1784213566.5513296,
     "ast_hash": "73b785691ccde06c308ec51635d27f48",
     "semantic_hash": ""
   },
   "cartas/VK 146 - 220.jpg": {
-    "mtime": 1784213553.2449408,
+    "mtime": 1784213566.5553293,
     "ast_hash": "7763cf215273284fc4ccfe40e6aedb78",
     "semantic_hash": ""
   },
   "cartas/VK 147 - 220.jpg": {
-    "mtime": 1784213553.2499409,
+    "mtime": 1784213566.56033,
     "ast_hash": "aaeb3291ad09f7ad7afbbd297547aa6d",
     "semantic_hash": ""
   },
   "cartas/VK 148 - 220.jpg": {
-    "mtime": 1784213553.2539408,
+    "mtime": 1784213566.5643299,
     "ast_hash": "50471b276d7733abf0ea889767949a6a",
     "semantic_hash": ""
   },
   "cartas/VK 149 - 220.jpg": {
-    "mtime": 1784213553.2579408,
+    "mtime": 1784213566.56883,
     "ast_hash": "9c23998028d5399fa4e470d5c2876f55",
     "semantic_hash": ""
   },
   "cartas/VK 150 - 220.jpg": {
-    "mtime": 1784213553.2619407,
+    "mtime": 1784213566.5733292,
     "ast_hash": "8de1d2d319e78335e2c84f7115e950ae",
     "semantic_hash": ""
   },
   "cartas/VK 151 - 220.jpg": {
-    "mtime": 1784213553.2659407,
+    "mtime": 1784213566.5778291,
     "ast_hash": "a3344f757355d8489dad39569be99f65",
     "semantic_hash": ""
   },
   "cartas/VK 152 - 220.jpg": {
-    "mtime": 1784213553.2699406,
+    "mtime": 1784213566.5823295,
     "ast_hash": "425ed673c6b6b22582dcba20e0ceb748",
     "semantic_hash": ""
   },
   "cartas/VK 153 - 220.jpg": {
-    "mtime": 1784213553.2749407,
+    "mtime": 1784213566.58683,
     "ast_hash": "22c3c1d3390f927f894d68cce9c6e97e",
     "semantic_hash": ""
   },
   "cartas/VK 154 - 220.jpg": {
-    "mtime": 1784213553.2779408,
+    "mtime": 1784213566.5908296,
     "ast_hash": "315f120cbe7b06d55bceddc485eb1060",
     "semantic_hash": ""
   },
   "cartas/VK 155 - 220.jpg": {
-    "mtime": 1784213553.2819407,
+    "mtime": 1784213566.5953293,
     "ast_hash": "6c0d2361d8cf182a09ef4ba674e286cf",
     "semantic_hash": ""
   },
   "cartas/VK 156 - 220.jpg": {
-    "mtime": 1784213553.2869406,
+    "mtime": 1784213566.5993297,
     "ast_hash": "d5b1762052fb3a4529f221de6fd6eaae",
     "semantic_hash": ""
   },
   "cartas/VK 157 - 220.jpg": {
-    "mtime": 1784213553.2909405,
+    "mtime": 1784213566.6043298,
     "ast_hash": "2bb1341aa12ab479f9b818a8d01a799f",
     "semantic_hash": ""
   },
   "cartas/VK 158 - 220.jpg": {
-    "mtime": 1784213553.2949405,
+    "mtime": 1784213566.6083298,
     "ast_hash": "1829856e648b596b7a05d07a91314e4f",
     "semantic_hash": ""
   },
   "cartas/VK 159 - 220.jpg": {
-    "mtime": 1784213553.2989404,
+    "mtime": 1784213566.6128325,
     "ast_hash": "feb081f38b771f985766f07aad5f55fa",
     "semantic_hash": ""
   },
   "cartas/VK 160 - 220.jpg": {
-    "mtime": 1784213553.3029404,
+    "mtime": 1784213566.6168325,
     "ast_hash": "9b68d2840e5b9aea6efa2cd7acd0a628",
     "semantic_hash": ""
   },
   "cartas/VK 161 - 220.jpg": {
-    "mtime": 1784213553.3069406,
+    "mtime": 1784213566.6208322,
     "ast_hash": "ca00edb8dd579d1c231ba94fda2d8ce2",
     "semantic_hash": ""
   },
   "cartas/VK 162 - 220.jpg": {
-    "mtime": 1784213553.3109405,
+    "mtime": 1784213566.6253324,
     "ast_hash": "2e8c45d6c269e27f71377442366db931",
     "semantic_hash": ""
   },
   "cartas/VK 163 - 220.jpg": {
-    "mtime": 1784213553.3149405,
+    "mtime": 1784213566.6298385,
     "ast_hash": "6fed3ef20b6535f2a87f95856dec3e17",
     "semantic_hash": ""
   },
   "cartas/VK 164 - 220.jpg": {
-    "mtime": 1784213553.3189404,
+    "mtime": 1784213566.6343389,
     "ast_hash": "3f8f44188e253a0da69b2076341d74d8",
     "semantic_hash": ""
   },
   "cartas/VK 165 - 220.jpg": {
-    "mtime": 1784213553.3239403,
+    "mtime": 1784213566.639338,
     "ast_hash": "a72f3972448198063e04f08d5b707111",
     "semantic_hash": ""
   },
   "cartas/VK 166 - 220.jpg": {
-    "mtime": 1784213553.3279402,
+    "mtime": 1784213566.6443386,
     "ast_hash": "554c5d7b9121b2b7ea91f2adad7f8bc9",
     "semantic_hash": ""
   },
   "cartas/VK 167 - 220.jpg": {
-    "mtime": 1784213553.3319402,
+    "mtime": 1784213566.6488385,
     "ast_hash": "6174a1c970e8bb2bee3391a01d10f29a",
     "semantic_hash": ""
   },
   "cartas/VK 168 - 220.jpg": {
-    "mtime": 1784213553.3359404,
+    "mtime": 1784213566.6528382,
     "ast_hash": "62a38ea638c064c2d2e601e799df890e",
     "semantic_hash": ""
   },
   "cartas/VK 169 - 220.jpg": {
-    "mtime": 1784213553.3399403,
+    "mtime": 1784213566.6573384,
     "ast_hash": "ebe4e1acd9a3fc49017ff37621107a70",
     "semantic_hash": ""
   },
   "cartas/VK 170 - 220.jpg": {
-    "mtime": 1784213553.3439403,
+    "mtime": 1784213566.6613383,
     "ast_hash": "25c087e104d030254f4a61f818239b11",
     "semantic_hash": ""
   },
   "cartas/VK 171 - 220.jpg": {
-    "mtime": 1784213553.3479402,
+    "mtime": 1784213566.6658392,
     "ast_hash": "7e56355beb270f6471524f2d8f8f53f2",
     "semantic_hash": ""
   },
   "cartas/VK 172 - 220.jpg": {
-    "mtime": 1784213553.3519402,
+    "mtime": 1784213566.6708386,
     "ast_hash": "4cbdbb0fe45739c19f94e35be104e83a",
     "semantic_hash": ""
   },
   "cartas/VK 173 - 220.jpg": {
-    "mtime": 1784213553.35694,
+    "mtime": 1784213566.675838,
     "ast_hash": "acdb2291f0623a7c7baec01022599041",
     "semantic_hash": ""
   },
   "cartas/VK 174 - 220.jpg": {
-    "mtime": 1784213553.36094,
+    "mtime": 1784213566.6808383,
     "ast_hash": "1ad245ab8fdefd00c9d5808d4652d4a6",
     "semantic_hash": ""
   },
   "cartas/VK 175 - 220.jpg": {
-    "mtime": 1784213553.3649402,
+    "mtime": 1784213566.6853385,
     "ast_hash": "343ba6d491b8b651dc1cc089504e26d8",
     "semantic_hash": ""
   },
   "cartas/VK 176 - 220.jpg": {
-    "mtime": 1784213553.36894,
+    "mtime": 1784213566.689338,
     "ast_hash": "f4bbfef57ba6bb880f7877a64927690c",
     "semantic_hash": ""
   },
   "cartas/VK 177 - 220.jpg": {
-    "mtime": 1784213553.37294,
+    "mtime": 1784213566.6943388,
     "ast_hash": "ca7f10cd9865308ac71242f81473519e",
     "semantic_hash": ""
   },
   "cartas/VK 178 - 220.jpg": {
-    "mtime": 1784213553.37794,
+    "mtime": 1784213566.6988385,
     "ast_hash": "28bac6fa2f86702ea192e259a4a61806",
     "semantic_hash": ""
   },
   "cartas/VK 179 - 220.jpg": {
-    "mtime": 1784213553.38194,
+    "mtime": 1784213566.7038388,
     "ast_hash": "f31cd9eb3c497c20531ae94f1fbeb344",
     "semantic_hash": ""
   },
   "cartas/VK 180 - 220.jpg": {
-    "mtime": 1784213553.3859398,
+    "mtime": 1784213566.7083385,
     "ast_hash": "ca01c3f22569698086a448003f54a139",
     "semantic_hash": ""
   },
   "cartas/VK 181 - 220.jpg": {
-    "mtime": 1784213553.39094,
+    "mtime": 1784213566.7128415,
     "ast_hash": "498d852476c9a17b9cdc50814d12c8b6",
     "semantic_hash": ""
   },
   "cartas/VK 182 - 220.jpg": {
-    "mtime": 1784213553.39494,
+    "mtime": 1784213566.7173414,
     "ast_hash": "d19cf981c28ba10e03e94f49c543994a",
     "semantic_hash": ""
   },
   "cartas/VK 183 - 220.jpg": {
-    "mtime": 1784213553.3989398,
+    "mtime": 1784213566.7218413,
     "ast_hash": "bbe44d86e08608541563d0a125ec5a8f",
     "semantic_hash": ""
   },
   "cartas/VK 184 - 220.jpg": {
-    "mtime": 1784213553.4029398,
+    "mtime": 1784213566.7263436,
     "ast_hash": "a58d6005ba17fde5bc9383fed55c08fb",
     "semantic_hash": ""
   },
   "cartas/VK 185 - 220.jpg": {
-    "mtime": 1784213553.4079397,
+    "mtime": 1784213566.7313473,
     "ast_hash": "b43c10005a7fe3b9e9d29dd8d60b87c7",
     "semantic_hash": ""
   },
   "cartas/VK 186 - 220.jpg": {
-    "mtime": 1784213553.4119399,
+    "mtime": 1784213566.735347,
     "ast_hash": "e3b74a2959fbcb592dee1f869c0b52cf",
     "semantic_hash": ""
   },
   "cartas/VK 187 - 220.jpg": {
-    "mtime": 1784213553.4159398,
+    "mtime": 1784213566.739847,
     "ast_hash": "1f521006f868b9a969e78aba8e1e0583",
     "semantic_hash": ""
   },
   "cartas/VK 188 - 220.jpg": {
-    "mtime": 1784213553.4199398,
+    "mtime": 1784213566.7443473,
     "ast_hash": "15c10e81aa494c634af03c8f0c603751",
     "semantic_hash": ""
   },
   "cartas/VK 189 - 220.jpg": {
-    "mtime": 1784213553.4239397,
+    "mtime": 1784213566.7488477,
     "ast_hash": "fc4c6d0659fe574c943177768165b640",
     "semantic_hash": ""
   },
   "cartas/VK 190 - 220.jpg": {
-    "mtime": 1784213553.4279397,
+    "mtime": 1784213566.7528474,
     "ast_hash": "98bc8b6973e8da65fae3f40f0d34da0b",
     "semantic_hash": ""
   },
   "cartas/VK 191 - 220.jpg": {
-    "mtime": 1784213553.4319396,
+    "mtime": 1784213566.757347,
     "ast_hash": "848bab177bdd7f1ccb64f6869d9169b6",
     "semantic_hash": ""
   },
   "cartas/VK 192 - 220.jpg": {
-    "mtime": 1784213553.4369395,
+    "mtime": 1784213566.761847,
     "ast_hash": "e6aa983e0b12532be547daaa5996bb68",
     "semantic_hash": ""
   },
   "cartas/VK 193 - 220.jpg": {
-    "mtime": 1784213553.4409397,
+    "mtime": 1784213566.7663472,
     "ast_hash": "14149d7b75adfdbc73fa3e3bfba94b2c",
     "semantic_hash": ""
   },
   "cartas/VK 194 - 220.jpg": {
-    "mtime": 1784213553.4449396,
+    "mtime": 1784213566.7713478,
     "ast_hash": "6054da4809cf2b2c28d4f279e184c181",
     "semantic_hash": ""
   },
   "cartas/VK 195 - 220.jpg": {
-    "mtime": 1784213553.4489396,
+    "mtime": 1784213566.775847,
     "ast_hash": "7d5919d53605a72fd4da3f21c637afb4",
     "semantic_hash": ""
   },
   "cartas/VK 196 - 220.jpg": {
-    "mtime": 1784213553.4529395,
+    "mtime": 1784213566.780347,
     "ast_hash": "de0d7ee0c431630ee8cab52f34c10b1e",
     "semantic_hash": ""
   },
   "cartas/VK 197 - 220.jpg": {
-    "mtime": 1784213553.4579394,
+    "mtime": 1784213566.7848492,
     "ast_hash": "e4df5674d74da2fbb9b5dd6dc20a95cf",
     "semantic_hash": ""
   },
   "cartas/VK 198 - 220.jpg": {
-    "mtime": 1784213553.4619393,
+    "mtime": 1784213566.7898471,
     "ast_hash": "878ed82154b68a826aef64fec0b8697b",
     "semantic_hash": ""
   },
   "cartas/VK 199 - 220.jpg": {
-    "mtime": 1784213553.4659393,
+    "mtime": 1784213566.794347,
     "ast_hash": "eb979463e668263f690176532250d542",
     "semantic_hash": ""
   },
   "cartas/VK 200 - 220.jpg": {
-    "mtime": 1784213553.4699395,
+    "mtime": 1784213566.7983472,
     "ast_hash": "48b4449d2847990ed33b9187e3c41789",
     "semantic_hash": ""
   },
   "cartas/VK 201 - 220.jpg": {
-    "mtime": 1784213553.4739394,
+    "mtime": 1784213566.8028471,
     "ast_hash": "6a9a26aa26fe4ad2be757cb9e0be726c",
     "semantic_hash": ""
   },
   "cartas/VK 202 - 220.jpg": {
-    "mtime": 1784213553.4789393,
+    "mtime": 1784213566.807347,
     "ast_hash": "3f8ddfa7790736cac9a1a5257f879c73",
     "semantic_hash": ""
   },
   "cartas/VK 203 - 220.jpg": {
-    "mtime": 1784213553.4829392,
+    "mtime": 1784213566.8123493,
     "ast_hash": "bd3188ad7d2a15ce3fab9890457ebf9d",
     "semantic_hash": ""
   },
   "cartas/VK 204 - 220.jpg": {
-    "mtime": 1784213553.4869392,
+    "mtime": 1784213566.816349,
     "ast_hash": "c204b6a0d0559f3e074a0f0abf4363fc",
     "semantic_hash": ""
   },
   "cartas/VK 205 - 220.jpg": {
-    "mtime": 1784213553.4919393,
+    "mtime": 1784213566.8208492,
     "ast_hash": "845baf1ea9c0cc2539bb82d2ab2f1a49",
     "semantic_hash": ""
   },
   "cartas/VK 206 - 220.jpg": {
-    "mtime": 1784213553.4959393,
+    "mtime": 1784213566.825349,
     "ast_hash": "48597997e77dfea3c0022f0ae4164528",
     "semantic_hash": ""
   },
   "cartas/VK 207 - 220.jpg": {
-    "mtime": 1784213553.4999392,
+    "mtime": 1784213566.8297966,
     "ast_hash": "a1a0ee7ed52494e5d02b4964ec54d3a0",
     "semantic_hash": ""
   },
   "cartas/VK 208 - 220.jpg": {
-    "mtime": 1784213553.5039392,
+    "mtime": 1784213566.8348012,
     "ast_hash": "09309d038893c00f47f9c5a990c11c35",
     "semantic_hash": ""
   },
   "cartas/VK 209 - 220.jpg": {
-    "mtime": 1784213553.508939,
+    "mtime": 1784213566.8393009,
     "ast_hash": "5e2ce9b24d67266bf2860bfe08fe11c4",
     "semantic_hash": ""
   },
   "cartas/VK 210 - 220.jpg": {
-    "mtime": 1784213553.512939,
+    "mtime": 1784213566.8432999,
     "ast_hash": "1dda48a7677b6520a3bf673dc243322a",
     "semantic_hash": ""
   },
   "cartas/VK 211 - 220.jpg": {
-    "mtime": 1784213553.5169392,
+    "mtime": 1784213566.8477998,
     "ast_hash": "ca36f3495720a80d1b178a24a5ded824",
     "semantic_hash": ""
   },
   "cartas/VK 212 - 220.jpg": {
-    "mtime": 1784213553.520939,
+    "mtime": 1784213566.8528006,
     "ast_hash": "e65d849810de8d9c9a981d3c55758614",
     "semantic_hash": ""
   },
   "cartas/VK 213 - 220.jpg": {
-    "mtime": 1784213553.524939,
+    "mtime": 1784213566.8573,
     "ast_hash": "a7e65046aba6a9fd22c3fc70efbe0ee2",
     "semantic_hash": ""
   },
   "cartas/VK 214 - 220.jpg": {
-    "mtime": 1784213553.529939,
+    "mtime": 1784213566.8617992,
     "ast_hash": "d46a510a6118843a18731e00cf89f1c1",
     "semantic_hash": ""
   },
   "cartas/VK 215 - 220.jpg": {
-    "mtime": 1784213553.533939,
+    "mtime": 1784213566.866303,
     "ast_hash": "2555fee97217804593c0c44b97df53f6",
     "semantic_hash": ""
   },
   "cartas/VK 216 - 220.jpg": {
-    "mtime": 1784213553.5379388,
+    "mtime": 1784213566.870799,
     "ast_hash": "2b86c821c3adc12457eca036661c0b3f",
     "semantic_hash": ""
   },
   "cartas/VK 217 - 220.jpg": {
-    "mtime": 1784213553.5419388,
+    "mtime": 1784213566.874799,
     "ast_hash": "13da29f42bcfbcc4350ab0f8a1cf666f",
     "semantic_hash": ""
   },
   "cartas/VK 218 - 220.jpg": {
-    "mtime": 1784213553.545939,
+    "mtime": 1784213566.8798008,
     "ast_hash": "5da706faad543578a1961b913c685d27",
     "semantic_hash": ""
   },
   "cartas/VK 219 - 220.jpg": {
-    "mtime": 1784213553.549939,
+    "mtime": 1784213566.883799,
     "ast_hash": "9878f9d6066262ee32f0129dce0e412c",
     "semantic_hash": ""
   },
   "cartas/VK 220 - 220.jpg": {
-    "mtime": 1784213553.5539389,
+    "mtime": 1784213566.8882997,
     "ast_hash": "12a38cccfcdc9226c9135319878befc9",
     "semantic_hash": ""
   },
   "cartas/VK 221 - 220.jpg": {
-    "mtime": 1784213553.5559387,
+    "mtime": 1784213566.8918006,
     "ast_hash": "6981195b737a6a565cd571e43cfb26a7",
     "semantic_hash": ""
   },
   "cartas/VK 222 - 220.jpg": {
-    "mtime": 1784213553.5599387,
+    "mtime": 1784213566.8963003,
     "ast_hash": "1dfb70447f8aa6f3c8393684866bfc89",
     "semantic_hash": ""
   },
   "cartas/VK 223 - 220.jpg": {
-    "mtime": 1784213553.5639389,
+    "mtime": 1784213566.899299,
     "ast_hash": "c7afb8a84be3737a235711f059b4c0f6",
+    "semantic_hash": ""
+  },
+  "graphify-out/converted/plantilla_cartas_6d64c85b.md": {
+    "mtime": 1784234132.2336037,
+    "ast_hash": "264c62dc504facf86d2f3f339a2e6fe2",
     "semantic_hash": ""
   }
 }

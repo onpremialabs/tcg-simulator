@@ -23,8 +23,9 @@ import random
 
 from .cartas import (Aliado, Carta, TIPO_ALIADO, TIPO_ARMA, TIPO_ORO,
                      TIPO_TALISMAN, TIPO_TOTEM, Totem)
-from .habilidades import (AL_ATACAR, AL_ENTRAR, AL_JUGAR, AL_MORIR,
-                          OBJ_ALIADO_PROPIO, OBJ_ALIADO_RIVAL, es_anulacion)
+from .habilidades import (ACTIVADA, AL_ATACAR, AL_ENTRAR, AL_JUGAR, AL_MORIR,
+                          OBJ_ALIADO_PROPIO, OBJ_ALIADO_RIVAL, coste_activada,
+                          es_anulacion)
 from .jugador import Jugador, LIMITE_MANO
 
 LIMITE_TURNOS = 200  # tope de seguridad para evitar partidas infinitas
@@ -40,6 +41,10 @@ class Motor:
         self.turno_numero = 0
         self.sin_bloqueos_de: Jugador | None = None
         self.ganador: Jugador | None = None
+        # Fase y jugador activos del turno en curso (para que la interfaz muestre
+        # en qué punto del turno estamos). Ver `turno`.
+        self.fase_actual: str | None = None
+        self.jugador_activo: Jugador | None = None
 
     # --- Utilidades -----------------------------------------------------------
 
@@ -53,8 +58,8 @@ class Motor:
         return self.jugadores[1] if jugador is self.jugadores[0] else self.jugadores[0]
 
     def fuerza_efectiva(self, dueno: Jugador, aliado: Aliado) -> int:
-        """Fuerza base + armas anexadas + tótems propios (por raza) + árbol."""
-        fuerza = aliado.fuerza_base_total + dueno.bonos.get("fuerza_aliados", 0)
+        """Fuerza base + armas anexadas + tótems propios (por raza)."""
+        fuerza = aliado.fuerza_base_total
         for totem in dueno.linea_apoyo:
             bono = getattr(totem, "bono_continuo", {})
             raza = bono.get("raza")
@@ -374,6 +379,81 @@ class Motor:
             indice = 1 - indice
             rondas += 1
 
+    # --- Habilidades activadas --------------------------------------------------
+
+    def _activadas_jugables(self, jugador: Jugador) -> list[tuple[Carta, "object"]]:
+        """(fuente, habilidad) de cartas en juego con habilidad ACTIVADA pagable.
+
+        Recorre Aliados (Defensa + Ataque) y Tótems (Línea de Apoyo). Solo
+        incluye las que el jugador puede pagar con sus Oros de la Reserva.
+        """
+        resultado: list[tuple[Carta, object]] = []
+        for fuente in jugador.aliados + jugador.linea_apoyo:
+            for habilidad in fuente.habilidades:
+                if (habilidad.disparador == ACTIVADA
+                        and len(jugador.reserva_oro) >= coste_activada(habilidad)):
+                    resultado.append((fuente, habilidad))
+        return resultado
+
+    def activar_habilidad(self, jugador: Jugador, fuente: Carta, habilidad) -> bool:
+        """Dispara una habilidad ACTIVADA pagando su coste en Oros. True si se activó."""
+        if habilidad.disparador != ACTIVADA:
+            return False
+        coste = coste_activada(habilidad)
+        if len(jugador.reserva_oro) < coste:
+            return False
+        # Se valida el objetivo ANTES de cobrar: si el efecto exige objetivo y no
+        # hay candidatos, no se activa ni se paga.
+        objetivo = self._elegir_objetivo(habilidad, jugador, fuente)
+        if habilidad.objetivo is not None and objetivo is None:
+            return False
+        jugador.pagar(coste)
+        self.log(f"  {jugador.nombre} activa '{habilidad.nombre}' de {fuente.nombre} "
+                 f"(paga {coste} Oro).")
+        habilidad.efecto(self, jugador, fuente, objetivo)
+        self.verificar_muertes()
+        return True
+
+    def _ventana_activadas(self, activo: Jugador) -> None:
+        """Ventana de prioridad para habilidades ACTIVADA (interrupción total).
+
+        Espejo de `_ventana_relampago`: ambos jugadores pueden disparar
+        habilidades de cartas en juego; empieza el rival (reactivo) y termina
+        tras doble pase. No prompta a quien no tenga habilidades activables.
+        """
+        orden = (self.rival(activo), activo)
+        pases, indice, rondas = 0, 0, 0
+        while pases < 2 and rondas < 30:
+            if not all(j.esta_vivo() for j in self.jugadores):
+                return
+            jugador = orden[indice]
+            activadas = self._activadas_jugables(jugador)
+            eleccion = None
+            if activadas:
+                elegir = getattr(jugador.controlador, "elegir_activada", None)
+                if elegir is not None:
+                    eleccion = elegir(self, jugador, activadas)
+            if eleccion is not None and eleccion in activadas:
+                fuente, habilidad = eleccion
+                if self.activar_habilidad(jugador, fuente, habilidad):
+                    pases = 0
+                else:
+                    pases += 1
+            else:
+                pases += 1
+            indice = 1 - indice
+            rondas += 1
+
+    def _confirmar_inicio_fase(self, jugador: Jugador, nombre: str) -> None:
+        """Deja que el jugador activo confirme el inicio de la fase.
+
+        Solo bloquea si su controlador implementa `confirmar_fase` (interfaces
+        humanas). La IA y la consola por defecto continúan sin pausar.
+        """
+        confirmar = getattr(jugador.controlador, "confirmar_fase", None)
+        if confirmar is not None:
+            confirmar(self, jugador, nombre)
+
     # --- Fases del turno --------------------------------------------------------
 
     def fase_agrupacion(self, jugador: Jugador) -> None:
@@ -383,7 +463,7 @@ class Motor:
         jugador.linea_ataque.clear()
         for aliado in jugador.linea_defensa:
             aliado.mareo = False
-        jugador.proteccion_restante = jugador.bonos.get("proteccion_por_turno", 0)
+        jugador.proteccion_restante = 0
 
     def fase_vigilia(self, jugador: Jugador) -> None:
         # (A) Un Oro opcional: debe ser la primera carta jugada de la fase.
@@ -469,14 +549,12 @@ class Motor:
                 self.dana_castillo(defensor_dueno, fuerza_atacante - fuerza_bloqueador)
 
     def fase_final(self, jugador: Jugador) -> None:
-        recuperacion = jugador.bonos.get("recuperacion_final_turno", 0)
-        for _ in range(recuperacion):
-            if not jugador.cementerio:
-                break
-            carta = jugador.cementerio.pop()
-            jugador.castillo.insert(0, carta)  # al fondo del Castillo
-            self.log(f"  {jugador.nombre} recupera {carta.nombre} a su Castillo.")
-        self.robar(jugador, 1)
+        # Regla oficial: el jugador que parte NO roba en su turno inicial (el
+        # primer turno de la partida), para compensar la ventaja de la iniciativa.
+        if self.turno_numero == 1:
+            self.log(f"  {jugador.nombre} no roba en su turno inicial (parte la partida).")
+        else:
+            self.robar(jugador, 1)
         while len(jugador.mano) > LIMITE_MANO:
             carta = jugador.controlador.elegir_descarte(self, jugador)
             if carta not in jugador.mano:
@@ -493,10 +571,22 @@ class Motor:
         rival = self.rival(jugador)
         self.log(f"\n===== Turno {self.turno_numero}: {jugador.nombre} "
                  f"(castillo {len(jugador.castillo)} | rival {len(rival.castillo)}) =====")
-        fases = (self.fase_agrupacion, self.fase_vigilia, self.fase_batalla, self.fase_final)
-        for fase in fases:
-            # Punto de prioridad: cualquiera puede jugar cartas 'relámpago'.
+        self.jugador_activo = jugador
+        fases = (("Agrupación", self.fase_agrupacion),
+                 ("Vigilia", self.fase_vigilia),
+                 ("Batalla Mitológica", self.fase_batalla),
+                 ("Fase Final", self.fase_final))
+        for nombre, fase in fases:
+            self.fase_actual = nombre
+            self.log(f"-- Fase de {nombre} · {jugador.nombre} --")
+            # El jugador activo decide iniciar la fase (interfaces humanas lo
+            # confirman; la IA continúa sin pausar).
+            self._confirmar_inicio_fase(jugador, nombre)
+            # Puntos de prioridad: cualquiera puede jugar cartas 'relámpago' o
+            # activar habilidades de sus cartas en juego. Aquí el oponente puede
+            # responder con Relámpago antes de que la fase se resuelva.
             self._ventana_relampago(jugador)
+            self._ventana_activadas(jugador)
             if self._revisar_fin():
                 return
             fase(jugador)
@@ -511,8 +601,13 @@ class Motor:
         return False
 
     def preparar_jugadores(self) -> None:
+        # Primero AMBOS jugadores roban su mano inicial de 8 (da igual quién
+        # parta): así ninguno decide su mulligan mientras el otro no ha robado.
         for jugador in self.jugadores:
             jugador.preparar()
+            self.log(f"{jugador.nombre} roba su mano inicial de {len(jugador.mano)} cartas.")
+        # Luego, con ambas manos ya servidas, cada uno decide su mulligan.
+        for jugador in self.jugadores:
             repeticion = 0
             while (repeticion < MULLIGANS_MAXIMOS
                    and jugador.mano

@@ -14,18 +14,16 @@ from criatures_tcg.interfaz_grafica.app import Aplicacion
 class TestInterfazGrafica(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.app = Aplicacion(ruta_perfil="perfil_prueba_gui.json")
+        cls.app = Aplicacion()
 
     @classmethod
     def tearDownClass(cls):
         pygame.quit()
-        from pathlib import Path
-        Path("perfil_prueba_gui.json").unlink(missing_ok=True)
 
     def test_escenas_renderizan_sin_errores(self):
         from criatures_tcg.interfaz_grafica.escenas import (
-            EscenaArbol, EscenaMazos, EscenaMenu, EscenaNuevaCarta)
-        for clase in (EscenaMenu, EscenaMazos, EscenaNuevaCarta, EscenaArbol):
+            EscenaDuelo, EscenaMazos, EscenaMenu)
+        for clase in (EscenaMenu, EscenaDuelo, EscenaMazos):
             escena = clase(self.app)
             escena.dibujar(self.app.pantalla)  # no debe lanzar
 
@@ -33,6 +31,7 @@ class TestInterfazGrafica(unittest.TestCase):
         from criatures_tcg.interfaz_grafica.tablero import ABANDONO, EscenaPartida
         mazo = list(self.app.gestor_mazos.mazos)[0]
         partida = EscenaPartida(self.app, mazo, nombre_mazo_rival=mazo, dos_jugadores=True)
+        partida.saltar_pregame(0)  # auto-elige Oro de ambos y arranca el motor (J1 parte)
         try:
             controlador_j1 = partida.j1.controlador
             controlador_j2 = partida.j2.controlador
@@ -52,7 +51,8 @@ class TestInterfazGrafica(unittest.TestCase):
             def respuesta_para(escena, jugador, solicitud):
                 tabla = {"mulligan": False, "oro": True, "principal": None,
                          "atacantes": [], "bloqueos": {}, "guerra": None,
-                         "anular": False}
+                         "anular": False, "fase": None, "relampago": None,
+                         "activada": None}
                 if solicitud.tipo == "descartar":
                     return jugador.mano[0]
                 return tabla[solicitud.tipo]
@@ -88,6 +88,7 @@ class TestInterfazGrafica(unittest.TestCase):
     def test_partida_grafica_llega_a_solicitud_y_renderiza(self):
         from criatures_tcg.interfaz_grafica.tablero import EscenaPartida
         partida = EscenaPartida(self.app, list(self.app.gestor_mazos.mazos)[0])
+        partida.saltar_pregame(0)  # completa el pregame (Oro inicial) y arranca el motor
         # El motor (en su hilo) debe llegar a pedir una decisión al humano.
         limite = time.time() + 5
         while partida.controlador.solicitud is None and time.time() < limite:

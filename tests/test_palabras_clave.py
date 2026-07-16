@@ -207,5 +207,85 @@ class TestRelampago(unittest.TestCase):
         self.assertEqual(len(j1.castillo), 10)
 
 
+class GuionActivada(ControladorIA):
+    """IA que activa la primera habilidad activada que se le ofrezca, una vez."""
+
+    def __init__(self):
+        self.veces = 0
+
+    def elegir_activada(self, motor, jugador, activadas):
+        if activadas and self.veces == 0:
+            self.veces += 1
+            return activadas[0]
+        return None
+
+
+def _aliado_activada(coste=1):
+    from criatures_tcg.habilidades import ACTIVADA
+    hab = Habilidad("Chispa", "Paga oro: bota 1 del rival.", ACTIVADA,
+                    dana_castillo_rival(1), costes=(coste,))
+    return Aliado("Volcán", TIPO_ALIADO, coste=0, fuerza=1, habilidades=[hab])
+
+
+class TestActivada(unittest.TestCase):
+    def test_ventana_activadas_cobra_oro_y_aplica_efecto(self):
+        motor, j1, j2 = motor_simple(castillo_cartas=10)
+        volcan = _aliado_activada(coste=1)
+        j2.linea_defensa.append(volcan)
+        j2.reserva_oro.append(crear_oro())  # oro para pagar el coste 1
+        j2.controlador = GuionActivada()
+
+        motor._ventana_activadas(j1)  # j1 activo; j2 (reactivo) tiene prioridad
+
+        self.assertEqual(len(j1.castillo), 9)   # botó 1 del Castillo activo
+        self.assertEqual(len(j2.reserva_oro), 0)  # pagó su Oro
+        self.assertEqual(len(j2.oro_pagado), 1)
+
+    def test_sin_oro_la_activada_no_esta_disponible(self):
+        motor, _, j2 = motor_simple(castillo_cartas=10)
+        volcan = _aliado_activada(coste=1)
+        j2.linea_defensa.append(volcan)  # sin Oro en la Reserva
+        self.assertEqual(motor._activadas_jugables(j2), [])
+
+    def test_activar_habilidad_devuelve_false_sin_oro(self):
+        motor, _, j2 = motor_simple(castillo_cartas=10)
+        volcan = _aliado_activada(coste=1)
+        j2.linea_defensa.append(volcan)
+        hab = volcan.habilidades[0]
+        self.assertFalse(motor.activar_habilidad(j2, volcan, hab))
+
+
+class TestFasesEnLog(unittest.TestCase):
+    def test_el_log_nombra_las_fases_y_el_robo_inicial(self):
+        registro = []
+        j1 = Jugador("A", [crear_oro() for _ in range(12)], ControladorIA())
+        j2 = Jugador("B", [crear_oro() for _ in range(12)], ControladorIA())
+        motor = Motor(j1, j2, al_registrar=registro.append)
+        motor.turno_numero = 0
+        motor.preparar_jugadores()
+        motor.turno(j1)
+        texto = "\n".join(registro)
+        self.assertIn("mano inicial", texto)
+        for fase in ("Agrupación", "Vigilia", "Batalla Mitológica", "Fase Final"):
+            self.assertIn(fase, texto)
+
+
+class TestTurnoInicial(unittest.TestCase):
+    def test_el_que_parte_no_roba_en_su_turno_inicial(self):
+        # Manos y campos vacíos: el único robo posible sería el de la Fase Final.
+        motor, j1, _ = motor_simple(castillo_cartas=20)
+        motor.turno(j1)  # turno_numero pasa a 1: es el turno inicial de quien parte
+        self.assertEqual(motor.turno_numero, 1)
+        self.assertEqual(len(j1.castillo), 20)  # no robó en su turno inicial
+        self.assertEqual(len(j1.mano), 0)
+
+    def test_en_turnos_posteriores_si_roba(self):
+        motor, j1, j2 = motor_simple(castillo_cartas=20)
+        motor.turno(j1)   # turno 1: no roba
+        motor.turno(j2)   # turno 2: sí roba
+        self.assertEqual(len(j2.castillo), 19)
+        self.assertEqual(len(j2.mano), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,11 +1,9 @@
-"""Escenas de la interfaz: menú, mazos, nueva carta y árbol de habilidades."""
+"""Escenas de la interfaz: menú, duelo local y constructor de mazos."""
 
 from __future__ import annotations
 
 import pygame
 
-from ..arbol_habilidades import ARBOL
-from ..coleccion import PRESETS_HABILIDAD
 from .. import mazos as mod_mazos
 from . import dibujo
 from .widgets import Boton, CampoTexto, Selector
@@ -28,14 +26,12 @@ class EscenaMenu(Escena):
         nombres = app.gestor_mazos.nombres()
         self.selector_mazo = Selector(pygame.Rect(cx - 200, 250, 400, 44), nombres)
         self.botones = {
-            "jugar": Boton(pygame.Rect(cx - 150, 315, 300, 46), "Jugar contra la IA", 26,
+            "jugar": Boton(pygame.Rect(cx - 150, 330, 300, 46), "Jugar contra la IA", 26,
                             color=(40, 90, 60), habilitado=bool(nombres)),
-            "duelo": Boton(pygame.Rect(cx - 150, 371, 300, 46), "Duelo local (2 jugadores)", 24,
+            "duelo": Boton(pygame.Rect(cx - 150, 386, 300, 46), "Duelo local (2 jugadores)", 24,
                            habilitado=bool(nombres)),
-            "mazos": Boton(pygame.Rect(cx - 150, 427, 300, 46), "Construir mazos", 26),
-            "carta": Boton(pygame.Rect(cx - 150, 483, 300, 46), "Crear carta (PNG)", 26),
-            "arbol": Boton(pygame.Rect(cx - 150, 539, 300, 46), "Árbol de habilidades", 26),
-            "salir": Boton(pygame.Rect(cx - 150, 595, 300, 42), "Salir", 24),
+            "mazos": Boton(pygame.Rect(cx - 150, 442, 300, 46), "Construir mazos", 26),
+            "salir": Boton(pygame.Rect(cx - 150, 498, 300, 42), "Salir", 24),
         }
         self.mensaje = "Crea un mazo primero para poder jugar."
 
@@ -48,10 +44,6 @@ class EscenaMenu(Escena):
             self.app.cambiar(EscenaDuelo(self.app))
         elif self.botones["mazos"].pulsado(evento):
             self.app.cambiar(EscenaMazos(self.app))
-        elif self.botones["carta"].pulsado(evento):
-            self.app.cambiar(EscenaNuevaCarta(self.app))
-        elif self.botones["arbol"].pulsado(evento):
-            self.app.cambiar(EscenaArbol(self.app))
         elif self.botones["salir"].pulsado(evento):
             self.app.terminar = True
 
@@ -61,10 +53,6 @@ class EscenaMenu(Escena):
         dibujo.texto(pantalla, "CRIATURES TCG", cx, 110, 72, dibujo.ACENTO, centrado=True)
         dibujo.texto(pantalla, "Mitos del Sur — cartas y leyendas de Chile",
                      cx, 160, 28, dibujo.TEXTO_SUAVE, centrado=True)
-        perfil = self.app.perfil
-        dibujo.texto(pantalla,
-                     f"Puntos: {perfil.puntos}   Victorias: {perfil.victorias}   Derrotas: {perfil.derrotas}",
-                     cx, 200, 24, dibujo.TEXTO, centrado=True)
         dibujo.texto(pantalla, "Mazo:", cx - 260, 272, 24, dibujo.TEXTO_SUAVE)
         self.selector_mazo.dibujar(pantalla)
         if not self.selector_mazo.opciones:
@@ -443,163 +431,3 @@ class EscenaMazos(Escena):
                     dibujo.dibujar_carta_grande(pantalla, coleccion.crear_carta(nombre), pos,
                                                 solo_imagen=True)
                     break
-
-
-# --- Nueva carta con PNG --------------------------------------------------------
-
-class EscenaNuevaCarta(Escena):
-    def __init__(self, app):
-        super().__init__(app)
-        x = 60
-        self.campo_nombre = CampoTexto(pygame.Rect(x, 140, 320, 42), "nombre de la carta...")
-        self.coste, self.fuerza = 3, 3
-        self.botones_stats = {
-            "coste-": Boton(pygame.Rect(x, 210, 36, 36), "-"),
-            "coste+": Boton(pygame.Rect(x + 150, 210, 36, 36), "+"),
-            "fuerza-": Boton(pygame.Rect(x, 265, 36, 36), "-"),
-            "fuerza+": Boton(pygame.Rect(x + 150, 265, 36, 36), "+"),
-        }
-        self.selector_habilidad = Selector(pygame.Rect(x, 330, 380, 42),
-                                           list(PRESETS_HABILIDAD))
-        imagenes = ["(sin imagen)"] + [p.name for p in app.coleccion.imagenes_disponibles()]
-        self.selector_imagen = Selector(pygame.Rect(x, 400, 380, 42), imagenes)
-        self.boton_crear = Boton(pygame.Rect(x, 470, 200, 48), "Crear carta", 26,
-                                 color=(40, 90, 60))
-        self.boton_volver = Boton(pygame.Rect(x + 220, 470, 160, 48), "Volver", 26)
-        self.mensaje = ""
-
-    def _carta_previa(self):
-        from ..cartas import Aliado, TIPO_ALIADO
-        ruta = None
-        if self.selector_imagen.valor != "(sin imagen)":
-            ruta = str(self.app.coleccion.carpeta / self.selector_imagen.valor)
-        return Aliado(nombre=self.campo_nombre.texto or "Mi criatura", tipo=TIPO_ALIADO,
-                      coste=self.coste, fuerza=self.fuerza, imagen=ruta)
-
-    def manejar(self, evento) -> None:
-        self.campo_nombre.manejar(evento)
-        self.selector_habilidad.manejar(evento)
-        self.selector_imagen.manejar(evento)
-        if self.botones_stats["coste-"].pulsado(evento):
-            self.coste = max(1, self.coste - 1)
-        elif self.botones_stats["coste+"].pulsado(evento):
-            self.coste = min(10, self.coste + 1)
-        elif self.botones_stats["fuerza-"].pulsado(evento):
-            self.fuerza = max(1, self.fuerza - 1)
-        elif self.botones_stats["fuerza+"].pulsado(evento):
-            self.fuerza = min(10, self.fuerza + 1)
-        elif self.boton_crear.pulsado(evento):
-            ruta = None
-            if self.selector_imagen.valor != "(sin imagen)":
-                ruta = str(self.app.coleccion.carpeta / self.selector_imagen.valor)
-            _, self.mensaje = self.app.coleccion.crear_personalizada(
-                self.campo_nombre.texto, self.coste, self.fuerza,
-                self.selector_habilidad.valor, ruta)
-        elif self.boton_volver.pulsado(evento):
-            self.app.cambiar(EscenaMenu(self.app))
-
-    def dibujar(self, pantalla) -> None:
-        pantalla.fill(dibujo.FONDO)
-        x = 60
-        dibujo.texto(pantalla, "Crear carta personalizada", x, 30, 34, dibujo.ACENTO)
-        dibujo.texto(pantalla,
-                     f"Sube tu arte copiando un PNG a la carpeta '{self.app.coleccion.carpeta}/'",
-                     x, 75, 22, dibujo.TEXTO_SUAVE)
-        dibujo.texto(pantalla, "y elígelo abajo. La carta quedará disponible en tus mazos.",
-                     x, 98, 22, dibujo.TEXTO_SUAVE)
-
-        self.campo_nombre.dibujar(pantalla)
-        dibujo.texto(pantalla, f"Coste: {self.coste}", x + 55, 218, 24)
-        dibujo.texto(pantalla, f"Fuerza: {self.fuerza}", x + 50, 273, 24)
-        for boton in self.botones_stats.values():
-            boton.dibujar(pantalla)
-        dibujo.texto(pantalla, "Habilidad:", x, 312, 20, dibujo.TEXTO_SUAVE)
-        self.selector_habilidad.dibujar(pantalla)
-        preset = PRESETS_HABILIDAD[self.selector_habilidad.valor]
-        dibujo.texto(pantalla, preset["descripcion"], x + 400, 342, 20, dibujo.TEXTO_SUAVE)
-        dibujo.texto(pantalla, "Imagen (PNG):", x, 382, 20, dibujo.TEXTO_SUAVE)
-        self.selector_imagen.dibujar(pantalla)
-        self.boton_crear.dibujar(pantalla)
-        self.boton_volver.dibujar(pantalla)
-
-        # Vista previa a la derecha.
-        dibujo.texto(pantalla, "Vista previa", 780, 110, 24, dibujo.TEXTO_SUAVE)
-        dibujo.dibujar_carta(pantalla, self._carta_previa(),
-                             pygame.Rect(740, 140, 220, 310))
-        if self.mensaje:
-            color = dibujo.EXITO if "creada" in self.mensaje else dibujo.PELIGRO
-            dibujo.texto(pantalla, self.mensaje, x, 545, 24, color)
-
-
-# --- Árbol de habilidades -------------------------------------------------------
-
-class EscenaArbol(Escena):
-    def __init__(self, app):
-        super().__init__(app)
-        self.boton_volver = Boton(pygame.Rect(dibujo.ANCHO - 180, 20, 150, 42), "Volver")
-        self.botones_nodos: list[tuple[Boton, str]] = []
-        self.mensaje = ""
-        self._armar_botones()
-
-    def _armar_botones(self) -> None:
-        self.botones_nodos = []
-        ramas: dict[str, list] = {}
-        for nodo in ARBOL.values():
-            ramas.setdefault(nodo.rama, []).append(nodo)
-        for columna, (_, nodos) in enumerate(ramas.items()):
-            for fila, nodo in enumerate(nodos):
-                rect = pygame.Rect(60 + columna * 350, 150 + fila * 150, 300, 110)
-                self.botones_nodos.append((Boton(rect, "", 20), nodo.id))
-
-    def manejar(self, evento) -> None:
-        if self.boton_volver.pulsado(evento):
-            self.app.perfil.guardar(self.app.ruta_perfil)
-            self.app.cambiar(EscenaMenu(self.app))
-            return
-        for boton, nodo_id in self.botones_nodos:
-            if boton.pulsado(evento):
-                exito, self.mensaje = self.app.perfil.desbloquear(nodo_id)
-                if exito:
-                    self.app.perfil.guardar(self.app.ruta_perfil)
-
-    def dibujar(self, pantalla) -> None:
-        pantalla.fill(dibujo.FONDO)
-        dibujo.texto(pantalla, "Árbol de habilidades", 60, 30, 34, dibujo.ACENTO)
-        dibujo.texto(pantalla, f"Puntos disponibles: {self.app.perfil.puntos}",
-                     60, 78, 26, dibujo.TEXTO)
-        ramas = sorted({nodo.rama for nodo in ARBOL.values()})
-        for columna, rama in enumerate(ramas):
-            dibujo.texto(pantalla, f"Rama {rama}", 60 + columna * 350, 118, 24, dibujo.TEXTO_SUAVE)
-        self.boton_volver.dibujar(pantalla)
-
-        perfil = self.app.perfil
-        for boton, nodo_id in self.botones_nodos:
-            nodo = ARBOL[nodo_id]
-            desbloqueado = nodo_id in perfil.nodos_desbloqueados
-            disponible, _ = perfil.puede_desbloquear(nodo_id)
-            if desbloqueado:
-                fondo = (40, 90, 60)
-            elif disponible:
-                fondo = dibujo.PANEL_CLARO
-            else:
-                fondo = dibujo.PANEL
-            pygame.draw.rect(pantalla, fondo, boton.rect, border_radius=8)
-            pygame.draw.rect(pantalla, dibujo.BORDE, boton.rect, 1, border_radius=8)
-            estado = "Desbloqueado" if desbloqueado else f"coste: {nodo.coste} pts"
-            dibujo.texto(pantalla, nodo.nombre, boton.rect.x + 12, boton.rect.y + 10, 24)
-            dibujo.texto(pantalla, estado, boton.rect.x + 12, boton.rect.y + 38, 20,
-                         dibujo.EXITO if desbloqueado else dibujo.ACENTO)
-            # Descripción en dos líneas si hace falta.
-            palabras, lineas, actual = nodo.descripcion.split(), [], ""
-            for palabra in palabras:
-                if dibujo.fuente(18).size(actual + " " + palabra)[0] > boton.rect.w - 24:
-                    lineas.append(actual)
-                    actual = palabra
-                else:
-                    actual = (actual + " " + palabra).strip()
-            lineas.append(actual)
-            for i, linea in enumerate(lineas[:2]):
-                dibujo.texto(pantalla, linea, boton.rect.x + 12, boton.rect.y + 62 + i * 20,
-                             18, dibujo.TEXTO_SUAVE)
-        if self.mensaje:
-            dibujo.texto(pantalla, self.mensaje, 60, dibujo.ALTO - 40, 22, dibujo.TEXTO)
