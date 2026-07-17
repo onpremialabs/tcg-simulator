@@ -1,17 +1,18 @@
 """Motor de la partida según las reglas oficiales.
 
-Estructura del turno:
-  1. Agrupación:  los Oros pagados vuelven a la Reserva y los Aliados de la
-                  Línea de Ataque vuelven a la Línea de Defensa.
+Estructura del turno (formato Crónicas):
+  1. Agrupación:  (A) los Oros pagados vuelven a la Reserva y los Aliados de la
+                  Línea de Ataque vuelven a la Línea de Defensa; (B) el jugador
+                  activo roba 1 carta (salvo quien parte, en su turno inicial).
   2. Vigilia:     (A) puede ponerse UN Oro de la mano en la Reserva — debe ser
                   la primera carta de la fase; (B) se juegan cartas pagando
                   con los Oros de la Reserva (Reserva → Oro Pagado).
   3. Batalla Mitológica: se declaran atacantes (pasan a la Línea de Ataque),
                   el defensor bloquea desde su Línea de Defensa y el daño se
                   asigna comparando fuerzas: la diferencia (o toda la fuerza
-                  si no hay bloqueo) bota cartas del Castillo defensor.
-  4. Fase Final:  efectos de fin de turno, el jugador activo roba 1 carta y
-                  descarta hasta el límite de mano (8).
+                  si no hay bloqueo) bota cartas del Castillo defensor. Quien
+                  parte no puede declarar Batalla en su turno inicial.
+  4. Fase Final:  efectos de fin de turno y descarte hasta el límite de mano (8).
 
 El Castillo ES el mazo: cada punto de daño bota su primera carta al
 Cementerio. Un jugador pierde cuando su Castillo se queda sin cartas.
@@ -457,6 +458,8 @@ class Motor:
     # --- Fases del turno --------------------------------------------------------
 
     def fase_agrupacion(self, jugador: Jugador) -> None:
+        # Paso A (Reagrupar): los Oros pagados se enderezan (vuelven a la
+        # Reserva) y los Aliados regresan de la Línea de Ataque a la de Defensa.
         jugador.reserva_oro.extend(jugador.oro_pagado)
         jugador.oro_pagado.clear()
         jugador.linea_defensa.extend(jugador.linea_ataque)
@@ -464,6 +467,12 @@ class Motor:
         for aliado in jugador.linea_defensa:
             aliado.mareo = False
         jugador.proteccion_restante = 0
+        # Paso B (Robo del turno): el jugador que parte NO roba en su turno
+        # inicial (el primer turno de la partida), para compensar la iniciativa.
+        if self.turno_numero == 1:
+            self.log(f"  {jugador.nombre} no roba en su turno inicial (parte la partida).")
+        else:
+            self.robar(jugador, 1)
 
     def fase_vigilia(self, jugador: Jugador) -> None:
         # (A) Un Oro opcional: debe ser la primera carta jugada de la fase.
@@ -479,6 +488,10 @@ class Motor:
         jugador.controlador.fase_principal(self, jugador)
 
     def fase_batalla(self, jugador: Jugador) -> None:
+        # Regla de Crónicas: quien parte no puede declarar Batalla en su turno
+        # inicial (el primer turno de la partida).
+        if self.turno_numero == 1:
+            return
         rival = self.rival(jugador)
         disponibles = [a for a in jugador.linea_defensa if not a.mareo]
         if not disponibles or not rival.esta_vivo():
@@ -549,12 +562,8 @@ class Motor:
                 self.dana_castillo(defensor_dueno, fuerza_atacante - fuerza_bloqueador)
 
     def fase_final(self, jugador: Jugador) -> None:
-        # Regla oficial: el jugador que parte NO roba en su turno inicial (el
-        # primer turno de la partida), para compensar la ventaja de la iniciativa.
-        if self.turno_numero == 1:
-            self.log(f"  {jugador.nombre} no roba en su turno inicial (parte la partida).")
-        else:
-            self.robar(jugador, 1)
+        # Paso C (Comprobación de mano): descarta hasta el límite de mano (8).
+        # El robo del turno ocurre en la Fase de Agrupación, no aquí.
         while len(jugador.mano) > LIMITE_MANO:
             carta = jugador.controlador.elegir_descarte(self, jugador)
             if carta not in jugador.mano:

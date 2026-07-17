@@ -272,7 +272,7 @@ class TestFasesEnLog(unittest.TestCase):
 
 class TestTurnoInicial(unittest.TestCase):
     def test_el_que_parte_no_roba_en_su_turno_inicial(self):
-        # Manos y campos vacíos: el único robo posible sería el de la Fase Final.
+        # Manos y campos vacíos: el único robo posible sería el de la Agrupación.
         motor, j1, _ = motor_simple(castillo_cartas=20)
         motor.turno(j1)  # turno_numero pasa a 1: es el turno inicial de quien parte
         self.assertEqual(motor.turno_numero, 1)
@@ -282,9 +282,9 @@ class TestTurnoInicial(unittest.TestCase):
     def test_en_turnos_posteriores_si_roba(self):
         motor, j1, j2 = motor_simple(castillo_cartas=20)
         motor.turno(j1)   # turno 1: no roba
-        motor.turno(j2)   # turno 2: sí roba
-        self.assertEqual(len(j2.castillo), 19)
-        self.assertEqual(len(j2.mano), 1)
+        motor.turno(j2)   # turno 2: sí roba en la Fase de Agrupación
+        self.assertEqual(len(j1.castillo), 20)  # el que parte no robó en su T1
+        self.assertEqual(len(j2.castillo), 19)  # el rival sí robó una carta
 
 
 if __name__ == "__main__":

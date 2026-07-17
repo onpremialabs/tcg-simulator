@@ -66,13 +66,20 @@ class TestCastilloEsElMazo(unittest.TestCase):
         jugador.mulligan(repeticion=2)
         self.assertEqual(len(jugador.mano), 6)
 
-    def test_robo_en_fase_final_y_limite_de_mano(self):
+    def test_robo_en_agrupacion_no_en_turno_inicial(self):
+        motor, j1, _ = motor_simple(castillo_cartas=20)
+        motor.turno_numero = 2  # no es el turno inicial: sí roba
+        motor.fase_agrupacion(j1)  # Paso B: roba 1
+        self.assertEqual(len(j1.castillo), 19)
+        self.assertEqual(len(j1.mano), 1)
+
+    def test_fase_final_solo_descarta_hasta_el_limite(self):
         motor, j1, _ = motor_simple(castillo_cartas=20)
         j1.mano = [crear_oro() for _ in range(9)]
-        motor.fase_final(j1)  # roba 1 (queda con 10) y descarta hasta 8
+        motor.fase_final(j1)  # no roba: solo descarta hasta 8
         self.assertEqual(len(j1.mano), 8)
-        self.assertEqual(len(j1.castillo), 19)
-        self.assertEqual(len(j1.cementerio), 2)
+        self.assertEqual(len(j1.castillo), 20)
+        self.assertEqual(len(j1.cementerio), 1)
 
 
 class TestOroYZonas(unittest.TestCase):
