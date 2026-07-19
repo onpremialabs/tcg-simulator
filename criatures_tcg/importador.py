@@ -25,7 +25,7 @@ import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .cartas import (JUGABLE, PENDIENTE, TIPO_ALIADO, TIPO_ARMA, TIPO_ORO,
+from .cartas import (JUGABLE, PARCIAL, PENDIENTE, TIPO_ALIADO, TIPO_ARMA, TIPO_ORO,
                      TIPO_TALISMAN, TIPO_TOTEM)
 from .coleccion import CARPETA_CARTAS, Coleccion
 from .vocabulario import parsear_tolerante
@@ -149,9 +149,11 @@ def _validar_fila(fila: dict, numero: int, vistos: set) -> tuple[dict | None, st
         return None, "Aliado necesita fuerza entre 0 y 15"
     habilidad = str(datos.get("habilidad") or "").strip() or None
     # Parseo tolerante: el texto de reglas natural aún no soportado NO rechaza la
-    # fila; la carta se marca pendiente y conserva su texto (degradación explícita).
+    # fila; la carta se marca pendiente (o parcial, si sus palabras clave
+    # iniciales sí se ejecutan) y conserva su texto (degradación explícita).
     piezas = parsear_tolerante(habilidad)
-    estado = JUGABLE if piezas["soporte"] == "completo" else PENDIENTE
+    estado = {"completo": JUGABLE, "parcial": PARCIAL}.get(
+        piezas["soporte"], PENDIENTE)
 
     return {
         "nombre": nombre,

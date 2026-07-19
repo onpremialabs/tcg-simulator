@@ -14,7 +14,8 @@ from criatures_tcg.habilidades import (AL_JUGAR, OBJ_ALIADO_RIVAL, Habilidad,
 from criatures_tcg.jugador import Jugador
 from criatures_tcg.mazos import limite_copias, validar
 from criatures_tcg.motor import Motor
-from criatures_tcg.vocabulario import ErrorDeVocabulario, parsear
+from criatures_tcg.vocabulario import (ErrorDeVocabulario, parsear,
+                                       parsear_tolerante)
 
 
 def motor_simple(castillo_cartas: int = 10):
@@ -40,6 +41,39 @@ class TestVocabulario(unittest.TestCase):
         r = parsear("al_entrar:robar(1); exhumar")
         self.assertEqual(len(r["habilidades"]), 1)
         self.assertIn("exhumar", r["palabras_clave"])
+
+
+class TestParseoParcialDeTextoOficial(unittest.TestCase):
+    """El texto oficial de MyL abre con palabras clave que el motor ejecuta:
+    se activan (soporte 'parcial') aunque el resto del texto siga pendiente."""
+
+    def test_extrae_las_palabras_iniciales(self):
+        r = parsear_tolerante("Furia, lealtad, exhumar, retorno. Cuando entra "
+                              "en juego, el jugador objetivo baraja una carta.")
+        self.assertEqual(r["soporte"], "parcial")
+        self.assertEqual(r["palabras_clave"], {"furia", "exhumar", "retorno"})
+
+    def test_solo_palabras_clave_es_soporte_completo(self):
+        r = parsear_tolerante("Única, exhumar.")
+        self.assertEqual(r["soporte"], "completo")
+        self.assertEqual(r["palabras_clave"], {"unica", "exhumar"})
+
+    def test_imbloqueable_en_la_lista(self):
+        r = parsear_tolerante("Imbloqueable, retorno. Cuando entra en juego, roba.")
+        self.assertTrue(r["imbloqueable"])
+        self.assertEqual(r["palabras_clave"], {"retorno"})
+        self.assertEqual(r["soporte"], "parcial")
+
+    def test_tolera_colas_no_reconocidas(self):
+        r = parsear_tolerante("Relámpago, réplica: Botar 3 cartas. No puede "
+                              "ser anulado.")
+        self.assertEqual(r["soporte"], "parcial")
+        self.assertEqual(r["palabras_clave"], {"relampago"})
+
+    def test_oracion_normal_no_es_lista_de_palabras(self):
+        r = parsear_tolerante("Cuando entra en juego, roba una carta.")
+        self.assertEqual(r["soporte"], "ninguno")
+        self.assertEqual(r["palabras_clave"], set())
 
 
 class TestFuria(unittest.TestCase):
