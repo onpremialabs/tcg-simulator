@@ -20,8 +20,8 @@
     "semantic_hash": ""
   },
   "criatures_tcg/controladores.py": {
-    "mtime": 1784483510.282598,
-    "ast_hash": "5ec68f6be9b285bc480a01e3eaf79d8c",
+    "mtime": 1784501438.5869722,
+    "ast_hash": "3cc2a7f92492b2cb99ee78da3c58a9f7",
     "semantic_hash": ""
   },
   "criatures_tcg/habilidades.py": {
@@ -1585,8 +1585,8 @@
     "semantic_hash": ""
   },
   "tests/test_ia.py": {
-    "mtime": 1784482576.4666195,
-    "ast_hash": "9fa97b2b1d108feb88241a9ba6034398",
+    "mtime": 1784501443.5949724,
+    "ast_hash": "a54d56310b06d87a5dbaf344353f8f98",
     "semantic_hash": ""
   },
   "tests/test_cancelar.py": {

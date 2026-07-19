@@ -123,6 +123,32 @@ class TestActivadas(unittest.TestCase):
         self.assertIsNotNone(ia.elegir_activada(motor, j1, activadas))
 
 
+class TestRelampagos(unittest.TestCase):
+    def setUp(self):
+        self.motor, self.j1, self.j2 = motor_simple()
+        self.ia = self.j1.controlador
+        rayo = talisman("Rayo", h.dana_castillo_rival(2))
+        rayo.palabras_clave.add("relampago")
+        self.jugables = [(rayo, "mano")]
+
+    def test_guarda_relampagos_en_su_turno_temprano(self):
+        self.motor.jugador_activo = self.j1
+        self.motor.fase_actual = "Vigilia"
+        self.assertIsNone(self.ia.elegir_relampago(self.motor, self.j1, self.jugables))
+
+    def test_responde_en_su_batalla(self):
+        self.motor.jugador_activo = self.j1
+        self.motor.fase_actual = "Batalla Mitológica"
+        self.assertEqual(self.ia.elegir_relampago(self.motor, self.j1, self.jugables),
+                         self.jugables[0])
+
+    def test_responde_en_el_turno_rival(self):
+        self.motor.jugador_activo = self.j2
+        self.motor.fase_actual = "Vigilia"
+        self.assertEqual(self.ia.elegir_relampago(self.motor, self.j1, self.jugables),
+                         self.jugables[0])
+
+
 class TestAnulacion(unittest.TestCase):
     def setUp(self):
         self.motor, self.j1, self.j2 = motor_simple()

@@ -47,8 +47,13 @@ class ControladorIA:
             isinstance(carta, Aliado) and carta.fuerza_base_total >= 4)
 
     def elegir_relampago(self, motor, jugador, jugables: list[tuple[Carta, str]]):
-        # En una ventana de prioridad juega la primera carta relámpago que valga
-        # la pena; si ninguna sirve, pasa.
+        # Guarda los relámpagos para el momento oportuno: en la parte temprana
+        # de su propio turno pasa (la fase principal ya los juega con
+        # presupuesto); en el combate o en el turno rival responde con lo que
+        # sea útil, porque esos Oros vuelven en su próxima Agrupación.
+        if motor.jugador_activo is jugador and motor.fase_actual in (
+                None, "Agrupación", "Vigilia"):
+            return None
         for carta, zona in jugables:
             if self._vale_la_pena(motor, jugador, carta):
                 return (carta, zona)
