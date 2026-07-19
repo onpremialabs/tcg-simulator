@@ -105,6 +105,11 @@ class ControladorGrafico:
         acepta = self._pedir("anular", carta_rival=carta_rival, anulaciones=anulaciones)
         return anulaciones[0] if acepta else None
 
+    def decidir_cancelacion(self, motor, jugador, carta_rival, cancelaciones):
+        acepta = self._pedir("cancelar", carta_rival=carta_rival,
+                             cancelaciones=cancelaciones)
+        return cancelaciones[0] if acepta else None
+
     def elegir_activada(self, motor, jugador, activadas):
         # activadas es lista de (fuente, habilidad); la escena responde con la
         # tupla elegida (click derecho en la carta) o None (pasa la prioridad).
@@ -128,8 +133,9 @@ INSTRUCCIONES = {
     "guerra": "Guerra de Talismanes: clic en un Talismán de tu mano o pasa.",
     "relampago": "Prioridad: clic en una carta Relámpago de tu mano o pasa.",
     "anular": "El rival juega una carta. ¿Respondes con tu Anulación?",
+    "cancelar": "Entra un permanente rival. ¿Cancelas sus efectos?",
     "bloqueos": "Clic en un atacante y luego en tu aliado para bloquear. Confirma al terminar.",
-    "activada": "Prioridad: clic derecho en una carta en juego (resaltada) para activar su habilidad, o pasa.",
+    "activada": "Prioridad: clic derecho en una carta (en juego, mano o zonas) para activar su habilidad, o pasa.",
     "fase": "¿Iniciar esta fase? Pulsa Continuar (tu rival podrá responder con Relámpago).",
 }
 
@@ -383,7 +389,7 @@ class EscenaPartida:
             if par is not None:
                 self._responder(duenio, par)
 
-        elif tipo == "anular":
+        elif tipo in ("anular", "cancelar"):
             if self.boton_si.pulsado(evento):
                 self._responder(duenio, True)
             elif self.boton_no.pulsado(evento):
@@ -408,8 +414,11 @@ class EscenaPartida:
 
         elif tipo == "objetivo":
             candidatos = solicitud.datos["candidatos"]
+            # rects_zonas incluye los Tótems de la Línea de Apoyo (objetivos
+            # válidos de la Cancelación); `in candidatos` filtra el resto.
             carta = (self._carta_en(evento.pos, self.rects_propios)
-                     or self._carta_en(evento.pos, self.rects_rivales))
+                     or self._carta_en(evento.pos, self.rects_rivales)
+                     or self._carta_en(evento.pos, self.rects_zonas))
             if carta in candidatos:
                 self._responder(duenio, carta)
 
@@ -456,7 +465,10 @@ class EscenaPartida:
         if (solicitud is not None and solicitud.tipo == "activada"
                 and duenio is self.perspectiva):
             activadas = solicitud.datos.get("activadas", [])
+            # Como en una partida real: la habilidad puede activarse desde el
+            # juego, la mano o las cartas visibles de Cementerio/Destierro.
             carta = (self._carta_en(evento.pos, self.rects_propios)
+                     or self._carta_en(evento.pos, self.rects_mano)
                      or self._carta_en(evento.pos, self.rects_zonas))
             par = next((fh for fh in activadas if fh[0] is carta), None)
             if par is not None:
@@ -773,7 +785,7 @@ class EscenaPartida:
             if solicitud.tipo == "fase":
                 dibujo.texto(pantalla, f"Fase de {solicitud.datos['nombre']}",
                              12, 262, 18, dibujo.TEXTO_SUAVE)
-            if solicitud.tipo in ("oro", "mulligan", "anular"):
+            if solicitud.tipo in ("oro", "mulligan", "anular", "cancelar"):
                 self.boton_si.dibujar(pantalla)
                 self.boton_no.dibujar(pantalla)
             elif solicitud.tipo == "fase":

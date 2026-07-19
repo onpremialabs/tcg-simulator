@@ -33,10 +33,13 @@ class Carta:
     texto_reglas: str = ""
     # Cuánto de su habilidad oficial ejecuta el motor: JUGABLE/PARCIAL/PENDIENTE.
     estado_jugabilidad: str = PENDIENTE
+    # Efectos Cancelados: mientras esté en juego, sus habilidades no se
+    # disparan y sus palabras clave se apagan. Se limpia al salir del juego.
+    cancelada: bool = False
 
     def tiene(self, palabra: str) -> bool:
         """True si la carta porta la palabra clave indicada (sin tildes)."""
-        return palabra in self.palabras_clave
+        return not self.cancelada and palabra in self.palabras_clave
 
     def __str__(self) -> str:
         return f"{self.nombre} [{self.tipo}, coste {self.coste}]"

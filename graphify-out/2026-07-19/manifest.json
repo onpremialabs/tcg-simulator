@@ -20,13 +20,13 @@
     "semantic_hash": ""
   },
   "criatures_tcg/controladores.py": {
-    "mtime": 1784481663.0957577,
-    "ast_hash": "a896417bd1fb8c699c0afc81c2374253",
+    "mtime": 1784482547.23462,
+    "ast_hash": "7803d83e317a14b3a4416b2a275cd520",
     "semantic_hash": ""
   },
   "criatures_tcg/habilidades.py": {
-    "mtime": 1784481663.0957577,
-    "ast_hash": "c5f8c0d15335a3e95fded462e5818c02",
+    "mtime": 1784482524.1506207,
+    "ast_hash": "3e24cab6fcadabaa197f72dc88301ada",
     "semantic_hash": ""
   },
   "criatures_tcg/interfaz_grafica/__init__.py": {
@@ -1582,6 +1582,11 @@
   "graphify-out/converted/plantilla_cartas_f8f3fec2.md": {
     "mtime": 1784481841.541485,
     "ast_hash": "f543e1c5b0ddbb0c16273efc7008ccd2",
+    "semantic_hash": ""
+  },
+  "tests/test_ia.py": {
+    "mtime": 1784482576.4666195,
+    "ast_hash": "9fa97b2b1d108feb88241a9ba6034398",
     "semantic_hash": ""
   }
 }

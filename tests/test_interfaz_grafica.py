@@ -69,8 +69,8 @@ class TestInterfazGrafica(unittest.TestCase):
             def respuesta_para(escena, jugador, solicitud):
                 tabla = {"mulligan": False, "oro": True, "principal": None,
                          "atacantes": [], "bloqueos": {}, "guerra": None,
-                         "anular": False, "fase": None, "relampago": None,
-                         "activada": None}
+                         "anular": False, "cancelar": False, "fase": None,
+                         "relampago": None, "activada": None}
                 if solicitud.tipo == "descartar":
                     return jugador.mano[0]
                 return tabla[solicitud.tipo]

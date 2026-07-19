@@ -41,6 +41,13 @@ def sin_efecto(motor, jugador, fuente, objetivo=None) -> None:
 # Tipos de objetivo que puede requerir un efecto
 OBJ_ALIADO_PROPIO = "aliado_propio"
 OBJ_ALIADO_RIVAL = "aliado_rival"
+OBJ_PERMANENTE_RIVAL = "permanente_rival"  # aliados y tótems rivales en juego
+
+
+def es_cancelacion(carta) -> bool:
+    """True si la carta porta un efecto 'cancelar' (Cancelación de efectos)."""
+    return any(getattr(h.efecto, "etiqueta", None) == "cancelar"
+               for h in carta.habilidades)
 
 
 @dataclass(frozen=True)
@@ -161,3 +168,13 @@ def impide_bloqueos() -> Callable:
     def efecto(motor, jugador, fuente, objetivo=None):
         motor.sin_bloqueos_de = motor.rival(jugador)
     return _etiquetar(efecto, "impedir_bloqueos")
+
+
+def cancela_efectos() -> Callable:
+    """Cancela los efectos del permanente objetivo (aliado o tótem rival):
+    sus habilidades dejan de dispararse, sus palabras clave se apagan y sus
+    bonos continuos cesan mientras siga en juego. La carta no se destruye."""
+    def efecto(motor, jugador, fuente, objetivo=None):
+        if objetivo is not None:
+            motor.cancelar_efectos(objetivo)
+    return _etiquetar(efecto, "cancelar")

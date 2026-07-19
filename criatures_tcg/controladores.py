@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from .cartas import Aliado, Carta, TIPO_ALIADO, TIPO_ARMA, TIPO_ORO
-from .habilidades import (OBJ_ALIADO_PROPIO, OBJ_ALIADO_RIVAL, coste_activada)
+from .cartas import Aliado, Carta, TIPO_ALIADO, TIPO_ARMA, TIPO_ORO, TIPO_TOTEM
+from .habilidades import (OBJ_ALIADO_PROPIO, OBJ_ALIADO_RIVAL,
+                          OBJ_PERMANENTE_RIVAL, coste_activada)
 
 
 # --- IA ------------------------------------------------------------------------
@@ -32,9 +33,18 @@ class ControladorIA:
 
     def decidir_anulacion(self, motor, jugador, carta_rival, anulaciones: list[Carta]) -> Carta | None:
         # Anula solo amenazas reales: cartas caras o aliados grandes.
-        amenaza = carta_rival.coste >= 4 or (
-            isinstance(carta_rival, Aliado) and carta_rival.fuerza_base_total >= 4)
-        return anulaciones[0] if amenaza else None
+        return anulaciones[0] if self._es_amenaza(carta_rival) else None
+
+    def decidir_cancelacion(self, motor, jugador, carta_rival, cancelaciones: list[Carta]) -> Carta | None:
+        # Cancela los efectos de permanentes amenazantes al entrar: cartas
+        # caras, aliados grandes o cualquier Tótem con bono continuo.
+        amenaza = self._es_amenaza(carta_rival) or (
+            carta_rival.tipo == TIPO_TOTEM and getattr(carta_rival, "bono_continuo", None))
+        return cancelaciones[0] if amenaza else None
+
+    def _es_amenaza(self, carta: Carta) -> bool:
+        return carta.coste >= 4 or (
+            isinstance(carta, Aliado) and carta.fuerza_base_total >= 4)
 
     def elegir_relampago(self, motor, jugador, jugables: list[tuple[Carta, str]]):
         # En una ventana de prioridad juega la primera carta relámpago que valga
@@ -107,6 +117,14 @@ class ControladorIA:
             return False
         etiqueta = getattr(habilidad.efecto, "etiqueta", None)
         magnitud = getattr(habilidad.efecto, "magnitud", 0)
+        if habilidad.objetivo == OBJ_PERMANENTE_RIVAL or etiqueta == "cancelar":
+            # Cancelar solo sirve contra permanentes con efectos aún activos.
+            return any(
+                not c.cancelada and not c.tiene("inmunidad")
+                and (c.habilidades or c.palabras_clave
+                     or getattr(c, "bono_continuo", None)
+                     or getattr(c, "imbloqueable", False))
+                for c in rival.aliados + rival.linea_apoyo)
         if etiqueta == "recuperar":
             return bool(jugador.cementerio)
         if etiqueta == "robar":
@@ -121,11 +139,19 @@ class ControladorIA:
             return bool(rival.linea_defensa)
         return True
 
-    def elegir_aliado(self, motor, jugador, candidatos: list[Aliado], habilidad) -> Aliado:
-        if habilidad.objetivo == "aliado_rival":
-            rival = motor.rival(jugador)
-            return max(candidatos, key=lambda a: motor.fuerza_efectiva(rival, a))
-        return max(candidatos, key=lambda a: motor.fuerza_efectiva(jugador, a))
+    def elegir_aliado(self, motor, jugador, candidatos: list, habilidad):
+        # Los candidatos pueden incluir Tótems (objetivo permanente_rival).
+        if habilidad.objetivo in (OBJ_ALIADO_RIVAL, OBJ_PERMANENTE_RIVAL):
+            dueno = motor.rival(jugador)
+        else:
+            dueno = jugador
+        return max(candidatos, key=lambda c: self._valor_objetivo(motor, dueno, c))
+
+    def _valor_objetivo(self, motor, dueno, carta) -> int:
+        if isinstance(carta, Aliado):
+            return motor.fuerza_efectiva(dueno, carta)
+        bono = getattr(carta, "bono_continuo", None) or {}
+        return 2 * bono.get("fuerza_aliados", 0) + len(carta.habilidades)
 
     def elegir_atacantes(self, motor, jugador, disponibles: list[Aliado]) -> list[Aliado]:
         rival = motor.rival(jugador)
@@ -232,6 +258,12 @@ class ControladorHumano:
         respuesta = input(f"\n[{jugador.nombre}] El rival juega {carta_rival}. "
                           f"¿Responder con {anulaciones[0].nombre} para Anularla? (s/n) > ")
         return anulaciones[0] if respuesta.strip().lower() in ("s", "si", "sí", "y") else None
+
+    def decidir_cancelacion(self, motor, jugador, carta_rival, cancelaciones: list[Carta]) -> Carta | None:
+        respuesta = input(f"\n[{jugador.nombre}] Entra en juego {carta_rival}. "
+                          f"¿Responder con {cancelaciones[0].nombre} para Cancelar "
+                          "sus efectos? (s/n) > ")
+        return cancelaciones[0] if respuesta.strip().lower() in ("s", "si", "sí", "y") else None
 
     def elegir_relampago(self, motor, jugador, jugables: list[tuple[Carta, str]]):
         opciones = [f"{c} (desde {z}) — {c.descripcion}" for c, z in jugables]
