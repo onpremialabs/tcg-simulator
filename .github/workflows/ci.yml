@@ -20,6 +20,10 @@ jobs:
           cache: pip
       - name: Instalar dependencias
         run: pip install -r requirements.txt
+      - name: Generar la colección importada
+        # cartas/coleccion_importada.json no se versiona: se regenera desde
+        # la planilla y las imágenes de cartas/ (la única fuente de cartas).
+        run: python -m criatures_tcg.importador
       - name: Correr la suite (GUI headless con SDL dummy)
         env:
           SDL_VIDEODRIVER: dummy
