@@ -187,10 +187,15 @@ class ControladorIA:
             # Preferir un bloqueador que mate al atacante y sobreviva.
             ideales = [b for b in disponibles if motor.fuerza_efectiva(jugador, b) > fuerza_atacante]
             parejos = [b for b in disponibles if motor.fuerza_efectiva(jugador, b) == fuerza_atacante]
+            absorbentes = [b for b in disponibles if b.tiene("absorcion")]
             if ideales:
                 elegido = min(ideales, key=lambda b: motor.fuerza_efectiva(jugador, b))
             elif parejos:
                 elegido = parejos[0]
+            elif absorbentes and (peligro_letal or fuerza_atacante >= 4):
+                # Bloqueo de sacrificio: el absorbente muere, pero su Absorción
+                # evita que el golpe grande se filtre al Castillo.
+                elegido = min(absorbentes, key=lambda b: motor.fuerza_efectiva(jugador, b))
             elif peligro_letal:
                 elegido = max(disponibles, key=lambda b: motor.fuerza_efectiva(jugador, b))
             else:

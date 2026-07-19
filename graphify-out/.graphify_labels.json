@@ -72,7 +72,17 @@
   "70": "tablero.py",
   "71": "test_palabras_clave.py",
   "72": "Research — Motor de ejecución de habilidades MyL (Phase 0)",
+  "73": "coleccion.py",
   "74": "Quickstart — Validar el motor de habilidades MyL",
+  "75": "cartas.py",
+  "76": "ControladorHumano",
   "77": "Contrato — Vocabulario de habilidades como datos",
-  "80": "Contrato — Reporte de cobertura del importador"
+  "78": "ControladorGrafico",
+  "79": "ImportacionVKSinRechazos",
+  "80": "Contrato — Reporte de cobertura del importador",
+  "81": "main.py",
+  "82": "motor_simple",
+  "83": "TestExportarParaImportador",
+  "84": "TestColeccion",
+  "85": "TestImportadorAceptaPlantilla"
 }
