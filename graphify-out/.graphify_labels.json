@@ -49,12 +49,10 @@
   "47": "ControladorGrafico",
   "48": "escenas.py",
   "49": "motor_simple",
-  "50": "TestValeLaPena",
   "51": "graphify reference: extra exports and benchmark",
   "52": "User Scenarios & Testing *(mandatory)*",
   "53": "graphify reference: query, path, explain",
   "54": "Criatures TCG — guía para agentes",
-  "55": "User Scenarios & Testing *(mandatory)*",
   "56": "TestArbolHabilidades",
   "57": "graphify reference: add a URL and watch a folder",
   "58": "graphify reference: commit hook and native CLAUDE.md integration",
@@ -72,7 +70,6 @@
   "70": "tablero.py",
   "71": "test_palabras_clave.py",
   "72": "Research — Motor de ejecución de habilidades MyL (Phase 0)",
-  "73": "coleccion.py",
   "74": "Quickstart — Validar el motor de habilidades MyL",
   "75": "cartas.py",
   "76": "ControladorHumano",
@@ -81,8 +78,5 @@
   "79": "ImportacionVKSinRechazos",
   "80": "Contrato — Reporte de cobertura del importador",
   "81": "main.py",
-  "82": "motor_simple",
-  "83": "TestExportarParaImportador",
-  "84": "TestColeccion",
-  "85": "TestImportadorAceptaPlantilla"
+  "83": "TestExportarParaImportador"
 }

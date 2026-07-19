@@ -22,15 +22,21 @@ from __future__ import annotations
 import random
 
 from .cartas import Aliado, Carta, TIPO_ORO
+from .definicion_juego import MITOS_DEL_SUR
 
-MANO_INICIAL = 8
-LIMITE_MANO = 8
+# Valores por defecto (compatibilidad): coinciden con la definición de Mitos
+# del Sur. El juego real los lee de su `DefinicionJuego`, no de estas
+# constantes; se conservan para código y pruebas que aún no inyectan una.
+MANO_INICIAL = MITOS_DEL_SUR.mano_inicial
+LIMITE_MANO = MITOS_DEL_SUR.limite_mano
 
 
 class Jugador:
-    def __init__(self, nombre: str, mazo: list[Carta], controlador):
+    def __init__(self, nombre: str, mazo: list[Carta], controlador,
+                 definicion=MITOS_DEL_SUR):
         self.nombre = nombre
         self.controlador = controlador
+        self.definicion = definicion
 
         # Fuera del juego (el Castillo permanece boca abajo)
         self.castillo: list[Carta] = list(mazo)  # el final de la lista es el tope
@@ -73,14 +79,14 @@ class Jugador:
                 self.reserva_oro.append(oro)
         if barajar:
             random.shuffle(self.castillo)
-        self.robar(MANO_INICIAL)
+        self.robar(self.definicion.mano_inicial)
 
     def mulligan(self, repeticion: int) -> None:
         """Devuelve la mano al Castillo y roba una mano con una carta menos."""
         self.castillo.extend(self.mano)
         self.mano.clear()
         random.shuffle(self.castillo)
-        cantidad = max(1, MANO_INICIAL - repeticion)
+        cantidad = max(1, self.definicion.mano_inicial - repeticion)
         self.robar(cantidad)
 
     # --- Cartas -----------------------------------------------------------------

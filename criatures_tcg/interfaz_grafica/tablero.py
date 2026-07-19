@@ -148,6 +148,7 @@ class EscenaPartida:
         self.dos_jugadores = dos_jugadores
 
         gestor, coleccion = app.gestor_mazos, app.coleccion
+        definicion = getattr(app, "definicion", None)
         if not gestor.mazos:
             raise ValueError("No hay mazos disponibles para iniciar la partida.")
         if nombre_mazo not in gestor.mazos:
@@ -161,18 +162,19 @@ class EscenaPartida:
         mazo1 = gestor.construir_mazo(nombre_mazo, coleccion)
         mazo2 = gestor.construir_mazo(nombre_rival, coleccion)
 
+        kw = {"definicion": definicion} if definicion is not None else {}
         if dos_jugadores:
-            self.j1 = Jugador("Jugador 1", mazo1, ControladorGrafico())
-            self.j2 = Jugador("Jugador 2", mazo2, ControladorGrafico())
+            self.j1 = Jugador("Jugador 1", mazo1, ControladorGrafico(), **kw)
+            self.j2 = Jugador("Jugador 2", mazo2, ControladorGrafico(), **kw)
         else:
-            self.j1 = Jugador("Tú", mazo1, ControladorGrafico())
-            self.j2 = Jugador("La Máquina", mazo2, ControladorIA())
+            self.j1 = Jugador("Tú", mazo1, ControladorGrafico(), **kw)
+            self.j2 = Jugador("La Máquina", mazo2, ControladorIA(), **kw)
 
         # Alias de compatibilidad para pruebas y herramientas existentes.
         self.humano, self.ia = self.j1, self.j2
         self.controlador = self.j1.controlador
 
-        self.motor = Motor(self.j1, self.j2, al_registrar=self._registrar)
+        self.motor = Motor(self.j1, self.j2, al_registrar=self._registrar, **kw)
         self.perspectiva = self.j1  # jugador dibujado abajo, con su mano visible
 
         self.hilo = None

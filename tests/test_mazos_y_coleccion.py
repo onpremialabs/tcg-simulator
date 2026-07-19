@@ -36,8 +36,11 @@ class TestMazos(unittest.TestCase):
         self.carpeta = Path(self._tmp.name)
         self.coleccion = Coleccion()
         self.gestor = GestorMazos(self.carpeta / "mazos.json")
-        # Una carta importada cualquiera para las pruebas de edición.
-        self.carta = next(iter(self.coleccion.importadas))
+        # Una carta importada sin límite especial de copias ('unica' permite
+        # una sola y 'mercenario' es libre) para las pruebas de edición.
+        self.carta = next(
+            n for n in self.coleccion.importadas
+            if not (self.coleccion.palabras_clave_de(n) & {"unica", "mercenario"}))
 
     def tearDown(self):
         self._tmp.cleanup()

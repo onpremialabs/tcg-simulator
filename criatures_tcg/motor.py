@@ -28,18 +28,24 @@ from .habilidades import (ACTIVADA, AL_ATACAR, AL_ENTRAR, AL_JUGAR, AL_MORIR,
                           OBJ_ALIADO_PROPIO, OBJ_ALIADO_RIVAL,
                           OBJ_PERMANENTE_RIVAL, coste_activada, es_anulacion,
                           es_cancelacion)
-from .jugador import Jugador, LIMITE_MANO
+from .definicion_juego import MITOS_DEL_SUR
+from .jugador import Jugador
 
-LIMITE_TURNOS = 200  # tope de seguridad para evitar partidas infinitas
-MULLIGANS_MAXIMOS = 7
+# Valores por defecto (compatibilidad). El juego real los toma de la
+# definición de la partida (`self.definicion`), no de estas constantes.
+LIMITE_TURNOS = MITOS_DEL_SUR.limite_turnos  # tope de seguridad anti-partidas infinitas
+MULLIGANS_MAXIMOS = MITOS_DEL_SUR.mulligans_maximos
 
 
 class Motor:
     def __init__(self, jugador1: Jugador, jugador2: Jugador, silencioso: bool = False,
-                 al_registrar=None):
+                 al_registrar=None, definicion=None):
         self.jugadores = [jugador1, jugador2]
         self.silencioso = silencioso
         self.al_registrar = al_registrar  # callback opcional para interfaces gráficas
+        # La definición de la partida gobierna límites y reglas. Si no se
+        # inyecta, se toma la del primer jugador (que por defecto es Mitos del Sur).
+        self.definicion = definicion or getattr(jugador1, "definicion", MITOS_DEL_SUR)
         self.turno_numero = 0
         self.sin_bloqueos_de: Jugador | None = None
         self.ganador: Jugador | None = None
@@ -631,9 +637,9 @@ class Motor:
                 self.dana_castillo(defensor_dueno, fuerza_atacante - fuerza_bloqueador)
 
     def fase_final(self, jugador: Jugador) -> None:
-        # Paso C (Comprobación de mano): descarta hasta el límite de mano (8).
-        # El robo del turno ocurre en la Fase de Agrupación, no aquí.
-        while len(jugador.mano) > LIMITE_MANO:
+        # Paso C (Comprobación de mano): descarta hasta el límite de mano del
+        # juego. El robo del turno ocurre en la Fase de Agrupación, no aquí.
+        while len(jugador.mano) > self.definicion.limite_mano:
             carta = jugador.controlador.elegir_descarte(self, jugador)
             if carta not in jugador.mano:
                 carta = jugador.mano[0]
@@ -687,7 +693,7 @@ class Motor:
         # Luego, con ambas manos ya servidas, cada uno decide su mulligan.
         for jugador in self.jugadores:
             repeticion = 0
-            while (repeticion < MULLIGANS_MAXIMOS
+            while (repeticion < self.definicion.mulligans_maximos
                    and jugador.mano
                    and jugador.controlador.decidir_mulligan(self, jugador)):
                 repeticion += 1
@@ -696,7 +702,7 @@ class Motor:
 
     def jugar_partida(self, activo: int = 0) -> Jugador | None:
         self.preparar_jugadores()
-        while self.ganador is None and self.turno_numero < LIMITE_TURNOS:
+        while self.ganador is None and self.turno_numero < self.definicion.limite_turnos:
             self.turno(self.jugadores[activo])
             activo = 1 - activo
         if self.ganador:

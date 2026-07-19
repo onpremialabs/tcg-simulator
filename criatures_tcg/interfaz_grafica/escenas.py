@@ -17,6 +17,41 @@ class Escena:
     def dibujar(self, pantalla) -> None: ...
 
 
+# --- Selección de juego -------------------------------------------------------
+
+class EscenaSeleccionJuego(Escena):
+    """Elige con qué juego jugar entre los registrados en `juegos/`."""
+
+    def __init__(self, app):
+        super().__init__(app)
+        cx = dibujo.ANCHO // 2
+        self.ids = app.registro.nombres()
+        self.botones = []
+        for i, id_juego in enumerate(self.ids):
+            definicion = app.registro.obtener(id_juego)
+            rect = pygame.Rect(cx - 260, 250 + i * 76, 520, 62)
+            self.botones.append((Boton(rect, definicion.nombre, 26,
+                                       color=(40, 78, 96)), id_juego, definicion))
+
+    def manejar(self, evento) -> None:
+        for boton, id_juego, _ in self.botones:
+            if boton.pulsado(evento):
+                self.app.usar_juego(id_juego)
+                self.app.cambiar(EscenaMenu(self.app))
+
+    def dibujar(self, pantalla) -> None:
+        pantalla.fill(dibujo.FONDO)
+        cx = dibujo.ANCHO // 2
+        dibujo.texto(pantalla, "MOTOR TCG", cx, 110, 72, dibujo.ACENTO, centrado=True)
+        dibujo.texto(pantalla, "Elige el juego que quieres jugar",
+                     cx, 175, 28, dibujo.TEXTO_SUAVE, centrado=True)
+        for boton, _, definicion in self.botones:
+            boton.dibujar(pantalla)
+            dibujo.texto(pantalla, definicion.descripcion[:70],
+                         boton.rect.centerx, boton.rect.bottom - 12, 16,
+                         dibujo.TEXTO_SUAVE, centrado=True)
+
+
 # --- Menú principal -----------------------------------------------------------
 
 class EscenaMenu(Escena):
@@ -24,14 +59,17 @@ class EscenaMenu(Escena):
         super().__init__(app)
         cx = dibujo.ANCHO // 2
         nombres = app.gestor_mazos.nombres()
+        varios = len(app.registro.nombres()) > 1
         self.selector_mazo = Selector(pygame.Rect(cx - 200, 250, 400, 44), nombres)
         self.botones = {
-            "jugar": Boton(pygame.Rect(cx - 150, 330, 300, 46), "Jugar contra la IA", 26,
+            "jugar": Boton(pygame.Rect(cx - 150, 322, 300, 46), "Jugar contra la IA", 26,
                             color=(40, 90, 60), habilitado=bool(nombres)),
-            "duelo": Boton(pygame.Rect(cx - 150, 386, 300, 46), "Duelo local (2 jugadores)", 24,
+            "duelo": Boton(pygame.Rect(cx - 150, 378, 300, 46), "Duelo local (2 jugadores)", 24,
                            habilitado=bool(nombres)),
-            "mazos": Boton(pygame.Rect(cx - 150, 442, 300, 46), "Construir mazos", 26),
-            "salir": Boton(pygame.Rect(cx - 150, 498, 300, 42), "Salir", 24),
+            "mazos": Boton(pygame.Rect(cx - 150, 434, 300, 46), "Construir mazos", 26),
+            "juego": Boton(pygame.Rect(cx - 150, 490, 300, 42), "Cambiar de juego", 22,
+                           habilitado=varios),
+            "salir": Boton(pygame.Rect(cx - 150, 540, 300, 42), "Salir", 24),
         }
         self.mensaje = "Crea un mazo primero para poder jugar."
 
@@ -44,19 +82,22 @@ class EscenaMenu(Escena):
             self.app.cambiar(EscenaDuelo(self.app))
         elif self.botones["mazos"].pulsado(evento):
             self.app.cambiar(EscenaMazos(self.app))
+        elif self.botones["juego"].pulsado(evento):
+            self.app.cambiar(EscenaSeleccionJuego(self.app))
         elif self.botones["salir"].pulsado(evento):
             self.app.terminar = True
 
     def dibujar(self, pantalla) -> None:
         pantalla.fill(dibujo.FONDO)
         cx = dibujo.ANCHO // 2
-        dibujo.texto(pantalla, "CRIATURES TCG", cx, 110, 72, dibujo.ACENTO, centrado=True)
-        dibujo.texto(pantalla, "Mitos del Sur — cartas y leyendas de Chile",
-                     cx, 160, 28, dibujo.TEXTO_SUAVE, centrado=True)
+        dibujo.texto(pantalla, self.app.definicion.nombre, cx, 110, 56,
+                     dibujo.ACENTO, centrado=True)
+        dibujo.texto(pantalla, self.app.definicion.descripcion[:70],
+                     cx, 160, 22, dibujo.TEXTO_SUAVE, centrado=True)
         dibujo.texto(pantalla, "Mazo:", cx - 260, 272, 24, dibujo.TEXTO_SUAVE)
         self.selector_mazo.dibujar(pantalla)
         if not self.selector_mazo.opciones:
-            dibujo.texto(pantalla, self.mensaje, cx, 350, 22, dibujo.PELIGRO, centrado=True)
+            dibujo.texto(pantalla, self.mensaje, cx, 344, 22, dibujo.PELIGRO, centrado=True)
         for boton in self.botones.values():
             boton.dibujar(pantalla)
 
@@ -206,7 +247,7 @@ class EscenaMazos(Escena):
                     else:
                         # stage increment respecting limit
                         current = self.staged_counts.get(nombre, 0)
-                        tope = mod_mazos.limite_copias(nombre, self.app.coleccion) or 999
+                        tope = mod_mazos.limite_copias(nombre, self.app.coleccion, self.app.definicion) or 999
                         if current + 1 > tope:
                             self.mensaje = f"Máximo {tope} copias permitidas (staged)."
                         else:
@@ -244,7 +285,7 @@ class EscenaMazos(Escena):
                         self.mensaje = msg
                     else:
                         current = self.staged_counts.get(nombre, 0)
-                        tope = mod_mazos.limite_copias(nombre, self.app.coleccion) or 999
+                        tope = mod_mazos.limite_copias(nombre, self.app.coleccion, self.app.definicion) or 999
                         if current + 1 > tope:
                             self.mensaje = f"Máximo {tope} copias permitidas (staged)."
                         else:
@@ -280,7 +321,7 @@ class EscenaMazos(Escena):
                         else:
                             # stage the drag instead
                             current = self.staged_counts.get(self.dragging_name, 0)
-                            tope = mod_mazos.limite_copias(self.dragging_name, coleccion) or 999
+                            tope = mod_mazos.limite_copias(self.dragging_name, coleccion, self.app.definicion) or 999
                             if current + 1 > tope:
                                 self.mensaje = f"Máximo {tope} copias permitidas (staged)."
                             else:
@@ -345,7 +386,7 @@ class EscenaMazos(Escena):
             # contador de copias en el mazo actual + staged
             copias = conteo.get(nombre, 0)
             staged = self.staged_counts.get(nombre, 0)
-            tope = mod_mazos.limite_copias(nombre, coleccion)
+            tope = mod_mazos.limite_copias(nombre, coleccion, self.app.definicion)
             tope_str = str(tope) if tope is not None else "∞"
             if copias > 0 or staged > 0:
                 if staged > 0:
@@ -383,9 +424,9 @@ class EscenaMazos(Escena):
 
         # Mazo actual (mitad derecha)
         total = sum(conteo.values()) + sum(self.staged_counts.values())
-        valido, motivo = mod_mazos.validar(conteo, coleccion)
+        valido, motivo = mod_mazos.validar(conteo, coleccion, self.app.definicion)
         color_total = dibujo.EXITO if valido else dibujo.PELIGRO
-        dibujo.texto(pantalla, f"{self.mazo_actual}: {total}/{mod_mazos.TAMANO_MAZO} cartas",
+        dibujo.texto(pantalla, f"{self.mazo_actual}: {total}/{self.app.definicion.tamano_mazo} cartas",
                      560, 64, 24, color_total)
         self.filas_mazo = []
         y = 96

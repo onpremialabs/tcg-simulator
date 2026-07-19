@@ -1,7 +1,8 @@
 """Construcción y persistencia de mazos.
 
 Un mazo se guarda como un conteo {nombre de carta: copias} en `mazos.json`.
-Reglas oficiales: exactamente 50 cartas, máximo 3 copias por carta (el Oro es libre).
+El tamaño exacto y el máximo de copias los fija la definición del juego (en
+Mitos del Sur: 50 cartas, 3 copias; el recurso es libre).
 """
 
 from __future__ import annotations
@@ -11,38 +12,41 @@ from pathlib import Path
 
 from .cartas import Carta
 from .coleccion import Coleccion
+from .definicion_juego import MITOS_DEL_SUR
 
-TAMANO_MAZO = 50
-COPIAS_MAXIMAS = 3
+# Valores por defecto (compatibilidad). El juego real los lee de su definición.
+TAMANO_MAZO = MITOS_DEL_SUR.tamano_mazo
+COPIAS_MAXIMAS = MITOS_DEL_SUR.copias_maximas
 RUTA_MAZOS = "mazos.json"
 
 
-def limite_copias(nombre: str, coleccion: Coleccion) -> int | None:
+def limite_copias(nombre: str, coleccion: Coleccion, definicion=MITOS_DEL_SUR) -> int | None:
     """Máximo de copias permitido en el mazo. None = sin límite.
 
-    'mercenario' (y el Oro) son libres; 'unica' permite una sola copia; el
-    resto usa el tope oficial de COPIAS_MAXIMAS.
+    'mercenario' (y el recurso base) son libres; 'unica' permite una sola
+    copia; el resto usa el tope de copias de la definición del juego.
     """
-    if nombre == "Oro":
+    if nombre == definicion.recurso:
         return None
     palabras = coleccion.palabras_clave_de(nombre)
     if "mercenario" in palabras:
         return None
     if "unica" in palabras:
         return 1
-    return COPIAS_MAXIMAS
+    return definicion.copias_maximas
 
 
-def validar(conteo: dict[str, int], coleccion: Coleccion) -> tuple[bool, str]:
+def validar(conteo: dict[str, int], coleccion: Coleccion,
+            definicion=MITOS_DEL_SUR) -> tuple[bool, str]:
     total = sum(conteo.values())
-    if total != TAMANO_MAZO:
-        return False, f"El mazo debe tener {TAMANO_MAZO} cartas (tiene {total})."
+    if total != definicion.tamano_mazo:
+        return False, f"El mazo debe tener {definicion.tamano_mazo} cartas (tiene {total})."
     for nombre, copias in conteo.items():
         if not coleccion.existe(nombre):
             return False, f"Carta desconocida: {nombre}."
         if copias < 1:
             return False, f"Copias inválidas de {nombre}."
-        tope = limite_copias(nombre, coleccion)
+        tope = limite_copias(nombre, coleccion, definicion)
         if tope is not None and copias > tope:
             unidad = "copia" if tope == 1 else "copias"
             return False, f"Máximo {tope} {unidad} de '{nombre}' (tiene {copias})."
@@ -58,8 +62,9 @@ def construir(conteo: dict[str, int], coleccion: Coleccion) -> list[Carta]:
 
 
 class GestorMazos:
-    def __init__(self, ruta: str | Path = RUTA_MAZOS):
+    def __init__(self, ruta: str | Path = RUTA_MAZOS, definicion=MITOS_DEL_SUR):
         self.ruta = Path(ruta)
+        self.definicion = definicion
         self.mazos: dict[str, dict[str, int]] = {}
         self._cargar()
 
@@ -69,12 +74,13 @@ class GestorMazos:
         datos = json.loads(self.ruta.read_text(encoding="utf-8"))
         for nombre, conteo in datos.items():
             conteo = {c: int(n) for c, n in conteo.items()}
-            # Migración de mazos del formato antiguo (40 cartas): se rellenan
-            # con Oros hasta el tamaño oficial; los excedentes quedan como
-            # inválidos y el constructor lo señala.
-            faltantes = TAMANO_MAZO - sum(conteo.values())
+            # Migración de mazos antiguos (más chicos): se rellenan con el
+            # recurso base hasta el tamaño del juego; los excedentes quedan
+            # como inválidos y el constructor lo señala.
+            faltantes = self.definicion.tamano_mazo - sum(conteo.values())
             if faltantes > 0:
-                conteo["Oro"] = conteo.get("Oro", 0) + faltantes
+                recurso = self.definicion.recurso
+                conteo[recurso] = conteo.get(recurso, 0) + faltantes
             self.mazos[nombre] = conteo
 
     def guardar(self) -> None:
@@ -106,7 +112,7 @@ class GestorMazos:
         copias = conteo.get(carta, 0)
         if not coleccion.existe(carta):
             return False, "Esa carta no existe."
-        tope = limite_copias(carta, coleccion)
+        tope = limite_copias(carta, coleccion, self.definicion)
         if tope is not None and copias >= tope:
             unidad = "copia" if tope == 1 else "copias"
             return False, f"Máximo {tope} {unidad} por carta."

@@ -1,0 +1,15 @@
+nombre,tipo,coste,fuerza,raza,habilidad,descripcion
+Centinela de Bronce,Aliado,1,2,Autómata,,Guardián básico de la arena.
+Chispero Veloz,Aliado,1,1,Autómata,furia,Ataca apenas entra al campo.
+Explorador Ágil,Aliado,2,2,Autómata,imbloqueable,Se cuela entre las defensas.
+Forjador de Chispas,Aliado,2,3,Autómata,,Golpeador confiable de coste medio.
+Vigía Espectral,Aliado,3,3,Fantasma,al_entrar:robar(1),Al entrar roba una carta.
+Coloso de Hierro,Aliado,4,5,Autómata,,Muro pesado de la línea.
+Asaltante Sombrío,Aliado,3,4,Fantasma,al_atacar:ganar_fuerza(1),Se envalentona al atacar.
+Titan del Ocaso,Aliado,5,6,Autómata,,La mayor fuerza del set rápido.
+Centella Doble,Talismán,2,0,,al_jugar:robar(2),Roba 2 cartas de golpe.
+Golpe de Chatarra,Talismán,2,0,,al_jugar:botar_rival(2),El mazo rival bota 2 cartas.
+Descarga Anuladora,Talismán,2,0,,anulacion,Anula la carta que el rival acaba de jugar.
+Purga Rápida,Talismán,3,0,,al_jugar:destruir_debil(3),Destruye un aliado rival de fuerza 3 o menos.
+Filo de Chispa,Arma,1,1,,,Anexa +1 de fuerza a su portador.
+Estandarte Autómata,Tótem,3,0,,continua:fuerza_aliados(1),Tus aliados ganan +1 de fuerza.

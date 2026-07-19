@@ -7,22 +7,41 @@ guardados en `mazos.json`.
 
 from __future__ import annotations
 
-from .coleccion import Coleccion
 from .controladores import ControladorHumano, ControladorIA
+from .definicion_juego import RegistroJuegos
 from .jugador import Jugador
-from .mazos import GestorMazos, validar
+from .mazos import validar
 from .motor import Motor
+from .sesion import ContextoJuego
 
 BANNER = r"""
   ╔══════════════════════════════════════════╗
-  ║   CRIATURES TCG — Mitos del Sur          ║
-  ║   Cartas y leyendas de Chile             ║
+  ║   MOTOR TCG — Criatures                   ║
+  ║   Crea y juega tus propios juegos         ║
   ╚══════════════════════════════════════════╝
 """
 
 
-def _elegir_mazo(gestor: GestorMazos, coleccion: Coleccion, titulo: str) -> str | None:
-    """Pide al usuario un mazo válido de mazos.json. None si no hay ninguno."""
+def elegir_juego(registro: RegistroJuegos) -> ContextoJuego:
+    """Elige el juego a jugar. Si solo hay uno, entra directo."""
+    for error in registro.errores:
+        print(f"  [aviso] {error}")
+    ids = registro.nombres()
+    if len(ids) == 1:
+        return ContextoJuego(registro.obtener(ids[0]))
+    print("\nElige el juego:")
+    for i, id_juego in enumerate(ids, start=1):
+        d = registro.obtener(id_juego)
+        print(f"  {i}. {d.nombre} — {d.descripcion[:60]}")
+    entrada = input("> ").strip()
+    indice = int(entrada) - 1 if entrada.isdigit() and 1 <= int(entrada) <= len(ids) else 0
+    return ContextoJuego(registro.obtener(ids[indice]))
+
+
+def _elegir_mazo(contexto: ContextoJuego, titulo: str) -> str | None:
+    """Pide al usuario un mazo válido del juego activo. None si no hay ninguno."""
+    gestor, coleccion, definicion = (contexto.gestor_mazos, contexto.coleccion,
+                                     contexto.definicion)
     nombres = gestor.nombres()
     if not nombres:
         print("No hay mazos. Crea uno en la interfaz gráfica: "
@@ -30,7 +49,7 @@ def _elegir_mazo(gestor: GestorMazos, coleccion: Coleccion, titulo: str) -> str 
         return None
     print(f"\n{titulo}")
     for i, nombre in enumerate(nombres, start=1):
-        valido, _ = validar(gestor.mazos[nombre], coleccion)
+        valido, _ = validar(gestor.mazos[nombre], coleccion, definicion)
         marca = "" if valido else "  [incompleto]"
         print(f"  {i}. {nombre}{marca}")
     entrada = input("> ").strip()
@@ -39,14 +58,16 @@ def _elegir_mazo(gestor: GestorMazos, coleccion: Coleccion, titulo: str) -> str 
     return nombres[0]
 
 
-def jugar_partida() -> None:
-    gestor, coleccion = GestorMazos(), Coleccion()
-    nombre = _elegir_mazo(gestor, coleccion, "Elige tu mazo:")
+def jugar_partida(contexto: ContextoJuego) -> None:
+    coleccion, definicion = contexto.coleccion, contexto.definicion
+    nombre = _elegir_mazo(contexto, "Elige tu mazo:")
     if nombre is None:
         return
-    humano = Jugador("Tú", gestor.construir_mazo(nombre, coleccion), ControladorHumano())
-    maquina = Jugador("La Máquina", gestor.construir_mazo(nombre, coleccion), ControladorIA())
-    motor = Motor(humano, maquina)
+    humano = Jugador("Tú", contexto.gestor_mazos.construir_mazo(nombre, coleccion),
+                     ControladorHumano(), definicion=definicion)
+    maquina = Jugador("La Máquina", contexto.gestor_mazos.construir_mazo(nombre, coleccion),
+                      ControladorIA(), definicion=definicion)
+    motor = Motor(humano, maquina, definicion=definicion)
     ganador = motor.jugar_partida()
     if ganador is None:
         print("La partida terminó sin ganador.")
@@ -54,17 +75,19 @@ def jugar_partida() -> None:
     print("\n¡Victoria!" if ganador is humano else "\nDerrota.")
 
 
-def jugar_duelo_local() -> None:
+def jugar_duelo_local(contexto: ContextoJuego) -> None:
     print("\nDuelo local: dos jugadores en la misma consola (juego limpio: "
           "no mires la mano del rival).")
-    gestor, coleccion = GestorMazos(), Coleccion()
-    n1 = _elegir_mazo(gestor, coleccion, "Mazo del Jugador 1:")
+    coleccion, definicion = contexto.coleccion, contexto.definicion
+    n1 = _elegir_mazo(contexto, "Mazo del Jugador 1:")
     if n1 is None:
         return
-    n2 = _elegir_mazo(gestor, coleccion, "Mazo del Jugador 2:") or n1
-    j1 = Jugador("Jugador 1", gestor.construir_mazo(n1, coleccion), ControladorHumano())
-    j2 = Jugador("Jugador 2", gestor.construir_mazo(n2, coleccion), ControladorHumano())
-    motor = Motor(j1, j2)
+    n2 = _elegir_mazo(contexto, "Mazo del Jugador 2:") or n1
+    j1 = Jugador("Jugador 1", contexto.gestor_mazos.construir_mazo(n1, coleccion),
+                 ControladorHumano(), definicion=definicion)
+    j2 = Jugador("Jugador 2", contexto.gestor_mazos.construir_mazo(n2, coleccion),
+                 ControladorHumano(), definicion=definicion)
+    motor = Motor(j1, j2, definicion=definicion)
     ganador = motor.jugar_partida()
     if ganador is None:
         print("La partida terminó sin ganador.")
@@ -72,15 +95,17 @@ def jugar_duelo_local() -> None:
 
 def main() -> None:
     print(BANNER)
+    contexto = elegir_juego(RegistroJuegos())
+    print(f"\nJuego activo: {contexto.definicion.nombre}")
     while True:
         print("\n1. Jugar partida contra la IA")
         print("2. Duelo local (2 jugadores)")
         print("3. Salir")
         eleccion = input("> ").strip()
         if eleccion == "1":
-            jugar_partida()
+            jugar_partida(contexto)
         elif eleccion == "2":
-            jugar_duelo_local()
+            jugar_duelo_local(contexto)
         elif eleccion == "3":
             print("¡Hasta la próxima, viajero!")
             return

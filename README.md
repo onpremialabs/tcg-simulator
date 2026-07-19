@@ -1,8 +1,12 @@
-# Criatures TCG — Mitos del Sur
+# Motor de creación de juegos TCG — Criatures
 
-Videojuego de cartas coleccionables (TCG) por turnos, escrito en **Python puro**
-(sin dependencias externas) e inspirado en *Mitos y Leyendas* y en la mitología
-chilena: el Trauco, la Pincoya, el Caleuche, el Camahueto, Cai-Cai Vilú y más.
+**Motor de juegos de cartas coleccionables (TCG) por turnos**, escrito en
+**Python puro** (núcleo sin dependencias externas). El núcleo no conoce ningún
+juego concreto: cada juego se declara como **datos** en `juegos/<id>/`. La
+primera definición es *Criatures TCG — Mitos del Sur*, inspirada en *Mitos y
+Leyendas* y la mitología chilena (el Trauco, la Pincoya, el Caleuche,
+Cai-Cai Vilú…); la segunda, *Duelo Rápido*, es un juego de demostración hecho
+**solo con datos**.
 
 ## Cómo jugar
 
@@ -10,9 +14,29 @@ Requiere Python 3.10 o superior. La interfaz gráfica usa pygame:
 
 ```bash
 pip install -r requirements.txt
-python -m criatures_tcg --gui     # interfaz gráfica (pygame)
+python -m criatures_tcg --gui     # interfaz gráfica (pygame): elige el juego al iniciar
 python -m criatures_tcg           # versión de consola
 ```
+
+## Crear tu propio juego
+
+Este proyecto es un **motor**: puedes crear un juego de cartas nuevo —con otro
+tamaño de mazo, otros límites, otras palabras clave y su propio árbol de
+habilidades— **sin tocar el núcleo**, solo con ficheros de datos:
+
+```
+juegos/mi_juego/
+├── juego.json                    # manifiesto: las reglas como datos
+└── cartas/plantilla_cartas.csv   # tus cartas (+ imágenes PNG/JPG opcionales)
+```
+
+El manifiesto se valida al cargarlo (errores que nombran juego, campo y
+motivo) y el juego aparece en el selector al iniciar. Cada juego guarda sus
+mazos y su perfil por separado en `datos_juego/<id>/`. La guía completa, con
+la referencia de cada campo del manifiesto, está en
+[`docs/crear_un_juego.md`](docs/crear_un_juego.md). El principio rector —"el
+núcleo no conoce ningún juego concreto; los juegos son datos"— vive en la
+[constitución](.specify/memory/constitution.md).
 
 Del menú principal puedes jugar contra la IA en el campo de juego, construir
 mazos, crear cartas con tu propio arte PNG y gastar puntos en el árbol de

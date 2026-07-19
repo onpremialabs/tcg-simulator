@@ -146,23 +146,69 @@ def parsear(especificacion: str | None) -> dict:
     return resultado
 
 
+def _extraer_palabras_iniciales(texto: str) -> tuple[set, bool, list, str]:
+    """Extrae la lista inicial de palabras clave del texto oficial de una carta.
+
+    Las cartas de MyL suelen abrir con una enumeración ("Furia, exhumar,
+    retorno. Cuando entra en juego…"). Si la primera oración comienza con una
+    palabra clave reconocida, se recogen todas las reconocidas de esa oración.
+    Devuelve (reconocidas, imbloqueable, no_reconocidas, resto_del_texto).
+    """
+    primera, _, resto = str(texto).partition(".")
+    piezas = [p.strip() for p in primera.split(",") if p.strip()]
+    if not piezas:
+        return set(), False, [], str(texto)
+    primero = _sin_tildes(piezas[0].lower())
+    if primero not in PALABRAS_CLAVE_ESTADO and primero != "imbloqueable":
+        return set(), False, [], str(texto)  # no es una lista de palabras clave
+    reconocidas: set = set()
+    imbloqueable = False
+    desconocidas: list[str] = []
+    for pieza in piezas:
+        token = _sin_tildes(pieza.lower())
+        if token in PALABRAS_CLAVE_ESTADO:
+            reconocidas.add(token)
+        elif token == "imbloqueable":
+            imbloqueable = True
+        else:
+            desconocidas.append(pieza)
+    return reconocidas, imbloqueable, desconocidas, resto.strip()
+
+
 def parsear_tolerante(especificacion: str | None) -> dict:
     """Como `parsear`, pero nunca lanza: degrada de forma explícita.
 
     Añade la clave ``soporte`` al resultado:
     - ``"completo"``: toda la especificación se representó como datos.
-    - ``"ninguno"``: no se pudo representar (texto de reglas natural aún no
-      soportado). El resultado queda vacío pero válido; la carta se marca como
-      pendiente y conserva su texto de reglas, sin fabricar comportamiento.
+    - ``"parcial"``: el texto oficial abre con palabras clave que el motor SÍ
+      ejecuta (furia, exhumar, relámpago…); se activan esas palabras y el
+      resto del texto queda como reglas aún no soportadas.
+    - ``"ninguno"``: no se pudo representar nada. El resultado queda vacío
+      pero válido; la carta se marca pendiente y conserva su texto de reglas,
+      sin fabricar comportamiento.
 
     Se usa al importar cartas oficiales (MyL), cuyo texto de reglas todavía no
-    cabe en el vocabulario. El modo estricto (`parsear`, que lanza
+    cabe completo en el vocabulario. El modo estricto (`parsear`, que lanza
     `ErrorDeVocabulario`) se mantiene para las cartas de diseño propio.
     """
     try:
         resultado = parsear(especificacion)
         resultado["soporte"] = "completo"
+        return resultado
     except ErrorDeVocabulario:
-        resultado = parsear(None)  # resultado vacío pero válido
+        pass
+    resultado = parsear(None)  # resultado vacío pero válido
+    reconocidas, imbloqueable, desconocidas, resto = (
+        _extraer_palabras_iniciales(especificacion))
+    if reconocidas or imbloqueable:
+        resultado["palabras_clave"] = reconocidas
+        resultado["imbloqueable"] = imbloqueable
+        lineas = [DESCRIPCIONES_PALABRAS[p] for p in sorted(reconocidas)]
+        if imbloqueable:
+            lineas.append("no puede ser bloqueado")
+        resultado["descripcion"] = "; ".join(lineas).capitalize() + "."
+        resultado["soporte"] = (
+            "completo" if not desconocidas and not resto else "parcial")
+    else:
         resultado["soporte"] = "ninguno"
     return resultado

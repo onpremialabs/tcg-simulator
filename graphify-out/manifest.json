@@ -10,13 +10,13 @@
     "semantic_hash": ""
   },
   "criatures_tcg/cartas.py": {
-    "mtime": 1784483313.4066026,
-    "ast_hash": "826644e439268443f219dce8395a64f8",
+    "mtime": 1784503946.9991703,
+    "ast_hash": "f1fc7a85c77d32952061a6f42813624d",
     "semantic_hash": ""
   },
   "criatures_tcg/coleccion.py": {
-    "mtime": 1784481663.0957577,
-    "ast_hash": "798beb2259401bb1a14c50246e43c555",
+    "mtime": 1784503967.9991715,
+    "ast_hash": "8a0668336169c3a36cc3fa0bd60e8091",
     "semantic_hash": ""
   },
   "criatures_tcg/controladores.py": {
@@ -40,8 +40,8 @@
     "semantic_hash": ""
   },
   "criatures_tcg/interfaz_grafica/app.py": {
-    "mtime": 1784481663.0957577,
-    "ast_hash": "8991216240aec7116fc21830491b1ddf",
+    "mtime": 1784504205.3871858,
+    "ast_hash": "b7685cf3f1779a1620aeba2b773d77ed",
     "semantic_hash": ""
   },
   "criatures_tcg/interfaz_grafica/dibujo.py": {
@@ -50,13 +50,13 @@
     "semantic_hash": ""
   },
   "criatures_tcg/interfaz_grafica/escenas.py": {
-    "mtime": 1784481663.0957577,
-    "ast_hash": "f36bac8450c27de78f9578e16033da48",
+    "mtime": 1784504284.1974244,
+    "ast_hash": "40d2d15adce12ad0b637cbc38c31bab2",
     "semantic_hash": ""
   },
   "criatures_tcg/interfaz_grafica/tablero.py": {
-    "mtime": 1784483524.0665977,
-    "ast_hash": "bd7215fb5a2e58c06318aba3af66f954",
+    "mtime": 1784504264.5151892,
+    "ast_hash": "8ce6b61301f7447d00a0d95ae29af289",
     "semantic_hash": ""
   },
   "criatures_tcg/interfaz_grafica/widgets.py": {
@@ -65,23 +65,23 @@
     "semantic_hash": ""
   },
   "criatures_tcg/jugador.py": {
-    "mtime": 1784481663.0957577,
-    "ast_hash": "77cda9c063a768e91c6a46876f942ce1",
+    "mtime": 1784503861.9311652,
+    "ast_hash": "6ed798a4328d9d8fa1d8983b4baad081",
     "semantic_hash": ""
   },
   "criatures_tcg/main.py": {
-    "mtime": 1784481663.0957577,
-    "ast_hash": "93a56cf1837bf8b9a20a208411e1d27c",
+    "mtime": 1784504177.911184,
+    "ast_hash": "b53bbe0bb1bff6128643e9b09e333a02",
     "semantic_hash": ""
   },
   "criatures_tcg/mazos.py": {
-    "mtime": 1784481663.0957577,
-    "ast_hash": "abfb9e482c59017a0647e17735c9d7e0",
+    "mtime": 1784503937.5391698,
+    "ast_hash": "f34af0f5996fb53b8c50043f69b77d98",
     "semantic_hash": ""
   },
   "criatures_tcg/motor.py": {
-    "mtime": 1784483566.1745968,
-    "ast_hash": "191c95ed6a4664c874764751cbf855e4",
+    "mtime": 1784503890.591167,
+    "ast_hash": "ba5e8b8ab7d689b019ec799e3b27d446",
     "semantic_hash": ""
   },
   "herramientas/generar_demo.py": {
@@ -90,8 +90,8 @@
     "semantic_hash": ""
   },
   "tests/test_interfaz_grafica.py": {
-    "mtime": 1784483434.3705997,
-    "ast_hash": "5498d1925bba3205761e93060237195b",
+    "mtime": 1784504314.3551922,
+    "ast_hash": "d24223706119b94cafa127be821a290f",
     "semantic_hash": ""
   },
   "tests/test_juego.py": {
@@ -100,13 +100,13 @@
     "semantic_hash": ""
   },
   "tests/test_mazos_y_coleccion.py": {
-    "mtime": 1784481663.174028,
-    "ast_hash": "0a9a6278d772478411169c11e3b37d44",
+    "mtime": 1784502820.5591035,
+    "ast_hash": "84565f920e6a4e44bbfef42c648a4e03",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1784125323.97551,
-    "ast_hash": "37073de8e3330651d105896c78f1b482",
+    "mtime": 1784504414.8911982,
+    "ast_hash": "5481e7bfeb0de4ab56a0fa74f4f19990",
     "semantic_hash": ""
   },
   "demo/index.html": {
@@ -230,8 +230,8 @@
     "semantic_hash": ""
   },
   ".specify/memory/constitution.md": {
-    "mtime": 1784047005.3060107,
-    "ast_hash": "d9719bb08dc45bed899670bde7a3b5d4",
+    "mtime": 1784504400.0871973,
+    "ast_hash": "0200786dd4254ce416c60063606c8df5",
     "semantic_hash": ""
   },
   ".specify/templates/checklist-template.md": {
@@ -295,13 +295,13 @@
     "semantic_hash": ""
   },
   "criatures_tcg/importador.py": {
-    "mtime": 1784481663.0957577,
-    "ast_hash": "a0dd8adeed2c5678e80db4b81251b23a",
+    "mtime": 1784502757.5350997,
+    "ast_hash": "64b5d8c030525a865310cf151dba6dad",
     "semantic_hash": ""
   },
   "criatures_tcg/vocabulario.py": {
-    "mtime": 1784483385.4146008,
-    "ast_hash": "37a62daadcfe4395b0a2ca2f80ec0147",
+    "mtime": 1784502747.031099,
+    "ast_hash": "7a09b43134ec6ae3a2ded90a890e43a5",
     "semantic_hash": ""
   },
   "tests/test_guerra_e_importador.py": {
@@ -385,8 +385,8 @@
     "semantic_hash": ""
   },
   "tests/test_palabras_clave.py": {
-    "mtime": 1784481663.174028,
-    "ast_hash": "f504f1860bf129a6f0d0e857b7c4ff84",
+    "mtime": 1784502797.311102,
+    "ast_hash": "d6e221b6c74e1ef0b162182b05ca2628",
     "semantic_hash": ""
   },
   "tests/test_plantilla_cartas.py": {
@@ -420,8 +420,8 @@
     "semantic_hash": ""
   },
   ".specify/feature.json": {
-    "mtime": 1784481660.5637577,
-    "ast_hash": "38705cb11729d4ab03865b9c07135539",
+    "mtime": 1784503353.667135,
+    "ast_hash": "586fbc1a84921c6816b06aa701e89981",
     "semantic_hash": ""
   },
   "tests/test_modelo_carta_myl.py": {
@@ -1592,6 +1592,56 @@
   "tests/test_cancelar.py": {
     "mtime": 1784483467.198599,
     "ast_hash": "7bdbb65ec3c2274b2260469cdfd034a0",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/definicion_juego.py": {
+    "mtime": 1784503559.2391472,
+    "ast_hash": "6a7047939329dd76a2ebe57817acdfb8",
+    "semantic_hash": ""
+  },
+  "criatures_tcg/sesion.py": {
+    "mtime": 1784504145.583182,
+    "ast_hash": "315e81b7325fe3e5ea631f2cb12572c9",
+    "semantic_hash": ""
+  },
+  "juegos/duelo_rapido/juego.json": {
+    "mtime": 1784504058.131177,
+    "ast_hash": "31a91707a9b3628c7c145b0e29c7a8ae",
+    "semantic_hash": ""
+  },
+  "juegos/mitos_del_sur/juego.json": {
+    "mtime": 1784503832.6231635,
+    "ast_hash": "a3719d48dbf67115907710b9e39842b1",
+    "semantic_hash": ""
+  },
+  "tests/test_definicion_juego.py": {
+    "mtime": 1784504117.2311804,
+    "ast_hash": "b3ff77fe1c22baf7c39e672f9e7c59ed",
+    "semantic_hash": ""
+  },
+  "docs/crear_un_juego.md": {
+    "mtime": 1784504361.595195,
+    "ast_hash": "325811c053092309677d3b9d71117bc4",
+    "semantic_hash": ""
+  },
+  "specs/005-motor-juegos-tcg/checklists/requirements.md": {
+    "mtime": 1784503347.7591348,
+    "ast_hash": "c54701c3b175b3f68cd6462322dc53a0",
+    "semantic_hash": ""
+  },
+  "specs/005-motor-juegos-tcg/plan.md": {
+    "mtime": 1784503392.9391375,
+    "ast_hash": "aed7d63e6cd066e0d6a793e7a8076222",
+    "semantic_hash": ""
+  },
+  "specs/005-motor-juegos-tcg/spec.md": {
+    "mtime": 1784503342.6031344,
+    "ast_hash": "c6d146f04a97a77c57d2c38b59efb173",
+    "semantic_hash": ""
+  },
+  "specs/005-motor-juegos-tcg/tasks.md": {
+    "mtime": 1784503413.9831386,
+    "ast_hash": "f7c3431e3398952f3a6d363137afdeb7",
     "semantic_hash": ""
   }
 }
