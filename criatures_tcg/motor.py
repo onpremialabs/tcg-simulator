@@ -25,8 +25,9 @@ import random
 from .cartas import (Aliado, Carta, TIPO_ALIADO, TIPO_ARMA, TIPO_ORO,
                      TIPO_TALISMAN, TIPO_TOTEM, Totem)
 from .habilidades import (ACTIVADA, AL_ATACAR, AL_ENTRAR, AL_JUGAR, AL_MORIR,
-                          OBJ_ALIADO_PROPIO, OBJ_ALIADO_RIVAL, coste_activada,
-                          es_anulacion)
+                          OBJ_ALIADO_PROPIO, OBJ_ALIADO_RIVAL,
+                          OBJ_PERMANENTE_RIVAL, coste_activada, es_anulacion,
+                          es_cancelacion)
 from .jugador import Jugador, LIMITE_MANO
 
 LIMITE_TURNOS = 200  # tope de seguridad para evitar partidas infinitas
@@ -62,6 +63,8 @@ class Motor:
         """Fuerza base + armas anexadas + tótems propios (por raza)."""
         fuerza = aliado.fuerza_base_total
         for totem in dueno.linea_apoyo:
+            if totem.cancelada:
+                continue  # un Tótem Cancelado deja de dar sus bonos
             bono = getattr(totem, "bono_continuo", {})
             raza = bono.get("raza")
             if raza is None or raza == aliado.raza:
@@ -123,7 +126,10 @@ class Motor:
         aliado.armas.clear()
         dueno.cementerio.append(aliado)
         self.log(f"  {aliado.nombre} de {dueno.nombre} es destruido.")
-        self.disparar(AL_MORIR, dueno, aliado)
+        estaba_cancelado = aliado.cancelada
+        aliado.cancelada = False  # la Cancelación solo dura mientras está en juego
+        if not estaba_cancelado:
+            self.disparar(AL_MORIR, dueno, aliado)
 
     def _retirar_de_juego(self, dueno: Jugador, aliado: Aliado, zona: list, nombre_zona: str) -> None:
         """Saca un aliado del juego SIN que muera (no dispara 'al morir').
@@ -137,6 +143,7 @@ class Motor:
             dueno.cementerio.append(arma)
             self.log(f"  {arma.nombre} se destruye al perder a su portador.")
         aliado.armas.clear()
+        aliado.cancelada = False  # la Cancelación solo dura mientras está en juego
         zona.append(aliado)
         self.log(f"  {aliado.nombre} de {dueno.nombre} es enviado a la {nombre_zona}.")
 
@@ -186,7 +193,25 @@ class Motor:
 
     # --- Habilidades ------------------------------------------------------------
 
+    @staticmethod
+    def _con_efectos(carta: Carta) -> bool:
+        """¿La carta tiene efectos que una Cancelación pueda apagar?"""
+        return bool(carta.habilidades or carta.palabras_clave
+                    or getattr(carta, "bono_continuo", None)
+                    or getattr(carta, "imbloqueable", False))
+
+    def cancelar_efectos(self, carta: Carta) -> None:
+        """Cancela los efectos de una carta en juego: habilidades, palabras
+        clave y bonos continuos se apagan mientras siga en juego. La carta
+        permanece en su línea con su fuerza y armas intactas."""
+        carta.cancelada = True
+        if isinstance(carta, Aliado):
+            carta.imbloqueable = False
+        self.log(f"  Los efectos de {carta.nombre} quedan Cancelados.")
+
     def disparar(self, disparador: str, jugador: Jugador, fuente: Carta) -> None:
+        if fuente.cancelada:
+            return  # una carta Cancelada no dispara sus habilidades
         for habilidad in fuente.habilidades:
             if habilidad.disparador != disparador:
                 continue
@@ -207,6 +232,13 @@ class Motor:
             # 'inmunidad': el aliado no puede ser elegido por efectos del rival.
             candidatos = [a for a in self.rival(jugador).aliados
                           if not a.tiene("inmunidad")]
+        elif habilidad.objetivo == OBJ_PERMANENTE_RIVAL:
+            # Aliados y Tótems rivales en juego que tengan efectos que
+            # Cancelar (apuntar a lo vanila o ya Cancelado no logra nada).
+            rival = self.rival(jugador)
+            candidatos = [c for c in rival.aliados + rival.linea_apoyo
+                          if not c.tiene("inmunidad") and not c.cancelada
+                          and self._con_efectos(c)]
         else:
             candidatos = []
         if not candidatos:
@@ -266,8 +298,11 @@ class Motor:
 
         desde_otra_zona = zona_origen != "mano"
         if carta.tipo == TIPO_ALIADO:
-            carta.mareo = not carta.tiene("furia")  # 'furia': ataca al entrar
             jugador.linea_defensa.append(carta)
+            # Ventana de respuesta: el rival puede Cancelar los efectos del
+            # permanente que entra (la carta entra igual, pero apagada).
+            self._intentar_cancelacion(jugador, carta)
+            carta.mareo = not carta.tiene("furia")  # 'furia': ataca al entrar
             self.disparar(AL_ENTRAR, jugador, carta)
         elif carta.tipo == TIPO_ARMA:
             portador = jugador.controlador.elegir_aliado(
@@ -279,6 +314,7 @@ class Motor:
                 jugador.cementerio.append(carta)
         elif carta.tipo == TIPO_TOTEM:
             jugador.linea_apoyo.append(carta)
+            self._intentar_cancelacion(jugador, carta)
             self.disparar(AL_ENTRAR, jugador, carta)
         elif carta.tipo == TIPO_TALISMAN:
             self.disparar(AL_JUGAR, jugador, carta)
@@ -308,6 +344,34 @@ class Motor:
         rival.cementerio.append(eleccion)
         self.log(f"  {rival.nombre} responde con {eleccion.nombre}: "
                  f"¡{carta.nombre} es Anulada y va al Cementerio sin efecto!")
+        return True
+
+    def _intentar_cancelacion(self, jugador: Jugador, carta: Carta) -> bool:
+        """Ofrece al rival Cancelar los efectos del permanente que entra.
+
+        A diferencia de la Anulación, la carta entra igual al juego: solo sus
+        efectos quedan apagados. True si fue Cancelada.
+        """
+        rival = self.rival(jugador)
+        if not rival.esta_vivo():
+            return False
+        if not self._con_efectos(carta):
+            return False  # nada que Cancelar
+        cancelaciones = [c for c in rival.mano
+                         if es_cancelacion(c) and self.puede_pagar(rival, c)]
+        if not cancelaciones:
+            return False
+        decidir = getattr(rival.controlador, "decidir_cancelacion", None)
+        if decidir is None:
+            return False
+        eleccion = decidir(self, rival, carta, cancelaciones)
+        if eleccion is None or eleccion not in cancelaciones:
+            return False
+        rival.pagar(rival.coste_de(eleccion))
+        rival.mano.remove(eleccion)
+        rival.cementerio.append(eleccion)
+        self.log(f"  {rival.nombre} responde con {eleccion.nombre}:")
+        self.cancelar_efectos(carta)
         return True
 
     def _guerra_de_talismanes(self, defensor: Jugador, atacante: Jugador) -> None:
@@ -383,13 +447,18 @@ class Motor:
     # --- Habilidades activadas --------------------------------------------------
 
     def _activadas_jugables(self, jugador: Jugador) -> list[tuple[Carta, "object"]]:
-        """(fuente, habilidad) de cartas en juego con habilidad ACTIVADA pagable.
-
-        Recorre Aliados (Defensa + Ataque) y Tótems (Línea de Apoyo). Solo
-        incluye las que el jugador puede pagar con sus Oros de la Reserva.
+        """(fuente, habilidad) con habilidad ACTIVADA pagable, como en una
+        partida real de MyL: cartas en juego (Aliados de Defensa + Ataque y
+        Tótems de la Línea de Apoyo) y también la mano, el Cementerio y el
+        Destierro. Solo incluye las que el jugador puede pagar con sus Oros
+        de la Reserva; las cartas Canceladas no ofrecen sus habilidades.
         """
         resultado: list[tuple[Carta, object]] = []
-        for fuente in jugador.aliados + jugador.linea_apoyo:
+        fuentes = (jugador.aliados + jugador.linea_apoyo + jugador.mano
+                   + jugador.cementerio + jugador.destierro)
+        for fuente in fuentes:
+            if fuente.cancelada:
+                continue
             for habilidad in fuente.habilidades:
                 if (habilidad.disparador == ACTIVADA
                         and len(jugador.reserva_oro) >= coste_activada(habilidad)):
@@ -398,7 +467,7 @@ class Motor:
 
     def activar_habilidad(self, jugador: Jugador, fuente: Carta, habilidad) -> bool:
         """Dispara una habilidad ACTIVADA pagando su coste en Oros. True si se activó."""
-        if habilidad.disparador != ACTIVADA:
+        if habilidad.disparador != ACTIVADA or fuente.cancelada:
             return False
         coste = coste_activada(habilidad)
         if len(jugador.reserva_oro) < coste:

@@ -41,6 +41,8 @@ EFECTOS = {
                         "destierra un aliado rival de fuerza {n} o menos"),
     "impedir_bloqueos": (lambda n: h.impide_bloqueos(), None,
                          "este turno el rival no puede bloquear"),
+    "cancelar": (lambda n: h.cancela_efectos(), h.OBJ_PERMANENTE_RIVAL,
+                 "cancela los efectos de un aliado o tótem rival en juego"),
 }
 
 PALABRAS_CLAVE = {"imbloqueable", "anulacion"}

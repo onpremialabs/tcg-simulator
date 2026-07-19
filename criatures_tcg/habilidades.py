@@ -41,6 +41,13 @@ def sin_efecto(motor, jugador, fuente, objetivo=None) -> None:
 # Tipos de objetivo que puede requerir un efecto
 OBJ_ALIADO_PROPIO = "aliado_propio"
 OBJ_ALIADO_RIVAL = "aliado_rival"
+OBJ_PERMANENTE_RIVAL = "permanente_rival"  # aliados y tótems rivales en juego
+
+
+def es_cancelacion(carta) -> bool:
+    """True si la carta porta un efecto 'cancelar' (Cancelación de efectos)."""
+    return any(getattr(h.efecto, "etiqueta", None) == "cancelar"
+               for h in carta.habilidades)
 
 
 @dataclass(frozen=True)
@@ -60,12 +67,22 @@ class Habilidad:
 
 
 # --- Fábricas de efectos -----------------------------------------------------
+#
+# Cada fábrica etiqueta su efecto (`etiqueta` + `magnitud`) para que los
+# controladores puedan razonar sobre él como datos —por ejemplo, la IA evita
+# jugar "recuperar" con el Cementerio vacío— sin ejecutar el closure.
+
+def _etiquetar(efecto: Callable, etiqueta: str, magnitud: int = 0) -> Callable:
+    efecto.etiqueta = etiqueta
+    efecto.magnitud = magnitud
+    return efecto
+
 
 def dana_castillo_rival(cantidad: int) -> Callable:
     def efecto(motor, jugador, fuente, objetivo=None):
         rival = motor.rival(jugador)
         motor.dana_castillo(rival, cantidad)
-    return efecto
+    return _etiquetar(efecto, "botar_rival", cantidad)
 
 
 def recupera_castillo(cantidad: int) -> Callable:
@@ -80,20 +97,20 @@ def recupera_castillo(cantidad: int) -> Callable:
             recuperadas += 1
         if recuperadas:
             motor.log(f"  {jugador.nombre} recupera {recuperadas} carta(s) a su Castillo.")
-    return efecto
+    return _etiquetar(efecto, "recuperar", cantidad)
 
 
 def roba_cartas(cantidad: int) -> Callable:
     def efecto(motor, jugador, fuente, objetivo=None):
         motor.robar(jugador, cantidad)
-    return efecto
+    return _etiquetar(efecto, "robar", cantidad)
 
 
 def rival_descarta(cantidad: int) -> Callable:
     def efecto(motor, jugador, fuente, objetivo=None):
         rival = motor.rival(jugador)
         motor.descartar_al_azar(rival, cantidad)
-    return efecto
+    return _etiquetar(efecto, "descartar_rival", cantidad)
 
 
 def modifica_fuerza(cantidad: int) -> Callable:
@@ -102,14 +119,14 @@ def modifica_fuerza(cantidad: int) -> Callable:
         if objetivo is not None:
             objetivo.fuerza_extra += cantidad
             motor.verificar_muertes()
-    return efecto
+    return _etiquetar(efecto, "modificar_fuerza", cantidad)
 
 
 def gana_fuerza_propia(cantidad: int) -> Callable:
     """El propio aliado fuente gana fuerza permanente."""
     def efecto(motor, jugador, fuente, objetivo=None):
         fuente.fuerza_extra += cantidad
-    return efecto
+    return _etiquetar(efecto, "ganar_fuerza", cantidad)
 
 
 def destruye_aliado_debil(fuerza_maxima: int) -> Callable:
@@ -119,7 +136,7 @@ def destruye_aliado_debil(fuerza_maxima: int) -> Callable:
             rival = motor.rival(jugador)
             if motor.fuerza_efectiva(rival, objetivo) <= fuerza_maxima:
                 motor.destruir_aliado(rival, objetivo)
-    return efecto
+    return _etiquetar(efecto, "destruir_debil", fuerza_maxima)
 
 
 def remueve_aliado_debil(fuerza_maxima: int) -> Callable:
@@ -132,7 +149,7 @@ def remueve_aliado_debil(fuerza_maxima: int) -> Callable:
             rival = motor.rival(jugador)
             if motor.fuerza_efectiva(rival, objetivo) <= fuerza_maxima:
                 motor.remover_aliado(rival, objetivo)
-    return efecto
+    return _etiquetar(efecto, "remover_debil", fuerza_maxima)
 
 
 def destierra_aliado_debil(fuerza_maxima: int) -> Callable:
@@ -143,11 +160,21 @@ def destierra_aliado_debil(fuerza_maxima: int) -> Callable:
             rival = motor.rival(jugador)
             if motor.fuerza_efectiva(rival, objetivo) <= fuerza_maxima:
                 motor.desterrar_aliado(rival, objetivo)
-    return efecto
+    return _etiquetar(efecto, "desterrar_debil", fuerza_maxima)
 
 
 def impide_bloqueos() -> Callable:
     """Este turno, el rival no puede declarar bloqueadores."""
     def efecto(motor, jugador, fuente, objetivo=None):
         motor.sin_bloqueos_de = motor.rival(jugador)
-    return efecto
+    return _etiquetar(efecto, "impedir_bloqueos")
+
+
+def cancela_efectos() -> Callable:
+    """Cancela los efectos del permanente objetivo (aliado o tótem rival):
+    sus habilidades dejan de dispararse, sus palabras clave se apagan y sus
+    bonos continuos cesan mientras siga en juego. La carta no se destruye."""
+    def efecto(motor, jugador, fuente, objetivo=None):
+        if objetivo is not None:
+            motor.cancelar_efectos(objetivo)
+    return _etiquetar(efecto, "cancelar")

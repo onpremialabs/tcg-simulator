@@ -10,8 +10,8 @@
     "semantic_hash": ""
   },
   "criatures_tcg/cartas.py": {
-    "mtime": 1784481663.0957577,
-    "ast_hash": "ac27e235cdc4b9b8d0c057146f0f04de",
+    "mtime": 1784483313.4066026,
+    "ast_hash": "826644e439268443f219dce8395a64f8",
     "semantic_hash": ""
   },
   "criatures_tcg/coleccion.py": {
@@ -20,13 +20,13 @@
     "semantic_hash": ""
   },
   "criatures_tcg/controladores.py": {
-    "mtime": 1784481663.0957577,
-    "ast_hash": "a896417bd1fb8c699c0afc81c2374253",
+    "mtime": 1784483510.282598,
+    "ast_hash": "5ec68f6be9b285bc480a01e3eaf79d8c",
     "semantic_hash": ""
   },
   "criatures_tcg/habilidades.py": {
-    "mtime": 1784481663.0957577,
-    "ast_hash": "c5f8c0d15335a3e95fded462e5818c02",
+    "mtime": 1784483324.1546023,
+    "ast_hash": "20629a651d77d9a10f84cbbfbdc108bb",
     "semantic_hash": ""
   },
   "criatures_tcg/interfaz_grafica/__init__.py": {
@@ -55,8 +55,8 @@
     "semantic_hash": ""
   },
   "criatures_tcg/interfaz_grafica/tablero.py": {
-    "mtime": 1784481663.0957577,
-    "ast_hash": "0c2a349d6fee796343687135b271b2ad",
+    "mtime": 1784483524.0665977,
+    "ast_hash": "bd7215fb5a2e58c06318aba3af66f954",
     "semantic_hash": ""
   },
   "criatures_tcg/interfaz_grafica/widgets.py": {
@@ -80,8 +80,8 @@
     "semantic_hash": ""
   },
   "criatures_tcg/motor.py": {
-    "mtime": 1784481663.0997577,
-    "ast_hash": "090f7a1e9e6c8b8c6c0c6f228afe835d",
+    "mtime": 1784483566.1745968,
+    "ast_hash": "191c95ed6a4664c874764751cbf855e4",
     "semantic_hash": ""
   },
   "herramientas/generar_demo.py": {
@@ -90,8 +90,8 @@
     "semantic_hash": ""
   },
   "tests/test_interfaz_grafica.py": {
-    "mtime": 1784481811.3437543,
-    "ast_hash": "87004a8c4a84ac5cd45455f2cc39af74",
+    "mtime": 1784483434.3705997,
+    "ast_hash": "5498d1925bba3205761e93060237195b",
     "semantic_hash": ""
   },
   "tests/test_juego.py": {
@@ -300,8 +300,8 @@
     "semantic_hash": ""
   },
   "criatures_tcg/vocabulario.py": {
-    "mtime": 1784481663.0997577,
-    "ast_hash": "272110b9a72a11c415865e2f39fca777",
+    "mtime": 1784483385.4146008,
+    "ast_hash": "37a62daadcfe4395b0a2ca2f80ec0147",
     "semantic_hash": ""
   },
   "tests/test_guerra_e_importador.py": {
@@ -1582,6 +1582,16 @@
   "graphify-out/converted/plantilla_cartas_f8f3fec2.md": {
     "mtime": 1784481841.541485,
     "ast_hash": "f543e1c5b0ddbb0c16273efc7008ccd2",
+    "semantic_hash": ""
+  },
+  "tests/test_ia.py": {
+    "mtime": 1784482576.4666195,
+    "ast_hash": "9fa97b2b1d108feb88241a9ba6034398",
+    "semantic_hash": ""
+  },
+  "tests/test_cancelar.py": {
+    "mtime": 1784483467.198599,
+    "ast_hash": "7bdbb65ec3c2274b2260469cdfd034a0",
     "semantic_hash": ""
   }
 }
