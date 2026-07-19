@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from .cartas import Aliado, Carta, TIPO_ALIADO, TIPO_ARMA, TIPO_ORO
+from .habilidades import (OBJ_ALIADO_PROPIO, OBJ_ALIADO_RIVAL, coste_activada)
 
 
 # --- IA ------------------------------------------------------------------------
@@ -30,8 +31,10 @@ class ControladorIA:
         return None
 
     def decidir_anulacion(self, motor, jugador, carta_rival, anulaciones: list[Carta]) -> Carta | None:
-        # Anula solo cartas caras: que el Trafuca valga la pena.
-        return anulaciones[0] if carta_rival.coste >= 4 else None
+        # Anula solo amenazas reales: cartas caras o aliados grandes.
+        amenaza = carta_rival.coste >= 4 or (
+            isinstance(carta_rival, Aliado) and carta_rival.fuerza_base_total >= 4)
+        return anulaciones[0] if amenaza else None
 
     def elegir_relampago(self, motor, jugador, jugables: list[tuple[Carta, str]]):
         # En una ventana de prioridad juega la primera carta relámpago que valga
@@ -42,8 +45,26 @@ class ControladorIA:
         return None
 
     def elegir_activada(self, motor, jugador, activadas):
-        # La IA no dispara habilidades activadas por ahora: pasa la prioridad.
+        # Dispara la primera habilidad activada que haga algo en el estado
+        # actual y cuyo coste no le impida seguir jugando su mano.
+        for fuente, habilidad in activadas:
+            if not self._habilidad_util(motor, jugador, habilidad):
+                continue
+            if not self._oro_disponible_para(motor, jugador, coste_activada(habilidad)):
+                continue
+            return (fuente, habilidad)
         return None
+
+    def _oro_disponible_para(self, motor, jugador, coste: int) -> bool:
+        # En el turno rival (o pasada la Vigilia propia) el gasto es gratis a la
+        # larga: los Oros pagados vuelven a la Reserva en la próxima Agrupación.
+        if motor.jugador_activo is not jugador or motor.fase_actual not in (
+                None, "Agrupación", "Vigilia"):
+            return True
+        pendientes = [jugador.coste_de(c) for c in jugador.mano if c.tipo != TIPO_ORO]
+        if not pendientes:
+            return True
+        return len(jugador.reserva_oro) - coste >= min(pendientes)
 
     def fase_principal(self, motor, jugador) -> None:
         while True:
@@ -63,16 +84,41 @@ class ControladorIA:
                 return
 
     def _vale_la_pena(self, motor, jugador, carta: Carta) -> bool:
-        rival = motor.rival(jugador)
         if carta.tipo == TIPO_ALIADO:
             return True
         if carta.tipo == TIPO_ARMA:
             return bool(jugador.aliados)
-        for habilidad in carta.habilidades:
-            if habilidad.objetivo == "aliado_rival" and not rival.aliados:
-                return False
-            if habilidad.objetivo == "aliado_propio" and not jugador.aliados:
-                return False
+        if not carta.habilidades:
+            return True  # tótems y cartas sin habilidad: su valor es continuo
+        # Con que UNA habilidad logre algo en el estado actual, la carta sirve.
+        return any(self._habilidad_util(motor, jugador, h) for h in carta.habilidades)
+
+    def _habilidad_util(self, motor, jugador, habilidad) -> bool:
+        """¿El efecto lograría algo en el estado actual de la partida?
+
+        Razona sobre la etiqueta y magnitud que las fábricas de
+        `habilidades.py` adjuntan a cada efecto, sin ejecutarlo.
+        """
+        rival = motor.rival(jugador)
+        objetivos_rivales = [a for a in rival.aliados if not a.tiene("inmunidad")]
+        if habilidad.objetivo == OBJ_ALIADO_RIVAL and not objetivos_rivales:
+            return False
+        if habilidad.objetivo == OBJ_ALIADO_PROPIO and not jugador.aliados:
+            return False
+        etiqueta = getattr(habilidad.efecto, "etiqueta", None)
+        magnitud = getattr(habilidad.efecto, "magnitud", 0)
+        if etiqueta == "recuperar":
+            return bool(jugador.cementerio)
+        if etiqueta == "robar":
+            # Robar sale del propio Castillo: al límite, robar acerca la derrota.
+            return len(jugador.castillo) > magnitud + 1
+        if etiqueta == "descartar_rival":
+            return bool(rival.mano)
+        if etiqueta in ("destruir_debil", "remover_debil", "desterrar_debil"):
+            return any(motor.fuerza_efectiva(rival, a) <= magnitud
+                       for a in objetivos_rivales)
+        if etiqueta == "impedir_bloqueos":
+            return bool(rival.linea_defensa)
         return True
 
     def elegir_aliado(self, motor, jugador, candidatos: list[Aliado], habilidad) -> Aliado:
