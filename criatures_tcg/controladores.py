@@ -47,8 +47,13 @@ class ControladorIA:
             isinstance(carta, Aliado) and carta.fuerza_base_total >= 4)
 
     def elegir_relampago(self, motor, jugador, jugables: list[tuple[Carta, str]]):
-        # En una ventana de prioridad juega la primera carta relámpago que valga
-        # la pena; si ninguna sirve, pasa.
+        # Guarda los relámpagos para el momento oportuno: en la parte temprana
+        # de su propio turno pasa (la fase principal ya los juega con
+        # presupuesto); en el combate o en el turno rival responde con lo que
+        # sea útil, porque esos Oros vuelven en su próxima Agrupación.
+        if motor.jugador_activo is jugador and motor.fase_actual in (
+                None, "Agrupación", "Vigilia"):
+            return None
         for carta, zona in jugables:
             if self._vale_la_pena(motor, jugador, carta):
                 return (carta, zona)
@@ -182,10 +187,15 @@ class ControladorIA:
             # Preferir un bloqueador que mate al atacante y sobreviva.
             ideales = [b for b in disponibles if motor.fuerza_efectiva(jugador, b) > fuerza_atacante]
             parejos = [b for b in disponibles if motor.fuerza_efectiva(jugador, b) == fuerza_atacante]
+            absorbentes = [b for b in disponibles if b.tiene("absorcion")]
             if ideales:
                 elegido = min(ideales, key=lambda b: motor.fuerza_efectiva(jugador, b))
             elif parejos:
                 elegido = parejos[0]
+            elif absorbentes and (peligro_letal or fuerza_atacante >= 4):
+                # Bloqueo de sacrificio: el absorbente muere, pero su Absorción
+                # evita que el golpe grande se filtre al Castillo.
+                elegido = min(absorbentes, key=lambda b: motor.fuerza_efectiva(jugador, b))
             elif peligro_letal:
                 elegido = max(disponibles, key=lambda b: motor.fuerza_efectiva(jugador, b))
             else:

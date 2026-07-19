@@ -123,6 +123,65 @@ class TestActivadas(unittest.TestCase):
         self.assertIsNotNone(ia.elegir_activada(motor, j1, activadas))
 
 
+class TestRelampagos(unittest.TestCase):
+    def setUp(self):
+        self.motor, self.j1, self.j2 = motor_simple()
+        self.ia = self.j1.controlador
+        rayo = talisman("Rayo", h.dana_castillo_rival(2))
+        rayo.palabras_clave.add("relampago")
+        self.jugables = [(rayo, "mano")]
+
+    def test_guarda_relampagos_en_su_turno_temprano(self):
+        self.motor.jugador_activo = self.j1
+        self.motor.fase_actual = "Vigilia"
+        self.assertIsNone(self.ia.elegir_relampago(self.motor, self.j1, self.jugables))
+
+    def test_responde_en_su_batalla(self):
+        self.motor.jugador_activo = self.j1
+        self.motor.fase_actual = "Batalla Mitológica"
+        self.assertEqual(self.ia.elegir_relampago(self.motor, self.j1, self.jugables),
+                         self.jugables[0])
+
+    def test_responde_en_el_turno_rival(self):
+        self.motor.jugador_activo = self.j2
+        self.motor.fase_actual = "Vigilia"
+        self.assertEqual(self.ia.elegir_relampago(self.motor, self.j1, self.jugables),
+                         self.jugables[0])
+
+
+class TestBloqueosConAbsorcion(unittest.TestCase):
+    def setUp(self):
+        self.motor, self.j1, self.j2 = motor_simple()
+        self.ia = self.j1.controlador
+
+    def _bloquear(self, atacante, bloqueadores):
+        self.j2.linea_ataque.append(atacante)
+        self.j1.linea_defensa.extend(bloqueadores)
+        return self.ia.elegir_bloqueos(self.motor, self.j1, [atacante], bloqueadores)
+
+    def test_sacrifica_al_absorbente_contra_un_golpe_grande(self):
+        atacante = Aliado("Gigante", TIPO_ALIADO, fuerza=5)
+        muro = Aliado("Muro", TIPO_ALIADO, fuerza=2, palabras_clave={"absorcion"})
+        otro = Aliado("Otro", TIPO_ALIADO, fuerza=3)
+        bloqueos = self._bloquear(atacante, [muro, otro])
+        # Sin absorción no bloquearía (moriría gratis y el daño pasa igual);
+        # con ella el golpe de 5 no se filtra al Castillo.
+        self.assertIs(bloqueos[id(atacante)], muro)
+
+    def test_no_gasta_al_absorbente_en_golpes_chicos(self):
+        atacante = Aliado("Menor", TIPO_ALIADO, fuerza=3)
+        muro = Aliado("Muro", TIPO_ALIADO, fuerza=1, palabras_clave={"absorcion"})
+        bloqueos = self._bloquear(atacante, [muro])
+        self.assertEqual(bloqueos, {})  # 3 al Castillo es asumible
+
+    def test_prefiere_matar_al_atacante_antes_que_absorber(self):
+        atacante = Aliado("Gigante", TIPO_ALIADO, fuerza=5)
+        muro = Aliado("Muro", TIPO_ALIADO, fuerza=1, palabras_clave={"absorcion"})
+        campeon = Aliado("Campeón", TIPO_ALIADO, fuerza=6)
+        bloqueos = self._bloquear(atacante, [muro, campeon])
+        self.assertIs(bloqueos[id(atacante)], campeon)
+
+
 class TestAnulacion(unittest.TestCase):
     def setUp(self):
         self.motor, self.j1, self.j2 = motor_simple()

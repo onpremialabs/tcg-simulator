@@ -48,7 +48,12 @@ jobs:
       - name: Instalar graphify
         run: pip install -r requirements-dev.txt
       - name: Regenerar el grafo (sin LLM)
-        run: graphify update .
+        # Sin la caché local (gitignoreada), graphify puede negarse a
+        # sobrescribir un grafo más rico que el que reconstruye desde cero.
+        # En ese caso se conserva el grafo commiteado (los agentes lo
+        # regeneran localmente en cada PR) en vez de romper el CI.
+        run: |
+          graphify update . || echo "::warning::graphify no actualizó el grafo; se conserva el commiteado."
       - name: Commitear el grafo si cambió
         run: |
           if ! git diff --quiet -- graphify-out/; then

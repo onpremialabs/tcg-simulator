@@ -20,8 +20,8 @@
     "semantic_hash": ""
   },
   "criatures_tcg/controladores.py": {
-    "mtime": 1784483510.282598,
-    "ast_hash": "5ec68f6be9b285bc480a01e3eaf79d8c",
+    "mtime": 1784501696.6109874,
+    "ast_hash": "16f628572324d49d40b3c0f726c9b290",
     "semantic_hash": ""
   },
   "criatures_tcg/habilidades.py": {
@@ -365,8 +365,8 @@
     "semantic_hash": ""
   },
   ".github/workflows/ci.yml": {
-    "mtime": 1784481804.9477544,
-    "ast_hash": "ff32c58d64d705c089b9603e06ee936c",
+    "mtime": 1784501610.7149825,
+    "ast_hash": "c555e23a788347d4ba482bd54fec8e6a",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -1585,8 +1585,8 @@
     "semantic_hash": ""
   },
   "tests/test_ia.py": {
-    "mtime": 1784482576.4666195,
-    "ast_hash": "9fa97b2b1d108feb88241a9ba6034398",
+    "mtime": 1784501705.334988,
+    "ast_hash": "f4c7717ead4f51614d0f1cefeb22039d",
     "semantic_hash": ""
   },
   "tests/test_cancelar.py": {

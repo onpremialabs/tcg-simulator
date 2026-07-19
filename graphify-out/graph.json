@@ -430,8 +430,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "criatures_tcg_init",
-      "community": 1,
-      "community_name": "parsear",
+      "community": 73,
+      "community_name": "coleccion.py",
       "norm_label": "__init__.py"
     },
     {
@@ -441,8 +441,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "criatures_tcg_init_rationale_1",
-      "community": 1,
-      "community_name": "parsear",
+      "community": 73,
+      "community_name": "coleccion.py",
       "norm_label": "criatures tcg \u2014 juego de cartas por turnos inspirado en la mitologia chilena."
     },
     {
@@ -474,8 +474,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "criatures_tcg_cartas",
-      "community": 66,
-      "community_name": "test_guerra_e_importador.py",
+      "community": 75,
+      "community_name": "cartas.py",
       "norm_label": "cartas.py"
     },
     {
@@ -518,8 +518,8 @@
       "source_location": "L49",
       "_origin": "ast",
       "id": "criatures_tcg_cartas_aliado",
-      "community": 41,
-      "community_name": "EscenaMenu",
+      "community": 49,
+      "community_name": "motor_simple",
       "norm_label": "aliado"
     },
     {
@@ -529,8 +529,8 @@
       "source_location": "L60",
       "_origin": "ast",
       "id": "criatures_tcg_cartas_aliado_fuerza_base_total",
-      "community": 41,
-      "community_name": "EscenaMenu",
+      "community": 49,
+      "community_name": "motor_simple",
       "norm_label": ".fuerza_base_total()"
     },
     {
@@ -540,8 +540,8 @@
       "source_location": "L63",
       "_origin": "ast",
       "id": "criatures_tcg_cartas_aliado_str",
-      "community": 41,
-      "community_name": "EscenaMenu",
+      "community": 49,
+      "community_name": "motor_simple",
       "norm_label": ".__str__()"
     },
     {
@@ -551,8 +551,8 @@
       "source_location": "L70",
       "_origin": "ast",
       "id": "criatures_tcg_cartas_arma",
-      "community": 66,
-      "community_name": "test_guerra_e_importador.py",
+      "community": 79,
+      "community_name": "ImportacionVKSinRechazos",
       "norm_label": "arma"
     },
     {
@@ -584,8 +584,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "criatures_tcg_cartas_rationale_1",
-      "community": 66,
-      "community_name": "test_guerra_e_importador.py",
+      "community": 75,
+      "community_name": "cartas.py",
       "norm_label": "definicion de los tipos de carta del juego (reglas oficiales)."
     },
     {
@@ -606,8 +606,8 @@
       "source_location": "L50",
       "_origin": "ast",
       "id": "criatures_tcg_cartas_rationale_50",
-      "community": 41,
-      "community_name": "EscenaMenu",
+      "community": 49,
+      "community_name": "motor_simple",
       "norm_label": "criatura que ataca el castillo rival y defiende el propio."
     },
     {
@@ -617,8 +617,8 @@
       "source_location": "L71",
       "_origin": "ast",
       "id": "criatures_tcg_cartas_rationale_71",
-      "community": 66,
-      "community_name": "test_guerra_e_importador.py",
+      "community": 79,
+      "community_name": "ImportacionVKSinRechazos",
       "norm_label": "equipo que se anexa a un aliado portador y le da fuerza extra.      si el portad"
     },
     {
@@ -639,8 +639,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "criatures_tcg_coleccion",
-      "community": 66,
-      "community_name": "test_guerra_e_importador.py",
+      "community": 73,
+      "community_name": "coleccion.py",
       "norm_label": "coleccion.py"
     },
     {
@@ -782,8 +782,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "criatures_tcg_coleccion_rationale_1",
-      "community": 66,
-      "community_name": "test_guerra_e_importador.py",
+      "community": 73,
+      "community_name": "coleccion.py",
       "norm_label": "coleccion de cartas: el oro base mas las cartas importadas del set oficial.  las"
     },
     {
@@ -826,8 +826,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "criatures_tcg_controladores",
-      "community": 66,
-      "community_name": "test_guerra_e_importador.py",
+      "community": 75,
+      "community_name": "cartas.py",
       "norm_label": "controladores.py"
     },
     {
@@ -837,8 +837,8 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_controladoria",
-      "community": 4,
-      "community_name": "ControladorIA",
+      "community": 70,
+      "community_name": "tablero.py",
       "norm_label": "controladoria"
     },
     {
@@ -848,8 +848,8 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_controladoria_decidir_mulligan",
-      "community": 4,
-      "community_name": "ControladorIA",
+      "community": 70,
+      "community_name": "tablero.py",
       "norm_label": ".decidir_mulligan()"
     },
     {
@@ -859,8 +859,8 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_controladoria_elegir_oro",
-      "community": 4,
-      "community_name": "ControladorIA",
+      "community": 70,
+      "community_name": "tablero.py",
       "norm_label": ".elegir_oro()"
     },
     {
@@ -870,8 +870,8 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_controladoria_elegir_descarte",
-      "community": 4,
-      "community_name": "ControladorIA",
+      "community": 70,
+      "community_name": "tablero.py",
       "norm_label": ".elegir_descarte()"
     },
     {
@@ -881,8 +881,8 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_controladoria_elegir_talisman_guerra",
-      "community": 4,
-      "community_name": "ControladorIA",
+      "community": 70,
+      "community_name": "tablero.py",
       "norm_label": ".elegir_talisman_guerra()"
     },
     {
@@ -892,8 +892,8 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_controladoria_decidir_anulacion",
-      "community": 4,
-      "community_name": "ControladorIA",
+      "community": 70,
+      "community_name": "tablero.py",
       "norm_label": ".decidir_anulacion()"
     },
     {
@@ -903,8 +903,8 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_controladoria_decidir_cancelacion",
-      "community": 4,
-      "community_name": "ControladorIA",
+      "community": 70,
+      "community_name": "tablero.py",
       "norm_label": ".decidir_cancelacion()"
     },
     {
@@ -914,8 +914,8 @@
       "source_location": "L45",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_controladoria_es_amenaza",
-      "community": 4,
-      "community_name": "ControladorIA",
+      "community": 70,
+      "community_name": "tablero.py",
       "norm_label": "._es_amenaza()"
     },
     {
@@ -925,117 +925,117 @@
       "source_location": "L49",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_controladoria_elegir_relampago",
-      "community": 4,
-      "community_name": "ControladorIA",
+      "community": 70,
+      "community_name": "tablero.py",
       "norm_label": ".elegir_relampago()"
     },
     {
       "label": ".elegir_activada()",
       "file_type": "code",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L57",
+      "source_location": "L62",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_controladoria_elegir_activada",
-      "community": 4,
-      "community_name": "ControladorIA",
+      "community": 70,
+      "community_name": "tablero.py",
       "norm_label": ".elegir_activada()"
     },
     {
       "label": "._oro_disponible_para()",
       "file_type": "code",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L68",
+      "source_location": "L73",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_controladoria_oro_disponible_para",
-      "community": 4,
-      "community_name": "ControladorIA",
+      "community": 70,
+      "community_name": "tablero.py",
       "norm_label": "._oro_disponible_para()"
     },
     {
       "label": ".fase_principal()",
       "file_type": "code",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L79",
+      "source_location": "L84",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_controladoria_fase_principal",
-      "community": 4,
-      "community_name": "ControladorIA",
+      "community": 70,
+      "community_name": "tablero.py",
       "norm_label": ".fase_principal()"
     },
     {
       "label": "._vale_la_pena()",
       "file_type": "code",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L96",
+      "source_location": "L101",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_controladoria_vale_la_pena",
-      "community": 4,
-      "community_name": "ControladorIA",
+      "community": 70,
+      "community_name": "tablero.py",
       "norm_label": "._vale_la_pena()"
     },
     {
       "label": "._habilidad_util()",
       "file_type": "code",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L106",
+      "source_location": "L111",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_controladoria_habilidad_util",
-      "community": 4,
-      "community_name": "ControladorIA",
+      "community": 70,
+      "community_name": "tablero.py",
       "norm_label": "._habilidad_util()"
     },
     {
       "label": ".elegir_aliado()",
       "file_type": "code",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L142",
+      "source_location": "L147",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_controladoria_elegir_aliado",
-      "community": 4,
-      "community_name": "ControladorIA",
+      "community": 70,
+      "community_name": "tablero.py",
       "norm_label": ".elegir_aliado()"
     },
     {
       "label": "._valor_objetivo()",
       "file_type": "code",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L150",
+      "source_location": "L155",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_controladoria_valor_objetivo",
-      "community": 4,
-      "community_name": "ControladorIA",
+      "community": 70,
+      "community_name": "tablero.py",
       "norm_label": "._valor_objetivo()"
     },
     {
       "label": ".elegir_atacantes()",
       "file_type": "code",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L156",
+      "source_location": "L161",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_controladoria_elegir_atacantes",
-      "community": 41,
-      "community_name": "EscenaMenu",
+      "community": 70,
+      "community_name": "tablero.py",
       "norm_label": ".elegir_atacantes()"
     },
     {
       "label": ".elegir_bloqueos()",
       "file_type": "code",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L171",
+      "source_location": "L176",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_controladoria_elegir_bloqueos",
-      "community": 41,
-      "community_name": "EscenaMenu",
+      "community": 70,
+      "community_name": "tablero.py",
       "norm_label": ".elegir_bloqueos()"
     },
     {
       "label": "ControladorHumano",
       "file_type": "code",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L200",
+      "source_location": "L210",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_controladorhumano",
-      "community": 43,
+      "community": 76,
       "community_name": "ControladorHumano",
       "norm_label": "controladorhumano"
     },
@@ -1043,10 +1043,10 @@
       "label": "._elegir_de_lista()",
       "file_type": "code",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L203",
+      "source_location": "L213",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_controladorhumano_elegir_de_lista",
-      "community": 43,
+      "community": 76,
       "community_name": "ControladorHumano",
       "norm_label": "._elegir_de_lista()"
     },
@@ -1054,10 +1054,10 @@
       "label": "._mostrar_estado()",
       "file_type": "code",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L217",
+      "source_location": "L227",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_controladorhumano_mostrar_estado",
-      "community": 43,
+      "community": 76,
       "community_name": "ControladorHumano",
       "norm_label": "._mostrar_estado()"
     },
@@ -1065,10 +1065,10 @@
       "label": ".decidir_mulligan()",
       "file_type": "code",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L236",
+      "source_location": "L246",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_controladorhumano_decidir_mulligan",
-      "community": 43,
+      "community": 76,
       "community_name": "ControladorHumano",
       "norm_label": ".decidir_mulligan()"
     },
@@ -1076,10 +1076,10 @@
       "label": ".elegir_oro()",
       "file_type": "code",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L243",
+      "source_location": "L253",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_controladorhumano_elegir_oro",
-      "community": 43,
+      "community": 76,
       "community_name": "ControladorHumano",
       "norm_label": ".elegir_oro()"
     },
@@ -1087,10 +1087,10 @@
       "label": ".elegir_talisman_guerra()",
       "file_type": "code",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L249",
+      "source_location": "L259",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_controladorhumano_elegir_talisman_guerra",
-      "community": 43,
+      "community": 76,
       "community_name": "ControladorHumano",
       "norm_label": ".elegir_talisman_guerra()"
     },
@@ -1098,10 +1098,10 @@
       "label": ".decidir_anulacion()",
       "file_type": "code",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L257",
+      "source_location": "L267",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_controladorhumano_decidir_anulacion",
-      "community": 43,
+      "community": 76,
       "community_name": "ControladorHumano",
       "norm_label": ".decidir_anulacion()"
     },
@@ -1109,10 +1109,10 @@
       "label": ".decidir_cancelacion()",
       "file_type": "code",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L262",
+      "source_location": "L272",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_controladorhumano_decidir_cancelacion",
-      "community": 43,
+      "community": 76,
       "community_name": "ControladorHumano",
       "norm_label": ".decidir_cancelacion()"
     },
@@ -1120,10 +1120,10 @@
       "label": ".elegir_relampago()",
       "file_type": "code",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L268",
+      "source_location": "L278",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_controladorhumano_elegir_relampago",
-      "community": 43,
+      "community": 76,
       "community_name": "ControladorHumano",
       "norm_label": ".elegir_relampago()"
     },
@@ -1131,10 +1131,10 @@
       "label": ".elegir_activada()",
       "file_type": "code",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L277",
+      "source_location": "L287",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_controladorhumano_elegir_activada",
-      "community": 43,
+      "community": 76,
       "community_name": "ControladorHumano",
       "norm_label": ".elegir_activada()"
     },
@@ -1142,10 +1142,10 @@
       "label": ".elegir_descarte()",
       "file_type": "code",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L287",
+      "source_location": "L297",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_controladorhumano_elegir_descarte",
-      "community": 43,
+      "community": 76,
       "community_name": "ControladorHumano",
       "norm_label": ".elegir_descarte()"
     },
@@ -1153,10 +1153,10 @@
       "label": ".fase_principal()",
       "file_type": "code",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L295",
+      "source_location": "L305",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_controladorhumano_fase_principal",
-      "community": 43,
+      "community": 76,
       "community_name": "ControladorHumano",
       "norm_label": ".fase_principal()"
     },
@@ -1164,10 +1164,10 @@
       "label": ".elegir_aliado()",
       "file_type": "code",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L317",
+      "source_location": "L327",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_controladorhumano_elegir_aliado",
-      "community": 43,
+      "community": 76,
       "community_name": "ControladorHumano",
       "norm_label": ".elegir_aliado()"
     },
@@ -1175,10 +1175,10 @@
       "label": ".elegir_atacantes()",
       "file_type": "code",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L325",
+      "source_location": "L335",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_controladorhumano_elegir_atacantes",
-      "community": 43,
+      "community": 76,
       "community_name": "ControladorHumano",
       "norm_label": ".elegir_atacantes()"
     },
@@ -1186,10 +1186,10 @@
       "label": ".elegir_bloqueos()",
       "file_type": "code",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L340",
+      "source_location": "L350",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_controladorhumano_elegir_bloqueos",
-      "community": 43,
+      "community": 76,
       "community_name": "ControladorHumano",
       "norm_label": ".elegir_bloqueos()"
     },
@@ -1200,8 +1200,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_rationale_1",
-      "community": 66,
-      "community_name": "test_guerra_e_importador.py",
+      "community": 75,
+      "community_name": "cartas.py",
       "norm_label": "controladores: deciden las acciones de un jugador (humano por consola o ia)."
     },
     {
@@ -1211,29 +1211,29 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "criatures_tcg_controladores_rationale_13",
-      "community": 4,
-      "community_name": "ControladorIA",
+      "community": 70,
+      "community_name": "tablero.py",
       "norm_label": "rival con heuristicas simples: desarrolla mesa, remata y bloquea con juicio."
     },
     {
       "label": "\u00bfEl efecto lograr\u00eda algo en el estado actual de la partida?          Razona sobr",
       "file_type": "rationale",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L107",
+      "source_location": "L112",
       "_origin": "ast",
-      "id": "criatures_tcg_controladores_rationale_107",
-      "community": 4,
-      "community_name": "ControladorIA",
+      "id": "criatures_tcg_controladores_rationale_112",
+      "community": 70,
+      "community_name": "tablero.py",
       "norm_label": "\u00bfel efecto lograria algo en el estado actual de la partida?          razona sobr"
     },
     {
       "label": "Pide las decisiones por consola.",
       "file_type": "rationale",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L201",
+      "source_location": "L211",
       "_origin": "ast",
-      "id": "criatures_tcg_controladores_rationale_201",
-      "community": 43,
+      "id": "criatures_tcg_controladores_rationale_211",
+      "community": 76,
       "community_name": "ControladorHumano",
       "norm_label": "pide las decisiones por consola."
     },
@@ -1255,8 +1255,8 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "criatures_tcg_habilidades_es_anulacion",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 50,
+      "community_name": "TestValeLaPena",
       "norm_label": "es_anulacion()"
     },
     {
@@ -1266,8 +1266,8 @@
       "source_location": "L29",
       "_origin": "ast",
       "id": "criatures_tcg_habilidades_coste_activada",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 75,
+      "community_name": "cartas.py",
       "norm_label": "coste_activada()"
     },
     {
@@ -1299,8 +1299,8 @@
       "source_location": "L47",
       "_origin": "ast",
       "id": "criatures_tcg_habilidades_es_cancelacion",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 75,
+      "community_name": "cartas.py",
       "norm_label": "es_cancelacion()"
     },
     {
@@ -1310,8 +1310,8 @@
       "source_location": "L54",
       "_origin": "ast",
       "id": "criatures_tcg_habilidades_habilidad",
-      "community": 46,
-      "community_name": "EscenaMazos",
+      "community": 41,
+      "community_name": "EscenaMenu",
       "norm_label": "habilidad"
     },
     {
@@ -1464,8 +1464,8 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "criatures_tcg_habilidades_rationale_30",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 75,
+      "community_name": "cartas.py",
       "norm_label": "oros que cuesta disparar una habilidad activada (suma de sus `costes`)."
     },
     {
@@ -1486,8 +1486,8 @@
       "source_location": "L48",
       "_origin": "ast",
       "id": "criatures_tcg_habilidades_rationale_48",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 75,
+      "community_name": "cartas.py",
       "norm_label": "true si la carta porta un efecto 'cancelar' (cancelacion de efectos)."
     },
     {
@@ -1585,8 +1585,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "criatures_tcg_importador",
-      "community": 66,
-      "community_name": "test_guerra_e_importador.py",
+      "community": 73,
+      "community_name": "coleccion.py",
       "norm_label": "importador.py"
     },
     {
@@ -1607,8 +1607,8 @@
       "source_location": "L63",
       "_origin": "ast",
       "id": "criatures_tcg_importador_reporte",
-      "community": 27,
-      "community_name": "C\u00f3mo jugar",
+      "community": 73,
+      "community_name": "coleccion.py",
       "norm_label": "reporte"
     },
     {
@@ -1618,8 +1618,8 @@
       "source_location": "L71",
       "_origin": "ast",
       "id": "criatures_tcg_importador_reporte_exito",
-      "community": 27,
-      "community_name": "C\u00f3mo jugar",
+      "community": 73,
+      "community_name": "coleccion.py",
       "norm_label": ".exito()"
     },
     {
@@ -1629,8 +1629,8 @@
       "source_location": "L74",
       "_origin": "ast",
       "id": "criatures_tcg_importador_reporte_resumen",
-      "community": 27,
-      "community_name": "C\u00f3mo jugar",
+      "community": 73,
+      "community_name": "coleccion.py",
       "norm_label": ".resumen()"
     },
     {
@@ -1673,8 +1673,8 @@
       "source_location": "L116",
       "_origin": "ast",
       "id": "criatures_tcg_importador_validar_fila",
-      "community": 1,
-      "community_name": "parsear",
+      "community": 73,
+      "community_name": "coleccion.py",
       "norm_label": "_validar_fila()"
     },
     {
@@ -1695,8 +1695,8 @@
       "source_location": "L222",
       "_origin": "ast",
       "id": "criatures_tcg_importador_main",
-      "community": 27,
-      "community_name": "C\u00f3mo jugar",
+      "community": 73,
+      "community_name": "coleccion.py",
       "norm_label": "main()"
     },
     {
@@ -1706,8 +1706,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "criatures_tcg_importador_rationale_1",
-      "community": 66,
-      "community_name": "test_guerra_e_importador.py",
+      "community": 73,
+      "community_name": "coleccion.py",
       "norm_label": "importador de cartas: planilla excel/csv + imagenes png/jpg en `cartas/`.  flujo"
     },
     {
@@ -1794,8 +1794,8 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "criatures_tcg_interfaz_grafica_app_aplicacion_init",
-      "community": 33,
-      "community_name": "README.md",
+      "community": 2,
+      "community_name": "Coleccion",
       "norm_label": ".__init__()"
     },
     {
@@ -2025,8 +2025,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "criatures_tcg_interfaz_grafica_escenas",
-      "community": 44,
-      "community_name": "Boton",
+      "community": 38,
+      "community_name": "exportar",
       "norm_label": "escenas.py"
     },
     {
@@ -2245,8 +2245,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "criatures_tcg_interfaz_grafica_escenas_rationale_1",
-      "community": 44,
-      "community_name": "Boton",
+      "community": 38,
+      "community_name": "exportar",
       "norm_label": "escenas de la interfaz: menu, duelo local y constructor de mazos."
     },
     {
@@ -2333,7 +2333,7 @@
       "source_location": "L41",
       "_origin": "ast",
       "id": "criatures_tcg_interfaz_grafica_tablero_controladorgrafico",
-      "community": 47,
+      "community": 78,
       "community_name": "ControladorGrafico",
       "norm_label": "controladorgrafico"
     },
@@ -2344,7 +2344,7 @@
       "source_location": "L42",
       "_origin": "ast",
       "id": "criatures_tcg_interfaz_grafica_tablero_controladorgrafico_init",
-      "community": 47,
+      "community": 78,
       "community_name": "ControladorGrafico",
       "norm_label": ".__init__()"
     },
@@ -2355,7 +2355,7 @@
       "source_location": "L46",
       "_origin": "ast",
       "id": "criatures_tcg_interfaz_grafica_tablero_controladorgrafico_pedir",
-      "community": 47,
+      "community": 78,
       "community_name": "ControladorGrafico",
       "norm_label": "._pedir()"
     },
@@ -2377,7 +2377,7 @@
       "source_location": "L59",
       "_origin": "ast",
       "id": "criatures_tcg_interfaz_grafica_tablero_controladorgrafico_decidir_mulligan",
-      "community": 47,
+      "community": 78,
       "community_name": "ControladorGrafico",
       "norm_label": ".decidir_mulligan()"
     },
@@ -2388,7 +2388,7 @@
       "source_location": "L62",
       "_origin": "ast",
       "id": "criatures_tcg_interfaz_grafica_tablero_controladorgrafico_elegir_oro",
-      "community": 47,
+      "community": 78,
       "community_name": "ControladorGrafico",
       "norm_label": ".elegir_oro()"
     },
@@ -2399,7 +2399,7 @@
       "source_location": "L68",
       "_origin": "ast",
       "id": "criatures_tcg_interfaz_grafica_tablero_controladorgrafico_elegir_descarte",
-      "community": 47,
+      "community": 78,
       "community_name": "ControladorGrafico",
       "norm_label": ".elegir_descarte()"
     },
@@ -2410,7 +2410,7 @@
       "source_location": "L72",
       "_origin": "ast",
       "id": "criatures_tcg_interfaz_grafica_tablero_controladorgrafico_fase_principal",
-      "community": 47,
+      "community": 78,
       "community_name": "ControladorGrafico",
       "norm_label": ".fase_principal()"
     },
@@ -2421,7 +2421,7 @@
       "source_location": "L85",
       "_origin": "ast",
       "id": "criatures_tcg_interfaz_grafica_tablero_controladorgrafico_elegir_aliado",
-      "community": 47,
+      "community": 78,
       "community_name": "ControladorGrafico",
       "norm_label": ".elegir_aliado()"
     },
@@ -2432,7 +2432,7 @@
       "source_location": "L88",
       "_origin": "ast",
       "id": "criatures_tcg_interfaz_grafica_tablero_controladorgrafico_elegir_atacantes",
-      "community": 47,
+      "community": 78,
       "community_name": "ControladorGrafico",
       "norm_label": ".elegir_atacantes()"
     },
@@ -2443,7 +2443,7 @@
       "source_location": "L91",
       "_origin": "ast",
       "id": "criatures_tcg_interfaz_grafica_tablero_controladorgrafico_elegir_bloqueos",
-      "community": 47,
+      "community": 78,
       "community_name": "ControladorGrafico",
       "norm_label": ".elegir_bloqueos()"
     },
@@ -2454,7 +2454,7 @@
       "source_location": "L94",
       "_origin": "ast",
       "id": "criatures_tcg_interfaz_grafica_tablero_controladorgrafico_elegir_talisman_guerra",
-      "community": 47,
+      "community": 78,
       "community_name": "ControladorGrafico",
       "norm_label": ".elegir_talisman_guerra()"
     },
@@ -2465,7 +2465,7 @@
       "source_location": "L98",
       "_origin": "ast",
       "id": "criatures_tcg_interfaz_grafica_tablero_controladorgrafico_elegir_relampago",
-      "community": 47,
+      "community": 78,
       "community_name": "ControladorGrafico",
       "norm_label": ".elegir_relampago()"
     },
@@ -2476,7 +2476,7 @@
       "source_location": "L104",
       "_origin": "ast",
       "id": "criatures_tcg_interfaz_grafica_tablero_controladorgrafico_decidir_anulacion",
-      "community": 47,
+      "community": 78,
       "community_name": "ControladorGrafico",
       "norm_label": ".decidir_anulacion()"
     },
@@ -2487,7 +2487,7 @@
       "source_location": "L108",
       "_origin": "ast",
       "id": "criatures_tcg_interfaz_grafica_tablero_controladorgrafico_decidir_cancelacion",
-      "community": 47,
+      "community": 78,
       "community_name": "ControladorGrafico",
       "norm_label": ".decidir_cancelacion()"
     },
@@ -2498,7 +2498,7 @@
       "source_location": "L113",
       "_origin": "ast",
       "id": "criatures_tcg_interfaz_grafica_tablero_controladorgrafico_elegir_activada",
-      "community": 47,
+      "community": 78,
       "community_name": "ControladorGrafico",
       "norm_label": ".elegir_activada()"
     },
@@ -2509,7 +2509,7 @@
       "source_location": "L119",
       "_origin": "ast",
       "id": "criatures_tcg_interfaz_grafica_tablero_controladorgrafico_confirmar_fase",
-      "community": 47,
+      "community": 78,
       "community_name": "ControladorGrafico",
       "norm_label": ".confirmar_fase()"
     },
@@ -2531,8 +2531,8 @@
       "source_location": "L144",
       "_origin": "ast",
       "id": "criatures_tcg_interfaz_grafica_tablero_escenapartida_init",
-      "community": 44,
-      "community_name": "Boton",
+      "community": 10,
+      "community_name": "ControladorGrafico",
       "norm_label": ".__init__()"
     },
     {
@@ -3070,8 +3070,8 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "criatures_tcg_interfaz_grafica_widgets_campotexto",
-      "community": 44,
-      "community_name": "Boton",
+      "community": 38,
+      "community_name": "exportar",
       "norm_label": "campotexto"
     },
     {
@@ -3092,8 +3092,8 @@
       "source_location": "L42",
       "_origin": "ast",
       "id": "criatures_tcg_interfaz_grafica_widgets_campotexto_manejar",
-      "community": 44,
-      "community_name": "Boton",
+      "community": 38,
+      "community_name": "exportar",
       "norm_label": ".manejar()"
     },
     {
@@ -3103,8 +3103,8 @@
       "source_location": "L52",
       "_origin": "ast",
       "id": "criatures_tcg_interfaz_grafica_widgets_campotexto_dibujar",
-      "community": 44,
-      "community_name": "Boton",
+      "community": 38,
+      "community_name": "exportar",
       "norm_label": ".dibujar()"
     },
     {
@@ -3191,8 +3191,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "criatures_tcg_jugador",
-      "community": 66,
-      "community_name": "test_guerra_e_importador.py",
+      "community": 75,
+      "community_name": "cartas.py",
       "norm_label": "jugador.py"
     },
     {
@@ -3202,8 +3202,8 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "criatures_tcg_jugador_jugador",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 43,
+      "community_name": "ControladorHumano",
       "norm_label": "jugador"
     },
     {
@@ -3224,8 +3224,8 @@
       "source_location": "L54",
       "_origin": "ast",
       "id": "criatures_tcg_jugador_jugador_aliados",
-      "community": 41,
-      "community_name": "EscenaMenu",
+      "community": 49,
+      "community_name": "motor_simple",
       "norm_label": ".aliados()"
     },
     {
@@ -3235,8 +3235,8 @@
       "source_location": "L58",
       "_origin": "ast",
       "id": "criatures_tcg_jugador_jugador_quitar_de_juego",
-      "community": 41,
-      "community_name": "EscenaMenu",
+      "community": 49,
+      "community_name": "motor_simple",
       "norm_label": ".quitar_de_juego()"
     },
     {
@@ -3246,8 +3246,8 @@
       "source_location": "L66",
       "_origin": "ast",
       "id": "criatures_tcg_jugador_jugador_preparar",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 43,
+      "community_name": "ControladorHumano",
       "norm_label": ".preparar()"
     },
     {
@@ -3257,8 +3257,8 @@
       "source_location": "L78",
       "_origin": "ast",
       "id": "criatures_tcg_jugador_jugador_mulligan",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 43,
+      "community_name": "ControladorHumano",
       "norm_label": ".mulligan()"
     },
     {
@@ -3268,8 +3268,8 @@
       "source_location": "L88",
       "_origin": "ast",
       "id": "criatures_tcg_jugador_jugador_robar",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 43,
+      "community_name": "ControladorHumano",
       "norm_label": ".robar()"
     },
     {
@@ -3301,8 +3301,8 @@
       "source_location": "L111",
       "_origin": "ast",
       "id": "criatures_tcg_jugador_jugador_pagar",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 43,
+      "community_name": "ControladorHumano",
       "norm_label": ".pagar()"
     },
     {
@@ -3312,8 +3312,8 @@
       "source_location": "L118",
       "_origin": "ast",
       "id": "criatures_tcg_jugador_jugador_esta_vivo",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 43,
+      "community_name": "ControladorHumano",
       "norm_label": ".esta_vivo()"
     },
     {
@@ -3323,8 +3323,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "criatures_tcg_jugador_rationale_1",
-      "community": 66,
-      "community_name": "test_guerra_e_importador.py",
+      "community": 75,
+      "community_name": "cartas.py",
       "norm_label": "estado de un jugador durante la partida, organizado por zonas.  segun las reglas"
     },
     {
@@ -3334,8 +3334,8 @@
       "source_location": "L55",
       "_origin": "ast",
       "id": "criatures_tcg_jugador_rationale_55",
-      "community": 41,
-      "community_name": "EscenaMenu",
+      "community": 49,
+      "community_name": "motor_simple",
       "norm_label": "todos los aliados en juego (defensa + ataque)."
     },
     {
@@ -3345,8 +3345,8 @@
       "source_location": "L67",
       "_origin": "ast",
       "id": "criatures_tcg_jugador_rationale_67",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 43,
+      "community_name": "ControladorHumano",
       "norm_label": "oro inicial a la reserva, barajar y robar la mano inicial."
     },
     {
@@ -3356,8 +3356,8 @@
       "source_location": "L79",
       "_origin": "ast",
       "id": "criatures_tcg_jugador_rationale_79",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 43,
+      "community_name": "ControladorHumano",
       "norm_label": "devuelve la mano al castillo y roba una mano con una carta menos."
     },
     {
@@ -3378,8 +3378,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "criatures_tcg_main_py_criatures_tcg_main_67d7c4",
-      "community": 49,
-      "community_name": "motor_simple",
+      "community": 81,
+      "community_name": "main.py",
       "norm_label": "main.py"
     },
     {
@@ -3389,8 +3389,8 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "criatures_tcg_main_elegir_mazo",
-      "community": 49,
-      "community_name": "motor_simple",
+      "community": 81,
+      "community_name": "main.py",
       "norm_label": "_elegir_mazo()"
     },
     {
@@ -3400,8 +3400,8 @@
       "source_location": "L42",
       "_origin": "ast",
       "id": "criatures_tcg_main_jugar_partida",
-      "community": 49,
-      "community_name": "motor_simple",
+      "community": 81,
+      "community_name": "main.py",
       "norm_label": "jugar_partida()"
     },
     {
@@ -3411,8 +3411,8 @@
       "source_location": "L57",
       "_origin": "ast",
       "id": "criatures_tcg_main_jugar_duelo_local",
-      "community": 49,
-      "community_name": "motor_simple",
+      "community": 81,
+      "community_name": "main.py",
       "norm_label": "jugar_duelo_local()"
     },
     {
@@ -3422,8 +3422,8 @@
       "source_location": "L73",
       "_origin": "ast",
       "id": "criatures_tcg_main_main",
-      "community": 49,
-      "community_name": "motor_simple",
+      "community": 81,
+      "community_name": "main.py",
       "norm_label": "main()"
     },
     {
@@ -3433,8 +3433,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "criatures_tcg_main_py_criatures_tcg_main_rationale_1_67d7c4",
-      "community": 49,
-      "community_name": "motor_simple",
+      "community": 81,
+      "community_name": "main.py",
       "norm_label": "punto de entrada de consola: menu principal del juego.  los mazos se arman con l"
     },
     {
@@ -3444,8 +3444,8 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "criatures_tcg_main_rationale_25",
-      "community": 49,
-      "community_name": "motor_simple",
+      "community": 81,
+      "community_name": "main.py",
       "norm_label": "pide al usuario un mazo valido de mazos.json. none si no hay ninguno."
     },
     {
@@ -3455,8 +3455,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "criatures_tcg_mazos",
-      "community": 44,
-      "community_name": "Boton",
+      "community": 38,
+      "community_name": "exportar",
       "norm_label": "mazos.py"
     },
     {
@@ -3466,8 +3466,8 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "criatures_tcg_mazos_limite_copias",
-      "community": 49,
-      "community_name": "motor_simple",
+      "community": 46,
+      "community_name": "EscenaMazos",
       "norm_label": "limite_copias()"
     },
     {
@@ -3477,8 +3477,8 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "criatures_tcg_mazos_validar",
-      "community": 49,
-      "community_name": "motor_simple",
+      "community": 46,
+      "community_name": "EscenaMazos",
       "norm_label": "validar()"
     },
     {
@@ -3620,8 +3620,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "criatures_tcg_mazos_rationale_1",
-      "community": 44,
-      "community_name": "Boton",
+      "community": 38,
+      "community_name": "exportar",
       "norm_label": "construccion y persistencia de mazos.  un mazo se guarda como un conteo {nombre"
     },
     {
@@ -3631,8 +3631,8 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "criatures_tcg_mazos_rationale_21",
-      "community": 49,
-      "community_name": "motor_simple",
+      "community": 46,
+      "community_name": "EscenaMazos",
       "norm_label": "maximo de copias permitido en el mazo. none = sin limite.      'mercenario' (y e"
     },
     {
@@ -3642,8 +3642,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "criatures_tcg_motor",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 75,
+      "community_name": "cartas.py",
       "norm_label": "motor.py"
     },
     {
@@ -3653,8 +3653,8 @@
       "source_location": "L37",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 47,
+      "community_name": "ControladorGrafico",
       "norm_label": "motor"
     },
     {
@@ -3664,8 +3664,8 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_init",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 43,
+      "community_name": "ControladorHumano",
       "norm_label": ".__init__()"
     },
     {
@@ -3675,8 +3675,8 @@
       "source_location": "L53",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_log",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 47,
+      "community_name": "ControladorGrafico",
       "norm_label": ".log()"
     },
     {
@@ -3686,8 +3686,8 @@
       "source_location": "L59",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_rival",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 47,
+      "community_name": "ControladorGrafico",
       "norm_label": ".rival()"
     },
     {
@@ -3697,8 +3697,8 @@
       "source_location": "L62",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_fuerza_efectiva",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 47,
+      "community_name": "ControladorGrafico",
       "norm_label": ".fuerza_efectiva()"
     },
     {
@@ -3708,8 +3708,8 @@
       "source_location": "L76",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_dana_castillo",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 47,
+      "community_name": "ControladorGrafico",
       "norm_label": ".dana_castillo()"
     },
     {
@@ -3719,8 +3719,8 @@
       "source_location": "L102",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_robar",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 43,
+      "community_name": "ControladorHumano",
       "norm_label": ".robar()"
     },
     {
@@ -3730,8 +3730,8 @@
       "source_location": "L109",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_descartar_al_azar",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 47,
+      "community_name": "ControladorGrafico",
       "norm_label": ".descartar_al_azar()"
     },
     {
@@ -3741,8 +3741,8 @@
       "source_location": "L118",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_destruir_aliado",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 47,
+      "community_name": "ControladorGrafico",
       "norm_label": ".destruir_aliado()"
     },
     {
@@ -3752,8 +3752,8 @@
       "source_location": "L134",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_retirar_de_juego",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 43,
+      "community_name": "ControladorHumano",
       "norm_label": "._retirar_de_juego()"
     },
     {
@@ -3763,8 +3763,8 @@
       "source_location": "L150",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_remover_aliado",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 43,
+      "community_name": "ControladorHumano",
       "norm_label": ".remover_aliado()"
     },
     {
@@ -3774,8 +3774,8 @@
       "source_location": "L153",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_desterrar_aliado",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 43,
+      "community_name": "ControladorHumano",
       "norm_label": ".desterrar_aliado()"
     },
     {
@@ -3785,8 +3785,8 @@
       "source_location": "L156",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_verificar_muertes",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 47,
+      "community_name": "ControladorGrafico",
       "norm_label": ".verificar_muertes()"
     },
     {
@@ -3796,8 +3796,8 @@
       "source_location": "L162",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_zonas_de",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 43,
+      "community_name": "ControladorHumano",
       "norm_label": "._zonas_de()"
     },
     {
@@ -3807,8 +3807,8 @@
       "source_location": "L177",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_mover_a_zona",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 43,
+      "community_name": "ControladorHumano",
       "norm_label": ".mover_a_zona()"
     },
     {
@@ -3840,8 +3840,8 @@
       "source_location": "L212",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_disparar",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 47,
+      "community_name": "ControladorGrafico",
       "norm_label": ".disparar()"
     },
     {
@@ -3851,8 +3851,8 @@
       "source_location": "L224",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_elegir_objetivo",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 47,
+      "community_name": "ControladorGrafico",
       "norm_label": "._elegir_objetivo()"
     },
     {
@@ -3862,8 +3862,8 @@
       "source_location": "L250",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_puede_pagar",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 50,
+      "community_name": "TestValeLaPena",
       "norm_label": ".puede_pagar()"
     },
     {
@@ -3873,8 +3873,8 @@
       "source_location": "L253",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_zona_lista",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 50,
+      "community_name": "TestValeLaPena",
       "norm_label": "._zona_lista()"
     },
     {
@@ -3884,8 +3884,8 @@
       "source_location": "L257",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_zonas_jugables",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 50,
+      "community_name": "TestValeLaPena",
       "norm_label": ".zonas_jugables()"
     },
     {
@@ -3895,8 +3895,8 @@
       "source_location": "L274",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_jugar_carta",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 50,
+      "community_name": "TestValeLaPena",
       "norm_label": ".jugar_carta()"
     },
     {
@@ -3906,8 +3906,8 @@
       "source_location": "L330",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_intentar_anulacion",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 50,
+      "community_name": "TestValeLaPena",
       "norm_label": "._intentar_anulacion()"
     },
     {
@@ -3917,8 +3917,8 @@
       "source_location": "L349",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_intentar_cancelacion",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 50,
+      "community_name": "TestValeLaPena",
       "norm_label": "._intentar_cancelacion()"
     },
     {
@@ -3928,8 +3928,8 @@
       "source_location": "L377",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_guerra_de_talismanes",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 50,
+      "community_name": "TestValeLaPena",
       "norm_label": "._guerra_de_talismanes()"
     },
     {
@@ -3939,8 +3939,8 @@
       "source_location": "L405",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_relampago_jugables",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 50,
+      "community_name": "TestValeLaPena",
       "norm_label": "._relampago_jugables()"
     },
     {
@@ -3950,8 +3950,8 @@
       "source_location": "L417",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_ventana_relampago",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 47,
+      "community_name": "ControladorGrafico",
       "norm_label": "._ventana_relampago()"
     },
     {
@@ -3972,8 +3972,8 @@
       "source_location": "L468",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_activar_habilidad",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 47,
+      "community_name": "ControladorGrafico",
       "norm_label": ".activar_habilidad()"
     },
     {
@@ -3983,8 +3983,8 @@
       "source_location": "L487",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_ventana_activadas",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 47,
+      "community_name": "ControladorGrafico",
       "norm_label": "._ventana_activadas()"
     },
     {
@@ -3994,8 +3994,8 @@
       "source_location": "L517",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_confirmar_inicio_fase",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 47,
+      "community_name": "ControladorGrafico",
       "norm_label": "._confirmar_inicio_fase()"
     },
     {
@@ -4005,8 +4005,8 @@
       "source_location": "L529",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_fase_agrupacion",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 43,
+      "community_name": "ControladorHumano",
       "norm_label": ".fase_agrupacion()"
     },
     {
@@ -4016,8 +4016,8 @@
       "source_location": "L546",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_fase_vigilia",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 47,
+      "community_name": "ControladorGrafico",
       "norm_label": ".fase_vigilia()"
     },
     {
@@ -4027,8 +4027,8 @@
       "source_location": "L559",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_fase_batalla",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 47,
+      "community_name": "ControladorGrafico",
       "norm_label": ".fase_batalla()"
     },
     {
@@ -4038,8 +4038,8 @@
       "source_location": "L613",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_combate",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 47,
+      "community_name": "ControladorGrafico",
       "norm_label": "._combate()"
     },
     {
@@ -4049,8 +4049,8 @@
       "source_location": "L633",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_fase_final",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 47,
+      "community_name": "ControladorGrafico",
       "norm_label": ".fase_final()"
     },
     {
@@ -4060,8 +4060,8 @@
       "source_location": "L647",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_turno",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 47,
+      "community_name": "ControladorGrafico",
       "norm_label": ".turno()"
     },
     {
@@ -4071,8 +4071,8 @@
       "source_location": "L674",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_revisar_fin",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 47,
+      "community_name": "ControladorGrafico",
       "norm_label": "._revisar_fin()"
     },
     {
@@ -4082,8 +4082,8 @@
       "source_location": "L681",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_preparar_jugadores",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 47,
+      "community_name": "ControladorGrafico",
       "norm_label": ".preparar_jugadores()"
     },
     {
@@ -4093,8 +4093,8 @@
       "source_location": "L697",
       "_origin": "ast",
       "id": "criatures_tcg_motor_motor_jugar_partida",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 47,
+      "community_name": "ControladorGrafico",
       "norm_label": ".jugar_partida()"
     },
     {
@@ -4104,8 +4104,8 @@
       "source_location": "L711",
       "_origin": "ast",
       "id": "criatures_tcg_motor_sin_efecto",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 75,
+      "community_name": "cartas.py",
       "norm_label": "_sin_efecto()"
     },
     {
@@ -4115,8 +4115,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "criatures_tcg_motor_rationale_1",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 75,
+      "community_name": "cartas.py",
       "norm_label": "motor de la partida segun las reglas oficiales.  estructura del turno (formato c"
     },
     {
@@ -4126,8 +4126,8 @@
       "source_location": "L63",
       "_origin": "ast",
       "id": "criatures_tcg_motor_rationale_63",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 47,
+      "community_name": "ControladorGrafico",
       "norm_label": "fuerza base + armas anexadas + totems propios (por raza)."
     },
     {
@@ -4137,8 +4137,8 @@
       "source_location": "L135",
       "_origin": "ast",
       "id": "criatures_tcg_motor_rationale_135",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 43,
+      "community_name": "ControladorHumano",
       "norm_label": "saca un aliado del juego sin que muera (no dispara 'al morir').          sus arm"
     },
     {
@@ -4148,8 +4148,8 @@
       "source_location": "L163",
       "_origin": "ast",
       "id": "criatures_tcg_motor_rationale_163",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 43,
+      "community_name": "ControladorHumano",
       "norm_label": "mapa nombre \u2192 lista de zona, para mover cartas de forma generica."
     },
     {
@@ -4159,8 +4159,8 @@
       "source_location": "L178",
       "_origin": "ast",
       "id": "criatures_tcg_motor_rationale_178",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 43,
+      "community_name": "ControladorHumano",
       "norm_label": "mueve una carta a otra zona del mismo jugador. base para los efectos         de"
     },
     {
@@ -4192,8 +4192,8 @@
       "source_location": "L258",
       "_origin": "ast",
       "id": "criatures_tcg_motor_rationale_258",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 50,
+      "community_name": "TestValeLaPena",
       "norm_label": "cartas jugables ahora fuera de la mano: (carta, zona).          'exhumar' habili"
     },
     {
@@ -4203,8 +4203,8 @@
       "source_location": "L331",
       "_origin": "ast",
       "id": "criatures_tcg_motor_rationale_331",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 50,
+      "community_name": "TestValeLaPena",
       "norm_label": "ofrece al rival anular la carta recien jugada. true si fue anulada."
     },
     {
@@ -4214,8 +4214,8 @@
       "source_location": "L350",
       "_origin": "ast",
       "id": "criatures_tcg_motor_rationale_350",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 50,
+      "community_name": "TestValeLaPena",
       "norm_label": "ofrece al rival cancelar los efectos del permanente que entra.          a difere"
     },
     {
@@ -4225,8 +4225,8 @@
       "source_location": "L378",
       "_origin": "ast",
       "id": "criatures_tcg_motor_rationale_378",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 50,
+      "community_name": "TestValeLaPena",
       "norm_label": "ventana alternada de talismanes; comienza el defensor."
     },
     {
@@ -4236,8 +4236,8 @@
       "source_location": "L406",
       "_origin": "ast",
       "id": "criatures_tcg_motor_rationale_406",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 50,
+      "community_name": "TestValeLaPena",
       "norm_label": "(carta, zona) con 'relampago' que el jugador puede jugar ahora."
     },
     {
@@ -4247,8 +4247,8 @@
       "source_location": "L418",
       "_origin": "ast",
       "id": "criatures_tcg_motor_rationale_418",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 47,
+      "community_name": "ControladorGrafico",
       "norm_label": "ventana de prioridad para cartas 'relampago' (interrupcion total).          ambo"
     },
     {
@@ -4269,8 +4269,8 @@
       "source_location": "L469",
       "_origin": "ast",
       "id": "criatures_tcg_motor_rationale_469",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 47,
+      "community_name": "ControladorGrafico",
       "norm_label": "dispara una habilidad activada pagando su coste en oros. true si se activo."
     },
     {
@@ -4280,8 +4280,8 @@
       "source_location": "L488",
       "_origin": "ast",
       "id": "criatures_tcg_motor_rationale_488",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 47,
+      "community_name": "ControladorGrafico",
       "norm_label": "ventana de prioridad para habilidades activada (interrupcion total).          es"
     },
     {
@@ -4291,8 +4291,8 @@
       "source_location": "L518",
       "_origin": "ast",
       "id": "criatures_tcg_motor_rationale_518",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 47,
+      "community_name": "ControladorGrafico",
       "norm_label": "deja que el jugador activo confirme el inicio de la fase.          solo bloquea"
     },
     {
@@ -4302,8 +4302,8 @@
       "source_location": "L615",
       "_origin": "ast",
       "id": "criatures_tcg_motor_rationale_615",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 47,
+      "community_name": "ControladorGrafico",
       "norm_label": "tabla oficial: la diferencia de fuerzas dana el castillo defensor."
     },
     {
@@ -4313,8 +4313,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "criatures_tcg_vocabulario",
-      "community": 1,
-      "community_name": "parsear",
+      "community": 73,
+      "community_name": "coleccion.py",
       "norm_label": "vocabulario.py"
     },
     {
@@ -4346,8 +4346,8 @@
       "source_location": "",
       "_origin": "ast",
       "id": "valueerror",
-      "community": 27,
-      "community_name": "C\u00f3mo jugar",
+      "community": 10,
+      "community_name": "ControladorGrafico",
       "norm_label": "valueerror"
     },
     {
@@ -4379,8 +4379,8 @@
       "source_location": "L149",
       "_origin": "ast",
       "id": "criatures_tcg_vocabulario_parsear_tolerante",
-      "community": 1,
-      "community_name": "parsear",
+      "community": 73,
+      "community_name": "coleccion.py",
       "norm_label": "parsear_tolerante()"
     },
     {
@@ -4390,8 +4390,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "criatures_tcg_vocabulario_rationale_1",
-      "community": 1,
-      "community_name": "parsear",
+      "community": 73,
+      "community_name": "coleccion.py",
       "norm_label": "vocabulario controlado de habilidades para cartas importadas.  la columna `habil"
     },
     {
@@ -4412,8 +4412,8 @@
       "source_location": "L150",
       "_origin": "ast",
       "id": "criatures_tcg_vocabulario_rationale_150",
-      "community": 1,
-      "community_name": "parsear",
+      "community": 73,
+      "community_name": "coleccion.py",
       "norm_label": "como `parsear`, pero nunca lanza: degrada de forma explicita.      anade la clav"
     },
     {
@@ -5061,8 +5061,8 @@
       "source_location": "L146",
       "_origin": "ast",
       "id": "tests_test_cancelar_testvocabulariocancelar",
-      "community": 48,
-      "community_name": "escenas.py",
+      "community": 3,
+      "community_name": "Jugador",
       "norm_label": "testvocabulariocancelar"
     },
     {
@@ -5072,8 +5072,8 @@
       "source_location": "L147",
       "_origin": "ast",
       "id": "tests_test_cancelar_testvocabulariocancelar_test_parsea_cancelar",
-      "community": 1,
-      "community_name": "parsear",
+      "community": 3,
+      "community_name": "Jugador",
       "norm_label": ".test_parsea_cancelar()"
     },
     {
@@ -5479,8 +5479,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_ia",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 75,
+      "community_name": "cartas.py",
       "norm_label": "test_ia.py"
     },
     {
@@ -5490,8 +5490,8 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "tests_test_ia_motor_simple",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 82,
+      "community_name": "motor_simple",
       "norm_label": "motor_simple()"
     },
     {
@@ -5501,8 +5501,8 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "tests_test_ia_talisman",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 4,
+      "community_name": "ControladorIA",
       "norm_label": "talisman()"
     },
     {
@@ -5512,8 +5512,8 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "tests_test_ia_testetiquetasdeefectos",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 75,
+      "community_name": "cartas.py",
       "norm_label": "testetiquetasdeefectos"
     },
     {
@@ -5523,8 +5523,8 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "tests_test_ia_testetiquetasdeefectos_test_fabricas_exponen_etiqueta_y_magnitud",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 75,
+      "community_name": "cartas.py",
       "norm_label": ".test_fabricas_exponen_etiqueta_y_magnitud()"
     },
     {
@@ -5534,8 +5534,8 @@
       "source_location": "L45",
       "_origin": "ast",
       "id": "tests_test_ia_testvalelapena",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 4,
+      "community_name": "ControladorIA",
       "norm_label": "testvalelapena"
     },
     {
@@ -5545,8 +5545,8 @@
       "source_location": "L46",
       "_origin": "ast",
       "id": "tests_test_ia_testvalelapena_setup",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 4,
+      "community_name": "ControladorIA",
       "norm_label": ".setup()"
     },
     {
@@ -5556,8 +5556,8 @@
       "source_location": "L50",
       "_origin": "ast",
       "id": "tests_test_ia_testvalelapena_test_no_recupera_con_cementerio_vacio",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 4,
+      "community_name": "ControladorIA",
       "norm_label": ".test_no_recupera_con_cementerio_vacio()"
     },
     {
@@ -5567,8 +5567,8 @@
       "source_location": "L56",
       "_origin": "ast",
       "id": "tests_test_ia_testvalelapena_test_no_destruye_debil_si_todos_son_fuertes",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 4,
+      "community_name": "ControladorIA",
       "norm_label": ".test_no_destruye_debil_si_todos_son_fuertes()"
     },
     {
@@ -5578,8 +5578,8 @@
       "source_location": "L64",
       "_origin": "ast",
       "id": "tests_test_ia_testvalelapena_test_objetivo_inmune_no_cuenta",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 4,
+      "community_name": "ControladorIA",
       "norm_label": ".test_objetivo_inmune_no_cuenta()"
     },
     {
@@ -5589,8 +5589,8 @@
       "source_location": "L71",
       "_origin": "ast",
       "id": "tests_test_ia_testvalelapena_test_no_roba_con_castillo_al_limite",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 4,
+      "community_name": "ControladorIA",
       "norm_label": ".test_no_roba_con_castillo_al_limite()"
     },
     {
@@ -5600,8 +5600,8 @@
       "source_location": "L78",
       "_origin": "ast",
       "id": "tests_test_ia_testvalelapena_test_basta_una_habilidad_util",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 4,
+      "community_name": "ControladorIA",
       "norm_label": ".test_basta_una_habilidad_util()"
     },
     {
@@ -5611,8 +5611,8 @@
       "source_location": "L87",
       "_origin": "ast",
       "id": "tests_test_ia_testactivadas",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 82,
+      "community_name": "motor_simple",
       "norm_label": "testactivadas"
     },
     {
@@ -5622,8 +5622,8 @@
       "source_location": "L88",
       "_origin": "ast",
       "id": "tests_test_ia_testactivadas_aliado_con_activada",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 82,
+      "community_name": "motor_simple",
       "norm_label": "._aliado_con_activada()"
     },
     {
@@ -5633,8 +5633,8 @@
       "source_location": "L93",
       "_origin": "ast",
       "id": "tests_test_ia_testactivadas_test_ia_activa_habilidad_util_en_la_ventana",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 82,
+      "community_name": "motor_simple",
       "norm_label": ".test_ia_activa_habilidad_util_en_la_ventana()"
     },
     {
@@ -5644,8 +5644,8 @@
       "source_location": "L102",
       "_origin": "ast",
       "id": "tests_test_ia_testactivadas_test_ia_no_activa_efecto_inutil",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 82,
+      "community_name": "motor_simple",
       "norm_label": ".test_ia_no_activa_efecto_inutil()"
     },
     {
@@ -5655,20 +5655,20 @@
       "source_location": "L110",
       "_origin": "ast",
       "id": "tests_test_ia_testactivadas_test_ia_reserva_oro_para_su_mano_en_vigilia",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 82,
+      "community_name": "motor_simple",
       "norm_label": ".test_ia_reserva_oro_para_su_mano_en_vigilia()"
     },
     {
-      "label": "TestAnulacion",
+      "label": "TestRelampagos",
       "file_type": "code",
       "source_file": "tests/test_ia.py",
       "source_location": "L126",
       "_origin": "ast",
-      "id": "tests_test_ia_testanulacion",
-      "community": 3,
-      "community_name": "Jugador",
-      "norm_label": "testanulacion"
+      "id": "tests_test_ia_testrelampagos",
+      "community": 4,
+      "community_name": "ControladorIA",
+      "norm_label": "testrelampagos"
     },
     {
       "label": ".setUp()",
@@ -5676,31 +5676,152 @@
       "source_file": "tests/test_ia.py",
       "source_location": "L127",
       "_origin": "ast",
+      "id": "tests_test_ia_testrelampagos_setup",
+      "community": 4,
+      "community_name": "ControladorIA",
+      "norm_label": ".setup()"
+    },
+    {
+      "label": ".test_guarda_relampagos_en_su_turno_temprano()",
+      "file_type": "code",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L134",
+      "_origin": "ast",
+      "id": "tests_test_ia_testrelampagos_test_guarda_relampagos_en_su_turno_temprano",
+      "community": 4,
+      "community_name": "ControladorIA",
+      "norm_label": ".test_guarda_relampagos_en_su_turno_temprano()"
+    },
+    {
+      "label": ".test_responde_en_su_batalla()",
+      "file_type": "code",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L139",
+      "_origin": "ast",
+      "id": "tests_test_ia_testrelampagos_test_responde_en_su_batalla",
+      "community": 4,
+      "community_name": "ControladorIA",
+      "norm_label": ".test_responde_en_su_batalla()"
+    },
+    {
+      "label": ".test_responde_en_el_turno_rival()",
+      "file_type": "code",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L145",
+      "_origin": "ast",
+      "id": "tests_test_ia_testrelampagos_test_responde_en_el_turno_rival",
+      "community": 4,
+      "community_name": "ControladorIA",
+      "norm_label": ".test_responde_en_el_turno_rival()"
+    },
+    {
+      "label": "TestBloqueosConAbsorcion",
+      "file_type": "code",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L152",
+      "_origin": "ast",
+      "id": "tests_test_ia_testbloqueosconabsorcion",
+      "community": 49,
+      "community_name": "motor_simple",
+      "norm_label": "testbloqueosconabsorcion"
+    },
+    {
+      "label": ".setUp()",
+      "file_type": "code",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L153",
+      "_origin": "ast",
+      "id": "tests_test_ia_testbloqueosconabsorcion_setup",
+      "community": 82,
+      "community_name": "motor_simple",
+      "norm_label": ".setup()"
+    },
+    {
+      "label": "._bloquear()",
+      "file_type": "code",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L157",
+      "_origin": "ast",
+      "id": "tests_test_ia_testbloqueosconabsorcion_bloquear",
+      "community": 49,
+      "community_name": "motor_simple",
+      "norm_label": "._bloquear()"
+    },
+    {
+      "label": ".test_sacrifica_al_absorbente_contra_un_golpe_grande()",
+      "file_type": "code",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L162",
+      "_origin": "ast",
+      "id": "tests_test_ia_testbloqueosconabsorcion_test_sacrifica_al_absorbente_contra_un_golpe_grande",
+      "community": 49,
+      "community_name": "motor_simple",
+      "norm_label": ".test_sacrifica_al_absorbente_contra_un_golpe_grande()"
+    },
+    {
+      "label": ".test_no_gasta_al_absorbente_en_golpes_chicos()",
+      "file_type": "code",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L171",
+      "_origin": "ast",
+      "id": "tests_test_ia_testbloqueosconabsorcion_test_no_gasta_al_absorbente_en_golpes_chicos",
+      "community": 49,
+      "community_name": "motor_simple",
+      "norm_label": ".test_no_gasta_al_absorbente_en_golpes_chicos()"
+    },
+    {
+      "label": ".test_prefiere_matar_al_atacante_antes_que_absorber()",
+      "file_type": "code",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L177",
+      "_origin": "ast",
+      "id": "tests_test_ia_testbloqueosconabsorcion_test_prefiere_matar_al_atacante_antes_que_absorber",
+      "community": 49,
+      "community_name": "motor_simple",
+      "norm_label": ".test_prefiere_matar_al_atacante_antes_que_absorber()"
+    },
+    {
+      "label": "TestAnulacion",
+      "file_type": "code",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L185",
+      "_origin": "ast",
+      "id": "tests_test_ia_testanulacion",
+      "community": 49,
+      "community_name": "motor_simple",
+      "norm_label": "testanulacion"
+    },
+    {
+      "label": ".setUp()",
+      "file_type": "code",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L186",
+      "_origin": "ast",
       "id": "tests_test_ia_testanulacion_setup",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 49,
+      "community_name": "motor_simple",
       "norm_label": ".setup()"
     },
     {
       "label": ".test_anula_aliado_grande_aunque_sea_barato()",
       "file_type": "code",
       "source_file": "tests/test_ia.py",
-      "source_location": "L132",
+      "source_location": "L191",
       "_origin": "ast",
       "id": "tests_test_ia_testanulacion_test_anula_aliado_grande_aunque_sea_barato",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 49,
+      "community_name": "motor_simple",
       "norm_label": ".test_anula_aliado_grande_aunque_sea_barato()"
     },
     {
       "label": ".test_no_gasta_la_anulacion_en_cartas_menores()",
       "file_type": "code",
       "source_file": "tests/test_ia.py",
-      "source_location": "L138",
+      "source_location": "L197",
       "_origin": "ast",
       "id": "tests_test_ia_testanulacion_test_no_gasta_la_anulacion_en_cartas_menores",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 49,
+      "community_name": "motor_simple",
       "norm_label": ".test_no_gasta_la_anulacion_en_cartas_menores()"
     },
     {
@@ -5710,8 +5831,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_ia_rationale_1",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 75,
+      "community_name": "cartas.py",
       "norm_label": "pruebas del juicio de la ia: etiquetas de efectos, habilidades activadas, presup"
     },
     {
@@ -5820,8 +5941,8 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "tests_test_juego_partida_ia_vs_ia",
-      "community": 66,
-      "community_name": "test_guerra_e_importador.py",
+      "community": 43,
+      "community_name": "ControladorHumano",
       "norm_label": "partida_ia_vs_ia()"
     },
     {
@@ -6128,8 +6249,8 @@
       "source_location": "L243",
       "_origin": "ast",
       "id": "tests_test_juego_testpartidacompleta",
-      "community": 66,
-      "community_name": "test_guerra_e_importador.py",
+      "community": 43,
+      "community_name": "ControladorHumano",
       "norm_label": "testpartidacompleta"
     },
     {
@@ -6139,8 +6260,8 @@
       "source_location": "L244",
       "_origin": "ast",
       "id": "tests_test_juego_testpartidacompleta_test_ia_vs_ia_termina_con_ganador",
-      "community": 66,
-      "community_name": "test_guerra_e_importador.py",
+      "community": 43,
+      "community_name": "ControladorHumano",
       "norm_label": ".test_ia_vs_ia_termina_con_ganador()"
     },
     {
@@ -6183,8 +6304,8 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "tests_test_mazos_y_coleccion_testcoleccion",
-      "community": 71,
-      "community_name": "test_palabras_clave.py",
+      "community": 84,
+      "community_name": "TestColeccion",
       "norm_label": "testcoleccion"
     },
     {
@@ -6194,8 +6315,8 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "tests_test_mazos_y_coleccion_testcoleccion_setup",
-      "community": 71,
-      "community_name": "test_palabras_clave.py",
+      "community": 84,
+      "community_name": "TestColeccion",
       "norm_label": ".setup()"
     },
     {
@@ -6205,8 +6326,8 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "tests_test_mazos_y_coleccion_testcoleccion_test_oro_siempre_disponible",
-      "community": 71,
-      "community_name": "test_palabras_clave.py",
+      "community": 84,
+      "community_name": "TestColeccion",
       "norm_label": ".test_oro_siempre_disponible()"
     },
     {
@@ -6216,8 +6337,8 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "tests_test_mazos_y_coleccion_testcoleccion_test_carga_cartas_importadas",
-      "community": 71,
-      "community_name": "test_palabras_clave.py",
+      "community": 84,
+      "community_name": "TestColeccion",
       "norm_label": ".test_carga_cartas_importadas()"
     },
     {
@@ -6227,8 +6348,8 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "tests_test_mazos_y_coleccion_testcoleccion_test_carta_desconocida_falla",
-      "community": 71,
-      "community_name": "test_palabras_clave.py",
+      "community": 84,
+      "community_name": "TestColeccion",
       "norm_label": ".test_carta_desconocida_falla()"
     },
     {
@@ -6348,8 +6469,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_modelo_carta_myl",
-      "community": 66,
-      "community_name": "test_guerra_e_importador.py",
+      "community": 73,
+      "community_name": "coleccion.py",
       "norm_label": "test_modelo_carta_myl.py"
     },
     {
@@ -6359,8 +6480,8 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "tests_test_modelo_carta_myl_importacionvksinrechazos",
-      "community": 50,
-      "community_name": "TestValeLaPena",
+      "community": 79,
+      "community_name": "ImportacionVKSinRechazos",
       "norm_label": "importacionvksinrechazos"
     },
     {
@@ -6370,8 +6491,8 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "tests_test_modelo_carta_myl_importacionvksinrechazos_setup",
-      "community": 50,
-      "community_name": "TestValeLaPena",
+      "community": 79,
+      "community_name": "ImportacionVKSinRechazos",
       "norm_label": ".setup()"
     },
     {
@@ -6381,8 +6502,8 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "tests_test_modelo_carta_myl_importacionvksinrechazos_teardown",
-      "community": 50,
-      "community_name": "TestValeLaPena",
+      "community": 79,
+      "community_name": "ImportacionVKSinRechazos",
       "norm_label": ".teardown()"
     },
     {
@@ -6392,8 +6513,8 @@
       "source_location": "L33",
       "_origin": "ast",
       "id": "tests_test_modelo_carta_myl_importacionvksinrechazos_test_sin_rechazos_por_forma",
-      "community": 50,
-      "community_name": "TestValeLaPena",
+      "community": 79,
+      "community_name": "ImportacionVKSinRechazos",
       "norm_label": ".test_sin_rechazos_por_forma()"
     },
     {
@@ -6403,8 +6524,8 @@
       "source_location": "L37",
       "_origin": "ast",
       "id": "tests_test_modelo_carta_myl_importacionvksinrechazos_test_carga_las_223_cartas",
-      "community": 50,
-      "community_name": "TestValeLaPena",
+      "community": 79,
+      "community_name": "ImportacionVKSinRechazos",
       "norm_label": ".test_carga_las_223_cartas()"
     },
     {
@@ -6414,8 +6535,8 @@
       "source_location": "L40",
       "_origin": "ast",
       "id": "tests_test_modelo_carta_myl_importacionvksinrechazos_test_arma_sin_fuerza_se_registra",
-      "community": 50,
-      "community_name": "TestValeLaPena",
+      "community": 79,
+      "community_name": "ImportacionVKSinRechazos",
       "norm_label": ".test_arma_sin_fuerza_se_registra()"
     },
     {
@@ -6425,8 +6546,8 @@
       "source_location": "L46",
       "_origin": "ast",
       "id": "tests_test_modelo_carta_myl_importacionvksinrechazos_test_aliado_fuerza_cero",
-      "community": 50,
-      "community_name": "TestValeLaPena",
+      "community": 79,
+      "community_name": "ImportacionVKSinRechazos",
       "norm_label": ".test_aliado_fuerza_cero()"
     },
     {
@@ -6436,8 +6557,8 @@
       "source_location": "L53",
       "_origin": "ast",
       "id": "tests_test_modelo_carta_myl_importacionvksinrechazos_test_raza_accesible",
-      "community": 50,
-      "community_name": "TestValeLaPena",
+      "community": 79,
+      "community_name": "ImportacionVKSinRechazos",
       "norm_label": ".test_raza_accesible()"
     },
     {
@@ -6447,8 +6568,8 @@
       "source_location": "L57",
       "_origin": "ast",
       "id": "tests_test_modelo_carta_myl_importacionvksinrechazos_test_texto_reglas_conservado",
-      "community": 50,
-      "community_name": "TestValeLaPena",
+      "community": 79,
+      "community_name": "ImportacionVKSinRechazos",
       "norm_label": ".test_texto_reglas_conservado()"
     },
     {
@@ -6458,8 +6579,8 @@
       "source_location": "L62",
       "_origin": "ast",
       "id": "tests_test_modelo_carta_myl_importacionvksinrechazos_test_miniatura_jpg_asociada",
-      "community": 50,
-      "community_name": "TestValeLaPena",
+      "community": 79,
+      "community_name": "ImportacionVKSinRechazos",
       "norm_label": ".test_miniatura_jpg_asociada()"
     },
     {
@@ -6469,8 +6590,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_modelo_carta_myl_rationale_1",
-      "community": 66,
-      "community_name": "test_guerra_e_importador.py",
+      "community": 73,
+      "community_name": "coleccion.py",
       "norm_label": "us1 (mvp): el modelo acepta la forma real de las cartas myl y el importador carg"
     },
     {
@@ -6491,8 +6612,8 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_motor_simple",
-      "community": 46,
-      "community_name": "EscenaMazos",
+      "community": 41,
+      "community_name": "EscenaMenu",
       "norm_label": "motor_simple()"
     },
     {
@@ -6557,8 +6678,8 @@
       "source_location": "L45",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_testfuria",
-      "community": 41,
-      "community_name": "EscenaMenu",
+      "community": 49,
+      "community_name": "motor_simple",
       "norm_label": "testfuria"
     },
     {
@@ -6568,8 +6689,8 @@
       "source_location": "L46",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_testfuria_test_furia_ataca_al_entrar",
-      "community": 41,
-      "community_name": "EscenaMenu",
+      "community": 49,
+      "community_name": "motor_simple",
       "norm_label": ".test_furia_ataca_al_entrar()"
     },
     {
@@ -6579,8 +6700,8 @@
       "source_location": "L55",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_testfuria_test_aliado_normal_tiene_mareo",
-      "community": 41,
-      "community_name": "EscenaMenu",
+      "community": 49,
+      "community_name": "motor_simple",
       "norm_label": ".test_aliado_normal_tiene_mareo()"
     },
     {
@@ -6590,8 +6711,8 @@
       "source_location": "L63",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_testinmunidad",
-      "community": 46,
-      "community_name": "EscenaMazos",
+      "community": 41,
+      "community_name": "EscenaMenu",
       "norm_label": "testinmunidad"
     },
     {
@@ -6601,8 +6722,8 @@
       "source_location": "L64",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_testinmunidad_habilidad_rival",
-      "community": 46,
-      "community_name": "EscenaMazos",
+      "community": 41,
+      "community_name": "EscenaMenu",
       "norm_label": "._habilidad_rival()"
     },
     {
@@ -6612,8 +6733,8 @@
       "source_location": "L67",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_testinmunidad_test_aliado_inmune_no_es_objetivo",
-      "community": 46,
-      "community_name": "EscenaMazos",
+      "community": 41,
+      "community_name": "EscenaMenu",
       "norm_label": ".test_aliado_inmune_no_es_objetivo()"
     },
     {
@@ -6623,8 +6744,8 @@
       "source_location": "L74",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_testinmunidad_test_elige_al_no_inmune",
-      "community": 46,
-      "community_name": "EscenaMazos",
+      "community": 41,
+      "community_name": "EscenaMenu",
       "norm_label": ".test_elige_al_no_inmune()"
     },
     {
@@ -6634,8 +6755,8 @@
       "source_location": "L83",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_testabsorcion",
-      "community": 41,
-      "community_name": "EscenaMenu",
+      "community": 49,
+      "community_name": "motor_simple",
       "norm_label": "testabsorcion"
     },
     {
@@ -6645,8 +6766,8 @@
       "source_location": "L84",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_testabsorcion_test_bloqueador_con_absorcion_no_filtra_dano",
-      "community": 41,
-      "community_name": "EscenaMenu",
+      "community": 49,
+      "community_name": "motor_simple",
       "norm_label": ".test_bloqueador_con_absorcion_no_filtra_dano()"
     },
     {
@@ -6656,8 +6777,8 @@
       "source_location": "L94",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_testabsorcion_test_sin_absorcion_si_filtra_dano",
-      "community": 41,
-      "community_name": "EscenaMenu",
+      "community": 49,
+      "community_name": "motor_simple",
       "norm_label": ".test_sin_absorcion_si_filtra_dano()"
     },
     {
@@ -6667,8 +6788,8 @@
       "source_location": "L104",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_testbarrera",
-      "community": 46,
-      "community_name": "EscenaMazos",
+      "community": 41,
+      "community_name": "EscenaMenu",
       "norm_label": "testbarrera"
     },
     {
@@ -6678,8 +6799,8 @@
       "source_location": "L105",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_testbarrera_test_barrera_detiene_el_dano",
-      "community": 46,
-      "community_name": "EscenaMazos",
+      "community": 41,
+      "community_name": "EscenaMenu",
       "norm_label": ".test_barrera_detiene_el_dano()"
     },
     {
@@ -6689,8 +6810,8 @@
       "source_location": "L117",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_testlimitesdemazo",
-      "community": 49,
-      "community_name": "motor_simple",
+      "community": 46,
+      "community_name": "EscenaMazos",
       "norm_label": "testlimitesdemazo"
     },
     {
@@ -6700,8 +6821,8 @@
       "source_location": "L118",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_testlimitesdemazo_setup",
-      "community": 49,
-      "community_name": "motor_simple",
+      "community": 67,
+      "community_name": "Coleccion",
       "norm_label": ".setup()"
     },
     {
@@ -6711,8 +6832,8 @@
       "source_location": "L126",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_testlimitesdemazo_teardown",
-      "community": 49,
-      "community_name": "motor_simple",
+      "community": 46,
+      "community_name": "EscenaMazos",
       "norm_label": ".teardown()"
     },
     {
@@ -6722,8 +6843,8 @@
       "source_location": "L129",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_testlimitesdemazo_test_limite_copias",
-      "community": 49,
-      "community_name": "motor_simple",
+      "community": 46,
+      "community_name": "EscenaMazos",
       "norm_label": ".test_limite_copias()"
     },
     {
@@ -6733,8 +6854,8 @@
       "source_location": "L134",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_testlimitesdemazo_test_validar_rechaza_dos_unicas",
-      "community": 49,
-      "community_name": "motor_simple",
+      "community": 46,
+      "community_name": "EscenaMazos",
       "norm_label": ".test_validar_rechaza_dos_unicas()"
     },
     {
@@ -6744,8 +6865,8 @@
       "source_location": "L139",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_testlimitesdemazo_test_validar_acepta_muchas_mercenarias",
-      "community": 49,
-      "community_name": "motor_simple",
+      "community": 46,
+      "community_name": "EscenaMazos",
       "norm_label": ".test_validar_acepta_muchas_mercenarias()"
     },
     {
@@ -6755,8 +6876,8 @@
       "source_location": "L144",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_testexhumaryretorno",
-      "community": 46,
-      "community_name": "EscenaMazos",
+      "community": 41,
+      "community_name": "EscenaMenu",
       "norm_label": "testexhumaryretorno"
     },
     {
@@ -6766,8 +6887,8 @@
       "source_location": "L145",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_testexhumaryretorno_test_exhumar_talisman_desde_cementerio_va_a_remocion",
-      "community": 46,
-      "community_name": "EscenaMazos",
+      "community": 41,
+      "community_name": "EscenaMenu",
       "norm_label": ".test_exhumar_talisman_desde_cementerio_va_a_remocion()"
     },
     {
@@ -6777,8 +6898,8 @@
       "source_location": "L154",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_testexhumaryretorno_test_retorno_aliado_desde_destierro_entra_en_juego",
-      "community": 46,
-      "community_name": "EscenaMazos",
+      "community": 41,
+      "community_name": "EscenaMenu",
       "norm_label": ".test_retorno_aliado_desde_destierro_entra_en_juego()"
     },
     {
@@ -6788,8 +6909,8 @@
       "source_location": "L164",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_testexhumaryretorno_test_no_se_juega_sin_la_palabra_clave",
-      "community": 46,
-      "community_name": "EscenaMazos",
+      "community": 41,
+      "community_name": "EscenaMenu",
       "norm_label": ".test_no_se_juega_sin_la_palabra_clave()"
     },
     {
@@ -6865,8 +6986,8 @@
       "source_location": "L210",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_guionactivada",
-      "community": 46,
-      "community_name": "EscenaMazos",
+      "community": 71,
+      "community_name": "test_palabras_clave.py",
       "norm_label": "guionactivada"
     },
     {
@@ -6876,8 +6997,8 @@
       "source_location": "L213",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_guionactivada_init",
-      "community": 46,
-      "community_name": "EscenaMazos",
+      "community": 71,
+      "community_name": "test_palabras_clave.py",
       "norm_label": ".__init__()"
     },
     {
@@ -6887,8 +7008,8 @@
       "source_location": "L216",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_guionactivada_elegir_activada",
-      "community": 46,
-      "community_name": "EscenaMazos",
+      "community": 71,
+      "community_name": "test_palabras_clave.py",
       "norm_label": ".elegir_activada()"
     },
     {
@@ -6898,8 +7019,8 @@
       "source_location": "L223",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_aliado_activada",
-      "community": 46,
-      "community_name": "EscenaMazos",
+      "community": 41,
+      "community_name": "EscenaMenu",
       "norm_label": "_aliado_activada()"
     },
     {
@@ -6909,8 +7030,8 @@
       "source_location": "L230",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_testactivada",
-      "community": 46,
-      "community_name": "EscenaMazos",
+      "community": 41,
+      "community_name": "EscenaMenu",
       "norm_label": "testactivada"
     },
     {
@@ -6920,8 +7041,8 @@
       "source_location": "L231",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_testactivada_test_ventana_activadas_cobra_oro_y_aplica_efecto",
-      "community": 46,
-      "community_name": "EscenaMazos",
+      "community": 41,
+      "community_name": "EscenaMenu",
       "norm_label": ".test_ventana_activadas_cobra_oro_y_aplica_efecto()"
     },
     {
@@ -6931,8 +7052,8 @@
       "source_location": "L244",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_testactivada_test_sin_oro_la_activada_no_esta_disponible",
-      "community": 46,
-      "community_name": "EscenaMazos",
+      "community": 41,
+      "community_name": "EscenaMenu",
       "norm_label": ".test_sin_oro_la_activada_no_esta_disponible()"
     },
     {
@@ -6942,8 +7063,8 @@
       "source_location": "L250",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_testactivada_test_activar_habilidad_devuelve_false_sin_oro",
-      "community": 46,
-      "community_name": "EscenaMazos",
+      "community": 41,
+      "community_name": "EscenaMenu",
       "norm_label": ".test_activar_habilidad_devuelve_false_sin_oro()"
     },
     {
@@ -6953,8 +7074,8 @@
       "source_location": "L258",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_testfasesenlog",
-      "community": 46,
-      "community_name": "EscenaMazos",
+      "community": 70,
+      "community_name": "tablero.py",
       "norm_label": "testfasesenlog"
     },
     {
@@ -6964,8 +7085,8 @@
       "source_location": "L259",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_testfasesenlog_test_el_log_nombra_las_fases_y_el_robo_inicial",
-      "community": 3,
-      "community_name": "Jugador",
+      "community": 70,
+      "community_name": "tablero.py",
       "norm_label": ".test_el_log_nombra_las_fases_y_el_robo_inicial()"
     },
     {
@@ -6975,8 +7096,8 @@
       "source_location": "L273",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_testturnoinicial",
-      "community": 46,
-      "community_name": "EscenaMazos",
+      "community": 41,
+      "community_name": "EscenaMenu",
       "norm_label": "testturnoinicial"
     },
     {
@@ -6986,8 +7107,8 @@
       "source_location": "L274",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_testturnoinicial_test_el_que_parte_no_roba_en_su_turno_inicial",
-      "community": 46,
-      "community_name": "EscenaMazos",
+      "community": 41,
+      "community_name": "EscenaMenu",
       "norm_label": ".test_el_que_parte_no_roba_en_su_turno_inicial()"
     },
     {
@@ -6997,8 +7118,8 @@
       "source_location": "L282",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_testturnoinicial_test_en_turnos_posteriores_si_roba",
-      "community": 46,
-      "community_name": "EscenaMazos",
+      "community": 41,
+      "community_name": "EscenaMenu",
       "norm_label": ".test_en_turnos_posteriores_si_roba()"
     },
     {
@@ -7030,8 +7151,8 @@
       "source_location": "L211",
       "_origin": "ast",
       "id": "tests_test_palabras_clave_rationale_211",
-      "community": 46,
-      "community_name": "EscenaMazos",
+      "community": 71,
+      "community_name": "test_palabras_clave.py",
       "norm_label": "ia que activa la primera habilidad activada que se le ofrezca, una vez."
     },
     {
@@ -7041,8 +7162,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_plantilla_cartas",
-      "community": 66,
-      "community_name": "test_guerra_e_importador.py",
+      "community": 73,
+      "community_name": "coleccion.py",
       "norm_label": "test_plantilla_cartas.py"
     },
     {
@@ -7162,7 +7283,7 @@
       "source_location": "L131",
       "_origin": "ast",
       "id": "tests_test_plantilla_cartas_testimportadoraceptaplantilla",
-      "community": 73,
+      "community": 85,
       "community_name": "TestImportadorAceptaPlantilla",
       "norm_label": "testimportadoraceptaplantilla"
     },
@@ -7173,7 +7294,7 @@
       "source_location": "L134",
       "_origin": "ast",
       "id": "tests_test_plantilla_cartas_testimportadoraceptaplantilla_setup",
-      "community": 73,
+      "community": 85,
       "community_name": "TestImportadorAceptaPlantilla",
       "norm_label": ".setup()"
     },
@@ -7184,7 +7305,7 @@
       "source_location": "L140",
       "_origin": "ast",
       "id": "tests_test_plantilla_cartas_testimportadoraceptaplantilla_teardown",
-      "community": 73,
+      "community": 85,
       "community_name": "TestImportadorAceptaPlantilla",
       "norm_label": ".teardown()"
     },
@@ -7195,7 +7316,7 @@
       "source_location": "L143",
       "_origin": "ast",
       "id": "tests_test_plantilla_cartas_testimportadoraceptaplantilla_test_importa_plantilla_verbosa",
-      "community": 73,
+      "community": 85,
       "community_name": "TestImportadorAceptaPlantilla",
       "norm_label": ".test_importa_plantilla_verbosa()"
     },
@@ -7206,8 +7327,8 @@
       "source_location": "L154",
       "_origin": "ast",
       "id": "tests_test_plantilla_cartas_testexportarparaimportador",
-      "community": 70,
-      "community_name": "tablero.py",
+      "community": 83,
+      "community_name": "TestExportarParaImportador",
       "norm_label": "testexportarparaimportador"
     },
     {
@@ -7217,8 +7338,8 @@
       "source_location": "L157",
       "_origin": "ast",
       "id": "tests_test_plantilla_cartas_testexportarparaimportador_setup",
-      "community": 70,
-      "community_name": "tablero.py",
+      "community": 83,
+      "community_name": "TestExportarParaImportador",
       "norm_label": ".setup()"
     },
     {
@@ -7228,8 +7349,8 @@
       "source_location": "L163",
       "_origin": "ast",
       "id": "tests_test_plantilla_cartas_testexportarparaimportador_teardown",
-      "community": 70,
-      "community_name": "tablero.py",
+      "community": 83,
+      "community_name": "TestExportarParaImportador",
       "norm_label": ".teardown()"
     },
     {
@@ -7239,8 +7360,8 @@
       "source_location": "L166",
       "_origin": "ast",
       "id": "tests_test_plantilla_cartas_testexportarparaimportador_test_columnas_canonicas_y_mapeo",
-      "community": 70,
-      "community_name": "tablero.py",
+      "community": 83,
+      "community_name": "TestExportarParaImportador",
       "norm_label": ".test_columnas_canonicas_y_mapeo()"
     },
     {
@@ -7250,8 +7371,8 @@
       "source_location": "L179",
       "_origin": "ast",
       "id": "tests_test_plantilla_cartas_testexportarparaimportador_test_salida_es_importable",
-      "community": 70,
-      "community_name": "tablero.py",
+      "community": 83,
+      "community_name": "TestExportarParaImportador",
       "norm_label": ".test_salida_es_importable()"
     },
     {
@@ -7261,8 +7382,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_plantilla_cartas_rationale_1",
-      "community": 66,
-      "community_name": "test_guerra_e_importador.py",
+      "community": 73,
+      "community_name": "coleccion.py",
       "norm_label": "pruebas del escritor determinista de la plantilla de cartas.  el escritor (`herr"
     },
     {
@@ -7272,7 +7393,7 @@
       "source_location": "L132",
       "_origin": "ast",
       "id": "tests_test_plantilla_cartas_rationale_132",
-      "community": 73,
+      "community": 85,
       "community_name": "TestImportadorAceptaPlantilla",
       "norm_label": "parte (a): el importador entiende los encabezados verbosos de la plantilla."
     },
@@ -7283,8 +7404,8 @@
       "source_location": "L155",
       "_origin": "ast",
       "id": "tests_test_plantilla_cartas_rationale_155",
-      "community": 70,
-      "community_name": "tablero.py",
+      "community": 83,
+      "community_name": "TestExportarParaImportador",
       "norm_label": "parte (b): traducir la plantilla al .xlsx canonico del importador."
     },
     {
@@ -12943,7 +13064,7 @@
       "context": "return_type",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L257",
+      "source_location": "L267",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladorhumano_decidir_anulacion",
       "target": "criatures_tcg_cartas_carta",
@@ -12954,7 +13075,7 @@
       "context": "return_type",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L262",
+      "source_location": "L272",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladorhumano_decidir_cancelacion",
       "target": "criatures_tcg_cartas_carta",
@@ -12965,7 +13086,7 @@
       "context": "return_type",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L287",
+      "source_location": "L297",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladorhumano_elegir_descarte",
       "target": "criatures_tcg_cartas_carta",
@@ -12976,7 +13097,7 @@
       "context": "return_type",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L243",
+      "source_location": "L253",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladorhumano_elegir_oro",
       "target": "criatures_tcg_cartas_carta",
@@ -12987,7 +13108,7 @@
       "context": "generic_arg",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L268",
+      "source_location": "L278",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladorhumano_elegir_relampago",
       "target": "criatures_tcg_cartas_carta",
@@ -12998,7 +13119,7 @@
       "context": "return_type",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L249",
+      "source_location": "L259",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladorhumano_elegir_talisman_guerra",
       "target": "criatures_tcg_cartas_carta",
@@ -13096,7 +13217,7 @@
       "context": "parameter_type",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L96",
+      "source_location": "L101",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladoria_vale_la_pena",
       "target": "criatures_tcg_cartas_carta",
@@ -13582,7 +13703,27 @@
       "source_file": "tests/test_ia.py",
       "source_location": "L6",
       "weight": 0.8,
+      "source": "tests_test_ia_testbloqueosconabsorcion",
+      "target": "criatures_tcg_cartas_carta",
+      "confidence_score": 0.5
+    },
+    {
+      "relation": "uses",
+      "confidence": "INFERRED",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L6",
+      "weight": 0.8,
       "source": "tests_test_ia_testetiquetasdeefectos",
+      "target": "criatures_tcg_cartas_carta",
+      "confidence_score": 0.5
+    },
+    {
+      "relation": "uses",
+      "confidence": "INFERRED",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L6",
+      "weight": 0.8,
+      "source": "tests_test_ia_testrelampagos",
       "target": "criatures_tcg_cartas_carta",
       "confidence_score": 0.5
     },
@@ -13901,7 +14042,7 @@
       "context": "return_type",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L317",
+      "source_location": "L327",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladorhumano_elegir_aliado",
       "target": "criatures_tcg_cartas_aliado",
@@ -13912,7 +14053,7 @@
       "context": "generic_arg",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L325",
+      "source_location": "L335",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladorhumano_elegir_atacantes",
       "target": "criatures_tcg_cartas_aliado",
@@ -13923,7 +14064,7 @@
       "context": "generic_arg",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L340",
+      "source_location": "L350",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladorhumano_elegir_bloqueos",
       "target": "criatures_tcg_cartas_aliado",
@@ -13944,7 +14085,7 @@
       "context": "generic_arg",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L156",
+      "source_location": "L161",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladoria_elegir_atacantes",
       "target": "criatures_tcg_cartas_aliado",
@@ -13955,7 +14096,7 @@
       "context": "generic_arg",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L171",
+      "source_location": "L176",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladoria_elegir_bloqueos",
       "target": "criatures_tcg_cartas_aliado",
@@ -13978,7 +14119,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L151",
+      "source_location": "L156",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladoria_valor_objetivo",
       "target": "criatures_tcg_cartas_aliado"
@@ -14452,7 +14593,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ia.py",
-      "source_location": "L133",
+      "source_location": "L192",
       "weight": 1.0,
       "source": "tests_test_ia_testanulacion_test_anula_aliado_grande_aunque_sea_barato",
       "target": "criatures_tcg_cartas_aliado",
@@ -14463,7 +14604,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ia.py",
-      "source_location": "L139",
+      "source_location": "L198",
       "weight": 1.0,
       "source": "tests_test_ia_testanulacion_test_no_gasta_la_anulacion_en_cartas_menores",
       "target": "criatures_tcg_cartas_aliado",
@@ -14475,7 +14616,60 @@
       "source_file": "tests/test_ia.py",
       "source_location": "L6",
       "weight": 0.8,
+      "source": "tests_test_ia_testbloqueosconabsorcion",
+      "target": "criatures_tcg_cartas_aliado",
+      "confidence_score": 0.5
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L172",
+      "weight": 1.0,
+      "source": "tests_test_ia_testbloqueosconabsorcion_test_no_gasta_al_absorbente_en_golpes_chicos",
+      "target": "criatures_tcg_cartas_aliado",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L178",
+      "weight": 1.0,
+      "source": "tests_test_ia_testbloqueosconabsorcion_test_prefiere_matar_al_atacante_antes_que_absorber",
+      "target": "criatures_tcg_cartas_aliado",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L163",
+      "weight": 1.0,
+      "source": "tests_test_ia_testbloqueosconabsorcion_test_sacrifica_al_absorbente_contra_un_golpe_grande",
+      "target": "criatures_tcg_cartas_aliado",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "uses",
+      "confidence": "INFERRED",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L6",
+      "weight": 0.8,
       "source": "tests_test_ia_testetiquetasdeefectos",
+      "target": "criatures_tcg_cartas_aliado",
+      "confidence_score": 0.5
+    },
+    {
+      "relation": "uses",
+      "confidence": "INFERRED",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L6",
+      "weight": 0.8,
+      "source": "tests_test_ia_testrelampagos",
       "target": "criatures_tcg_cartas_aliado",
       "confidence_score": 0.5
     },
@@ -16493,7 +16687,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L200",
+      "source_location": "L210",
       "weight": 1.0,
       "source": "criatures_tcg_controladores",
       "target": "criatures_tcg_controladores_controladorhumano",
@@ -16652,7 +16846,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L57",
+      "source_location": "L62",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladoria",
       "target": "criatures_tcg_controladores_controladoria_elegir_activada",
@@ -16662,7 +16856,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L142",
+      "source_location": "L147",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladoria",
       "target": "criatures_tcg_controladores_controladoria_elegir_aliado",
@@ -16672,7 +16866,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L156",
+      "source_location": "L161",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladoria",
       "target": "criatures_tcg_controladores_controladoria_elegir_atacantes",
@@ -16682,7 +16876,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L171",
+      "source_location": "L176",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladoria",
       "target": "criatures_tcg_controladores_controladoria_elegir_bloqueos",
@@ -16742,7 +16936,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L79",
+      "source_location": "L84",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladoria",
       "target": "criatures_tcg_controladores_controladoria_fase_principal",
@@ -16752,7 +16946,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L106",
+      "source_location": "L111",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladoria",
       "target": "criatures_tcg_controladores_controladoria_habilidad_util",
@@ -16762,7 +16956,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L68",
+      "source_location": "L73",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladoria",
       "target": "criatures_tcg_controladores_controladoria_oro_disponible_para",
@@ -16772,7 +16966,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L96",
+      "source_location": "L101",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladoria",
       "target": "criatures_tcg_controladores_controladoria_vale_la_pena",
@@ -16782,7 +16976,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L150",
+      "source_location": "L155",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladoria",
       "target": "criatures_tcg_controladores_controladoria_valor_objetivo",
@@ -17044,7 +17238,27 @@
       "source_file": "tests/test_ia.py",
       "source_location": "L8",
       "weight": 0.8,
+      "source": "tests_test_ia_testbloqueosconabsorcion",
+      "target": "criatures_tcg_controladores_controladoria",
+      "confidence_score": 0.5
+    },
+    {
+      "relation": "uses",
+      "confidence": "INFERRED",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L8",
+      "weight": 0.8,
       "source": "tests_test_ia_testetiquetasdeefectos",
+      "target": "criatures_tcg_controladores_controladoria",
+      "confidence_score": 0.5
+    },
+    {
+      "relation": "uses",
+      "confidence": "INFERRED",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L8",
+      "weight": 0.8,
+      "source": "tests_test_ia_testrelampagos",
       "target": "criatures_tcg_controladores_controladoria",
       "confidence_score": 0.5
     },
@@ -17374,7 +17588,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L53",
+      "source_location": "L58",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladoria_elegir_relampago",
       "target": "criatures_tcg_controladores_controladoria_vale_la_pena",
@@ -17385,7 +17599,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L61",
+      "source_location": "L66",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladoria_elegir_activada",
       "target": "criatures_tcg_controladores_controladoria_habilidad_util",
@@ -17396,7 +17610,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L63",
+      "source_location": "L68",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladoria_elegir_activada",
       "target": "criatures_tcg_controladores_controladoria_oro_disponible_para",
@@ -17408,7 +17622,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L63",
+      "source_location": "L68",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladoria_elegir_activada",
       "target": "criatures_tcg_habilidades_coste_activada"
@@ -17418,7 +17632,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L84",
+      "source_location": "L89",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladoria_fase_principal",
       "target": "criatures_tcg_controladores_controladoria_vale_la_pena",
@@ -17429,7 +17643,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L104",
+      "source_location": "L109",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladoria_vale_la_pena",
       "target": "criatures_tcg_controladores_controladoria_habilidad_util",
@@ -17439,9 +17653,9 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L107",
+      "source_location": "L112",
       "weight": 1.0,
-      "source": "criatures_tcg_controladores_rationale_107",
+      "source": "criatures_tcg_controladores_rationale_112",
       "target": "criatures_tcg_controladores_controladoria_habilidad_util",
       "confidence_score": 1.0
     },
@@ -17450,7 +17664,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L148",
+      "source_location": "L153",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladoria_elegir_aliado",
       "target": "criatures_tcg_controladores_controladoria_valor_objetivo",
@@ -17460,7 +17674,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L257",
+      "source_location": "L267",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladorhumano",
       "target": "criatures_tcg_controladores_controladorhumano_decidir_anulacion",
@@ -17470,7 +17684,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L262",
+      "source_location": "L272",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladorhumano",
       "target": "criatures_tcg_controladores_controladorhumano_decidir_cancelacion",
@@ -17480,7 +17694,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L236",
+      "source_location": "L246",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladorhumano",
       "target": "criatures_tcg_controladores_controladorhumano_decidir_mulligan",
@@ -17490,7 +17704,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L277",
+      "source_location": "L287",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladorhumano",
       "target": "criatures_tcg_controladores_controladorhumano_elegir_activada",
@@ -17500,7 +17714,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L317",
+      "source_location": "L327",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladorhumano",
       "target": "criatures_tcg_controladores_controladorhumano_elegir_aliado",
@@ -17510,7 +17724,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L325",
+      "source_location": "L335",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladorhumano",
       "target": "criatures_tcg_controladores_controladorhumano_elegir_atacantes",
@@ -17520,7 +17734,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L340",
+      "source_location": "L350",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladorhumano",
       "target": "criatures_tcg_controladores_controladorhumano_elegir_bloqueos",
@@ -17530,7 +17744,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L203",
+      "source_location": "L213",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladorhumano",
       "target": "criatures_tcg_controladores_controladorhumano_elegir_de_lista",
@@ -17540,7 +17754,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L287",
+      "source_location": "L297",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladorhumano",
       "target": "criatures_tcg_controladores_controladorhumano_elegir_descarte",
@@ -17550,7 +17764,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L243",
+      "source_location": "L253",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladorhumano",
       "target": "criatures_tcg_controladores_controladorhumano_elegir_oro",
@@ -17560,7 +17774,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L268",
+      "source_location": "L278",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladorhumano",
       "target": "criatures_tcg_controladores_controladorhumano_elegir_relampago",
@@ -17570,7 +17784,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L249",
+      "source_location": "L259",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladorhumano",
       "target": "criatures_tcg_controladores_controladorhumano_elegir_talisman_guerra",
@@ -17580,7 +17794,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L295",
+      "source_location": "L305",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladorhumano",
       "target": "criatures_tcg_controladores_controladorhumano_fase_principal",
@@ -17590,7 +17804,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L217",
+      "source_location": "L227",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladorhumano",
       "target": "criatures_tcg_controladores_controladorhumano_mostrar_estado",
@@ -17600,9 +17814,9 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L201",
+      "source_location": "L211",
       "weight": 1.0,
-      "source": "criatures_tcg_controladores_rationale_201",
+      "source": "criatures_tcg_controladores_rationale_211",
       "target": "criatures_tcg_controladores_controladorhumano",
       "confidence_score": 1.0
     },
@@ -17644,7 +17858,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L280",
+      "source_location": "L290",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladorhumano_elegir_activada",
       "target": "criatures_tcg_controladores_controladorhumano_elegir_de_lista",
@@ -17655,7 +17869,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L318",
+      "source_location": "L328",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladorhumano_elegir_aliado",
       "target": "criatures_tcg_controladores_controladorhumano_elegir_de_lista",
@@ -17666,7 +17880,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L329",
+      "source_location": "L339",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladorhumano_elegir_atacantes",
       "target": "criatures_tcg_controladores_controladorhumano_elegir_de_lista",
@@ -17677,7 +17891,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L349",
+      "source_location": "L359",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladorhumano_elegir_bloqueos",
       "target": "criatures_tcg_controladores_controladorhumano_elegir_de_lista",
@@ -17688,7 +17902,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L288",
+      "source_location": "L298",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladorhumano_elegir_descarte",
       "target": "criatures_tcg_controladores_controladorhumano_elegir_de_lista",
@@ -17699,7 +17913,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L270",
+      "source_location": "L280",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladorhumano_elegir_relampago",
       "target": "criatures_tcg_controladores_controladorhumano_elegir_de_lista",
@@ -17710,7 +17924,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L251",
+      "source_location": "L261",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladorhumano_elegir_talisman_guerra",
       "target": "criatures_tcg_controladores_controladorhumano_elegir_de_lista",
@@ -17721,7 +17935,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L310",
+      "source_location": "L320",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladorhumano_fase_principal",
       "target": "criatures_tcg_controladores_controladorhumano_elegir_de_lista",
@@ -17732,7 +17946,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "criatures_tcg/controladores.py",
-      "source_location": "L297",
+      "source_location": "L307",
       "weight": 1.0,
       "source": "criatures_tcg_controladores_controladorhumano_fase_principal",
       "target": "criatures_tcg_controladores_controladorhumano_mostrar_estado",
@@ -23219,7 +23433,27 @@
       "source_file": "tests/test_ia.py",
       "source_location": "L10",
       "weight": 0.8,
+      "source": "tests_test_ia_testbloqueosconabsorcion",
+      "target": "criatures_tcg_jugador_jugador",
+      "confidence_score": 0.5
+    },
+    {
+      "relation": "uses",
+      "confidence": "INFERRED",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L10",
+      "weight": 0.8,
       "source": "tests_test_ia_testetiquetasdeefectos",
+      "target": "criatures_tcg_jugador_jugador",
+      "confidence_score": 0.5
+    },
+    {
+      "relation": "uses",
+      "confidence": "INFERRED",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L10",
+      "weight": 0.8,
+      "source": "tests_test_ia_testrelampagos",
       "target": "criatures_tcg_jugador_jugador",
       "confidence_score": 0.5
     },
@@ -25021,7 +25255,27 @@
       "source_file": "tests/test_ia.py",
       "source_location": "L11",
       "weight": 0.8,
+      "source": "tests_test_ia_testbloqueosconabsorcion",
+      "target": "criatures_tcg_motor_motor",
+      "confidence_score": 0.5
+    },
+    {
+      "relation": "uses",
+      "confidence": "INFERRED",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L11",
+      "weight": 0.8,
       "source": "tests_test_ia_testetiquetasdeefectos",
+      "target": "criatures_tcg_motor_motor",
+      "confidence_score": 0.5
+    },
+    {
+      "relation": "uses",
+      "confidence": "INFERRED",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L11",
+      "weight": 0.8,
+      "source": "tests_test_ia_testrelampagos",
       "target": "criatures_tcg_motor_motor",
       "confidence_score": 0.5
     },
@@ -29021,10 +29275,20 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ia.py",
-      "source_location": "L126",
+      "source_location": "L185",
       "weight": 1.0,
       "source": "tests_test_ia",
       "target": "tests_test_ia_testanulacion",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L152",
+      "weight": 1.0,
+      "source": "tests_test_ia",
+      "target": "tests_test_ia_testbloqueosconabsorcion",
       "confidence_score": 1.0
     },
     {
@@ -29035,6 +29299,16 @@
       "weight": 1.0,
       "source": "tests_test_ia",
       "target": "tests_test_ia_testetiquetasdeefectos",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L126",
+      "weight": 1.0,
+      "source": "tests_test_ia",
+      "target": "tests_test_ia_testrelampagos",
       "confidence_score": 1.0
     },
     {
@@ -29095,9 +29369,31 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ia.py",
-      "source_location": "L128",
+      "source_location": "L187",
       "weight": 1.0,
       "source": "tests_test_ia_testanulacion_setup",
+      "target": "tests_test_ia_motor_simple",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L154",
+      "weight": 1.0,
+      "source": "tests_test_ia_testbloqueosconabsorcion_setup",
+      "target": "tests_test_ia_motor_simple",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L128",
+      "weight": 1.0,
+      "source": "tests_test_ia_testrelampagos_setup",
       "target": "tests_test_ia_motor_simple",
       "confidence_score": 1.0
     },
@@ -29117,9 +29413,20 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ia.py",
-      "source_location": "L130",
+      "source_location": "L189",
       "weight": 1.0,
       "source": "tests_test_ia_testanulacion_setup",
+      "target": "tests_test_ia_talisman",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L130",
+      "weight": 1.0,
+      "source": "tests_test_ia_testrelampagos_setup",
       "target": "tests_test_ia_talisman",
       "confidence_score": 1.0
     },
@@ -29316,6 +29623,129 @@
       "source_file": "tests/test_ia.py",
       "source_location": "L127",
       "weight": 1.0,
+      "source": "tests_test_ia_testrelampagos",
+      "target": "tests_test_ia_testrelampagos_setup",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L134",
+      "weight": 1.0,
+      "source": "tests_test_ia_testrelampagos",
+      "target": "tests_test_ia_testrelampagos_test_guarda_relampagos_en_su_turno_temprano",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L145",
+      "weight": 1.0,
+      "source": "tests_test_ia_testrelampagos",
+      "target": "tests_test_ia_testrelampagos_test_responde_en_el_turno_rival",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L139",
+      "weight": 1.0,
+      "source": "tests_test_ia_testrelampagos",
+      "target": "tests_test_ia_testrelampagos_test_responde_en_su_batalla",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L157",
+      "weight": 1.0,
+      "source": "tests_test_ia_testbloqueosconabsorcion",
+      "target": "tests_test_ia_testbloqueosconabsorcion_bloquear",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L153",
+      "weight": 1.0,
+      "source": "tests_test_ia_testbloqueosconabsorcion",
+      "target": "tests_test_ia_testbloqueosconabsorcion_setup",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L171",
+      "weight": 1.0,
+      "source": "tests_test_ia_testbloqueosconabsorcion",
+      "target": "tests_test_ia_testbloqueosconabsorcion_test_no_gasta_al_absorbente_en_golpes_chicos",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L177",
+      "weight": 1.0,
+      "source": "tests_test_ia_testbloqueosconabsorcion",
+      "target": "tests_test_ia_testbloqueosconabsorcion_test_prefiere_matar_al_atacante_antes_que_absorber",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L162",
+      "weight": 1.0,
+      "source": "tests_test_ia_testbloqueosconabsorcion",
+      "target": "tests_test_ia_testbloqueosconabsorcion_test_sacrifica_al_absorbente_contra_un_golpe_grande",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L174",
+      "weight": 1.0,
+      "source": "tests_test_ia_testbloqueosconabsorcion_test_no_gasta_al_absorbente_en_golpes_chicos",
+      "target": "tests_test_ia_testbloqueosconabsorcion_bloquear",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L181",
+      "weight": 1.0,
+      "source": "tests_test_ia_testbloqueosconabsorcion_test_prefiere_matar_al_atacante_antes_que_absorber",
+      "target": "tests_test_ia_testbloqueosconabsorcion_bloquear",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L166",
+      "weight": 1.0,
+      "source": "tests_test_ia_testbloqueosconabsorcion_test_sacrifica_al_absorbente_contra_un_golpe_grande",
+      "target": "tests_test_ia_testbloqueosconabsorcion_bloquear",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ia.py",
+      "source_location": "L186",
+      "weight": 1.0,
       "source": "tests_test_ia_testanulacion",
       "target": "tests_test_ia_testanulacion_setup",
       "confidence_score": 1.0
@@ -29324,7 +29754,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ia.py",
-      "source_location": "L132",
+      "source_location": "L191",
       "weight": 1.0,
       "source": "tests_test_ia_testanulacion",
       "target": "tests_test_ia_testanulacion_test_anula_aliado_grande_aunque_sea_barato",
@@ -29334,7 +29764,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ia.py",
-      "source_location": "L138",
+      "source_location": "L197",
       "weight": 1.0,
       "source": "tests_test_ia_testanulacion",
       "target": "tests_test_ia_testanulacion_test_no_gasta_la_anulacion_en_cartas_menores",
@@ -35341,5 +35771,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "d3ea80c2931481bf05d580e9ef5232b466eb1e1b"
+  "built_at_commit": "21fc741362904e567a9aed69612460f047b85ee4"
 }
