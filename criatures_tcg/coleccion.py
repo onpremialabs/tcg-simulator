@@ -13,18 +13,29 @@ from pathlib import Path
 from . import vocabulario
 from .cartas import (Aliado, Arma, Carta, Totem, PENDIENTE, TIPO_ALIADO,
                      TIPO_ARMA, TIPO_ORO, TIPO_TALISMAN, TIPO_TOTEM, crear_oro)
+from .definicion_juego import MITOS_DEL_SUR
 
 CARPETA_CARTAS = Path("cartas")  # planilla + imágenes del importador
 ARCHIVO_IMPORTADAS = "coleccion_importada.json"
 
-# Única carta no importada: el recurso base del juego.
-ORO = "Oro"
+# Nombre por defecto del recurso base (Mitos del Sur). El juego real lo toma
+# de su definición; esta constante conserva la compatibilidad histórica.
+ORO = MITOS_DEL_SUR.recurso
 
 
 class Coleccion:
-    """Todas las cartas disponibles para armar mazos: el Oro + las importadas."""
+    """Todas las cartas para armar mazos: el recurso base + las importadas.
 
-    def __init__(self, carpeta_importadas: str | Path = CARPETA_CARTAS):
+    La carpeta de cartas y el nombre del recurso los fija la definición del
+    juego. Sin definición se usa Mitos del Sur (compatibilidad).
+    """
+
+    def __init__(self, carpeta_importadas: str | Path | None = None,
+                 definicion=MITOS_DEL_SUR):
+        self.definicion = definicion
+        self.recurso = definicion.recurso
+        if carpeta_importadas is None:
+            carpeta_importadas = definicion.carpeta_cartas
         self.carpeta_importadas = Path(carpeta_importadas)
         self.importadas: dict[str, dict] = {}
         self._cargar_importadas()
@@ -40,7 +51,7 @@ class Coleccion:
             return
         for datos in json.loads(ruta.read_text(encoding="utf-8")):
             nombre = datos.get("nombre", "").strip()
-            if nombre and nombre != ORO:
+            if nombre and nombre != self.recurso:
                 self.importadas[nombre] = datos
 
     def _guardar_importadas(self) -> None:
@@ -85,10 +96,10 @@ class Coleccion:
     # --- Consulta -----------------------------------------------------------------
 
     def nombres(self) -> list[str]:
-        return [ORO] + list(self.importadas)
+        return [self.recurso] + list(self.importadas)
 
     def existe(self, nombre: str) -> bool:
-        return nombre == ORO or nombre in self.importadas
+        return nombre == self.recurso or nombre in self.importadas
 
     def palabras_clave_de(self, nombre: str) -> set:
         """Palabras clave de una carta (para límites de mazo). Vacío si no existe."""
@@ -97,8 +108,8 @@ class Coleccion:
         return set(self.crear_carta(nombre).palabras_clave)
 
     def crear_carta(self, nombre: str) -> Carta:
-        if nombre == ORO:
-            return crear_oro()
+        if nombre == self.recurso:
+            return crear_oro(self.recurso)
         if nombre in self.importadas:
             return self._crear_importada(self.importadas[nombre])
         raise KeyError(f"Carta desconocida: {nombre}")

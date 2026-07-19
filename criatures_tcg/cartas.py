@@ -88,11 +88,13 @@ class Totem(Carta):
     bono_continuo: dict = field(default_factory=dict)
 
 
-def crear_oro() -> Carta:
+def crear_oro(nombre: str = "Oro") -> Carta:
+    """La carta de recurso base. Su nombre lo fija la definición del juego
+    (en Mitos del Sur, "Oro"); su mecánica es siempre TIPO_ORO."""
     return Carta(
-        nombre="Oro",
+        nombre=nombre,
         tipo=TIPO_ORO,
         coste=0,
-        descripcion="Riqueza de la tierra. Puedes poner uno por turno en tu Reserva; "
+        descripcion="Recurso de pago. Puedes poner uno por turno en tu Reserva; "
                     "debe ser la primera carta que juegues en tu Vigilia.",
     )

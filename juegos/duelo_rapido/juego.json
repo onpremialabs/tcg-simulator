@@ -1,0 +1,19 @@
+{
+  "id": "duelo_rapido",
+  "nombre": "Duelo Rápido",
+  "descripcion": "Juego de demostración creado solo con datos: mazo de 30, mano de 5, sin mulligan y un árbol de dos ramas. Prueba que se puede diseñar un TCG sin tocar el núcleo.",
+  "tamano_mazo": 30,
+  "copias_maximas": 4,
+  "mano_inicial": 5,
+  "limite_mano": 6,
+  "mulligans_maximos": 0,
+  "limite_turnos": 120,
+  "recurso": "Chispa",
+  "palabras_clave": ["furia", "imbloqueable", "anulacion"],
+  "efectos": ["robar", "botar_rival", "ganar_fuerza", "destruir_debil"],
+  "arbol": {
+    "Ataque": ["Chispa extra", "Golpe veloz"],
+    "Defensa": ["Muro reforzado", "Mano ampliada"]
+  },
+  "carpeta_cartas": "cartas"
+}

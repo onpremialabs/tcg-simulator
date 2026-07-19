@@ -4,15 +4,21 @@ from __future__ import annotations
 
 import pygame
 
-from ..coleccion import Coleccion
-from ..mazos import GestorMazos
+from ..definicion_juego import RegistroJuegos
+from ..sesion import ContextoJuego
 from . import dibujo
 
 
 class Aplicacion:
     def __init__(self):
         pygame.init()
-        pygame.display.set_caption("Criatures TCG — Mitos del Sur")
+        self.reloj = pygame.time.Clock()
+        self.terminar = False
+
+        # Registro de juegos y contexto (colección + mazos por juego).
+        self.registro = RegistroJuegos()
+        self.usar_juego(self.registro.por_defecto().id)
+
         try:
             # Redimensionable y con escalado: se adapta a pantallas pequeñas
             # conservando la resolución lógica (el input no cambia).
@@ -20,14 +26,22 @@ class Aplicacion:
                 (dibujo.ANCHO, dibujo.ALTO), pygame.RESIZABLE | pygame.SCALED)
         except pygame.error:
             self.pantalla = pygame.display.set_mode((dibujo.ANCHO, dibujo.ALTO))
-        self.reloj = pygame.time.Clock()
-        self.terminar = False
 
-        self.coleccion = Coleccion()
-        self.gestor_mazos = GestorMazos()
-
+        # Si hay varios juegos, se elige al iniciar; si no, directo al menú.
         from .escenas import EscenaMenu
-        self.escena = EscenaMenu(self)
+        if len(self.registro.nombres()) > 1:
+            from .escenas import EscenaSeleccionJuego
+            self.escena = EscenaSeleccionJuego(self)
+        else:
+            self.escena = EscenaMenu(self)
+
+    def usar_juego(self, id_juego: str) -> None:
+        """Cambia el juego activo y recarga su colección y sus mazos."""
+        self.contexto = ContextoJuego(self.registro.obtener(id_juego))
+        self.definicion = self.contexto.definicion
+        self.coleccion = self.contexto.coleccion
+        self.gestor_mazos = self.contexto.gestor_mazos
+        pygame.display.set_caption(f"Motor TCG — {self.definicion.nombre}")
 
     def cambiar(self, escena) -> None:
         self.escena = escena

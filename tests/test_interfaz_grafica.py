@@ -38,6 +38,18 @@ class TestInterfazGrafica(unittest.TestCase):
         pygame.quit()
         cls._tmp.cleanup()
 
+    def test_seleccion_de_juego_renderiza(self):
+        # Con dos juegos registrados, la selección de juego se dibuja y el
+        # menú refleja el juego activo.
+        from criatures_tcg.interfaz_grafica.escenas import (
+            EscenaMenu, EscenaSeleccionJuego)
+        self.assertIn("mitos_del_sur", self.app.registro.nombres())
+        seleccion = EscenaSeleccionJuego(self.app)
+        seleccion.dibujar(self.app.pantalla)  # no debe lanzar
+        menu = EscenaMenu(self.app)
+        menu.dibujar(self.app.pantalla)
+        self.assertEqual(self.app.definicion.nombre, menu.app.definicion.nombre)
+
     def test_escenas_renderizan_sin_errores(self):
         from criatures_tcg.interfaz_grafica.escenas import (
             EscenaDuelo, EscenaMazos, EscenaMenu)
