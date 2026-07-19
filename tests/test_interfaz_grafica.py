@@ -1,24 +1,42 @@
 """Prueba de humo de la interfaz pygame en modo headless (SDL dummy)."""
 
 import os
+import tempfile
 import time
 import unittest
+from pathlib import Path
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 
 import pygame
 
 from criatures_tcg.interfaz_grafica.app import Aplicacion
+from criatures_tcg.mazos import GestorMazos, TAMANO_MAZO
+
+MAZO_PRUEBA = "Mazo de prueba"
 
 
 class TestInterfazGrafica(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.app = Aplicacion()
+        # En un checkout limpio no existe mazos.json: las pruebas arman su
+        # propio mazo desde la colección importada, en una ruta temporal para
+        # no tocar los mazos del usuario.
+        cls._tmp = tempfile.TemporaryDirectory()
+        cls.app.gestor_mazos = GestorMazos(Path(cls._tmp.name) / "mazos.json")
+        cls.app.gestor_mazos.crear(MAZO_PRUEBA)
+        for _ in range(17):
+            cls.app.gestor_mazos.agregar_carta(MAZO_PRUEBA, "Oro", cls.app.coleccion)
+        for nombre in cls.app.coleccion.importadas:
+            if sum(cls.app.gestor_mazos.mazos[MAZO_PRUEBA].values()) >= TAMANO_MAZO:
+                break
+            cls.app.gestor_mazos.agregar_carta(MAZO_PRUEBA, nombre, cls.app.coleccion)
 
     @classmethod
     def tearDownClass(cls):
         pygame.quit()
+        cls._tmp.cleanup()
 
     def test_escenas_renderizan_sin_errores(self):
         from criatures_tcg.interfaz_grafica.escenas import (

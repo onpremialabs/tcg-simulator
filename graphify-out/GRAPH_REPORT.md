@@ -1,21 +1,22 @@
-# Graph Report - criatures_tcg  (2026-07-16)
+# Graph Report - criatures_tcg  (2026-07-19)
 
 ## Corpus Check
-- 87 files · ~5,502,275 words
+- 87 files · ~5,502,527 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1038 nodes · 1964 edges · 67 communities (54 shown, 13 thin omitted)
-- Extraction: 88% EXTRACTED · 12% INFERRED · 0% AMBIGUOUS · INFERRED: 232 edges (avg confidence: 0.52)
+- 1039 nodes · 1971 edges · 69 communities (56 shown, 13 thin omitted)
+- Extraction: 88% EXTRACTED · 12% INFERRED · 0% AMBIGUOUS · INFERRED: 233 edges (avg confidence: 0.52)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d16a7f14`
+- Built from commit: `de0655fd`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - EscenaPartida
+- parsear
 - Coleccion
 - Jugador
 - ControladorIA
@@ -46,18 +47,19 @@
 - SKILL.md
 - create-new-feature.sh
 - [CHECKLIST TYPE] Checklist: [FEATURE NAME]
+- TestEscribirPlantilla
 - README.md
 - check-prerequisites.sh
 - setup-plan.sh
 - setup-tasks.sh
 - tasks.md
+- exportar
 - tasks.md
 - tasks.md
 - EscenaMenu
+- plantilla_cartas_f8f3fec2.md
 - Cómo jugar
 - EscenaMazos
-- Carta
-- cartas.py
 - graphify reference: extra exports and benchmark
 - User Scenarios & Testing *(mandatory)*
 - graphify reference: query, path, explain
@@ -91,42 +93,50 @@
 5. `Aliado` - 65 edges
 6. `ControladorIA` - 55 edges
 7. `EscenaPartida` - 45 edges
-8. `crear_oro()` - 33 edges
-9. `GestorMazos` - 33 edges
+8. `GestorMazos` - 36 edges
+9. `crear_oro()` - 33 edges
 10. `ErrorDeVocabulario` - 26 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `GuionActivada` --uses--> `Carta`  [INFERRED]
+- `TestVocabulario` --uses--> `Carta`  [INFERRED]
   tests/test_palabras_clave.py → criatures_tcg/cartas.py
-- `GuionRelampago` --uses--> `Carta`  [INFERRED]
+- `ImportacionVKSinRechazos` --uses--> `Aliado`  [INFERRED]
+  tests/test_modelo_carta_myl.py → criatures_tcg/cartas.py
+- `TestVocabulario` --uses--> `Aliado`  [INFERRED]
   tests/test_palabras_clave.py → criatures_tcg/cartas.py
-- `TestAbsorcion` --uses--> `Carta`  [INFERRED]
-  tests/test_palabras_clave.py → criatures_tcg/cartas.py
-- `TestActivada` --uses--> `Carta`  [INFERRED]
-  tests/test_palabras_clave.py → criatures_tcg/cartas.py
-- `TestBarrera` --uses--> `Carta`  [INFERRED]
-  tests/test_palabras_clave.py → criatures_tcg/cartas.py
+- `ControladorGuion` --uses--> `Coleccion`  [INFERRED]
+  tests/test_guerra_e_importador.py → criatures_tcg/coleccion.py
+- `TestAnulacion` --uses--> `Coleccion`  [INFERRED]
+  tests/test_guerra_e_importador.py → criatures_tcg/coleccion.py
 
 ## Import Cycles
 - 1-file cycle: `criatures_tcg/__main__.py -> criatures_tcg/__main__.py`
 
-## Communities (67 total, 13 thin omitted)
+## Communities (69 total, 13 thin omitted)
 
 ### Community 0 - "EscenaPartida"
 Cohesion: 0.06
 Nodes (14): ControladorGrafico, EscenaPartida, (jugador, solicitud) del controlador gráfico con una petición pendiente., Registra el Oro elegido por el chooser actual y pasa el turno., Cierra el pregame y arranca el hilo del motor con `activo` de partida., Auto-elige el Oro inicial de ambos y arranca el motor (para pruebas/humo)., El rival IA pone un Oro en su Reserva. Devuelve el Oro elegido o None., Dibuja cartas dentro de un rectángulo y devuelve (rect, carta) por cada una. (+6 more)
 
+### Community 1 - "parsear"
+Cohesion: 0.13
+Nodes (11): _validar_fila(), Criatures TCG — juego de cartas por turnos inspirado en la mitología chilena., _error(), parsear(), parsear_tolerante(), Vocabulario controlado de habilidades para cartas importadas.  La columna `habil, Como `parsear`, pero nunca lanza: degrada de forma explícita.      Añade la clav, Convierte la columna `habilidad` en piezas de carta.      Devuelve {"habilidades (+3 more)
+
 ### Community 2 - "Coleccion"
-Cohesion: 0.12
-Nodes (4): GestorMazos, Path, TestColeccion, TestMazos
+Cohesion: 0.14
+Nodes (5): GestorMazos, Path, Pruebas de la colección importada y el gestor de mazos., TestMazos, TestMigracion
 
 ### Community 3 - "Jugador"
 Cohesion: 0.07
-Nodes (23): coste_activada(), es_anulacion(), Oros que cuesta disparar una habilidad ACTIVADA (suma de sus `costes`)., Jugador, Todos los aliados en juego (Defensa + Ataque)., Oro inicial a la Reserva, barajar y robar la mano inicial., Devuelve la mano al Castillo y roba una mano con una carta menos., Envía las primeras cartas del Castillo al Cementerio (daño). (+15 more)
+Nodes (24): coste_activada(), es_anulacion(), Oros que cuesta disparar una habilidad ACTIVADA (suma de sus `costes`)., Jugador, Todos los aliados en juego (Defensa + Ataque)., Oro inicial a la Reserva, barajar y robar la mano inicial., Devuelve la mano al Castillo y roba una mano con una carta menos., Envía las primeras cartas del Castillo al Cementerio (daño). (+16 more)
+
+### Community 4 - "ControladorIA"
+Cohesion: 0.15
+Nodes (5): Pruebas del escritor determinista de la plantilla de cartas.  El escritor (`herr, Parte (a): el importador entiende los encabezados verbosos de la plantilla., Parte (b): traducir la plantilla al .xlsx canónico del importador., TestExportarParaImportador, TestImportadorAceptaPlantilla
 
 ### Community 5 - "habilidades.py"
-Cohesion: 0.06
-Nodes (23): destierra_aliado_debil(), destruye_aliado_debil(), gana_fuerza_propia(), impide_bloqueos(), modifica_fuerza(), Sistema de habilidades: efectos con disparadores.  Cada habilidad tiene un dis, Suma (o resta, si es negativo) fuerza permanente al objetivo., El propio aliado fuente gana fuerza permanente. (+15 more)
+Cohesion: 0.11
+Nodes (15): destierra_aliado_debil(), destruye_aliado_debil(), gana_fuerza_propia(), impide_bloqueos(), modifica_fuerza(), Sistema de habilidades: efectos con disparadores.  Cada habilidad tiene un dispa, Suma (o resta, si es negativo) fuerza permanente al objetivo., El propio aliado fuente gana fuerza permanente. (+7 more)
 
 ### Community 6 - "Criatures TCG — Mitos del Sur"
 Cohesion: 0.18
@@ -213,8 +223,8 @@ Cohesion: 0.29
 Nodes (6): Completion Report, Done When, Mandatory Post-Execution Hooks, Outline, Pre-Execution Checks, User Input
 
 ### Community 27 - "Cómo jugar"
-Cohesion: 0.06
-Nodes (26): _buscar_planilla(), importar(), _leer_planilla(), main(), normalizar(), Path, Importador de cartas: planilla Excel/CSV + imágenes PNG/JPG en `cartas/`.  Flu, El Trauco Negro' → 'el-trauco-negro' (para casar con nombres de archivo). (+18 more)
+Cohesion: 0.14
+Nodes (12): _buscar_planilla(), importar(), _leer_planilla(), main(), normalizar(), Path, Importador de cartas: planilla Excel/CSV + imágenes PNG/JPG en `cartas/`.  Flujo, El Trauco Negro' → 'el-trauco-negro' (para casar con nombres de archivo). (+4 more)
 
 ### Community 28 - "SKILL.md"
 Cohesion: 0.40
@@ -232,17 +242,17 @@ Nodes (4): [Category 1], [Category 2], [CHECKLIST TYPE] Checklist: [FEATURE NAME
 Cohesion: 0.06
 Nodes (32): Aplicacion, main(), Aplicación pygame: ventana, bucle principal y estado compartido., Escena, EscenaDuelo, EscenaMazos, EscenaMenu, Rect (+24 more)
 
+### Community 38 - "exportar"
+Cohesion: 0.60
+Nodes (5): exportar(), _leer_filas(), main(), Path, Escribe un `.xlsx` con solo las columnas del importador.
+
 ### Community 45 - "Cómo jugar"
 Cohesion: 0.08
 Nodes (24): For /graphify add and --watch, For /graphify query, For the commit hook and native CLAUDE.md integration, For --update and --cluster-only, /graphify, Honesty Rules, Interpreter guard for subcommands, Part A - Structural extraction for code files (+16 more)
 
 ### Community 46 - "EscenaMazos"
-Cohesion: 0.10
-Nodes (23): Aliado, Criatura que ataca el Castillo rival y defiende el propio., dana_castillo_rival(), Habilidad, Efecto vacío para habilidades que el motor resuelve de forma especial., sin_efecto(), ErrorDeVocabulario, _aliado_activada() (+15 more)
-
-### Community 49 - "cartas.py"
-Cohesion: 0.15
-Nodes (11): Carta, Definición de los tipos de carta del juego (reglas oficiales)., True si la carta porta la palabra clave indicada (sin tildes)., Permanente de la Línea de Apoyo con un efecto continuo.      `bono_continuo` d, Totem, Colección de cartas: el Oro base más las cartas importadas del set oficial.  Las, Controladores: deciden las acciones de un jugador (humano por consola o IA)., Estado de un jugador durante la partida, organizado por zonas.  Según las regl (+3 more)
+Cohesion: 0.06
+Nodes (31): Aliado, Carta, True si la carta porta la palabra clave indicada (sin tildes)., Criatura que ataca el Castillo rival y defiende el propio., ControladorHumano, ControladorIA, Controladores: deciden las acciones de un jugador (humano por consola o IA)., Rival con heurísticas simples: desarrolla mesa, remata y bloquea con juicio. (+23 more)
 
 ### Community 51 - "graphify reference: extra exports and benchmark"
 Cohesion: 0.22
@@ -294,27 +304,27 @@ Nodes (27): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Descripci
 
 ### Community 66 - "test_guerra_e_importador.py"
 Cohesion: 0.08
-Nodes (35): crear_oro(), crear_alicanto(), crear_caicai_vilu(), crear_camahueto(), crear_colocolo(), crear_cuchillo_machi(), crear_cuero(), crear_fiura() (+27 more)
+Nodes (36): crear_oro(), Estado de un jugador durante la partida, organizado por zonas.  Según las reglas, crear_alicanto(), crear_caicai_vilu(), crear_camahueto(), crear_colocolo(), crear_cuchillo_machi(), crear_cuero() (+28 more)
 
 ### Community 67 - "Coleccion"
-Cohesion: 0.17
-Nodes (7): Coleccion, Path, Todas las cartas disponibles para armar mazos: el Oro + las importadas., Crea o actualiza una carta importada. Devuelve True si era nueva., Palabras clave de una carta (para límites de mazo). Vacío si no existe., Pruebas de la colección importada y el gestor de mazos., TestMigracion
+Cohesion: 0.15
+Nodes (8): Permanente de la Línea de Apoyo con un efecto continuo.      `bono_continuo` des, Totem, Coleccion, Path, Todas las cartas disponibles para armar mazos: el Oro + las importadas., Crea o actualiza una carta importada. Devuelve True si era nueva., Palabras clave de una carta (para límites de mazo). Vacío si no existe., construir()
 
 ### Community 69 - "Data Model — Motor de ejecución de habilidades MyL (Phase 1)"
 Cohesion: 0.14
 Nodes (13): Aliado (Carta), Arma (Carta), Carta (base), Coste (nuevo), Data Model — Motor de ejecución de habilidades MyL (Phase 1), Disparadores (enum), Habilidad, Objetivo (enum) (+5 more)
 
 ### Community 71 - "test_palabras_clave.py"
-Cohesion: 0.19
-Nodes (10): _elegir_mazo(), jugar_duelo_local(), jugar_partida(), main(), Punto de entrada de consola: menú principal del juego.  Los mazos se arman con l, Pide al usuario un mazo válido de mazos.json. None si no hay ninguno., limite_copias(), Máximo de copias permitido en el mazo. None = sin límite.      'mercenario' (y (+2 more)
+Cohesion: 0.21
+Nodes (10): _elegir_mazo(), jugar_duelo_local(), jugar_partida(), main(), Punto de entrada de consola: menú principal del juego.  Los mazos se arman con l, Pide al usuario un mazo válido de mazos.json. None si no hay ninguno., limite_copias(), Construcción y persistencia de mazos.  Un mazo se guarda como un conteo {nombre (+2 more)
 
 ### Community 72 - "Research — Motor de ejecución de habilidades MyL (Phase 0)"
 Cohesion: 0.20
 Nodes (9): R1. Forma del modelo de carta (Armas sin fuerza, Aliados de fuerza 0), R2. Representación de habilidades como datos, R3. Palabras clave nuevas y dónde se aplican, R4. Costes de habilidad y "réplica", R5. Familias de efecto a implementar, R6. Marca de jugabilidad y reporte de cobertura, R7. Conservar el texto de reglas original, R8. Compatibilidad con cartas de diseño propio existentes (+1 more)
 
 ### Community 73 - "ImportacionVKSinRechazos"
-Cohesion: 0.16
-Nodes (4): Arma, Equipo que se anexa a un Aliado portador y le da fuerza extra.      Si el port, ImportacionVKSinRechazos, US1 (MVP): el modelo acepta la forma real de las cartas MyL y el importador car
+Cohesion: 0.14
+Nodes (6): Arma, Definición de los tipos de carta del juego (reglas oficiales)., Equipo que se anexa a un Aliado portador y le da fuerza extra.      Si el portad, Colección de cartas: el Oro base más las cartas importadas del set oficial.  Las, ImportacionVKSinRechazos, US1 (MVP): el modelo acepta la forma real de las cartas MyL y el importador carg
 
 ### Community 74 - "Quickstart — Validar el motor de habilidades MyL"
 Cohesion: 0.22
@@ -336,12 +346,12 @@ Nodes (4): Contrato — Reporte de cobertura del importador, Criterios de acepta
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Coleccion` connect `Coleccion` to `README.md`, `Coleccion`, `test_guerra_e_importador.py`, `habilidades.py`, `test_palabras_clave.py`, `ImportacionVKSinRechazos`, `EscenaMazos`, `cartas.py`, `Cómo jugar`?**
-  _High betweenness centrality (0.065) - this node is a cross-community bridge._
 - **Why does `EscenaPartida` connect `EscenaPartida` to `README.md`, `Jugador`?**
-  _High betweenness centrality (0.061) - this node is a cross-community bridge._
-- **Why does `Jugador` connect `Jugador` to `README.md`, `test_guerra_e_importador.py`, `habilidades.py`, `test_palabras_clave.py`, `EscenaMazos`, `cartas.py`, `Cómo jugar`?**
-  _High betweenness centrality (0.041) - this node is a cross-community bridge._
+  _High betweenness centrality (0.060) - this node is a cross-community bridge._
+- **Why does `Coleccion` connect `Coleccion` to `TestEscribirPlantilla`, `README.md`, `Coleccion`, `test_guerra_e_importador.py`, `parsear`, `ControladorIA`, `test_palabras_clave.py`, `ImportacionVKSinRechazos`, `EscenaMenu`, `EscenaMazos`, `Cómo jugar`?**
+  _High betweenness centrality (0.059) - this node is a cross-community bridge._
+- **Why does `Jugador` connect `Jugador` to `README.md`, `test_guerra_e_importador.py`, `parsear`, `test_palabras_clave.py`, `EscenaMazos`, `Cómo jugar`?**
+  _High betweenness centrality (0.040) - this node is a cross-community bridge._
 - **Are the 28 inferred relationships involving `Jugador` (e.g. with `Aliado` and `Carta`) actually correct?**
   _`Jugador` has 28 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 30 inferred relationships involving `Motor` (e.g. with `Aliado` and `Carta`) actually correct?**
