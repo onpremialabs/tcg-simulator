@@ -49,6 +49,24 @@ EFECTOS = {
                            "destierra el aliado rival objetivo"),
     "remover_castillo": (h.remueve_castillo_rival, None,
                          "remueve {n} carta(s) del Castillo rival"),
+    "agrupar": (h.agrupa_recurso, None, "agrupa {n} Oro(s) a tu Reserva"),
+    "rebote": (lambda n: h.rebota_objetivo(), h.OBJ_ALIADO_RIVAL,
+               "devuelve un aliado rival a la mano de su dueño"),
+    "robar_control": (lambda n: h.roba_control(), h.OBJ_ALIADO_RIVAL,
+                      "toma el control de un aliado rival"),
+}
+
+# Razas conocidas en plural -> singular, para "si controlas Héroes".
+_RAZA_SINGULAR = {
+    "eternos": "Eterno", "tenebris": "Tenebris", "heroes": "Héroe",
+    "dragones": "Dragón", "sombras": "Sombra", "faeries": "Faerie",
+    "serpientes": "Serpiente", "bestias": "Bestia", "espiritus": "Espíritu",
+}
+# En singular tal como aparecen en "por cada <raza> que controles".
+_RAZA_DIRECTA = {
+    "eterno": "Eterno", "tenebris": "Tenebris", "heroe": "Héroe",
+    "dragon": "Dragón", "sombra": "Sombra", "faerie": "Faerie",
+    "serpiente": "Serpiente", "bestia": "Bestia", "espiritu": "Espíritu",
 }
 
 PALABRAS_CLAVE = {"imbloqueable", "anulacion"}
@@ -98,8 +116,8 @@ def parsear(especificacion: str | None) -> dict:
     Devuelve {"habilidades": [Habilidad], "imbloqueable": bool,
     "bono_continuo": dict | None, "descripcion": str}.
     """
-    resultado = {"habilidades": [], "imbloqueable": False,
-                 "bono_continuo": None, "palabras_clave": set(), "descripcion": ""}
+    resultado = {"habilidades": [], "imbloqueable": False, "bono_continuo": None,
+                 "palabras_clave": set(), "reduccion_coste": None, "descripcion": ""}
     if not especificacion or not str(especificacion).strip():
         return resultado
 
@@ -217,7 +235,60 @@ _PATRONES_EFECTO = [
     (re.compile(r"objetivo descarta (?:al azar )?(\w+) carta"), "descartar_rival", True),
     # roba(s)/robar N cartas (propio): no precedido por "objetivo"
     (re.compile(r"(?<!objetivo )rob(?:a|as|ar) (\w+) carta"), "robar", True),
+    # agrupa el/hasta N Oro(s) → devolver recurso a la Reserva
+    (re.compile(r"agrupa (?:el|los|hasta )?(\w+) oro"), "agrupar", True),
+    (re.compile(r"agrupa el oro objetivo"), "agrupar", False),  # "el Oro objetivo" = 1
+    # sube a la Mano … el Aliado objetivo → rebote
+    (re.compile(r"sube a la mano[^.]*aliado objetivo"), "rebote", False),
+    # ganas el control … del Aliado objetivo → robo de control
+    (re.compile(r"ganas el control[^.]*aliado objetivo"), "robar_control", False),
 ]
+
+# Reducción de coste (spec 007): descriptor evaluado por Jugador.coste_de.
+_REDUCCIONES = [
+    # "reduce su coste en N por cada <raza> que controles"
+    (re.compile(r"reduce su coste en (\d+) por cada (\w+) que controles"), "por_raza"),
+    # "reduce su coste en N por cada Aliado en juego" (propios, en esta parte)
+    (re.compile(r"reduce su coste en (\d+) por cada aliado en juego"), "aliados"),
+    # "reduce su coste en N si controlas <raza>" (ambos órdenes de la frase)
+    (re.compile(r"reduce su coste en (\d+) si controlas (\w+)"), "si_raza"),
+    (re.compile(r"si controlas (\w+), reduce su coste en (\d+)"), "si_raza_inv"),
+    # "reduce su coste en N por cada carta que tengas en tu mano"
+    (re.compile(r"reduce su coste en (\d+) por cada carta que tengas en tu mano"), "mano"),
+]
+
+
+def extraer_reduccion(texto: str) -> dict | None:
+    """Descriptor de reducción de coste auto-referencial, o None.
+
+    Solo formas que miran el tablero/mano PROPIOS (spec 007). Las que dependen
+    del rival o del historial del turno se ignoran (quedan pendientes).
+    """
+    bajo = _sin_tildes(str(texto).lower())
+    for patron, tipo in _REDUCCIONES:
+        m = patron.search(bajo)
+        if not m:
+            continue
+        # El orden invertido pone la raza en el grupo 1 y el número en el 2.
+        if tipo == "si_raza_inv":
+            raza = _RAZA_SINGULAR.get(m.group(1)) or _RAZA_DIRECTA.get(m.group(1))
+            return {"cantidad": int(m.group(2)), "si_raza": raza} if raza else None
+        cantidad = int(m.group(1))
+        if tipo == "por_raza":
+            palabra = m.group(2)
+            if palabra == "aliado":
+                return {"cantidad": cantidad, "por": "aliados"}
+            raza = _RAZA_DIRECTA.get(palabra)
+            if raza:
+                return {"cantidad": cantidad, "por_raza": raza}
+            return None  # raza no reconocida: se deja pendiente
+        if tipo == "si_raza":
+            raza = _RAZA_SINGULAR.get(m.group(2)) or _RAZA_DIRECTA.get(m.group(2))
+            if raza:
+                return {"cantidad": cantidad, "si_raza": raza}
+            return None
+        return {"cantidad": cantidad, "por": tipo}  # "aliados" | "mano"
+    return None
 
 
 def extraer_de_texto(texto: str) -> tuple[list, list[str], bool]:
@@ -248,8 +319,9 @@ def extraer_de_texto(texto: str) -> tuple[list, list[str], bool]:
             if not m:
                 continue
             fabrica, objetivo, plantilla = EFECTOS[nombre_efecto]
-            n = _numero(m.group(1)) if usa_n else 0
-            texto_efecto = plantilla.format(n=n) if usa_n else plantilla
+            # 'agrupar' sin número explícito ("el Oro objetivo") vale 1.
+            n = _numero(m.group(1)) if usa_n else (1 if nombre_efecto == "agrupar" else 0)
+            texto_efecto = plantilla.format(n=n) if "{n}" in plantilla else plantilla
             habilidades.append(h.Habilidad(
                 nombre_efecto.replace("_", " ").title(),
                 f"{etiqueta_disp.capitalize()}, {texto_efecto}.",
@@ -289,6 +361,12 @@ def parsear_tolerante(especificacion: str | None) -> dict:
     habilidades, descripciones, cubierto = extraer_de_texto(resto or "")
     resultado["habilidades"] = habilidades
 
+    # Reducción de coste (descriptor, no efecto): se evalúa sobre todo el texto.
+    reduccion = extraer_reduccion(especificacion)
+    if reduccion is not None:
+        resultado["reduccion_coste"] = reduccion
+        descripciones = descripciones + ["reduce su coste según tu tablero"]
+
     if reconocidas or imbloqueable:
         resultado["palabras_clave"] = reconocidas
         resultado["imbloqueable"] = imbloqueable
@@ -301,6 +379,9 @@ def parsear_tolerante(especificacion: str | None) -> dict:
     elif habilidades:
         # Sin palabras clave iniciales pero con efectos extraídos del texto.
         resultado["soporte"] = "completo" if cubierto else "parcial"
+    elif reduccion is not None:
+        # Solo reducción de coste: mecánica representada, resto pendiente.
+        resultado["soporte"] = "parcial"
     else:
         resultado["soporte"] = "ninguno"
 

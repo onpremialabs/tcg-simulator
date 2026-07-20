@@ -10,23 +10,23 @@
     "semantic_hash": ""
   },
   "criatures_tcg/cartas.py": {
-    "mtime": 1784503946.9991703,
-    "ast_hash": "f1fc7a85c77d32952061a6f42813624d",
+    "mtime": 1784542437.8613596,
+    "ast_hash": "b83df294fae4056c6a1bbbe0bfa59806",
     "semantic_hash": ""
   },
   "criatures_tcg/coleccion.py": {
-    "mtime": 1784503967.9991715,
-    "ast_hash": "8a0668336169c3a36cc3fa0bd60e8091",
+    "mtime": 1784542590.4573593,
+    "ast_hash": "5f9aeeebf9511af10eac54b579b2f747",
     "semantic_hash": ""
   },
   "criatures_tcg/controladores.py": {
-    "mtime": 1784536722.2396743,
-    "ast_hash": "c92ca0acc558328c94c64af8fe5f80f0",
+    "mtime": 1784542597.7653592,
+    "ast_hash": "9df5ae8e4cb30e6e4c8d580cd7da9566",
     "semantic_hash": ""
   },
   "criatures_tcg/habilidades.py": {
-    "mtime": 1784536412.1036813,
-    "ast_hash": "cc6842de159c79f4af940bfd5cf31deb",
+    "mtime": 1784542458.6693597,
+    "ast_hash": "a3a0732aef3b40d321442500d04dbc9d",
     "semantic_hash": ""
   },
   "criatures_tcg/interfaz_grafica/__init__.py": {
@@ -65,8 +65,8 @@
     "semantic_hash": ""
   },
   "criatures_tcg/jugador.py": {
-    "mtime": 1784503861.9311652,
-    "ast_hash": "6ed798a4328d9d8fa1d8983b4baad081",
+    "mtime": 1784542446.5893595,
+    "ast_hash": "52d5600dca648ab55c151f88dce5f301",
     "semantic_hash": ""
   },
   "criatures_tcg/main.py": {
@@ -80,8 +80,8 @@
     "semantic_hash": ""
   },
   "criatures_tcg/motor.py": {
-    "mtime": 1784503890.591167,
-    "ast_hash": "ba5e8b8ab7d689b019ec799e3b27d446",
+    "mtime": 1784542470.0933595,
+    "ast_hash": "8448fdb44891d4e2f1238ddb86ce9fdb",
     "semantic_hash": ""
   },
   "herramientas/generar_demo.py": {
@@ -300,8 +300,8 @@
     "semantic_hash": ""
   },
   "criatures_tcg/vocabulario.py": {
-    "mtime": 1784536618.5956767,
-    "ast_hash": "33fc6fd87ef29e87ed659bc3f2b78de5",
+    "mtime": 1784542654.829359,
+    "ast_hash": "c04d5ac92d85108a8d2c4246928cff95",
     "semantic_hash": ""
   },
   "tests/test_guerra_e_importador.py": {
@@ -420,8 +420,8 @@
     "semantic_hash": ""
   },
   ".specify/feature.json": {
-    "mtime": 1784536350.5076828,
-    "ast_hash": "8b2fc0ab76ebe72460bfb29234899494",
+    "mtime": 1784542394.6053598,
+    "ast_hash": "1adee2beeb020c086546fac5d5caf82a",
     "semantic_hash": ""
   },
   "tests/test_modelo_carta_myl.py": {
@@ -1682,6 +1682,31 @@
   "docs/partida_demo_vk.txt": {
     "mtime": 1784537681.3512115,
     "ast_hash": "e3d85440b0782b18ad8c6239f9aa3129",
+    "semantic_hash": ""
+  },
+  "tests/test_habilidades_avanzadas.py": {
+    "mtime": 1784542705.225359,
+    "ast_hash": "ca4c96c9e31d27c6d41ad0699c0ed8d0",
+    "semantic_hash": ""
+  },
+  "specs/007-motor-habilidades-avanzado/checklists/requirements.md": {
+    "mtime": 1784542394.0493598,
+    "ast_hash": "0d92358b1ab6f0660bb10d539b9ac71b",
+    "semantic_hash": ""
+  },
+  "specs/007-motor-habilidades-avanzado/plan.md": {
+    "mtime": 1784542418.1493597,
+    "ast_hash": "b78807d1caf701ee155e1b52d5cb513c",
+    "semantic_hash": ""
+  },
+  "specs/007-motor-habilidades-avanzado/spec.md": {
+    "mtime": 1784542725.8093588,
+    "ast_hash": "bd9916a783d7e294a757c5b37bae5d8d",
+    "semantic_hash": ""
+  },
+  "specs/007-motor-habilidades-avanzado/tasks.md": {
+    "mtime": 1784542429.4533596,
+    "ast_hash": "43663b7ead57fa07241a4270c014b85c",
     "semantic_hash": ""
   }
 }

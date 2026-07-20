@@ -36,6 +36,11 @@ class Carta:
     # Efectos Cancelados: mientras esté en juego, sus habilidades no se
     # disparan y sus palabras clave se apagan. Se limpia al salir del juego.
     cancelada: bool = False
+    # Descriptor de reducción de coste al jugarla (spec 007). None = sin
+    # reducción. Formas: {"cantidad": n, "por_raza": "Eterno"},
+    # {"cantidad": n, "por": "aliados"|"mano"}, {"cantidad": n, "si_raza": "Héroe"}.
+    # Lo evalúa `Jugador.coste_de` contra el estado propio, con piso 0.
+    reduccion_coste: dict | None = None
 
     def tiene(self, palabra: str) -> bool:
         """True si la carta porta la palabra clave indicada (sin tildes)."""
