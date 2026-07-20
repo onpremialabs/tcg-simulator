@@ -200,6 +200,39 @@ def remueve_castillo_rival(cantidad: int) -> Callable:
     return _etiquetar(efecto, "remover_castillo", cantidad)
 
 
+def agrupa_recurso(cantidad: int) -> Callable:
+    """Devuelve hasta N cartas de Oro Pagado a la Reserva del jugador (le da
+    recurso extra este turno)."""
+    def efecto(motor, jugador, fuente, objetivo=None):
+        movidas = 0
+        for _ in range(cantidad):
+            if not jugador.oro_pagado:
+                break
+            jugador.reserva_oro.append(jugador.oro_pagado.pop())
+            movidas += 1
+        if movidas:
+            motor.log(f"  {jugador.nombre} agrupa {movidas} Oro(s) "
+                      f"({len(jugador.reserva_oro)} en Reserva).")
+    return _etiquetar(efecto, "agrupar", cantidad)
+
+
+def rebota_objetivo() -> Callable:
+    """Devuelve el Aliado objetivo a la mano de su dueño (sale de juego sin
+    morir; sus armas van al Cementerio, como toda salida de juego)."""
+    def efecto(motor, jugador, fuente, objetivo=None):
+        if objetivo is not None:
+            motor.rebotar_aliado(motor.rival(jugador), objetivo)
+    return _etiquetar(efecto, "rebote")
+
+
+def roba_control() -> Callable:
+    """Toma el control del Aliado objetivo rival: pasa a tu Línea de Defensa."""
+    def efecto(motor, jugador, fuente, objetivo=None):
+        if objetivo is not None:
+            motor.robar_control(jugador, objetivo)
+    return _etiquetar(efecto, "robar_control")
+
+
 def impide_bloqueos() -> Callable:
     """Este turno, el rival no puede declarar bloqueadores."""
     def efecto(motor, jugador, fuente, objetivo=None):

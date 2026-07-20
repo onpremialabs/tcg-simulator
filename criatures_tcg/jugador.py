@@ -112,7 +112,30 @@ class Jugador:
         return botadas
 
     def coste_de(self, carta: Carta) -> int:
-        return max(0, carta.coste)
+        """Coste efectivo: el impreso menos la reducción declarada (spec 007),
+        evaluada contra el estado propio del jugador, con piso 0."""
+        return max(0, carta.coste - self._reduccion_de(carta))
+
+    def _reduccion_de(self, carta: Carta) -> int:
+        descriptor = getattr(carta, "reduccion_coste", None)
+        if not descriptor:
+            return 0
+        cantidad = descriptor.get("cantidad", 0)
+        # Condicional simple: baja cantidad si controlas algún aliado de la raza.
+        raza_si = descriptor.get("si_raza")
+        if raza_si is not None:
+            return cantidad if any(a.raza == raza_si for a in self.aliados) else 0
+        # Por cada aliado propio de una raza.
+        raza = descriptor.get("por_raza")
+        if raza is not None:
+            return cantidad * sum(1 for a in self.aliados if a.raza == raza)
+        # Por cada aliado propio / por cada carta en la mano.
+        por = descriptor.get("por")
+        if por == "aliados":
+            return cantidad * len(self.aliados)
+        if por == "mano":
+            return cantidad * len(self.mano)
+        return 0
 
     def pagar(self, coste: int) -> bool:
         if len(self.reserva_oro) < coste:

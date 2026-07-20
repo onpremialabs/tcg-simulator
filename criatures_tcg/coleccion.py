@@ -78,6 +78,7 @@ class Coleccion:
         base = dict(nombre=datos["nombre"], tipo=tipo, coste=int(datos.get("coste", 0)),
                     descripcion=descripcion, imagen=datos.get("imagen"),
                     palabras_clave=set(piezas["palabras_clave"]),
+                    reduccion_coste=piezas.get("reduccion_coste"),
                     texto_reglas=datos.get("texto_reglas") or datos.get("habilidad") or "",
                     estado_jugabilidad=datos.get("estado_jugabilidad") or PENDIENTE)
         if tipo == TIPO_ALIADO:

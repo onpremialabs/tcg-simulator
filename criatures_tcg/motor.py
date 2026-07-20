@@ -159,6 +159,26 @@ class Motor:
     def desterrar_aliado(self, dueno: Jugador, aliado: Aliado) -> None:
         self._retirar_de_juego(dueno, aliado, dueno.destierro, "zona de Destierro")
 
+    def rebotar_aliado(self, dueno: Jugador, aliado: Aliado) -> None:
+        """Devuelve un aliado a la mano de su dueño (sale de juego sin morir).
+
+        Sus armas van al Cementerio, como en cualquier salida de juego.
+        """
+        self._retirar_de_juego(dueno, aliado, dueno.mano, "mano de su dueño")
+        aliado.mareo = True  # al re-entrar tendrá mareo de nuevo
+
+    def robar_control(self, nuevo_dueno: Jugador, aliado: Aliado) -> None:
+        """Mueve un aliado al control de `nuevo_dueno` (a su Línea de Defensa).
+
+        Sus armas anexadas viajan con él (el portador no sale del juego)."""
+        viejo_dueno = self.rival(nuevo_dueno)
+        if aliado not in viejo_dueno.aliados:
+            return
+        viejo_dueno.quitar_de_juego(aliado)
+        aliado.mareo = True
+        nuevo_dueno.linea_defensa.append(aliado)
+        self.log(f"  {nuevo_dueno.nombre} toma el control de {aliado.nombre}.")
+
     def verificar_muertes(self) -> None:
         for jugador in self.jugadores:
             for aliado in list(jugador.aliados):
