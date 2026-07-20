@@ -107,6 +107,23 @@ ejecución (generadas corriendo el juego headless). Para regenerarlo:
 python herramientas/generar_demo.py
 ```
 
+### Partida demo en texto (cartas VK con habilidades activas)
+
+Para ver el flujo completo de una partida VS IA en texto plano —los mazos y
+cada fase de cada turno— con las cartas VK **ejecutando sus habilidades** al
+entrar/al jugarse (extractor de la spec 006):
+
+```bash
+python herramientas/partida_demo_vk.py            # semilla 7, escribe docs/partida_demo_vk.txt
+python herramientas/partida_demo_vk.py 42         # otra semilla
+```
+
+Arma dos mazos cargados con las cartas cuyos textos oficiales el motor ya
+ejecuta, así que en una sola partida se ven disparar los efectos: robar,
+botar el Castillo rival, remover cartas del Castillo, destruir un Aliado
+objetivo y hacer descartar al rival. El resultado queda en
+[`docs/partida_demo_vk.txt`](docs/partida_demo_vk.txt).
+
 ## Reglas (oficiales de Mitos y Leyendas)
 
 - **Tu Castillo ES tu mazo**: una baraja de exactamente **50 cartas**. Cada
