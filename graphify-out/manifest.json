@@ -105,8 +105,8 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1784504414.8911982,
-    "ast_hash": "5481e7bfeb0de4ab56a0fa74f4f19990",
+    "mtime": 1784537708.3636518,
+    "ast_hash": "ba25d86fd202ff0f11daad51f74810a2",
     "semantic_hash": ""
   },
   "demo/index.html": {
@@ -1667,6 +1667,21 @@
   "specs/006-textos-vk-ejecutables/tasks.md": {
     "mtime": 1784536390.4036818,
     "ast_hash": "3779209b57408c2b2e3ff8d01a1599cf",
+    "semantic_hash": ""
+  },
+  "herramientas/partida_demo_vk.py": {
+    "mtime": 1784537675.0436525,
+    "ast_hash": "626904f5b8de47e3dd361746d5f0d258",
+    "semantic_hash": ""
+  },
+  "tests/test_partida_demo_vk.py": {
+    "mtime": 1784537689.467652,
+    "ast_hash": "8d2ad2d01fc83f49ab0aecc9c2f032da",
+    "semantic_hash": ""
+  },
+  "docs/partida_demo_vk.txt": {
+    "mtime": 1784537681.3512115,
+    "ast_hash": "e3d85440b0782b18ad8c6239f9aa3129",
     "semantic_hash": ""
   }
 }
