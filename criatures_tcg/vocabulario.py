@@ -43,6 +43,12 @@ EFECTOS = {
                          "este turno el rival no puede bloquear"),
     "cancelar": (lambda n: h.cancela_efectos(), h.OBJ_PERMANENTE_RIVAL,
                  "cancela los efectos de un aliado o tótem rival en juego"),
+    "destruir_objetivo": (lambda n: h.destruye_objetivo(), h.OBJ_ALIADO_RIVAL,
+                          "destruye el aliado rival objetivo"),
+    "desterrar_objetivo": (lambda n: h.destierra_objetivo(), h.OBJ_ALIADO_RIVAL,
+                           "destierra el aliado rival objetivo"),
+    "remover_castillo": (h.remueve_castillo_rival, None,
+                         "remueve {n} carta(s) del Castillo rival"),
 }
 
 PALABRAS_CLAVE = {"imbloqueable", "anulacion"}
@@ -175,21 +181,99 @@ def _extraer_palabras_iniciales(texto: str) -> tuple[set, bool, list, str]:
     return reconocidas, imbloqueable, desconocidas, resto.strip()
 
 
+# --- Extractor de patrones de lenguaje natural (textos oficiales del set VK) ---
+#
+# Reconoce las frases de plantilla más frecuentes del set y las mapea a los
+# efectos del motor. Es TOLERANTE: una frase no reconocida no se representa
+# (la carta queda parcial). No hay casos por nombre de carta (constitución III).
+
+# Disparadores por la frase que abre la oración.
+_DISPARADORES_TEXTO = [
+    (re.compile(r"^cuando entra en juego\b"), h.AL_ENTRAR, "al entrar"),
+    (re.compile(r"^cuando juegues esta carta\b"), h.AL_JUGAR, "al jugar"),
+]
+
+# Efectos reconocibles dentro de una oración disparadora: (regex, efecto,
+# usa_numero). El regex captura el número en el grupo 1 cuando corresponde.
+# El objetivo (propio/rival) lo determina el efecto en EFECTOS.
+_NUM_PALABRA = {"una": 1, "un": 1, "dos": 2, "tres": 3}
+
+
+def _numero(texto: str) -> int:
+    texto = texto.strip().lower()
+    return int(texto) if texto.isdigit() else _NUM_PALABRA.get(texto, 1)
+
+
+_PATRONES_EFECTO = [
+    # bota N al Castillo rival: exige "objetivo"/"rival" antes de "bota"
+    (re.compile(r"(?:objetivo|rival)[^.]{0,25}?bota (\d+) carta"), "botar_rival", True),
+    # remueve N primeras cartas del Castillo (del rival: "su Castillo")
+    (re.compile(r"remueve las (\d+) primeras cartas de su castillo"), "remover_castillo", True),
+    # destruye el Aliado objetivo (sin tope de fuerza)
+    (re.compile(r"destruye (?:el|un|al) aliado objetivo"), "destruir_objetivo", False),
+    # destierra el Aliado objetivo
+    (re.compile(r"destierra (?:el|un|al) aliado objetivo"), "desterrar_objetivo", False),
+    # el jugador objetivo descarta (al azar) N/una carta de su Mano
+    (re.compile(r"objetivo descarta (?:al azar )?(\w+) carta"), "descartar_rival", True),
+    # roba(s)/robar N cartas (propio): no precedido por "objetivo"
+    (re.compile(r"(?<!objetivo )rob(?:a|as|ar) (\w+) carta"), "robar", True),
+]
+
+
+def extraer_de_texto(texto: str) -> tuple[list, list[str], bool]:
+    """Extrae habilidades de las oraciones disparadoras de un texto oficial.
+
+    Devuelve (habilidades, descripciones, todo_cubierto). `todo_cubierto` es
+    True si cada oración no vacía fue una oración disparadora que produjo al
+    menos un efecto (permite marcar la carta JUGABLE).
+    """
+    habilidades: list = []
+    descripciones: list[str] = []
+    todo_cubierto = True
+    for oracion in str(texto).split("."):
+        limpia = oracion.strip()
+        if not limpia:
+            continue
+        bajo = _sin_tildes(limpia.lower())
+        disparador = next((d for pat, d, _ in _DISPARADORES_TEXTO
+                           if pat.search(bajo) for d in [d]), None)
+        etiqueta_disp = next((et for pat, _, et in _DISPARADORES_TEXTO
+                              if pat.search(bajo)), "")
+        if disparador is None:
+            todo_cubierto = False  # oración no disparadora: queda pendiente
+            continue
+        efectos_en_oracion = 0
+        for patron, nombre_efecto, usa_n in _PATRONES_EFECTO:
+            m = patron.search(bajo)
+            if not m:
+                continue
+            fabrica, objetivo, plantilla = EFECTOS[nombre_efecto]
+            n = _numero(m.group(1)) if usa_n else 0
+            texto_efecto = plantilla.format(n=n) if usa_n else plantilla
+            habilidades.append(h.Habilidad(
+                nombre_efecto.replace("_", " ").title(),
+                f"{etiqueta_disp.capitalize()}, {texto_efecto}.",
+                disparador, fabrica(n), objetivo=objetivo))
+            descripciones.append(f"{etiqueta_disp}: {texto_efecto}")
+            efectos_en_oracion += 1
+        if efectos_en_oracion == 0:
+            todo_cubierto = False  # disparador sin efecto reconocido
+    return habilidades, descripciones, todo_cubierto
+
+
 def parsear_tolerante(especificacion: str | None) -> dict:
     """Como `parsear`, pero nunca lanza: degrada de forma explícita.
 
     Añade la clave ``soporte`` al resultado:
-    - ``"completo"``: toda la especificación se representó como datos.
-    - ``"parcial"``: el texto oficial abre con palabras clave que el motor SÍ
-      ejecuta (furia, exhumar, relámpago…); se activan esas palabras y el
-      resto del texto queda como reglas aún no soportadas.
-    - ``"ninguno"``: no se pudo representar nada. El resultado queda vacío
-      pero válido; la carta se marca pendiente y conserva su texto de reglas,
-      sin fabricar comportamiento.
+    - ``"completo"``: toda la especificación se representó como datos (la carta
+      queda JUGABLE): palabras clave iniciales + efectos extraídos del texto
+      cubren todo el texto.
+    - ``"parcial"``: se representó parte (palabras clave y/o algunos efectos);
+      queda texto sin cubrir.
+    - ``"ninguno"``: no se pudo representar nada (PENDIENTE); conserva su texto.
 
-    Se usa al importar cartas oficiales (MyL), cuyo texto de reglas todavía no
-    cabe completo en el vocabulario. El modo estricto (`parsear`, que lanza
-    `ErrorDeVocabulario`) se mantiene para las cartas de diseño propio.
+    Se usa al importar cartas oficiales (MyL). El modo estricto (`parsear`, que
+    lanza `ErrorDeVocabulario`) se mantiene para las cartas de diseño propio.
     """
     try:
         resultado = parsear(especificacion)
@@ -200,15 +284,26 @@ def parsear_tolerante(especificacion: str | None) -> dict:
     resultado = parsear(None)  # resultado vacío pero válido
     reconocidas, imbloqueable, desconocidas, resto = (
         _extraer_palabras_iniciales(especificacion))
+
+    # Extractor de patrones sobre el texto tras las palabras clave iniciales.
+    habilidades, descripciones, cubierto = extraer_de_texto(resto or "")
+    resultado["habilidades"] = habilidades
+
     if reconocidas or imbloqueable:
         resultado["palabras_clave"] = reconocidas
         resultado["imbloqueable"] = imbloqueable
-        lineas = [DESCRIPCIONES_PALABRAS[p] for p in sorted(reconocidas)]
-        if imbloqueable:
-            lineas.append("no puede ser bloqueado")
-        resultado["descripcion"] = "; ".join(lineas).capitalize() + "."
-        resultado["soporte"] = (
-            "completo" if not desconocidas and not resto else "parcial")
+        descripciones = [DESCRIPCIONES_PALABRAS[p] for p in sorted(reconocidas)] + (
+            ["no puede ser bloqueado"] if imbloqueable else []) + descripciones
+        # Cubierto si la lista de palabras no dejó colas y el texto restante
+        # quedó totalmente cubierto por el extractor.
+        cubierto_total = not desconocidas and cubierto
+        resultado["soporte"] = "completo" if cubierto_total else "parcial"
+    elif habilidades:
+        # Sin palabras clave iniciales pero con efectos extraídos del texto.
+        resultado["soporte"] = "completo" if cubierto else "parcial"
     else:
         resultado["soporte"] = "ninguno"
+
+    if descripciones:
+        resultado["descripcion"] = "; ".join(descripciones).capitalize() + "."
     return resultado

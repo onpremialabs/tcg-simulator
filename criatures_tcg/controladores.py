@@ -140,8 +140,12 @@ class ControladorIA:
         if etiqueta in ("destruir_debil", "remover_debil", "desterrar_debil"):
             return any(motor.fuerza_efectiva(rival, a) <= magnitud
                        for a in objetivos_rivales)
+        if etiqueta in ("destruir_objetivo", "desterrar_objetivo"):
+            # Efectos de objetivo sin tope: sirven con cualquier aliado rival.
+            return bool(objetivos_rivales)
         if etiqueta == "impedir_bloqueos":
             return bool(rival.linea_defensa)
+        # 'remover_castillo' y demás efectos sin objetivo: siempre útiles.
         return True
 
     def elegir_aliado(self, motor, jugador, candidatos: list, habilidad):

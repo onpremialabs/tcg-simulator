@@ -49,10 +49,12 @@
   "47": "ControladorGrafico",
   "48": "escenas.py",
   "49": "motor_simple",
+  "50": "Implementation Plan: Textos de cartas VK ejecutables",
   "51": "graphify reference: extra exports and benchmark",
   "52": "User Scenarios & Testing *(mandatory)*",
   "53": "graphify reference: query, path, explain",
   "54": "Criatures TCG — guía para agentes",
+  "55": "test_palabras_clave.py",
   "56": "TestArbolHabilidades",
   "57": "graphify reference: add a URL and watch a folder",
   "58": "graphify reference: commit hook and native CLAUDE.md integration",
@@ -70,6 +72,7 @@
   "70": "tablero.py",
   "71": "test_palabras_clave.py",
   "72": "Research — Motor de ejecución de habilidades MyL (Phase 0)",
+  "73": "Motor",
   "74": "Quickstart — Validar el motor de habilidades MyL",
   "75": "cartas.py",
   "76": "ControladorHumano",
@@ -78,5 +81,11 @@
   "79": "ImportacionVKSinRechazos",
   "80": "Contrato — Reporte de cobertura del importador",
   "81": "main.py",
-  "83": "TestExportarParaImportador"
+  "82": ".rival",
+  "83": "TestExportarParaImportador",
+  "84": "motor_simple",
+  "85": ".jugar_carta",
+  "86": "test_textos_vk.py",
+  "87": "Tasks: Textos de cartas VK ejecutables",
+  "88": "TestInmunidad"
 }
