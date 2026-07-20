@@ -163,6 +163,43 @@ def destierra_aliado_debil(fuerza_maxima: int) -> Callable:
     return _etiquetar(efecto, "desterrar_debil", fuerza_maxima)
 
 
+def destruye_objetivo() -> Callable:
+    """Destruye el Aliado objetivo, sin importar su fuerza ('destruye el
+    Aliado objetivo' del set VK). Dispara su 'al morir' si lo tiene."""
+    def efecto(motor, jugador, fuente, objetivo=None):
+        if objetivo is not None:
+            motor.destruir_aliado(motor.rival(jugador), objetivo)
+    return _etiquetar(efecto, "destruir_objetivo")
+
+
+def destierra_objetivo() -> Callable:
+    """Destierra el Aliado objetivo, sin importar su fuerza. No dispara
+    'al morir' (sale del juego sin morir)."""
+    def efecto(motor, jugador, fuente, objetivo=None):
+        if objetivo is not None:
+            motor.desterrar_aliado(motor.rival(jugador), objetivo)
+    return _etiquetar(efecto, "desterrar_objetivo")
+
+
+def remueve_castillo_rival(cantidad: int) -> Callable:
+    """Remueve las N primeras cartas del Castillo rival a su Remoción (no van
+    al Cementerio ni disparan 'al morir')."""
+    def efecto(motor, jugador, fuente, objetivo=None):
+        rival = motor.rival(jugador)
+        sacadas = 0
+        for _ in range(cantidad):
+            if not rival.castillo:
+                break
+            rival.remocion.append(rival.castillo.pop())
+            sacadas += 1
+        if sacadas:
+            motor.log(f"  El castillo de {rival.nombre} pierde {sacadas} carta(s) "
+                      f"por Remoción ({len(rival.castillo)} restantes).")
+        if not rival.castillo:
+            motor.log(f"  ¡El castillo de {rival.nombre} se quedó sin cartas!")
+    return _etiquetar(efecto, "remover_castillo", cantidad)
+
+
 def impide_bloqueos() -> Callable:
     """Este turno, el rival no puede declarar bloqueadores."""
     def efecto(motor, jugador, fuente, objetivo=None):

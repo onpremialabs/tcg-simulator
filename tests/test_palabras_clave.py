@@ -71,9 +71,17 @@ class TestParseoParcialDeTextoOficial(unittest.TestCase):
         self.assertEqual(r["palabras_clave"], {"relampago"})
 
     def test_oracion_normal_no_es_lista_de_palabras(self):
-        r = parsear_tolerante("Cuando entra en juego, roba una carta.")
-        self.assertEqual(r["soporte"], "ninguno")
+        # No abre con palabras clave: no se extrae ninguna palabra clave...
+        r = parsear_tolerante("Cuando uses la barrera de esta carta, gana fuerza.")
         self.assertEqual(r["palabras_clave"], set())
+        self.assertEqual(r["soporte"], "ninguno")
+
+    def test_disparador_de_texto_ahora_se_ejecuta(self):
+        # ...pero un disparador soportado (spec 006) sí produce efecto.
+        r = parsear_tolerante("Cuando entra en juego, roba una carta.")
+        self.assertEqual(r["soporte"], "completo")
+        self.assertEqual(len(r["habilidades"]), 1)
+        self.assertEqual(r["habilidades"][0].efecto.etiqueta, "robar")
 
 
 class TestFuria(unittest.TestCase):
