@@ -5,6 +5,12 @@ JS embebidos, sin dependencias ni red) para jugar una partida por turnos
 contra la IA desde el **móvil o el navegador**, con las cartas **VK** del
 proyecto y el flujo del **formato Crónicas**.
 
+La interfaz está hecha con **React 18** (+ `htm` para JSX sin paso de build);
+React, ReactDOM y htm van **embebidos** en el propio archivo, así que no hay
+descargas en tiempo de ejecución. El motor de reglas es JavaScript puro,
+separado de la vista (React solo renderiza y despacha las acciones), igual que
+el motor Python es independiente de su interfaz.
+
 ## Cómo abrirlo
 
 - **Local**: abre `web/duelo_vk.html` en cualquier navegador (doble clic o
@@ -44,3 +50,8 @@ llevan sus stats y palabras clave reales, pero los efectos avanzados de
 exhumar/relámpago/reducción de coste no se disparan aquí (sí en el motor
 Python). El arte es estilizado (runa + color de raza) para carga instantánea.
 La fuente de verdad de las reglas sigue siendo el paquete `criatures_tcg`.
+
+Para actualizar React/ReactDOM/htm o regenerar el archivo, las librerías se
+embeben desde sus builds UMD (`react@18`, `react-dom@18`, `htm@3`); no se
+sirven desde una CDN en runtime (evita depender de la red y respeta el CSP de
+entornos como los artifacts).
