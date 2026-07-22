@@ -98,6 +98,14 @@ constructor o los cementerios) y se abre un panel con su arte completo y el
 texto íntegro de la habilidad. El botón **Cementerios** del tablero muestra
 los cementerios y destierros de ambos jugadores.
 
+### Jugar desde el móvil (cliente web)
+
+`web/duelo_vk.html` es un juego **autocontenido** (un solo archivo, sin red)
+para jugar una partida por turnos contra la IA desde el móvil o el navegador,
+con las cartas VK y el flujo de Crónicas. Ábrelo directo o sírvelo con
+`python -m http.server -d web 8000`. Es un cliente de playtest en JavaScript
+(el motor de reglas real es Python); ver [`web/README.md`](web/README.md).
+
 ### Demo HTML
 
 `demo/index.html` es un front HTML autocontenido con capturas reales de la

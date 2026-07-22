@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Duelo Crónicas — VK</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<style>
+:root{
+  --bg:#0d1119; --bg2:#141c28; --bg3:#1d2836; --raised:#233144;
+  --line:#2b3a4d; --line-soft:#213042;
+  --ink:#ece4d2; --ink-dim:#93a0b0; --ink-faint:#5f6e80;
+  --gold:#e6bd5c; --gold-deep:#8a6a26; --blood:#c0433a; --blood-deep:#7d2a24;
+  --frost:#5fb0d6; --moss:#6bbf94;
+  --eterno:#e6bd5c; --heroe:#5fb0d6; --sombra:#a486d8; --dragon:#e0824a; --faerie:#6bbf94; --tenebris:#c0433a;
+  --shadow:0 6px 18px rgba(0,0,0,.45);
+  --r:12px;
+  font-size:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;-webkit-text-size-adjust:100%}
+body{
+  background:
+    radial-gradient(120% 60% at 50% -10%, #16233a 0%, rgba(22,35,58,0) 60%),
+    radial-gradient(90% 50% at 50% 110%, #1a1224 0%, rgba(26,18,36,0) 55%),
+    var(--bg);
+  color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  overscroll-behavior:none; -webkit-tap-highlight-color:transparent;
+  user-select:none;
+}
+.serif{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif}
+button{font-family:inherit;color:inherit;cursor:pointer}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- App shell ---- */
+#app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top) 10px calc(env(safe-area-inset-bottom) + 6px);}
+
+/* ---- Start screen ---- */
+#inicio{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:20px;padding:24px 14px}
+#inicio .marca{letter-spacing:.42em;font-size:.72rem;color:var(--gold);text-transform:uppercase;font-weight:700}
+#inicio h1{font-size:clamp(2.2rem,11vw,3.2rem);line-height:.98;margin:0;text-wrap:balance;
+  background:linear-gradient(180deg,#f5e8c8,#c99a3e);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}
+#inicio p{color:var(--ink-dim);max-width:34ch;line-height:1.55;margin:0;font-size:.95rem}
+.rune-band{display:flex;gap:14px;color:var(--frost);opacity:.55;font-size:1.3rem;letter-spacing:.2em}
+.btn-primario{
+  border:1px solid var(--gold-deep);
+  background:linear-gradient(180deg,#e9c766,#c99a3e);color:#241a06;font-weight:800;
+  padding:15px 30px;border-radius:999px;font-size:1.05rem;letter-spacing:.06em;text-transform:uppercase;
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.35);
+}
+.btn-primario:active{transform:translateY(1px)}
+.reglas{font-size:.8rem;color:var(--ink-faint);max-width:36ch;line-height:1.5}
+.reglas b{color:var(--ink-dim);font-weight:600}
+
+/* ---- Top / opponent ---- */
+#tablero{flex:1;display:none;flex-direction:column;gap:6px}
+.banda-jugador{display:flex;align-items:center;gap:8px;padding:4px 2px}
+.avatar{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:.9rem;
+  border:1px solid var(--line);background:var(--bg3);flex:none}
+.avatar.rival{color:var(--blood);border-color:var(--blood-deep)}
+.avatar.tu{color:var(--gold);border-color:var(--gold-deep)}
+.nombre-j{font-weight:700;font-size:.82rem;letter-spacing:.03em}
+.stats-j{margin-left:auto;display:flex;gap:6px;align-items:center}
+.chip{display:flex;align-items:center;gap:4px;font-size:.72rem;font-variant-numeric:tabular-nums;
+  padding:3px 7px;border-radius:999px;background:var(--bg3);border:1px solid var(--line-soft);color:var(--ink-dim)}
+.chip b{color:var(--ink);font-weight:700}
+.chip.castillo b{color:var(--frost)}
+.chip.oro b{color:var(--gold)}
+
+/* ---- Battlefield lines ---- */
+.linea{min-height:74px;border-radius:var(--r);border:1px solid var(--line-soft);
+  background:linear-gradient(180deg,rgba(255,255,255,.015),rgba(0,0,0,.12));
+  padding:6px;display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;position:relative}
+.linea::-webkit-scrollbar{display:none}
+.linea.rival{border-color:var(--blood-deep)}
+.linea.propia{border-color:var(--gold-deep)}
+.linea .rotulo{position:absolute;top:3px;left:8px;font-size:.56rem;letter-spacing:.24em;text-transform:uppercase;
+  color:var(--ink-faint);pointer-events:none}
+.linea .vacia{margin:auto;color:var(--ink-faint);font-size:.72rem;letter-spacing:.1em}
+.franja-centro{display:flex;align-items:center;justify-content:center;gap:10px;padding:2px 0}
+.fase-pill{font-size:.66rem;letter-spacing:.22em;text-transform:uppercase;color:var(--bg);
+  background:linear-gradient(180deg,#e9c766,#c99a3e);padding:4px 12px;border-radius:999px;font-weight:800}
+.turno-num{font-size:.66rem;color:var(--ink-faint);letter-spacing:.1em}
+
+/* ---- Card ---- */
+.carta{width:60px;flex:none;border-radius:9px;padding:4px;position:relative;
+  background:linear-gradient(180deg,var(--raised),#1a2637);border:1px solid var(--line);
+  box-shadow:var(--shadow);transition:transform .12s ease, box-shadow .12s ease;height:66px;display:flex;flex-direction:column}
+.carta .tira{height:4px;border-radius:3px;margin:-1px -1px 3px;background:var(--r-col,var(--ink-faint))}
+.carta .nom{font-size:.52rem;line-height:1.05;font-weight:700;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;letter-spacing:.01em}
+.carta .glifo{position:absolute;right:3px;bottom:14px;font-size:1.2rem;opacity:.16;color:var(--r-col)}
+.carta .pie{margin-top:auto;display:flex;justify-content:space-between;align-items:center}
+.badge{width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font-size:.62rem;font-weight:800;font-variant-numeric:tabular-nums}
+.badge.c{background:radial-gradient(circle at 40% 35%,#f2d885,#c99a3e);color:#2a1e05}
+.badge.f{background:radial-gradient(circle at 40% 35%,#d9564c,#8f2f28);color:#fff}
+.carta .keys{position:absolute;top:6px;right:3px;display:flex;flex-direction:column;gap:1px;align-items:flex-end}
+.carta .k{font-size:.5rem;padding:0 3px;border-radius:3px;background:rgba(0,0,0,.35);color:var(--r-col);font-weight:700;letter-spacing:.02em}
+.carta.grande{width:74px;height:82px}
+.carta.grande .nom{font-size:.6rem}
+.carta.mareo{opacity:.62}
+.carta.mareo::after{content:"⊘";position:absolute;inset:0;display:grid;place-items:center;font-size:1.3rem;color:#000;opacity:.35}
+.carta.sel{transform:translateY(-8px);box-shadow:0 0 0 2px var(--gold),0 10px 22px rgba(0,0,0,.5);border-color:var(--gold)}
+.carta.jugable{border-color:var(--moss);box-shadow:0 0 0 1px rgba(107,191,148,.4),var(--shadow)}
+.carta.objetivo{box-shadow:0 0 0 2px var(--blood);border-color:var(--blood);animation:lat 1s infinite}
+@keyframes lat{50%{box-shadow:0 0 0 3px rgba(192,67,58,.5),var(--shadow)}}
+.carta.atacando{transform:translateY(-6px);box-shadow:0 0 0 2px var(--blood),var(--shadow)}
+@keyframes entra{from{transform:translateY(10px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+.carta.nueva{animation:entra .28s ease}
+
+/* ---- Hand ---- */
+#mano-wrap{margin-top:2px}
+.rotulo-mano{font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint);padding:0 2px 3px}
+#mano{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none;min-height:80px}
+#mano::-webkit-scrollbar{display:none}
+
+/* ---- Controls ---- */
+#controles{display:flex;gap:8px;padding:6px 0 2px;align-items:center}
+.instr{flex:1;font-size:.78rem;color:var(--ink-dim);line-height:1.3;min-height:2.4em;display:flex;align-items:center}
+.instr b{color:var(--gold)}
+.acc{border:1px solid var(--line);background:var(--bg3);border-radius:999px;padding:11px 16px;font-weight:700;
+  font-size:.86rem;letter-spacing:.03em;white-space:nowrap;box-shadow:var(--shadow)}
+.acc:active{transform:translateY(1px)}
+.acc.prim{border-color:var(--gold-deep);background:linear-gradient(180deg,#e9c766,#c99a3e);color:#241a06}
+.acc.danger{border-color:var(--blood-deep);color:#f0b0ab}
+.acc[disabled]{opacity:.4;pointer-events:none}
+.acc.sec{padding:11px 13px}
+
+/* ---- Log toast ---- */
+#log{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 8px);
+  z-index:40;display:flex;flex-direction:column;gap:5px;align-items:center;pointer-events:none;width:100%;max-width:500px;padding:0 12px}
+.toast{background:rgba(20,28,40,.94);border:1px solid var(--line);border-radius:10px;padding:8px 13px;
+  font-size:.8rem;line-height:1.3;box-shadow:var(--shadow);animation:sube .25s ease;max-width:100%}
+.toast.dmg{border-color:var(--blood-deep)}
+.toast.buff{border-color:var(--moss)}
+.toast.info{border-color:var(--gold-deep)}
+@keyframes sube{from{transform:translateY(8px);opacity:0}}
+
+/* ---- Modal ---- */
+.velo{position:fixed;inset:0;background:rgba(6,9,14,.78);z-index:50;display:none;place-items:center;padding:24px;backdrop-filter:blur(3px)}
+.velo.on{display:grid}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:24px 22px;max-width:340px;text-align:center;box-shadow:var(--shadow)}
+.panel h2{margin:.1em 0 .3em;font-size:1.7rem}
+.panel p{color:var(--ink-dim);line-height:1.5;font-size:.9rem;margin:.2em 0 1.1em}
+.panel .res{color:var(--gold);font-weight:700}
+
+/* ---- Inspector ---- */
+#inspector{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;padding:26px;background:rgba(6,9,14,.6)}
+#inspector.on{display:flex}
+.insp-card{width:min(78vw,290px);background:linear-gradient(180deg,var(--raised),#141f2e);border:1px solid var(--line);
+  border-radius:16px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.insp-card .tira{height:6px;border-radius:4px;margin:-4px -4px 12px;background:var(--r-col)}
+.insp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.insp-card h3{margin:0;font-size:1.15rem;line-height:1.1}
+.insp-meta{font-size:.74rem;color:var(--ink-dim);letter-spacing:.04em;margin-top:3px}
+.insp-badges{display:flex;gap:6px;flex:none}
+.insp-badges .badge{width:26px;height:26px;font-size:.8rem}
+.insp-txt{margin-top:13px;font-size:.82rem;line-height:1.5;color:var(--ink);min-height:2em}
+.insp-keys{margin-top:11px;display:flex;flex-wrap:wrap;gap:5px}
+.insp-keys span{font-size:.66rem;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--r-col);letter-spacing:.05em}
+.insp-hint{margin-top:14px;font-size:.68rem;color:var(--ink-faint);letter-spacing:.1em;text-transform:uppercase}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Inicio -->
+  <section id="inicio">
+    <div class="marca">Mitos &amp; Leyendas · Formato Crónicas</div>
+    <h1 class="serif">Duelo VK<br>del Norte</h1>
+    <div class="rune-band">ᚦ ᚢ ᚱ ᚨ ᛉ ᛟ</div>
+    <p>Tu Castillo es tu mazo. El daño lo bota carta a carta; caes cuando se vacía. Levanta ejércitos de dioses, héroes, dragones y sombras contra la IA.</p>
+    <button class="btn-primario" onclick="Juego.iniciar()">Comenzar duelo</button>
+    <div class="reglas">
+      <b>Cómo se juega:</b> baja un Oro por turno, invoca Aliados que puedas pagar, declara ataques. En combate la <b>diferencia de fuerzas</b> daña el Castillo rival. <b>Furia</b> ataca al entrar · <b>Imbloqueable</b> no se bloquea · <b>Barrera</b> frena el daño.
+    </div>
+  </section>
+
+  <!-- Tablero -->
+  <section id="tablero">
+    <div class="banda-jugador">
+      <div class="avatar rival">IA</div>
+      <div><div class="nombre-j">La Máquina</div></div>
+      <div class="stats-j">
+        <span class="chip castillo">Castillo <b id="cas-r">41</b></span>
+        <span class="chip">Mano <b id="man-r">8</b></span>
+      </div>
+    </div>
+    <div class="linea rival" id="ata-r"><span class="rotulo">Ataque rival</span><span class="vacia">—</span></div>
+    <div class="linea rival" id="def-r"><span class="rotulo">Defensa rival</span><span class="vacia">—</span></div>
+
+    <div class="franja-centro">
+      <span class="fase-pill" id="fase">Vigilia</span>
+      <span class="turno-num" id="turno">Turno 1 · tú partes</span>
+    </div>
+
+    <div class="linea propia" id="def-p"><span class="rotulo">Tu defensa</span><span class="vacia">—</span></div>
+    <div class="linea propia" id="ata-p"><span class="rotulo">Tu ataque</span><span class="vacia">—</span></div>
+
+    <div class="banda-jugador">
+      <div class="avatar tu">TÚ</div>
+      <div><div class="nombre-j">Tú</div></div>
+      <div class="stats-j">
+        <span class="chip oro">Oro <b id="oro-p">1</b><span style="color:var(--ink-faint)">/<span id="pag-p">0</span></span></span>
+        <span class="chip castillo">Castillo <b id="cas-p">41</b></span>
+      </div>
+    </div>
+
+    <div id="mano-wrap">
+      <div class="rotulo-mano">Tu mano — toca para invocar · mantén para ver</div>
+      <div id="mano"></div>
+    </div>
+
+    <div id="controles">
+      <div class="instr" id="instr">Baja un Oro y juega tus Aliados.</div>
+      <button class="acc sec" id="btn-b" onclick="Juego.accionB()"></button>
+      <button class="acc prim" id="btn-a" onclick="Juego.accionA()">Batalla ▶</button>
+    </div>
+  </section>
+</div>
+
+<div id="log"></div>
+
+<div id="inspector" onclick="this.classList.remove('on')"></div>
+
+<div class="velo" id="fin">
+  <div class="panel">
+    <div class="marca" style="letter-spacing:.3em;font-size:.65rem;color:var(--gold)">Fin del duelo</div>
+    <h2 class="serif" id="fin-t">Victoria</h2>
+    <p id="fin-p"></p>
+    <button class="btn-primario" onclick="Juego.iniciar()">Jugar otra vez</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============ Cartas VK reales (subconjunto jugable del set importado) ============ */
+/* n=nombre c=coste f=fuerza r=raza k=palabras clave e=efecto al entrar {t,n} */
+const RAZA_COL={Eterno:"var(--eterno)",Heroe:"var(--heroe)","Héroe":"var(--heroe)",Sombra:"var(--sombra)",Dragon:"var(--dragon)","Dragón":"var(--dragon)",Faerie:"var(--faerie)",Tenebris:"var(--tenebris)"};
+const RAZA_GLIFO={Eterno:"ᛟ","Héroe":"ᚨ",Sombra:"ᛉ","Dragón":"ᛞ",Faerie:"ᚠ",Tenebris:"ᚦ"};
+const POOL=[
+  // Aliados con efecto al entrar (mecánicas de specs 006-008)
+  {n:"Rossthiof",c:3,f:3,r:"Sombra",k:["furia"],e:{t:"botar",n:3},d:"Al entrar, el Castillo rival bota 3 cartas."},
+  {n:"Mökkurkalfi",c:2,f:5,r:"Sombra",k:["furia"],e:{t:"remover",n:5},d:"Al entrar, remueve 5 cartas del Castillo rival."},
+  {n:"Idunn",c:2,f:2,r:"Eterno",k:[],e:{t:"robar",n:2},d:"Al entrar, robas 2 cartas."},
+  {n:"Göndul",c:2,f:4,r:"Héroe",k:["furia"],e:{t:"robar",n:2},d:"Al entrar, robas 2 cartas."},
+  {n:"Wieland",c:3,f:4,r:"Faerie",k:[],e:{t:"robar",n:3},d:"Al entrar, robas 3 cartas."},
+  {n:"Ángel de la Muerte",c:2,f:4,r:"Sombra",k:[],e:{t:"destruir",n:0},d:"Al entrar, destruye un Aliado rival."},
+  {n:"Mujer Troll",c:2,f:8,r:"Sombra",k:["barrera"],e:{t:"descartar",n:1},d:"Al entrar, el rival descarta 1 carta."},
+  {n:"Magnus III",c:2,f:2,r:"Héroe",k:["furia"],e:{t:"descartar",n:1},d:"Al entrar, el rival descarta 1 carta."},
+  {n:"Freydis",c:2,f:4,r:"Héroe",k:[],e:{t:"agrupar",n:2},d:"Al entrar, agrupa 2 Oros a tu Reserva."},
+  // Aliados de combate y palabras clave
+  {n:"Ragnar Lodbrok",c:3,f:8,r:"Héroe",k:["furia"],d:"Héroe legendario de furia arrolladora."},
+  {n:"Beowulf el Gauta",c:2,f:5,r:"Héroe",k:["furia"],d:"Mata-monstruos que embiste al entrar."},
+  {n:"Starkadr",c:2,f:5,r:"Sombra",k:["furia","imbloqueable"],d:"Furia e imbloqueable: golpea sin oposición."},
+  {n:"Serpiente de Olaus",c:2,f:6,r:"Dragón",k:[],d:"Bestia marina de enorme fuerza."},
+  {n:"Fafnir",c:3,f:5,r:"Dragón",k:["furia"],d:"Dragón que ataca el turno que entra."},
+  {n:"Gallos del Infierno",c:1,f:5,r:"Sombra",k:["furia"],d:"Enjambre feroz de coste mínimo."},
+  {n:"Einherjar",c:1,f:2,r:"Héroe",k:["furia"],d:"Guerrero caído del Valhalla."},
+  {n:"Odín Forni",c:1,f:2,r:"Eterno",k:["barrera"],d:"Su Barrera frena una tanda de daño."},
+  {n:"Mujeres Cisnes",c:1,f:2,r:"Faerie",k:["barrera"],d:"Valquirias que detienen el golpe."},
+  {n:"Tyr",c:2,f:2,r:"Eterno",k:["inmunidad"],d:"Dios de la guerra, intocable por efectos."},
+  {n:"Lathgertha",c:2,f:6,r:"Héroe",k:[],d:"Escudera implacable."},
+  {n:"Thrud",c:2,f:7,r:"Héroe",k:[],d:"Hija de Thor, muro de la línea."},
+  {n:"Elfos Oscuros",c:2,f:5,r:"Faerie",k:["furia"],d:"Hueste feérica de asalto."},
+  {n:"Sigurd",c:3,f:7,r:"Héroe",k:["furia"],d:"Matador de dragones."},
+  {n:"Werwolf",c:3,f:1,r:"Sombra",k:[],d:"Licántropo acechante."},
+  {n:"Loki el Timador",c:2,f:5,r:"Tenebris",k:["furia"],d:"Embaucador de fuerza traicionera."},
+  {n:"Ymir",c:3,f:3,r:"Sombra",k:["furia"],d:"Gigante primordial de escarcha."},
+];
+const rnd=(a)=>a[Math.floor(Math.random()*a.length)];
+function barajar(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* Un mazo: 17 Oros + copias de aliados hasta 50, luego se baraja */
+function construirMazo(){
+  const cartas=[];
+  for(let i=0;i<17;i++)cartas.push(mkCarta({n:"Oro",c:0,r:null,k:[],oro:true,d:"Recurso de pago."}));
+  let i=0;const conteo={};
+  while(cartas.length<50){
+    const base=POOL[i%POOL.length];
+    if((conteo[base.n]||0)<3){cartas.push(mkCarta(base));conteo[base.n]=(conteo[base.n]||0)+1;}
+    i++;
+  }
+  return barajar(cartas);
+}
+let _id=0;
+function mkCarta(base){return{...base,uid:++_id,mareo:true};}
+
+/* ============ Estado ============ */
+const S={
+  tu:null, ia:null, turno:0, fase:"vigilia", activo:"tu",
+  oroBajado:false, sel:[], modo:"jugar", // jugar | atacar | bloquear
+  fin:false, esperandoObjetivo:null,
+};
+function nuevoJugador(nombre){
+  return {nombre,castillo:construirMazo(),mano:[],cementerio:[],
+    defensa:[],ataque:[],reserva:[],pagado:[]};
+}
+
+/* ============ Motor ============ */
+const Juego={
+  iniciar(){
+    Object.assign(S,{turno:0,fase:"vigilia",activo:"tu",oroBajado:false,sel:[],modo:"jugar",fin:false,esperandoObjetivo:null});
+    S.tu=nuevoJugador("Tú"); S.ia=nuevoJugador("La Máquina");
+    for(const j of [S.tu,S.ia]){
+      const oro=j.castillo.find(c=>c.oro); if(oro){j.castillo.splice(j.castillo.indexOf(oro),1);j.reserva.push(oro);}
+      for(let i=0;i<8;i++)robar(j);
+    }
+    document.getElementById("inicio").style.display="none";
+    document.getElementById("tablero").style.display="flex";
+    document.getElementById("fin").classList.remove("on");
+    S.turno=1; S.activo="tu"; empezarTurno();
+  },
+
+  accionA(){ // botón primario contextual
+    if(S.fin)return;
+    if(S.fase==="vigilia"){ irABatalla(); }
+    else if(S.fase==="batalla"){
+      if(S.modo==="atacar"){ resolverAtaque(); }
+    }
+    else if(S.fase==="final"){ terminarTurno(); }
+  },
+  accionB(){ // botón secundario contextual
+    if(S.fin)return;
+    if(S.fase==="vigilia"){ irAFinalSinBatalla(); }
+    else if(S.fase==="batalla" && S.modo==="atacar"){ S.sel=[]; sinAtaque(); }
+  },
+
+  tocarMano(uid){
+    if(S.fin||S.activo!=="tu"||S.fase!=="vigilia")return;
+    const c=S.tu.mano.find(x=>x.uid===uid); if(!c)return;
+    if(c.oro){
+      if(S.oroBajado){toast("Ya bajaste un Oro este turno.","info");return;}
+      S.tu.mano.splice(S.tu.mano.indexOf(c),1); S.tu.reserva.push(c); S.oroBajado=true;
+      toast("Bajas un Oro a tu Reserva.","buff"); render(); return;
+    }
+    const coste=c.c;
+    if(S.tu.reserva.length<coste){toast("No tienes Oro suficiente.","info");return;}
+    // pagar
+    for(let i=0;i<coste;i++)S.tu.pagado.push(S.tu.reserva.pop());
+    S.tu.mano.splice(S.tu.mano.indexOf(c),1);
+    c.mareo=!c.k.includes("furia");
+    S.tu.defensa.push(c);
+    toast(`Invocas a ${c.n}.`,"buff");
+    if(c.e) dispararEfecto(S.tu,S.ia,c);
+    revisarFin(); render();
+  },
+
+  tocarAliado(lado,uid){
+    if(S.fin)return;
+    // Selección de atacantes
+    if(S.fase==="batalla"&&S.modo==="atacar"&&lado==="def-p"){
+      const c=S.tu.defensa.find(x=>x.uid===uid); if(!c||c.mareo)return;
+      const i=S.sel.indexOf(uid);
+      if(i>=0)S.sel.splice(i,1); else S.sel.push(uid);
+      render(); return;
+    }
+    // Elegir objetivo rival (para destruir)
+    if(S.esperandoObjetivo&&lado==="def-r"){
+      const c=S.ia.defensa.concat(S.ia.ataque).find(x=>x.uid===uid);
+      if(c&&!c.k.includes("inmunidad")){ S.esperandoObjetivo(c); }
+      return;
+    }
+    // Ver carta
+    inspeccionar(buscarCarta(uid));
+  },
+
+  verMano(uid){ inspeccionar(S.tu.mano.find(x=>x.uid===uid)); },
+};
+
+function buscarCarta(uid){
+  for(const j of [S.tu,S.ia])
+    for(const z of [j.defensa,j.ataque,j.mano])
+      { const c=z.find(x=>x.uid===uid); if(c)return c; }
+  return null;
+}
+
+function robar(j){ if(j.castillo.length){ j.mano.push(j.castillo.pop()); return true;} return false; }
+function botar(j,n){ let k=0; for(let i=0;i<n;i++){ if(!j.castillo.length)break;
+  const c=j.castillo.pop(); j.cementerio.push(c); k++; if(c.k&&c.k.includes("barrera")){toast(`¡${c.n} activa Barrera: el daño se detiene!`,"buff");break;} }
+  return k; }
+function danar(j,n){ if(n<=0)return; const b=botar(j,n); if(b) parpadeoCastillo(j); }
+function remover(j,n){ let k=0; for(let i=0;i<n;i++){ if(!j.castillo.length)break; j.castillo.pop(); k++; } return k; }
+
+function dispararEfecto(dueno,rival,c){
+  const e=c.e; if(!e)return;
+  if(e.t==="robar"){ let k=0; for(let i=0;i<e.n;i++)if(robar(dueno))k++; toast(`${c.n}: robas ${k} carta(s).`,"buff"); }
+  else if(e.t==="botar"){ const k=botar(rival,e.n); toast(`${c.n}: el Castillo rival bota ${k}.`,"dmg"); parpadeoCastillo(rival); }
+  else if(e.t==="remover"){ const k=remover(rival,e.n); toast(`${c.n}: remueve ${k} del Castillo rival.`,"dmg"); parpadeoCastillo(rival); }
+  else if(e.t==="descartar"){ let k=0; for(let i=0;i<e.n;i++){ if(!rival.mano.length)break; const idx=Math.floor(Math.random()*rival.mano.length); rival.mano.splice(idx,1); k++; } toast(`${c.n}: el rival descarta ${k}.`,"dmg"); }
+  else if(e.t==="agrupar"){ let k=0; for(let i=0;i<e.n;i++){ if(!dueno.pagado.length)break; dueno.reserva.push(dueno.pagado.pop()); k++; } toast(`${c.n}: agrupas ${k} Oro(s).`,"buff"); }
+  else if(e.t==="destruir"){
+    const objetivos=rival.defensa.concat(rival.ataque).filter(a=>!a.k.includes("inmunidad"));
+    if(!objetivos.length){toast(`${c.n}: sin Aliado rival que destruir.`,"info");return;}
+    if(dueno===S.ia){ const v=objetivos.reduce((a,b)=>b.f>a.f?b:a); destruirAliado(rival,v); toast(`${c.n} destruye a ${v.n}.`,"dmg"); }
+    else { pedirObjetivo(`Toca un Aliado rival para destruirlo con ${c.n}.`, (v)=>{ destruirAliado(rival,v); toast(`${c.n} destruye a ${v.n}.`,"dmg"); S.esperandoObjetivo=null; render(); revisarFin(); }); }
+  }
+  revisarFin();
+}
+
+function destruirAliado(j,c){
+  [j.defensa,j.ataque].forEach(z=>{const i=z.indexOf(c);if(i>=0)z.splice(i,1);});
+  j.cementerio.push(c);
+}
+
+function pedirObjetivo(msg,cb){ S.esperandoObjetivo=cb; toast(msg,"info"); render(); setInstr(msg); }
+
+/* ---- Fases ---- */
+function empezarTurno(){
+  const j=S[S.activo], r=S[otro(S.activo)];
+  S.fase="vigilia"; S.oroBajado=false; S.sel=[]; S.modo="jugar";
+  // Agrupación: enderezar oro, atacantes vuelven a defensa, robar (salvo turno 1 de quien parte)
+  j.reserva.push(...j.pagado); j.pagado=[];
+  j.defensa.push(...j.ataque); j.ataque=[];
+  j.defensa.forEach(c=>c.mareo=false);
+  if(!(S.turno===1)) robar(j);
+  if(S.activo==="tu"){ render(); revisarFin(); }
+  else { setTimeout(turnoIA,650); }
+}
+
+function irABatalla(){
+  if(S.turno===1&&S.activo==="tu"){ toast("Quien parte no ataca en su primer turno.","info"); irAFinalSinBatalla(); return; }
+  S.fase="batalla"; S.modo="atacar"; S.sel=[]; render();
+}
+function irAFinalSinBatalla(){ S.fase="final"; S.modo="jugar"; render(); }
+
+function resolverAtaque(){
+  const atacantes=S.sel.map(uid=>S.tu.defensa.find(c=>c.uid===uid)).filter(Boolean);
+  if(!atacantes.length){ irAFinalSinBatalla(); return; }
+  for(const c of atacantes){ S.tu.defensa.splice(S.tu.defensa.indexOf(c),1); S.tu.ataque.push(c); }
+  S.sel=[]; render();
+  // La IA bloquea
+  const bloqueos=iaBloquea(S.ia,atacantes);
+  setTimeout(()=>{ aplicarCombate(S.tu,S.ia,atacantes,bloqueos); S.fase="final"; S.modo="jugar"; revisarFin(); if(!S.fin)render(); },500);
+}
+function sinAtaque(){ irAFinalSinBatalla(); }
+
+function aplicarCombate(atkJ,defJ,atacantes,bloqueos){
+  for(const a of atacantes){
+    if(!atkJ.ataque.includes(a))continue;
+    const b=bloqueos[a.uid];
+    if(b&&defJ.defensa.includes(b)){
+      const fa=a.f, fb=b.f;
+      toast(`${b.n} (F${fb}) bloquea a ${a.n} (F${fa}).`,"info");
+      if(fb>fa){ destruirAliado(atkJ,a); }
+      else if(fb===fa){ destruirAliado(atkJ,a); destruirAliado(defJ,b); }
+      else { destruirAliado(defJ,b); if(!b.k.includes("absorcion")) danar(defJ,fa-fb); }
+    } else {
+      danar(defJ,a.f);
+    }
+    if(S.fin)break;
+  }
+}
+
+function iaBloquea(iaJ,atacantes){
+  const bloqueos={}; const libres=[...iaJ.defensa];
+  const letal = atacantes.reduce((s,a)=>s+a.f,0) >= iaJ.castillo.length;
+  for(const a of [...atacantes].sort((x,y)=>y.f-x.f)){
+    if(a.k.includes("imbloqueable"))continue;
+    if(!libres.length)break;
+    const ideales=libres.filter(b=>b.f>a.f);
+    const parejos=libres.filter(b=>b.f===a.f);
+    let b=null;
+    if(ideales.length)b=ideales.reduce((p,q)=>q.f<p.f?q:p);
+    else if(parejos.length)b=parejos[0];
+    else if(letal)b=libres.reduce((p,q)=>q.f>p.f?q:p);
+    if(b){bloqueos[a.uid]=b;libres.splice(libres.indexOf(b),1);}
+  }
+  return bloqueos;
+}
+
+function terminarTurno(){
+  const j=S[S.activo];
+  while(j.mano.length>8){ const c=j.mano.reduce((a,b)=>b.c>a.c?b:a); j.mano.splice(j.mano.indexOf(c),1); j.cementerio.push(c); }
+  if(revisarFin())return;
+  S.activo=otro(S.activo); S.turno++;
+  empezarTurno();
+}
+
+/* ---- IA ---- */
+function turnoIA(){
+  if(S.fin)return;
+  const ia=S.ia, tu=S.tu;
+  setInstr("La Máquina juega…");
+  // Vigilia: bajar oro + jugar aliados
+  const oro=ia.mano.find(c=>c.oro);
+  if(oro){ ia.mano.splice(ia.mano.indexOf(oro),1); ia.reserva.push(oro); }
+  render();
+  const jugarUno=()=>{
+    const jugable=ia.mano.filter(c=>!c.oro&&c.c<=ia.reserva.length)
+      .sort((a,b)=>b.c-a.c)[0];
+    if(jugable){
+      for(let i=0;i<jugable.c;i++)ia.pagado.push(ia.reserva.pop());
+      ia.mano.splice(ia.mano.indexOf(jugable),1);
+      jugable.mareo=!jugable.k.includes("furia");
+      ia.defensa.push(jugable);
+      toast(`La Máquina invoca a ${jugable.n}.`,"info");
+      if(jugable.e)dispararEfecto(ia,tu,jugable);
+      revisarFin(); render();
+      if(!S.fin)setTimeout(jugarUno,520);
+    } else { setTimeout(iaBatalla,520); }
+  };
+  setTimeout(jugarUno,520);
+}
+function iaBatalla(){
+  if(S.fin)return;
+  const ia=S.ia, tu=S.tu;
+  if(S.turno===1){ setTimeout(iaFinal,300); return; }
+  const disp=ia.defensa.filter(c=>!c.mareo);
+  const defMax=tu.defensa.reduce((m,c)=>Math.max(m,c.f),0);
+  const total=disp.reduce((s,c)=>s+c.f,0);
+  let atacantes;
+  if(total>=tu.castillo.length) atacantes=disp;
+  else atacantes=disp.filter(c=>c.k.includes("imbloqueable")||c.f>=defMax);
+  if(!atacantes.length){ setTimeout(iaFinal,300); return; }
+  for(const c of atacantes){ ia.defensa.splice(ia.defensa.indexOf(c),1); ia.ataque.push(c); }
+  toast(`La Máquina ataca con ${atacantes.length} Aliado(s).`,"dmg"); render();
+  // Tú bloqueas
+  S.fase="bloquear"; S.modo="bloquear"; S.sel=[]; S.bloqueos={}; S.atacantesIA=atacantes; S.atkMarcado=null;
+  setInstr("Toca un atacante y luego tu Aliado para bloquear. Confirma al terminar.");
+  render();
+}
+function iaFinal(){
+  while(S.ia.mano.length>8){ const c=S.ia.mano.reduce((a,b)=>b.c>a.c?b:a); S.ia.mano.splice(S.ia.mano.indexOf(c),1); S.ia.cementerio.push(c); }
+  if(revisarFin())return;
+  S.activo="tu"; S.turno++; empezarTurno();
+}
+
+/* Bloqueo del humano */
+function tocarBloqueo(lado,uid){
+  if(S.fase!=="bloquear")return;
+  if(lado==="ata-r"){ // marcar atacante
+    if(S.atacantesIA.find(c=>c.uid===uid)){ S.atkMarcado=uid; render(); }
+    return;
+  }
+  if(lado==="def-p"){ // asignar bloqueador
+    const b=S.tu.defensa.find(c=>c.uid===uid);
+    if(b&&S.atkMarcado&&!Object.values(S.bloqueos).includes(uid)){
+      S.bloqueos[S.atkMarcado]=uid; S.atkMarcado=null; render();
+    }
+    return;
+  }
+}
+function confirmarBloqueo(){
+  const bloqueos={};
+  for(const [atkUid,defUid] of Object.entries(S.bloqueos)){
+    const a=S.ia.ataque.find(c=>c.uid==atkUid), b=S.tu.defensa.find(c=>c.uid==defUid);
+    if(a&&b)bloqueos[a.uid]=b;
+  }
+  aplicarCombate(S.ia,S.tu,S.atacantesIA,bloqueos);
+  S.bloqueos={};S.atkMarcado=null;
+  revisarFin(); if(!S.fin){ render(); setTimeout(iaFinal,600); }
+}
+
+function revisarFin(){
+  for(const [k,j] of [["tu",S.tu],["ia",S.ia]]){
+    if(j.castillo.length===0){ S.fin=true; finPartida(k==="tu"?"ia":"tu"); return true; }
+  }
+  return false;
+}
+function finPartida(ganador){
+  const gano=ganador==="tu";
+  document.getElementById("fin-t").textContent=gano?"¡Victoria!":"Derrota";
+  document.getElementById("fin-p").innerHTML=gano
+    ? `El Castillo de la Máquina cayó en el turno <span class="res">${S.turno}</span>. Las sagas cantarán tu nombre.`
+    : `Tu Castillo se ha vaciado en el turno <span class="res">${S.turno}</span>. Vuelve a levantar tu ejército.`;
+  document.getElementById("fin").classList.add("on");
+}
+const otro=(l)=>l==="tu"?"ia":"tu";
+
+/* ============ Render ============ */
+function cartaHTML(c,{grande=false,mareo=false,sel=false,jugable=false,objetivo=false,atacando=false,oculta=false}={}){
+  const col=c.oro?"var(--gold)":(RAZA_COL[c.r]||"var(--ink-faint)");
+  const gl=c.oro?"ᛟ":(RAZA_GLIFO[c.r]||"");
+  const keys=(c.k||[]).slice(0,3).map(k=>`<span class="k">${k[0].toUpperCase()}</span>`).join("");
+  const f=(c.oro)?"":`<span class="badge f">${c.f}</span>`;
+  const cls=["carta"];
+  if(grande)cls.push("grande"); if(mareo)cls.push("mareo"); if(sel)cls.push("sel");
+  if(jugable)cls.push("jugable"); if(objetivo)cls.push("objetivo"); if(atacando)cls.push("atacando");
+  return `<div class="${cls.join(' ')}" style="--r-col:${col}">
+    <div class="tira"></div>
+    <div class="keys">${keys}</div>
+    <div class="nom">${c.oro?"Oro":c.n}</div>
+    <span class="glifo">${gl}</span>
+    <div class="pie"><span class="badge c">${c.c}</span>${f}</div>
+  </div>`;
+}
+
+function pintarLinea(id,cartas,opts){
+  const el=document.getElementById(id);
+  const rot=el.querySelector(".rotulo").outerHTML;
+  if(!cartas.length){ el.innerHTML=rot+`<span class="vacia">—</span>`; return; }
+  el.innerHTML=rot+cartas.map(c=>{
+    const o=opts(c);
+    return `<div data-uid="${c.uid}" data-lado="${id}">${cartaHTML(c,o)}</div>`;
+  }).join("");
+}
+
+function render(){
+  const tu=S.tu, ia=S.ia;
+  // Stats
+  document.getElementById("cas-r").textContent=ia.castillo.length;
+  document.getElementById("man-r").textContent=ia.mano.length;
+  document.getElementById("cas-p").textContent=tu.castillo.length;
+  document.getElementById("oro-p").textContent=tu.reserva.length;
+  document.getElementById("pag-p").textContent=tu.pagado.length;
+  document.getElementById("fase").textContent={vigilia:"Vigilia",batalla:"Batalla",bloquear:"Defensa",final:"Fase Final"}[S.fase]||S.fase;
+  document.getElementById("turno").textContent=`Turno ${S.turno} · ${S.activo==="tu"?"tu turno":"turno rival"}`;
+
+  const objetivoActivo=!!S.esperandoObjetivo;
+  // Rival
+  pintarLinea("ata-r",ia.ataque,c=>({mareo:false}));
+  pintarLinea("def-r",ia.defensa,c=>({objetivo:objetivoActivo&&!c.k.includes("inmunidad"), atacando:false, sel:S.fase==="bloquear"&&S.atkMarcado===c.uid}));
+  // Propio
+  const enAtaque=S.fase==="batalla"||S.fase==="bloquear";
+  pintarLinea("def-p",tu.defensa,c=>({
+    mareo:c.mareo&&S.fase==="batalla",
+    sel:(S.fase==="batalla"&&S.sel.includes(c.uid)),
+    jugable:false
+  }));
+  pintarLinea("ata-p",tu.ataque,c=>({atacando:true}));
+  // Rival atacantes marcables en bloqueo → usar ata-r ya pintado; re-marcar objetivos de bloqueo
+  if(S.fase==="bloquear"){
+    pintarLinea("ata-r",ia.ataque,c=>({sel:S.atkMarcado===c.uid, atacando:true}));
+    // marcar bloqueadores ya asignados
+    pintarLinea("def-p",tu.defensa,c=>({sel:Object.values(S.bloqueos).includes(c.uid)}));
+  }
+
+  // Mano
+  const manoEl=document.getElementById("mano");
+  manoEl.innerHTML=tu.mano.map(c=>{
+    const jugable=S.fase==="vigilia"&&S.activo==="tu"&&(c.oro?!S.oroBajado:c.c<=tu.reserva.length);
+    return `<div data-uid="${c.uid}" data-mano="1">${cartaHTML(c,{grande:true,jugable})}</div>`;
+  }).join("");
+
+  actualizarControles();
+}
+
+function actualizarControles(){
+  const bA=document.getElementById("btn-a"), bB=document.getElementById("btn-b");
+  // La fase de bloqueo la opera el humano aunque el turno sea de la IA.
+  if(S.fase==="bloquear"){
+    bA.disabled=false; bA.textContent="Confirmar defensa"; bA.className="acc danger";
+    bA.setAttribute("onclick","confirmarBloqueo()");
+    bB.style.display="none";
+    const n=Object.keys(S.bloqueos).length;
+    setInstr(n?`Bloqueas <b>${n}</b> atacante(s). Toca más o confirma.`:"Toca un atacante rival y luego tu Aliado para bloquearlo.");
+    return;
+  }
+  if(S.activo!=="tu"){ bA.textContent="Espera…"; bA.disabled=true; bB.style.display="none"; return; }
+  bA.disabled=false; bB.style.display="";
+  if(S.fase==="vigilia"){
+    bA.textContent="Batalla ▶"; bA.className="acc prim";
+    bB.textContent="Pasar turno"; bB.className="acc sec"; setInstr(S.oroBajado?"Invoca Aliados o pasa a la Batalla.":"Baja un Oro, invoca Aliados, o pasa a la Batalla.");
+  } else if(S.fase==="batalla"){
+    bA.textContent=S.sel.length?`Atacar (${S.sel.length}) ▶`:"Atacar ▶"; bA.className="acc prim";
+    bB.textContent="Sin ataque"; bB.className="acc sec";
+    setInstr(S.sel.length?`Atacas con <b>${S.sel.length}</b>. Toca más o confirma.`:"Toca tus Aliados listos para declararlos atacantes.");
+  } else if(S.fase==="final"){
+    bA.textContent="Terminar turno ▶"; bA.className="acc prim";
+    bB.style.display="none"; setInstr("Fin del turno.");
+  }
+  bA.setAttribute("onclick","Juego.accionA()");
+}
+function setInstr(t){ document.getElementById("instr").innerHTML=t; }
+
+/* ---- Toast ---- */
+let toastTimer=[];
+function toast(msg,tipo="info"){
+  const box=document.getElementById("log");
+  const el=document.createElement("div"); el.className="toast "+tipo; el.textContent=msg;
+  box.appendChild(el);
+  const t=setTimeout(()=>{el.style.transition="opacity .3s";el.style.opacity="0";setTimeout(()=>el.remove(),300);},2600);
+  toastTimer.push(t);
+  while(box.children.length>4)box.removeChild(box.firstChild);
+}
+function parpadeoCastillo(j){ const id=j===S.tu?"cas-p":"cas-r"; const el=document.getElementById(id);
+  el.animate([{color:"#fff"},{color:"var(--blood)"},{}],{duration:500}); }
+
+/* ---- Inspector ---- */
+function inspeccionar(c){
+  if(!c)return;
+  const col=c.oro?"var(--gold)":(RAZA_COL[c.r]||"var(--ink-faint)");
+  const meta=c.oro?"Oro · recurso":`${c.r||""} · Aliado`;
+  const keys=(c.k||[]).map(k=>`<span>${k}</span>`).join("")+(c.k&&c.k.includes("imbloqueable")?"":"");
+  const insp=document.getElementById("inspector");
+  insp.innerHTML=`<div class="insp-card" style="--r-col:${col}" onclick="event.stopPropagation()">
+    <div class="tira"></div>
+    <div class="insp-top">
+      <div><h3 class="serif">${c.oro?"Oro":c.n}</h3><div class="insp-meta">${meta}</div></div>
+      <div class="insp-badges"><span class="badge c">${c.c}</span>${c.oro?"":`<span class="badge f">${c.f}</span>`}</div>
+    </div>
+    <div class="insp-txt">${c.d||"Sin habilidad."}</div>
+    ${keys?`<div class="insp-keys">${keys}</div>`:""}
+    <div class="insp-hint">Toca fuera para cerrar</div>
+  </div>`;
+  insp.classList.add("on");
+}
+
+/* ---- Eventos táctiles: tap corto = jugar/seleccionar, tap largo = inspeccionar ---- */
+let pressTimer=null, longPress=false;
+function onDown(e){
+  const cont=e.target.closest("[data-uid]"); if(!cont)return;
+  longPress=false;
+  pressTimer=setTimeout(()=>{ longPress=true; const uid=+cont.dataset.uid; inspeccionar(buscarCarta(uid)||S.tu.mano.find(x=>x.uid===uid)); },420);
+}
+function onUp(e){
+  clearTimeout(pressTimer);
+  const cont=e.target.closest("[data-uid]"); if(!cont)return;
+  if(longPress){longPress=false;return;}
+  const uid=+cont.dataset.uid;
+  if(cont.dataset.mano){ Juego.tocarMano(uid); return; }
+  const lado=cont.dataset.lado;
+  if(S.fase==="bloquear"){ tocarBloqueo(lado,uid); return; }
+  if(S.esperandoObjetivo&&lado==="def-r"){ Juego.tocarAliado(lado,uid); return; }
+  Juego.tocarAliado(lado,uid);
+}
+document.addEventListener("touchstart",onDown,{passive:true});
+document.addEventListener("touchend",onUp);
+document.addEventListener("mousedown",onDown);
+document.addEventListener("mouseup",onUp);
+</script>
+</body>
+</html>
