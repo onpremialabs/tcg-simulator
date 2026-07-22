@@ -49,6 +49,13 @@ class Motor:
         self.turno_numero = 0
         self.sin_bloqueos_de: Jugador | None = None
         self.ganador: Jugador | None = None
+        # Razas de Aliado que entraron en juego en el turno en curso (para las
+        # reducciones de coste "si jugaste <raza> este turno"). Ver `turno`.
+        self.razas_jugadas_turno: set = set()
+        # Cada jugador conoce su partida, para calcular costes que dependen del
+        # rival o del historial del turno (spec 008).
+        for jugador in self.jugadores:
+            jugador._motor = self
         # Fase y jugador activos del turno en curso (para que la interfaz muestre
         # en qué punto del turno estamos). Ver `turno`.
         self.fase_actual: str | None = None
@@ -324,6 +331,8 @@ class Motor:
 
         desde_otra_zona = zona_origen != "mano"
         if carta.tipo == TIPO_ALIADO:
+            if carta.raza:
+                self.razas_jugadas_turno.add(carta.raza)
             jugador.linea_defensa.append(carta)
             # Ventana de respuesta: el rival puede Cancelar los efectos del
             # permanente que entra (la carta entra igual, pero apagada).
@@ -672,6 +681,7 @@ class Motor:
 
     def turno(self, jugador: Jugador) -> None:
         self.turno_numero += 1
+        self.razas_jugadas_turno = set()  # historial de razas del turno nuevo
         rival = self.rival(jugador)
         self.log(f"\n===== Turno {self.turno_numero}: {jugador.nombre} "
                  f"(castillo {len(jugador.castillo)} | rival {len(rival.castillo)}) =====")

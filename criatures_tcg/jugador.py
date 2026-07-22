@@ -37,6 +37,7 @@ class Jugador:
         self.nombre = nombre
         self.controlador = controlador
         self.definicion = definicion
+        self._motor = None  # lo asigna el Motor; da acceso al rival y al turno
 
         # Fuera del juego (el Castillo permanece boca abajo)
         self.castillo: list[Carta] = list(mazo)  # el final de la lista es el tope
@@ -135,6 +136,17 @@ class Jugador:
             return cantidad * len(self.aliados)
         if por == "mano":
             return cantidad * len(self.mano)
+        # --- Formas que dependen del rival o del turno (spec 008) ---
+        if descriptor.get("por_cementerio_rival"):
+            rival = self._motor.rival(self) if self._motor else None
+            return descriptor["por_cementerio_rival"] * (len(rival.cementerio) if rival else 0)
+        raza_turno = descriptor.get("si_jugaste_raza")
+        if raza_turno is not None:
+            jugadas = self._motor.razas_jugadas_turno if self._motor else set()
+            return cantidad if raza_turno in jugadas else 0
+        umbral = descriptor.get("si_mano_max")
+        if umbral is not None:
+            return cantidad if len(self.mano) <= umbral else 0
         return 0
 
     def pagar(self, coste: int) -> bool:

@@ -255,6 +255,13 @@ _REDUCCIONES = [
     (re.compile(r"si controlas (\w+), reduce su coste en (\d+)"), "si_raza_inv"),
     # "reduce su coste en N por cada carta que tengas en tu mano"
     (re.compile(r"reduce su coste en (\d+) por cada carta que tengas en tu mano"), "mano"),
+    # --- dependientes del rival o del turno (spec 008) ---
+    (re.compile(r"reduce su coste en (\d+) por cada carta en el cementerio del jugador objetivo"),
+     "cementerio_rival"),
+    (re.compile(r"reduce su coste en (\d+) si jugaste (\w+) este turno"), "si_turno"),
+    (re.compile(r"si jugaste (\w+) este turno, reduce su coste en (\d+)"), "si_turno_inv"),
+    (re.compile(r"si tienes (\d+) o menos cartas en tu mano, reduce su coste en (\d+)"),
+     "si_mano_max"),
 ]
 
 
@@ -273,6 +280,16 @@ def extraer_reduccion(texto: str) -> dict | None:
         if tipo == "si_raza_inv":
             raza = _RAZA_SINGULAR.get(m.group(1)) or _RAZA_DIRECTA.get(m.group(1))
             return {"cantidad": int(m.group(2)), "si_raza": raza} if raza else None
+        if tipo == "cementerio_rival":
+            return {"por_cementerio_rival": int(m.group(1))}
+        if tipo == "si_turno":
+            raza = _RAZA_SINGULAR.get(m.group(2)) or _RAZA_DIRECTA.get(m.group(2))
+            return {"cantidad": int(m.group(1)), "si_jugaste_raza": raza} if raza else None
+        if tipo == "si_turno_inv":
+            raza = _RAZA_SINGULAR.get(m.group(1)) or _RAZA_DIRECTA.get(m.group(1))
+            return {"cantidad": int(m.group(2)), "si_jugaste_raza": raza} if raza else None
+        if tipo == "si_mano_max":
+            return {"si_mano_max": int(m.group(1)), "cantidad": int(m.group(2))}
         cantidad = int(m.group(1))
         if tipo == "por_raza":
             palabra = m.group(2)
@@ -288,6 +305,33 @@ def extraer_reduccion(texto: str) -> dict | None:
                 return {"cantidad": cantidad, "si_raza": raza}
             return None
         return {"cantidad": cantidad, "por": tipo}  # "aliados" | "mano"
+    return None
+
+
+# Búsqueda en el Castillo propio a la Mano. Exige "en tu castillo" y "pon…".
+_BUSQUEDA = re.compile(
+    r"busca (?:un |una |hasta \d+ )?(aliado|totem|oro|carta[^.]*?) en tu castillo[^.]*pon")
+
+
+def _extraer_busqueda(bajo: str):
+    """Filtro de una búsqueda a la Mano, o False si la oración no es una.
+
+    Devuelve None (cualquier carta), "aliado", "totem", "oro" o una raza.
+    """
+    m = _BUSQUEDA.search(bajo)
+    if not m:
+        return False
+    palabra = m.group(1)
+    if palabra.startswith("aliado"):
+        return "aliado"
+    if palabra.startswith("totem"):
+        return "totem"
+    if palabra == "oro":
+        return "oro"
+    # "carta de <raza>" → raza; "carta …" / "carta que no sea oro" → cualquiera.
+    m2 = re.search(r"carta de (\w+)", palabra)
+    if m2:
+        return _RAZA_DIRECTA.get(m2.group(1))  # None si no es raza conocida
     return None
 
 
@@ -327,6 +371,14 @@ def extraer_de_texto(texto: str) -> tuple[list, list[str], bool]:
                 f"{etiqueta_disp.capitalize()}, {texto_efecto}.",
                 disparador, fabrica(n), objetivo=objetivo))
             descripciones.append(f"{etiqueta_disp}: {texto_efecto}")
+            efectos_en_oracion += 1
+        # Búsqueda/tutor: "busca [filtro] en tu Castillo y ponl… en tu Mano".
+        filtro = _extraer_busqueda(bajo)
+        if filtro is not False:
+            habilidades.append(h.Habilidad(
+                "Buscar", f"{etiqueta_disp.capitalize()}, busca una carta en tu Castillo.",
+                disparador, h.busca_en_castillo(filtro)))
+            descripciones.append(f"{etiqueta_disp}: busca una carta en tu Castillo")
             efectos_en_oracion += 1
         if efectos_en_oracion == 0:
             todo_cubierto = False  # disparador sin efecto reconocido

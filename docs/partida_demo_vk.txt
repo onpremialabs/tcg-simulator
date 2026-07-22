@@ -3,14 +3,26 @@ PARTIDA DEMO VS IA — Criatures TCG — Mitos del Sur (formato Crónicas)
 Mazos cargados con las cartas cuyos textos el motor ejecuta (spec 006) — semilla 7
 ==============================================================================
 
-Cartas con efecto ejecutable incluidas en ambos mazos (10):
+Cartas con efecto ejecutable incluidas en ambos mazos (22):
+  - Freydis: agrupar recurso a la Reserva, agrupar recurso a la Reserva
+  - Freyr: buscar una carta en el Castillo
+  - Grabak: buscar una carta en el Castillo
   - Gunnr: robar cartas
   - Göndul: robar cartas
   - Idunn: robar cartas
+  - Ivar sin Hueso: agrupar recurso a la Reserva, agrupar recurso a la Reserva
+  - Liosafal: buscar una carta en el Castillo
   - Magnus III: hacer descartar al rival
+  - Mansión de Odín: agrupar recurso a la Reserva, agrupar recurso a la Reserva
+  - Midgard: agrupar recurso a la Reserva, agrupar recurso a la Reserva
   - Mujer Troll: hacer descartar al rival
   - Mökkurkalfi: remover cartas del Castillo rival
+  - Nixe: agrupar recurso a la Reserva
+  - Njördr: tomar el control de un Aliado rival
+  - Reindeer: buscar una carta en el Castillo
   - Rossthiof: botar el Castillo rival
+  - Sigyn: agrupar recurso a la Reserva
+  - Skidbladnir: buscar una carta en el Castillo
   - Thor el Defensor: robar cartas
   - Wieland: robar cartas
   - Ángel de la Muerte: destruir un Aliado rival
@@ -26,200 +38,384 @@ La Máquina roba su mano inicial de 8 cartas.
   Jugador 1 no roba en su turno inicial (parte la partida).
 -- Fase de Vigilia · Jugador 1 --
   Jugador 1 pone un Oro en su Reserva (2 disponibles).
-  Jugador 1 juega Magnus III [F2, Héroe, coste 2].
-  Magnus III activa 'Descartar Rival'.
-  La Máquina descarta Oro.
+  Jugador 1 juega Ivar sin Hueso [F3, Héroe, coste 2].
+  Ivar sin Hueso activa 'Agrupar'.
+  Jugador 1 agrupa 1 Oro(s) (1 en Reserva).
+  Ivar sin Hueso activa 'Agrupar'.
+  Jugador 1 agrupa 1 Oro(s) (2 en Reserva).
+  Jugador 1 juega Gunnr [F2, Héroe, coste 2].
+  Gunnr activa 'Robar'.
+  Jugador 1 roba 1 carta(s).
 -- Fase de Batalla Mitológica · Jugador 1 --
 -- Fase de Fase Final · Jugador 1 --
 
-===== Turno 2: La Máquina (castillo 41 | rival 41) =====
+===== Turno 2: La Máquina (castillo 41 | rival 40) =====
 -- Fase de Agrupación · La Máquina --
   La Máquina roba 1 carta(s).
 -- Fase de Vigilia · La Máquina --
   La Máquina pone un Oro en su Reserva (2 disponibles).
-  La Máquina juega Idunn [F2, Eterno, coste 2].
-  Idunn activa 'Robar'.
-  La Máquina roba 2 carta(s).
+  La Máquina juega Freyr [F2, Eterno, coste 2].
+  Freyr activa 'Buscar'.
+  La Máquina busca Mansión de Odín en su Castillo y la sube a su Mano.
 -- Fase de Batalla Mitológica · La Máquina --
 -- Fase de Fase Final · La Máquina --
 
-===== Turno 3: Jugador 1 (castillo 41 | rival 38) =====
+===== Turno 3: Jugador 1 (castillo 40 | rival 39) =====
 -- Fase de Agrupación · Jugador 1 --
   Jugador 1 roba 1 carta(s).
 -- Fase de Vigilia · Jugador 1 --
   Jugador 1 pone un Oro en su Reserva (3 disponibles).
-  Jugador 1 juega Rossthiof [F3, Sombra, coste 3].
-  Rossthiof activa 'Botar Rival'.
-  El castillo de La Máquina bota 3 carta(s) (35 restantes).
+  Jugador 1 juega Grabak [F6, Dragón, coste 3].
+  Grabak activa 'Buscar'.
+  Jugador 1 busca Grabak en su Castillo y la sube a su Mano.
 -- Fase de Batalla Mitológica · Jugador 1 --
-  Jugador 1 ataca con: Magnus III, Rossthiof.
-  Idunn (F2) bloquea a Magnus III (F2).
-  Magnus III de Jugador 1 es destruido.
-  Idunn de La Máquina es destruido.
-  El castillo de La Máquina bota 3 carta(s) (32 restantes).
+  Jugador 1 ataca con: Ivar sin Hueso, Gunnr.
+  El castillo de La Máquina bota 1 carta(s) (38 restantes).
+  ¡Midgard activa Barrera: el daño se detiene!
+  Freyr (F2) bloquea a Gunnr (F2).
+  Gunnr de Jugador 1 es destruido.
+  Freyr de La Máquina es destruido.
 -- Fase de Fase Final · Jugador 1 --
 
-===== Turno 4: La Máquina (castillo 32 | rival 40) =====
+===== Turno 4: La Máquina (castillo 38 | rival 38) =====
 -- Fase de Agrupación · La Máquina --
   La Máquina roba 1 carta(s).
 -- Fase de Vigilia · La Máquina --
   La Máquina pone un Oro en su Reserva (3 disponibles).
-  La Máquina juega Göndul [F4, Héroe, coste 2].
-  Göndul activa 'Robar'.
-  La Máquina roba 2 carta(s).
+  La Máquina juega Liosafal [F3, Faerie, coste 3].
+  Liosafal activa 'Buscar'.
+  La Máquina busca Grabak en su Castillo y la sube a su Mano.
 -- Fase de Batalla Mitológica · La Máquina --
-  La Máquina ataca con: Göndul.
-  El castillo de Jugador 1 bota 4 carta(s) (36 restantes).
-  ¡Mujer Troll activa Barrera: el daño se detiene!
 -- Fase de Fase Final · La Máquina --
-  La Máquina descarta Thor el Defensor (límite de mano).
 
-===== Turno 5: Jugador 1 (castillo 36 | rival 29) =====
--- Fase de Agrupación · Jugador 1 --
-  Jugador 1 roba 1 carta(s).
--- Fase de Vigilia · Jugador 1 --
-  Jugador 1 juega Wieland [F4, Faerie, coste 3].
-  Wieland activa 'Robar'.
-  Jugador 1 roba 3 carta(s).
--- Fase de Batalla Mitológica · Jugador 1 --
-  Jugador 1 ataca con: Rossthiof.
-  El castillo de La Máquina bota 3 carta(s) (26 restantes).
--- Fase de Fase Final · Jugador 1 --
-
-===== Turno 6: La Máquina (castillo 26 | rival 32) =====
--- Fase de Agrupación · La Máquina --
-  La Máquina roba 1 carta(s).
--- Fase de Vigilia · La Máquina --
-  La Máquina pone un Oro en su Reserva (4 disponibles).
-  La Máquina juega Wieland [F4, Faerie, coste 3].
-  Wieland activa 'Robar'.
-  La Máquina roba 3 carta(s).
--- Fase de Batalla Mitológica · La Máquina --
-  La Máquina ataca con: Göndul.
-  Wieland (F4) bloquea a Göndul (F4).
-  Göndul de La Máquina es destruido.
-  Wieland de Jugador 1 es destruido.
--- Fase de Fase Final · La Máquina --
-  La Máquina descarta Rossthiof (límite de mano).
-  La Máquina descarta Göndul (límite de mano).
-
-===== Turno 7: Jugador 1 (castillo 32 | rival 22) =====
+===== Turno 5: Jugador 1 (castillo 38 | rival 36) =====
 -- Fase de Agrupación · Jugador 1 --
   Jugador 1 roba 1 carta(s).
 -- Fase de Vigilia · Jugador 1 --
   Jugador 1 pone un Oro en su Reserva (4 disponibles).
-  Jugador 1 juega Wieland [F4, Faerie, coste 3].
-  Wieland activa 'Robar'.
-  Jugador 1 roba 3 carta(s).
+  Jugador 1 juega Liosafal [F3, Faerie, coste 3].
+  Liosafal activa 'Buscar'.
+  Jugador 1 busca Grabak en su Castillo y la sube a su Mano.
 -- Fase de Batalla Mitológica · Jugador 1 --
+  Jugador 1 ataca con: Grabak, Ivar sin Hueso.
+  El castillo de La Máquina bota 6 carta(s) (30 restantes).
+  Liosafal (F3) bloquea a Ivar sin Hueso (F3).
+  Ivar sin Hueso de Jugador 1 es destruido.
+  Liosafal de La Máquina es destruido.
 -- Fase de Fase Final · Jugador 1 --
-  Jugador 1 descarta Thor el Defensor (límite de mano).
-  Jugador 1 descarta Göndul (límite de mano).
 
-===== Turno 8: La Máquina (castillo 22 | rival 28) =====
+===== Turno 6: La Máquina (castillo 30 | rival 36) =====
 -- Fase de Agrupación · La Máquina --
   La Máquina roba 1 carta(s).
 -- Fase de Vigilia · La Máquina --
-  La Máquina pone un Oro en su Reserva (5 disponibles).
-  La Máquina juega Mujer Troll [F8, Sombra, coste 2].
-  Mujer Troll activa 'Descartar Rival'.
-  Jugador 1 descarta Mökkurkalfi.
-  La Máquina juega Mökkurkalfi [F5, Sombra, coste 2].
-  Mökkurkalfi activa 'Remover Castillo'.
-  El castillo de Jugador 1 pierde 5 carta(s) por Remoción (23 restantes).
+  La Máquina pone un Oro en su Reserva (4 disponibles).
+  La Máquina juega Grabak [F6, Dragón, coste 3].
+  Grabak activa 'Buscar'.
+  La Máquina busca Grabak en su Castillo y la sube a su Mano.
 -- Fase de Batalla Mitológica · La Máquina --
-  La Máquina ataca con: Wieland, Mökkurkalfi.
-  Wieland (F4) bloquea a Wieland (F4).
-  Wieland de La Máquina es destruido.
-  Wieland de Jugador 1 es destruido.
-  El castillo de Jugador 1 bota 5 carta(s) (18 restantes).
 -- Fase de Fase Final · La Máquina --
 
-===== Turno 9: Jugador 1 (castillo 18 | rival 21) =====
+===== Turno 7: Jugador 1 (castillo 36 | rival 28) =====
 -- Fase de Agrupación · Jugador 1 --
   Jugador 1 roba 1 carta(s).
 -- Fase de Vigilia · Jugador 1 --
   Jugador 1 pone un Oro en su Reserva (5 disponibles).
-  Jugador 1 juega Göndul [F4, Héroe, coste 2].
-  Göndul activa 'Robar'.
-  Jugador 1 roba 2 carta(s).
-  Jugador 1 juega Rossthiof [F3, Sombra, coste 3].
-  Rossthiof activa 'Botar Rival'.
-  El castillo de La Máquina bota 2 carta(s) (19 restantes).
-  ¡Mujer Troll activa Barrera: el daño se detiene!
+  Jugador 1 juega Grabak [F6, Dragón, coste 3].
+  Grabak activa 'Buscar'.
+  Jugador 1 busca Freydis en su Castillo y la sube a su Mano.
+  Jugador 1 juega Magnus III [F2, Héroe, coste 2].
+  Magnus III activa 'Descartar Rival'.
+  La Máquina descarta Freyr.
 -- Fase de Batalla Mitológica · Jugador 1 --
+  Jugador 1 ataca con: Grabak.
+  Grabak (F6) bloquea a Grabak (F6).
+  Grabak de Jugador 1 es destruido.
+  Grabak de La Máquina es destruido.
 -- Fase de Fase Final · Jugador 1 --
 
-===== Turno 10: La Máquina (castillo 19 | rival 15) =====
+===== Turno 8: La Máquina (castillo 28 | rival 34) =====
+-- Fase de Agrupación · La Máquina --
+  La Máquina roba 1 carta(s).
+-- Fase de Vigilia · La Máquina --
+  La Máquina pone un Oro en su Reserva (5 disponibles).
+  La Máquina juega Grabak [F6, Dragón, coste 3].
+  Grabak activa 'Buscar'.
+  La Máquina busca Freydis en su Castillo y la sube a su Mano.
+  La Máquina juega Göndul [F4, Héroe, coste 2].
+  Göndul activa 'Robar'.
+  La Máquina roba 2 carta(s).
+-- Fase de Batalla Mitológica · La Máquina --
+-- Fase de Fase Final · La Máquina --
+
+===== Turno 9: Jugador 1 (castillo 34 | rival 24) =====
+-- Fase de Agrupación · Jugador 1 --
+  Jugador 1 roba 1 carta(s).
+-- Fase de Vigilia · Jugador 1 --
+  Jugador 1 juega Grabak [F6, Dragón, coste 3].
+  Grabak activa 'Buscar'.
+  Jugador 1 busca Göndul en su Castillo y la sube a su Mano.
+  Jugador 1 juega Freyr [F2, Eterno, coste 2].
+  Freyr activa 'Buscar'.
+  Jugador 1 busca Mansión de Odín en su Castillo y la sube a su Mano.
+-- Fase de Batalla Mitológica · Jugador 1 --
+  Jugador 1 ataca con: Grabak.
+  Grabak (F6) bloquea a Grabak (F6).
+  Grabak de Jugador 1 es destruido.
+  Grabak de La Máquina es destruido.
+-- Fase de Fase Final · Jugador 1 --
+
+===== Turno 10: La Máquina (castillo 24 | rival 31) =====
 -- Fase de Agrupación · La Máquina --
   La Máquina roba 1 carta(s).
 -- Fase de Vigilia · La Máquina --
   La Máquina pone un Oro en su Reserva (6 disponibles).
-  La Máquina juega Göndul [F4, Héroe, coste 2].
-  Göndul activa 'Robar'.
-  La Máquina roba 2 carta(s).
-  La Máquina juega Gunnr [F2, Héroe, coste 2].
-  Gunnr activa 'Robar'.
-  La Máquina roba 1 carta(s).
-  La Máquina juega Magnus III [F2, Héroe, coste 2].
-  Magnus III activa 'Descartar Rival'.
-  Jugador 1 descarta Idunn.
+  La Máquina juega Grabak [F6, Dragón, coste 3].
+  Grabak activa 'Buscar'.
+  La Máquina busca Freydis en su Castillo y la sube a su Mano.
+  La Máquina juega Liosafal [F3, Faerie, coste 3].
+  Liosafal activa 'Buscar'.
+  La Máquina busca Göndul en su Castillo y la sube a su Mano.
 -- Fase de Batalla Mitológica · La Máquina --
-  La Máquina ataca con: Mujer Troll, Mökkurkalfi, Göndul, Magnus III.
-  Göndul (F4) bloquea a Mujer Troll (F8).
-  Göndul de Jugador 1 es destruido.
-  El castillo de Jugador 1 bota 4 carta(s) (11 restantes).
-  Rossthiof (F3) bloquea a Mökkurkalfi (F5).
-  Rossthiof de Jugador 1 es destruido.
-  El castillo de Jugador 1 bota 2 carta(s) (9 restantes).
-  Rossthiof (F3) bloquea a Göndul (F4).
-  Rossthiof de Jugador 1 es destruido.
-  El castillo de Jugador 1 bota 1 carta(s) (8 restantes).
-  El castillo de Jugador 1 bota 2 carta(s) (6 restantes).
 -- Fase de Fase Final · La Máquina --
 
-===== Turno 11: Jugador 1 (castillo 6 | rival 15) =====
+===== Turno 11: Jugador 1 (castillo 31 | rival 21) =====
 -- Fase de Agrupación · Jugador 1 --
   Jugador 1 roba 1 carta(s).
 -- Fase de Vigilia · Jugador 1 --
-  Jugador 1 pone un Oro en su Reserva (6 disponibles).
-  Jugador 1 juega Gunnr [F2, Héroe, coste 2].
-  Gunnr activa 'Robar'.
-  Jugador 1 roba 1 carta(s).
+  Jugador 1 juega Freyr [F2, Eterno, coste 2].
+  Freyr activa 'Buscar'.
+  Jugador 1 busca Midgard en su Castillo y la sube a su Mano.
   Jugador 1 juega Göndul [F4, Héroe, coste 2].
   Göndul activa 'Robar'.
   Jugador 1 roba 2 carta(s).
-  Jugador 1 juega Ángel de la Muerte [F4, Sombra, coste 2].
-  Ángel de la Muerte activa 'Destruir Objetivo'.
-  Mujer Troll de La Máquina es destruido.
 -- Fase de Batalla Mitológica · Jugador 1 --
-  Jugador 1 ataca con: Göndul.
-  El castillo de La Máquina bota 2 carta(s) (13 restantes).
-  ¡Mujer Troll activa Barrera: el daño se detiene!
+  Jugador 1 ataca con: Grabak.
+  Grabak (F6) bloquea a Grabak (F6).
+  Grabak de Jugador 1 es destruido.
+  Grabak de La Máquina es destruido.
 -- Fase de Fase Final · Jugador 1 --
 
-===== Turno 12: La Máquina (castillo 13 | rival 2) =====
+===== Turno 12: La Máquina (castillo 21 | rival 27) =====
 -- Fase de Agrupación · La Máquina --
   La Máquina roba 1 carta(s).
 -- Fase de Vigilia · La Máquina --
   La Máquina pone un Oro en su Reserva (7 disponibles).
-  La Máquina juega Mökkurkalfi [F5, Sombra, coste 2].
-  Mökkurkalfi activa 'Remover Castillo'.
-  El castillo de Jugador 1 pierde 2 carta(s) por Remoción (0 restantes).
-  ¡El castillo de Jugador 1 se quedó sin cartas!
-  La Máquina juega Mökkurkalfi [F5, Sombra, coste 2].
-  Mökkurkalfi activa 'Remover Castillo'.
-  ¡El castillo de Jugador 1 se quedó sin cartas!
+  La Máquina juega Liosafal [F3, Faerie, coste 3].
+  Liosafal activa 'Buscar'.
+  La Máquina busca Freydis en su Castillo y la sube a su Mano.
+  La Máquina juega Liosafal [F3, Faerie, coste 3].
+  Liosafal activa 'Buscar'.
+  La Máquina busca Ivar sin Hueso en su Castillo y la sube a su Mano.
+-- Fase de Batalla Mitológica · La Máquina --
+  La Máquina ataca con: Göndul.
+  Göndul (F4) bloquea a Göndul (F4).
+  Göndul de La Máquina es destruido.
+  Göndul de Jugador 1 es destruido.
+-- Fase de Fase Final · La Máquina --
+  La Máquina descarta Mansión de Odín (límite de mano).
 
-¡La Máquina gana la partida!
+===== Turno 13: Jugador 1 (castillo 27 | rival 18) =====
+-- Fase de Agrupación · Jugador 1 --
+  Jugador 1 roba 1 carta(s).
+-- Fase de Vigilia · Jugador 1 --
+  Jugador 1 pone un Oro en su Reserva (6 disponibles).
+  Jugador 1 juega Liosafal [F3, Faerie, coste 3].
+  Liosafal activa 'Buscar'.
+  Jugador 1 busca Göndul en su Castillo y la sube a su Mano.
+  Jugador 1 juega Freydis [F4, Héroe, coste 2].
+  Freydis activa 'Agrupar'.
+  Jugador 1 agrupa 1 Oro(s) (2 en Reserva).
+  Freydis activa 'Agrupar'.
+  Jugador 1 agrupa 1 Oro(s) (3 en Reserva).
+  Jugador 1 juega Freydis [F4, Héroe, coste 2].
+  Freydis activa 'Agrupar'.
+  Jugador 1 agrupa 1 Oro(s) (2 en Reserva).
+  Freydis activa 'Agrupar'.
+  Jugador 1 agrupa 1 Oro(s) (3 en Reserva).
+  Jugador 1 juega Göndul [F4, Héroe, coste 2].
+  Göndul activa 'Robar'.
+  Jugador 1 roba 2 carta(s).
+-- Fase de Batalla Mitológica · Jugador 1 --
+  Jugador 1 ataca con: Liosafal, Göndul.
+  Liosafal (F3) bloquea a Liosafal (F3).
+  Liosafal de Jugador 1 es destruido.
+  Liosafal de La Máquina es destruido.
+  El castillo de La Máquina bota 2 carta(s) (16 restantes).
+  ¡Midgard activa Barrera: el daño se detiene!
+-- Fase de Fase Final · Jugador 1 --
+
+===== Turno 14: La Máquina (castillo 16 | rival 23) =====
+-- Fase de Agrupación · La Máquina --
+  La Máquina roba 1 carta(s).
+-- Fase de Vigilia · La Máquina --
+  La Máquina pone un Oro en su Reserva (8 disponibles).
+  La Máquina juega Liosafal [F3, Faerie, coste 3].
+  Liosafal activa 'Buscar'.
+  La Máquina busca Freyr en su Castillo y la sube a su Mano.
+  La Máquina juega Ivar sin Hueso [F3, Héroe, coste 2].
+  Ivar sin Hueso activa 'Agrupar'.
+  La Máquina agrupa 1 Oro(s) (4 en Reserva).
+  Ivar sin Hueso activa 'Agrupar'.
+  La Máquina agrupa 1 Oro(s) (5 en Reserva).
+  La Máquina juega Gunnr [F2, Héroe, coste 2].
+  Gunnr activa 'Robar'.
+  La Máquina roba 1 carta(s).
+  La Máquina juega Freydis [F4, Héroe, coste 2].
+  Freydis activa 'Agrupar'.
+  La Máquina agrupa 1 Oro(s) (2 en Reserva).
+  Freydis activa 'Agrupar'.
+  La Máquina agrupa 1 Oro(s) (3 en Reserva).
+  La Máquina juega Freydis [F4, Héroe, coste 2].
+  Freydis activa 'Agrupar'.
+  La Máquina agrupa 1 Oro(s) (2 en Reserva).
+  Freydis activa 'Agrupar'.
+  La Máquina agrupa 1 Oro(s) (3 en Reserva).
+  La Máquina juega Göndul [F4, Héroe, coste 2].
+  Göndul activa 'Robar'.
+  La Máquina roba 2 carta(s).
+-- Fase de Batalla Mitológica · La Máquina --
+  La Máquina ataca con: Göndul.
+  Freydis (F4) bloquea a Göndul (F4).
+  Göndul de La Máquina es destruido.
+  Freydis de Jugador 1 es destruido.
+-- Fase de Fase Final · La Máquina --
+
+===== Turno 15: Jugador 1 (castillo 23 | rival 11) =====
+-- Fase de Agrupación · Jugador 1 --
+  Jugador 1 roba 1 carta(s).
+-- Fase de Vigilia · Jugador 1 --
+  Jugador 1 juega Liosafal [F3, Faerie, coste 3].
+  Liosafal activa 'Buscar'.
+  Jugador 1 busca Liosafal en su Castillo y la sube a su Mano.
+  Jugador 1 juega Liosafal [F3, Faerie, coste 3].
+  Liosafal activa 'Buscar'.
+  Jugador 1 busca Ivar sin Hueso en su Castillo y la sube a su Mano.
+-- Fase de Batalla Mitológica · Jugador 1 --
+  Jugador 1 ataca con: Magnus III, Freyr, Freyr, Liosafal, Freydis, Göndul.
+  Liosafal (F3) bloquea a Magnus III (F2).
+  Magnus III de Jugador 1 es destruido.
+  Liosafal (F3) bloquea a Freyr (F2).
+  Freyr de Jugador 1 es destruido.
+  Liosafal (F3) bloquea a Freyr (F2).
+  Freyr de Jugador 1 es destruido.
+  Freydis (F4) bloquea a Liosafal (F3).
+  Liosafal de Jugador 1 es destruido.
+  El castillo de La Máquina bota 1 carta(s) (10 restantes).
+  ¡Midgard activa Barrera: el daño se detiene!
+  Freydis (F4) bloquea a Göndul (F4).
+  Göndul de Jugador 1 es destruido.
+  Freydis de La Máquina es destruido.
+-- Fase de Fase Final · Jugador 1 --
+  Jugador 1 descarta Mansión de Odín (límite de mano).
+
+===== Turno 16: La Máquina (castillo 10 | rival 20) =====
+-- Fase de Agrupación · La Máquina --
+  La Máquina roba 1 carta(s).
+-- Fase de Vigilia · La Máquina --
+  La Máquina pone un Oro en su Reserva (9 disponibles).
+  La Máquina juega Freydis [F4, Héroe, coste 2].
+  Freydis activa 'Agrupar'.
+  La Máquina agrupa 1 Oro(s) (8 en Reserva).
+  Freydis activa 'Agrupar'.
+  La Máquina agrupa 1 Oro(s) (9 en Reserva).
+  La Máquina juega Ivar sin Hueso [F3, Héroe, coste 2].
+  Ivar sin Hueso activa 'Agrupar'.
+  La Máquina agrupa 1 Oro(s) (8 en Reserva).
+  Ivar sin Hueso activa 'Agrupar'.
+  La Máquina agrupa 1 Oro(s) (9 en Reserva).
+  La Máquina juega Freyr [F2, Eterno, coste 2].
+  Freyr activa 'Buscar'.
+  La Máquina busca Mansión de Odín en su Castillo y la sube a su Mano.
+  La Máquina juega Mansión de Odín [Tótem, coste 2].
+  Mansión de Odín activa 'Agrupar'.
+  La Máquina agrupa 1 Oro(s) (6 en Reserva).
+  Mansión de Odín activa 'Agrupar'.
+  La Máquina agrupa 1 Oro(s) (7 en Reserva).
+  La Máquina juega Mansión de Odín [Tótem, coste 2].
+  Mansión de Odín activa 'Agrupar'.
+  La Máquina agrupa 1 Oro(s) (6 en Reserva).
+  Mansión de Odín activa 'Agrupar'.
+  La Máquina agrupa 1 Oro(s) (7 en Reserva).
+  La Máquina juega Midgard [Tótem, coste 2].
+  Midgard activa 'Agrupar'.
+  La Máquina agrupa 1 Oro(s) (6 en Reserva).
+  Midgard activa 'Agrupar'.
+  La Máquina agrupa 1 Oro(s) (7 en Reserva).
+  La Máquina juega Freyr [F2, Eterno, coste 2].
+  Freyr activa 'Buscar'.
+  La Máquina juega Freyr [F2, Eterno, coste 2].
+  Freyr activa 'Buscar'.
+  La Máquina juega Midgard [Tótem, coste 2].
+  Midgard activa 'Agrupar'.
+  La Máquina agrupa 1 Oro(s) (2 en Reserva).
+  Midgard activa 'Agrupar'.
+  La Máquina agrupa 1 Oro(s) (3 en Reserva).
+  La Máquina juega Midgard [Tótem, coste 2].
+  Midgard activa 'Agrupar'.
+  La Máquina agrupa 1 Oro(s) (2 en Reserva).
+  Midgard activa 'Agrupar'.
+  La Máquina agrupa 1 Oro(s) (3 en Reserva).
+-- Fase de Batalla Mitológica · La Máquina --
+  La Máquina ataca con: Liosafal, Liosafal, Liosafal, Ivar sin Hueso, Freydis.
+  Liosafal (F3) bloquea a Liosafal (F3).
+  Liosafal de La Máquina es destruido.
+  Liosafal de Jugador 1 es destruido.
+  Liosafal (F3) bloquea a Liosafal (F3).
+  Liosafal de La Máquina es destruido.
+  Liosafal de Jugador 1 es destruido.
+  El castillo de Jugador 1 bota 3 carta(s) (17 restantes).
+  El castillo de Jugador 1 bota 3 carta(s) (14 restantes).
+  El castillo de Jugador 1 bota 4 carta(s) (10 restantes).
+-- Fase de Fase Final · La Máquina --
+  La Máquina juega Liosafal [F3, Faerie, coste 3].
+  Liosafal activa 'Buscar'.
+  La Máquina busca Magnus III en su Castillo y la sube a su Mano.
+
+===== Turno 17: Jugador 1 (castillo 10 | rival 7) =====
+-- Fase de Agrupación · Jugador 1 --
+  Jugador 1 roba 1 carta(s).
+-- Fase de Vigilia · Jugador 1 --
+  Jugador 1 pone un Oro en su Reserva (7 disponibles).
+  Jugador 1 juega Liosafal [F3, Faerie, coste 3].
+  Liosafal activa 'Buscar'.
+  Jugador 1 busca Freyr en su Castillo y la sube a su Mano.
+  Jugador 1 juega Liosafal [F3, Faerie, coste 3].
+  Liosafal activa 'Buscar'.
+  Jugador 1 busca Gunnr en su Castillo y la sube a su Mano.
+-- Fase de Batalla Mitológica · Jugador 1 --
+  Jugador 1 ataca con: Freydis.
+  El castillo de La Máquina bota 4 carta(s) (3 restantes).
+-- Fase de Fase Final · Jugador 1 --
+  Jugador 1 descarta Midgard (límite de mano).
+  Jugador 1 descarta Midgard (límite de mano).
+
+===== Turno 18: La Máquina (castillo 3 | rival 7) =====
+-- Fase de Agrupación · La Máquina --
+  La Máquina roba 1 carta(s).
+-- Fase de Vigilia · La Máquina --
+  La Máquina pone un Oro en su Reserva (10 disponibles).
+  La Máquina juega Liosafal [F3, Faerie, coste 3].
+  Liosafal activa 'Buscar'.
+  La Máquina busca Idunn en su Castillo y la sube a su Mano.
+  La Máquina juega Magnus III [F2, Héroe, coste 2].
+  Magnus III activa 'Descartar Rival'.
+  Jugador 1 descarta Freyr.
+  La Máquina juega Idunn [F2, Eterno, coste 2].
+  Idunn activa 'Robar'.
+  La Máquina roba 1 carta(s).
+  ¡El castillo de La Máquina se quedó sin cartas!
+  La Máquina juega Idunn [F2, Eterno, coste 2].
+  Idunn activa 'Robar'.
+  ¡El castillo de La Máquina se quedó sin cartas!
+
+¡Jugador 1 gana la partida!
 
 ==============================================================================
-GANADOR: La Máquina en el turno 12.
+GANADOR: Jugador 1 en el turno 18.
 
 Efectos de habilidad extraídos que dispararon en esta partida:
-  - robar cartas: 10 vez/veces
-  - hacer descartar al rival: 3 vez/veces
-  - remover cartas del Castillo rival: 3 vez/veces
-  - botar el Castillo rival: 2 vez/veces
-  - destruir un Aliado rival: 1 vez/veces
+  - agrupar recurso a la Reserva: 26 vez/veces
+  - buscar una carta en el Castillo: 25 vez/veces
+  - robar cartas: 8 vez/veces
+  - hacer descartar al rival: 2 vez/veces
 ==============================================================================

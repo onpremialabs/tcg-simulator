@@ -15,18 +15,18 @@
     "semantic_hash": ""
   },
   "criatures_tcg/coleccion.py": {
-    "mtime": 1784542590.4573593,
-    "ast_hash": "5f9aeeebf9511af10eac54b579b2f747",
+    "mtime": 1784730873.641653,
+    "ast_hash": "671a96e5f5100e4fccc8191e8ba0a659",
     "semantic_hash": ""
   },
   "criatures_tcg/controladores.py": {
-    "mtime": 1784542597.7653592,
-    "ast_hash": "9df5ae8e4cb30e6e4c8d580cd7da9566",
+    "mtime": 1784730709.3896496,
+    "ast_hash": "fe6875603acf4e53e3387c7bab47a4d1",
     "semantic_hash": ""
   },
   "criatures_tcg/habilidades.py": {
-    "mtime": 1784542458.6693597,
-    "ast_hash": "a3a0732aef3b40d321442500d04dbc9d",
+    "mtime": 1784730688.7056491,
+    "ast_hash": "72d86eb1386351b12eaec44da27f7835",
     "semantic_hash": ""
   },
   "criatures_tcg/interfaz_grafica/__init__.py": {
@@ -65,8 +65,8 @@
     "semantic_hash": ""
   },
   "criatures_tcg/jugador.py": {
-    "mtime": 1784542446.5893595,
-    "ast_hash": "52d5600dca648ab55c151f88dce5f301",
+    "mtime": 1784730660.3736484,
+    "ast_hash": "fbaadbb59889b35612c0052852d17826",
     "semantic_hash": ""
   },
   "criatures_tcg/main.py": {
@@ -80,8 +80,8 @@
     "semantic_hash": ""
   },
   "criatures_tcg/motor.py": {
-    "mtime": 1784542470.0933595,
-    "ast_hash": "8448fdb44891d4e2f1238ddb86ce9fdb",
+    "mtime": 1784730640.769648,
+    "ast_hash": "707adce93de793771de207484359fc54",
     "semantic_hash": ""
   },
   "herramientas/generar_demo.py": {
@@ -300,8 +300,8 @@
     "semantic_hash": ""
   },
   "criatures_tcg/vocabulario.py": {
-    "mtime": 1784542654.829359,
-    "ast_hash": "c04d5ac92d85108a8d2c4246928cff95",
+    "mtime": 1784730754.8896506,
+    "ast_hash": "8097f77e821848051f8f988239f53ac0",
     "semantic_hash": ""
   },
   "tests/test_guerra_e_importador.py": {
@@ -420,8 +420,8 @@
     "semantic_hash": ""
   },
   ".specify/feature.json": {
-    "mtime": 1784542394.6053598,
-    "ast_hash": "1adee2beeb020c086546fac5d5caf82a",
+    "mtime": 1784730577.9216468,
+    "ast_hash": "9ee88dc6fa7473a328f69f86484c45ab",
     "semantic_hash": ""
   },
   "tests/test_modelo_carta_myl.py": {
@@ -1670,8 +1670,8 @@
     "semantic_hash": ""
   },
   "herramientas/partida_demo_vk.py": {
-    "mtime": 1784537675.0436525,
-    "ast_hash": "626904f5b8de47e3dd361746d5f0d258",
+    "mtime": 1784731070.6496575,
+    "ast_hash": "ffeca506b02eb621eb5488df07fb178e",
     "semantic_hash": ""
   },
   "tests/test_partida_demo_vk.py": {
@@ -1680,13 +1680,13 @@
     "semantic_hash": ""
   },
   "docs/partida_demo_vk.txt": {
-    "mtime": 1784537681.3512115,
-    "ast_hash": "e3d85440b0782b18ad8c6239f9aa3129",
+    "mtime": 1784731088.3618689,
+    "ast_hash": "f955a24df011b0b453a4671f94476623",
     "semantic_hash": ""
   },
   "tests/test_habilidades_avanzadas.py": {
-    "mtime": 1784542705.225359,
-    "ast_hash": "ca4c96c9e31d27c6d41ad0699c0ed8d0",
+    "mtime": 1784730977.4736555,
+    "ast_hash": "860c0e767a8d60b3e48cb1602d6ab167",
     "semantic_hash": ""
   },
   "specs/007-motor-habilidades-avanzado/checklists/requirements.md": {
@@ -1707,6 +1707,31 @@
   "specs/007-motor-habilidades-avanzado/tasks.md": {
     "mtime": 1784542429.4533596,
     "ast_hash": "43663b7ead57fa07241a4270c014b85c",
+    "semantic_hash": ""
+  },
+  "tests/test_busqueda_y_coste.py": {
+    "mtime": 1784730911.309654,
+    "ast_hash": "a0b3ed9bc8a95c0a039b84e7f6e598a5",
+    "semantic_hash": ""
+  },
+  "specs/008-busqueda-y-coste-avanzado/checklists/requirements.md": {
+    "mtime": 1784730577.3576467,
+    "ast_hash": "454d7d0f9005c5c857d95dac9ddc59dc",
+    "semantic_hash": ""
+  },
+  "specs/008-busqueda-y-coste-avanzado/plan.md": {
+    "mtime": 1784730599.2096472,
+    "ast_hash": "b6e743cf855f504b860abc2f569b44f6",
+    "semantic_hash": ""
+  },
+  "specs/008-busqueda-y-coste-avanzado/spec.md": {
+    "mtime": 1784730567.0536466,
+    "ast_hash": "92f3a60b1dff33a328173034f413a4ce",
+    "semantic_hash": ""
+  },
+  "specs/008-busqueda-y-coste-avanzado/tasks.md": {
+    "mtime": 1784730609.5576475,
+    "ast_hash": "5cea5bc7cb0c77b82e961f4f18b5dc7c",
     "semantic_hash": ""
   }
 }

@@ -148,8 +148,18 @@ class ControladorIA:
             return bool(rival.linea_defensa)
         if etiqueta == "agrupar":
             return bool(jugador.oro_pagado)  # solo sirve si hay Oro que agrupar
+        if etiqueta == "buscar":
+            return bool(jugador.castillo)  # algo que buscar en el Castillo
         # 'remover_castillo' y demás efectos sin objetivo: siempre útiles.
         return True
+
+    def elegir_del_castillo(self, motor, jugador, candidatos: list, descripcion: str):
+        """Busca la carta más valiosa: el Aliado más fuerte si hay, o la más
+        cara (que abre más jugadas)."""
+        aliados = [c for c in candidatos if c.tipo == TIPO_ALIADO]
+        if aliados:
+            return max(aliados, key=lambda c: c.fuerza_base_total)
+        return max(candidatos, key=lambda c: c.coste)
 
     def elegir_aliado(self, motor, jugador, candidatos: list, habilidad):
         # Los candidatos pueden incluir Tótems (objetivo permanente_rival).
@@ -338,6 +348,11 @@ class ControladorHumano:
             permitir_pasar=False,
         )
         return candidatos[[str(a) for a in candidatos].index(eleccion)]
+
+    def elegir_del_castillo(self, motor, jugador, candidatos: list, descripcion: str):
+        eleccion = self._elegir_de_lista(
+            [str(c) for c in candidatos], descripcion, permitir_pasar=False)
+        return candidatos[[str(c) for c in candidatos].index(eleccion)]
 
     def elegir_atacantes(self, motor, jugador, disponibles: list[Aliado]) -> list[Aliado]:
         atacantes: list[Aliado] = []
