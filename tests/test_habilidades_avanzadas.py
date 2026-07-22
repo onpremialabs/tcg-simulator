@@ -116,10 +116,11 @@ class TestExtractorAvanzado(unittest.TestCase):
         self.assertEqual(a, {"cantidad": 2, "si_raza": "Héroe"})
         self.assertEqual(b, {"cantidad": 2, "si_raza": "Héroe"})
 
-    def test_reduccion_dependiente_del_rival_se_ignora(self):
+    def test_reduccion_dependiente_del_rival(self):
+        # La spec 008 ya soporta la reducción por Cementerio rival.
         r = extraer_reduccion("reduce su coste en 1 por cada carta en el "
                               "Cementerio del jugador objetivo")
-        self.assertIsNone(r)  # fuera de alcance (spec 008)
+        self.assertEqual(r, {"por_cementerio_rival": 1})
 
     def test_agrupar_desde_texto(self):
         r = parsear_tolerante("Cuando entra en juego, agrupa hasta 4 Oros objetivos.")

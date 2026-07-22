@@ -200,6 +200,45 @@ def remueve_castillo_rival(cantidad: int) -> Callable:
     return _etiquetar(efecto, "remover_castillo", cantidad)
 
 
+def busca_en_castillo(filtro: str | None = None) -> Callable:
+    """Busca en el Castillo propio una carta que cumpla el filtro, la sube a la
+    Mano y baraja el Castillo (para preservar la información oculta).
+
+    `filtro`: None (cualquiera), "aliado", "totem", "oro" (recurso) o una raza.
+    El controlador elige entre las candidatas; si no implementa la elección, se
+    toma la de mayor coste.
+    """
+    import random
+    from .cartas import TIPO_ALIADO, TIPO_ORO, TIPO_TOTEM
+
+    def cumple(carta) -> bool:
+        if filtro is None:
+            return True
+        if filtro == "aliado":
+            return carta.tipo == TIPO_ALIADO
+        if filtro == "totem":
+            return carta.tipo == TIPO_TOTEM
+        if filtro == "oro":
+            return carta.tipo == TIPO_ORO
+        return getattr(carta, "raza", None) == filtro
+
+    def efecto(motor, jugador, fuente, objetivo=None):
+        candidatos = [c for c in jugador.castillo if cumple(c)]
+        if not candidatos:
+            return
+        elegir = getattr(jugador.controlador, "elegir_del_castillo", None)
+        descripcion = f"Busca en tu Castillo ({filtro or 'cualquier carta'})"
+        elegida = elegir(motor, jugador, candidatos, descripcion) if elegir else None
+        if elegida not in candidatos:
+            elegida = max(candidatos, key=lambda c: c.coste)  # defecto: la más cara
+        jugador.castillo.remove(elegida)
+        jugador.mano.append(elegida)
+        random.shuffle(jugador.castillo)  # el orden del Castillo sigue oculto
+        motor.log(f"  {jugador.nombre} busca {elegida.nombre} en su Castillo "
+                  f"y la sube a su Mano.")
+    return _etiquetar(efecto, "buscar")
+
+
 def agrupa_recurso(cantidad: int) -> Callable:
     """Devuelve hasta N cartas de Oro Pagado a la Reserva del jugador (le da
     recurso extra este turno)."""

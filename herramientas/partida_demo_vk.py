@@ -39,6 +39,10 @@ NOMBRES_EFECTO = {
     "destruir_objetivo": "destruir un Aliado rival",
     "desterrar_objetivo": "desterrar un Aliado rival",
     "descartar_rival": "hacer descartar al rival",
+    "agrupar": "agrupar recurso a la Reserva",
+    "buscar": "buscar una carta en el Castillo",
+    "robar_control": "tomar el control de un Aliado rival",
+    "rebote": "devolver un Aliado a la mano",
 }
 
 
@@ -55,16 +59,20 @@ def cartas_con_efecto(coleccion: Coleccion) -> dict[str, list[str]]:
 
 
 def armar_mazo_cargado(coleccion: Coleccion, definicion, nombres_efecto: list[str],
-                       recurso: str) -> list:
-    """Mazo de `tamano_mazo`: máximo de copias de cada carta con efecto + el
-    resto en recurso, para que los efectos disparen seguido."""
+                       recurso: str, recursos_minimos: int = 17) -> list:
+    """Mazo de `tamano_mazo`: cartas con efecto + al menos `recursos_minimos`
+    de recurso, para que los efectos disparen pero haya con qué pagarlos."""
     mazo: list = []
+    tope_cartas = definicion.tamano_mazo - recursos_minimos  # deja sitio al recurso
     for nombre in nombres_efecto:
-        tope = limite_copias(nombre, coleccion, definicion) or definicion.copias_maximas
-        for _ in range(min(tope, definicion.copias_maximas)):
-            if len(mazo) >= definicion.tamano_mazo:
+        tope = min(limite_copias(nombre, coleccion, definicion) or definicion.copias_maximas,
+                   definicion.copias_maximas)
+        for _ in range(tope):
+            if len(mazo) >= tope_cartas:
                 break
             mazo.append(coleccion.crear_carta(nombre))
+        if len(mazo) >= tope_cartas:
+            break
     # Completar con el recurso base hasta el tamaño exacto.
     while len(mazo) < definicion.tamano_mazo:
         mazo.append(coleccion.crear_carta(recurso))

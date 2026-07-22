@@ -86,13 +86,18 @@ class Coleccion:
                           raza=datos.get("raza") or None,
                           habilidades=piezas["habilidades"],
                           imbloqueable=piezas["imbloqueable"])
+        # Todos los tipos conservan sus habilidades extraídas (Armas y Tótems
+        # también pueden tener efectos "al entrar"/"al jugar" del texto oficial).
+        habilidades = piezas["habilidades"]
         if tipo == TIPO_ARMA:
-            return Arma(**base, bono_fuerza=int(datos.get("fuerza") or 0))
+            return Arma(**base, bono_fuerza=int(datos.get("fuerza") or 0),
+                        habilidades=habilidades)
         if tipo == TIPO_TOTEM:
-            return Totem(**base, bono_continuo=piezas["bono_continuo"] or {})
+            return Totem(**base, bono_continuo=piezas["bono_continuo"] or {},
+                         habilidades=habilidades)
         if tipo == TIPO_ORO:
-            return Carta(**base)
-        return Carta(**base, habilidades=piezas["habilidades"])  # Talismán
+            return Carta(**base, habilidades=habilidades)
+        return Carta(**base, habilidades=habilidades)  # Talismán
 
     # --- Consulta -----------------------------------------------------------------
 
