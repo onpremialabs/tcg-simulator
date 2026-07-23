@@ -29,7 +29,8 @@ body{
   user-select:none;
 }
 .serif{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif}
-button{font-family:inherit;color:inherit;cursor:pointer}
+button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.carta,.acc,.btn-primario{touch-action:manipulation}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* ---- App shell ---- */
@@ -164,6 +165,10 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 </head>
 <body>
 <div id="root"></div>
+<script>(function(){function show(msg){try{var b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:0;right:0;top:0;z-index:99999;background:#b23b34;color:#fff;font:12px/1.4 ui-monospace,monospace;padding:10px;white-space:pre-wrap;box-shadow:0 2px 8px rgba(0,0,0,.5)";(document.body||document.documentElement).appendChild(b);}b.textContent="⚠ "+msg;}catch(_){}}
+window.addEventListener("error",function(e){show((e.message||"error")+(e.filename?(" @"+String(e.filename).split("/").pop()+":"+e.lineno):""));});
+window.addEventListener("unhandledrejection",function(e){show("promesa: "+(e.reason&&e.reason.message||e.reason||"?"));});})();
+</script>
 <script>/**
  * @license React
  * react.production.min.js
