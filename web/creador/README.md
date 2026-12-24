@@ -77,6 +77,11 @@ node herramientas/pokemon/generar.js cartas_pokemon        # escribe la web
 `traducir.js` convierte el texto inglés de los ataques en pasos y devuelve `null` si queda algo sin
 entender. Entrenadores, Energías especiales y poderes están a mano en `cartas.js`. Los ejecuta `pasos.js`.
 
+Las reglas siguen la época de Wizards (1999-2002), contrastadas con una guía de aficionados
+(jklaczpokemon.com/pokemon-wotc-rules) y las respuestas a jueces (compendium.pokegym.net): moneda antes de
+colocar, banca inicial boca abajo, hasta dos cartas por mano repetida del rival, retiradas sin límite,
+confusión con debilidad propia y muerte súbita. El reglamento impreso no se pudo consultar.
+
 Diferencias con la mesa: las Energías que se descartan al atacar o retirarse las elige el juego; si
 el atacante puede elegir estado, se aplica el más fuerte; los bebés no evolucionan a su básico; las
 promocionales no están. Nombres e ilustraciones son de Nintendo, Creatures, GAME FREAK y The Pokémon

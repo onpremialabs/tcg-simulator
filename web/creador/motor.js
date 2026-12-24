@@ -81,16 +81,38 @@
       if (r.recursoDelMazo) { const J = E.js[k], x = J.mazo.findIndex(i => P.idx[i.c].tipo === "recurso"); if (x >= 0) J.recursos.push(J.mazo.splice(x, 1)[0]); }
     }
     E.primero = E.activo = op.empieza ?? (azar(E) < .5 ? 0 : 1);
+    repartir(P, r.premios); return P;
+  }
+  function repartir(P, premios) {
+    const E = P.E, juego = P.juego, r = juego.reglas;
+    if (r.bancaInicial) log(P, `La moneda decide: empieza ${E.js[E.primero].nombre}.`);
     E.js.forEach((J, j) => J.mano.push(...J.mazo.splice(-(r.manoInicial + (j === E.primero ? 0 : r.extraSegundo)))));
     if (r.combate === "activa") {
       for (const J of E.js) {
-        const total = J.mano.length; if (![...J.mano, ...J.mazo].some(i => basica(P, i))) throw new Error("Un mazo no lleva criaturas básicas.");
-        while (!J.mano.some(i => basica(P, i))) { J.mazo.push(...J.mano.splice(0)); barajar(E, J.mazo); J.mano.push(...J.mazo.splice(-total)); }
+        const total = J.mano.length; J.cambios = 0; if (![...J.mano, ...J.mazo].some(i => basica(P, i))) throw new Error("Un mazo no lleva criaturas básicas.");
+        while (!J.mano.some(i => basica(P, i))) { J.cambios++; J.mazo.push(...J.mano.splice(0)); barajar(E, J.mazo); J.mano.push(...J.mazo.splice(-total)); }
       }
+      /* Si los dos repiten a la vez no hay compensación: solo cuentan las veces de más. */
+      if (r.extraMulligan) for (const [j, J] of E.js.entries()) { const n = J.cambios - E.js[1 - j].cambios; if (J.cambios) log(P, `${J.nombre} no tenía ${C.nombreTipo(juego, "criatura")} básico y repitió la mano ${J.cambios === 1 ? "una vez" : J.cambios + " veces"}.`); if (n > 0) E.js[1 - j].extras = Math.min(n * r.extraMulligan, 20); }
     }
-    if (r.vida === "premios") for (const J of E.js) J.premios.push(...J.mazo.splice(-Math.min(r.premios, Math.max(1, J.mazo.length - 1))));
-    if (r.combate === "activa") E.pendiente = { t: "inicial", j: E.primero }; else if (r.mulligan) E.pendiente = { t: "mulligan", j: E.primero }; else empezarTurno(P);
-    return P;
+    ponerPremios(P, premios);
+    if (r.combate === "activa") prepararMesa(P, E.primero); else if (r.mulligan) E.pendiente = { t: "mulligan", j: E.primero }; else empezarTurno(P);
+  }
+  const ponerPremios = (P, n) => { if (P.juego.reglas.vida === "premios") for (const J of P.E.js) J.premios.push(...J.mazo.splice(-Math.min(n, Math.max(1, J.mazo.length - 1)))); };
+  /* Preparación de cada jugador: cartas por repeticiones ajenas, activa y, si la regla lo pide, banca boca abajo. */
+  const prepararMesa = (P, j) => { P.E.pendiente = { t: jug(P, j).extras ? "extras" : "inicial", j }; };
+  function preparada(P, j) {
+    const E = P.E, r = P.juego.reglas, uno = E.primero; if (j === uno) return prepararMesa(P, 1 - j); E.pendiente = null; if (P.supuesta) return;
+    if (r.bancaInicial) { E.js.forEach((J, k) => log(P, `${J.nombre} empieza con ${carta(P, laActiva(P, k)).nombre}${J.mesa.length > 1 ? " y en la banca " + J.mesa.filter(i => !i.activa).map(i => carta(P, i).nombre).join(", ") : ""}.`)); }
+    empezarTurno(P);
+  }
+  /* Los dos ganan a la vez: se baraja todo y se juega de nuevo a un solo premio. */
+  function muerteSubita(P) {
+    const E = P.E, r = P.juego.reglas, l = [[], []]; E.subitas = (E.subitas || 0) + 1; ev(P, "subita", {}); log(P, "Los dos ganan a la vez: muerte súbita, a un solo premio.");
+    E.js.forEach((J, j) => { const ve = i => { l[dueno(i, j)].push(i.c); for (const z of ["energias", "debajo", "armas"]) (i[z] || []).forEach(ve); }; for (const z of ["mazo", "mano", "mesa", "reliquias", "trampas", "premios", "cementerio"]) J[z].forEach(ve); });
+    Object.assign(E, { ganador: null, empate: false, turno: 0, fase: -1, pendiente: null, espera: [], guion: null, extra: false, sigue: false, pila: null });
+    E.js = E.js.map((J, j) => { barajar(E, l[j]); return { nombre: J.nombre, vida: r.puntosVida, mazo: l[j].map(c => nueva(P, c)), mano: [], mesa: [], reliquias: [], trampas: [], premios: [], cementerio: [], recurso: r.recursoInicial, recursoMax: r.recursoInicial, bajo: false, invocadas: 0, retiro: false, perdio: false, fatiga: 0, recursos: [], vales: [], jugadas: 0, turno: 0 }; });
+    E.primero = E.activo = azar(E) < .5 ? 0 : 1; repartir(P, 1);
   }
   const basica = (P, i) => carta(P, i).tipo === "criatura" && !carta(P, i).evolucionaDe && !carta(P, i).fosil;
   function preparar(juego, E) {
@@ -103,7 +125,7 @@
   }
 
   /* --- Operaciones --- */
-  function perder(P, js) { if (P.E.ganador === null) { P.E.ganador = js.length > 1 ? -1 : 1 - js[0]; ev(P, "fin", {}); log(P, P.E.ganador < 0 ? "Empate." : `${nombreJ(P, P.E.ganador)} gana la partida.`); } }
+  function perder(P, js) { if (P.E.ganador === null) { P.E.ganador = js.length > 1 ? -1 : 1 - js[0]; if (js.length > 1 && P.juego.reglas.muerteSubita && !P.supuesta && (P.E.subitas || 0) < 5) { P.E.empate = true; return; } ev(P, "fin", {}); log(P, P.E.ganador < 0 ? "Empate." : `${nombreJ(P, P.E.ganador)} gana la partida.`); } }
   function moler(P, j, n) { const J = jug(P, j), k = Math.min(n, J.mazo.length); for (let i = 0; i < k; i++) J.cementerio.push(J.mazo.pop()); return k; }
   function danarJugador(P, j, n) {
     if (n <= 0) return 0;
@@ -283,7 +305,8 @@
   function promocion(P, sigue) {
     if (!activa(P)) return false;
     while (P.E.ganador === null) {
-      const j = [P.E.activo, 1 - P.E.activo].find(j => jug(P, j).mesa.length && !laActiva(P, j)); if (j === undefined) return false;
+      /* Si faltan los dos, repone primero quien jugará el próximo turno. */
+      const uno = P.guiones && P.E.fase >= 0 ? 1 - P.E.activo : P.E.activo, j = [uno, 1 - uno].find(j => jug(P, j).mesa.length && !laActiva(P, j)); if (j === undefined) return false;
       if (jug(P, j).mesa.length > 1) { P.E.pendiente = { t: "promover", j, sigue }; return true; }
       jug(P, j).mesa[0].activa = true;
     }
@@ -473,6 +496,8 @@
     if (E.pendiente) {
       if (E.pendiente.t === "descartar") return jug(P, E.pendiente.j).mano.map(i => ({ t: "descartar", uid: i.uid }));
       if (E.pendiente.t === "promover") return jug(P, E.pendiente.j).mesa.map(i => ({ t: "promover", uid: i.uid }));
+      if (E.pendiente.t === "extras") return Array.from({ length: jug(P, E.pendiente.j).extras + 1 }, (_, n) => ({ t: "robar", n }));
+      if (E.pendiente.t === "banca") { const J = jug(P, E.pendiente.j); return [...(J.mesa.length < P.juego.reglas.maxMesa ? J.mano.filter(i => basica(P, i)).map(i => ({ t: "banca", uid: i.uid })) : []), { t: "pasar" }]; }
       if (E.pendiente.t === "inicial") return jug(P, E.pendiente.j).mano.filter(i => basica(P, i)).map(i => ({ t: "inicial", uid: i.uid }));
       if (E.pendiente.t === "elegir") return [...E.pendiente.ops.map(o => ({ t: "elegir", uid: o.uid })), ...(E.pendiente.libre ? [{ t: "pasar" }] : [])];
       if (E.pendiente.t === "mulligan") return [{ t: "mantener" }, ...(jug(P, E.pendiente.j).mano.length > 1 ? [{ t: "cambiar" }] : [])];
@@ -501,7 +526,7 @@
   const decide = P => P.E.pendiente ? P.E.pendiente.j : P.E.activo;
 
   /* Aplica una acción. Devuelve "" o el motivo por el que no es legal. */
-  function aplicar(P, a) { const e = ejecutar(P, a); if (!e) { presentar(P); while (P.E.sigue && !P.E.pendiente && !P.E.espera.length && P.E.ganador === null) { P.E.sigue = false; avanzar(P); presentar(P); } } if (!e && P.E.ganador === null && !P.E.pendiente && P.E.turno) promocion(P, false); return e; }
+  function aplicar(P, a) { const e = ejecutar(P, a); if (!e) { presentar(P); while (P.E.sigue && !P.E.pendiente && !P.E.espera.length && P.E.ganador === null) { P.E.sigue = false; avanzar(P); presentar(P); } } if (!e && P.E.empate) { muerteSubita(P); return e; } if (!e && P.E.ganador === null && !P.E.pendiente && P.E.turno) promocion(P, false); return e; }
   function ejecutar(P, a) {
     const E = P.E; if (E.ganador !== null) return "La partida terminó";
     if (E.pendiente) {
@@ -540,8 +565,13 @@
       if (p.t === "promover") { const i = jug(P, p.j).mesa.find(i => i.uid === a.uid); if (a.t !== "promover" || !i) return "Elige una criatura de tu banca"; i.activa = true; E.pendiente = null; log(P, `${nombreJ(P, p.j)} adelanta a ${carta(P, i).nombre}.`); if (p.sigue) avanzar(P); return ""; }
       if (p.t === "inicial") {
         const J = jug(P, p.j), i = J.mano.find(i => i.uid === a.uid); if (a.t !== "inicial" || !i || !basica(P, i)) return "Elige una criatura básica de tu mano";
-        J.mano.splice(J.mano.indexOf(i), 1); entrar(P, p.j, i); i.activa = true; log(P, `${J.nombre} empieza con ${carta(P, i).nombre}.`);
-        if (p.j === E.primero) E.pendiente = { t: "inicial", j: 1 - p.j }; else { E.pendiente = null; empezarTurno(P); } return "";
+        J.mano.splice(J.mano.indexOf(i), 1); entrar(P, p.j, i); i.activa = true; if (!P.juego.reglas.bancaInicial) log(P, `${J.nombre} empieza con ${carta(P, i).nombre}.`);
+        if (P.juego.reglas.bancaInicial && J.mano.some(i => basica(P, i))) E.pendiente = { t: "banca", j: p.j }; else preparada(P, p.j); return "";
+      }
+      if (p.t === "extras") { const J = jug(P, p.j); if (a.t !== "robar" || !Number.isInteger(a.n) || a.n < 0 || a.n > J.extras) return "Elige cuántas robar"; robar(P, p.j, Math.min(a.n, J.mazo.length)); if (a.n) log(P, `${J.nombre} roba ${a.n} por la mano repetida del rival.`); J.extras = 0; prepararMesa(P, p.j); return ""; }
+      if (p.t === "banca") {
+        const J = jug(P, p.j), i = J.mano.find(i => i.uid === a.uid); if (a.t === "pasar") { preparada(P, p.j); return ""; } if (a.t !== "banca" || !i || !basica(P, i) || J.mesa.length >= P.juego.reglas.maxMesa) return "Elige una criatura básica de tu mano";
+        J.mano.splice(J.mano.indexOf(i), 1); entrar(P, p.j, i); if (J.mesa.length >= P.juego.reglas.maxMesa || !J.mano.some(i => basica(P, i))) preparada(P, p.j); return "";
       }
       if (a.t !== "bloquear" || !a.pares || typeof a.pares !== "object") return "Falta decidir los bloqueos";
       const usados = Object.values(a.pares), D = jug(P, p.j);
@@ -641,8 +671,9 @@
   /* Lo que un jugador puede saber del estado: se envía al otro navegador. "?" es una carta oculta. */
   function vista(P, j) {
     const E = P.E, q = i => ({ uid: i.uid, c: "?" });
+    const prep = E.pendiente && P.juego.reglas.bancaInicial && !E.turno;
     const p = E.pendiente, tapa = p && p.t === "elegir" && p.j !== j ? { ...p, ops: p.mesa ? p.ops : [], h: null } : p;
-    return { ...E, pendiente: tapa, guion: null, espera: [], rng: 0, log: [], ev: [], js: E.js.map((J, k) => ({ ...J, mazo: J.mazo.length, premios: J.premios.length, mano: k === j ? J.mano : J.mano.map(q), trampas: k === j ? J.trampas : J.trampas.map(q) })) };
+    return { ...E, pendiente: tapa, guion: null, espera: [], rng: 0, log: [], ev: [], js: E.js.map((J, k) => ({ ...J, mazo: J.mazo.length, premios: J.premios.length, mesa: prep && k !== j ? J.mesa.map(i => ({ ...q(i), activa: i.activa, modF: 0, temF: 0, dano: 0 })) : J.mesa, mano: k === j ? J.mano : J.mano.map(q), trampas: k === j ? J.trampas : J.trampas.map(q) })) };
   }
   function deVista(juego, v) {
     const P = preparar(juego, { ...v, js: v.js.map((J, k) => ({ ...J, mazo: Array.from({ length: J.mazo }, (_, i) => ({ uid: -1 - i - k * 1000, c: "?" })), premios: Array.from({ length: J.premios }, (_, i) => ({ uid: -5001 - i - k * 1000, c: "?" })) })) });

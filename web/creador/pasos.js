@@ -341,7 +341,7 @@
     }
     function atacar(P, j, x, a, k) {
       const y = laActiva(P, 1 - j), E = P.E; x.agotada = true; log(P, `${nom(P, x)} usa ${a.nombre}.`); if (y) ev(P, "ataque", { uid: x.uid, a: y.uid }); const fin = () => M.alTerminar(P, { tipo: "ataque", j });
-      if (x.est && x.est.s === "confundido" && !cara(P)) { log(P, `${nom(P, x)} se golpea por la confusión.`); herir(P, x, 20 + (poderCrudo(P, x, "frenzy") ? 30 : 0)); return fin(); }
+      if (x.est && x.est.s === "confundido" && !cara(P)) { log(P, `${nom(P, x)} se golpea por la confusión.`); golpear(P, x, x, 20 + (poderCrudo(P, x, "frenzy") ? 30 : 0)); return fin(); }
       if (llevaEf(x, "ciego").length && !cara(P)) { log(P, "El ataque falla."); return fin(); } if (y && carta(P, y).bebe && !cara(P)) { log(P, `${nom(P, y)} esquiva: el ataque falla.`); return fin(); }
       if (P.poderes) for (const o of jug(P, 1 - j).mesa) if (poder(P, o, "transparency") && (o.activa || /"danar/.test(JSON.stringify(a.pasos))) && cara(P)) o.efs = [...(o.efs || []), { r: "escudo", hasta: E.turno }];
       const extra = llevaEf(x, "dobla").some(e => !e.con || e.con === a.nombre) ? [{ e: "doble" }] : [], fijo = llevaEf(x, "base_de").find(e => e.con === a.nombre); if (poder(P, x, "final_blow") && M.vidaDe(P, j, x) <= 20 && a.nombre === "Megahorn") extra.push({ e: "doble" }); if (poder(P, x, "hydroelectric") && a.nombre === "Floodlight") extra.push({ e: "mas", n: 10, por: { k: "energia", a: "yo", f: "agua", sobra: true } });
@@ -364,7 +364,7 @@
     }
     function jugableCarta(P, j, i) {
       const c = carta(P, i), J = jug(P, j); if (c.x || c.pendiente && !c.pasos.length && !c.estadio && !c.util) return "Esta carta aún no se ejecuta"; if (J.sinCartas >= P.E.turno) return "No puedes jugar Entrenadores este turno"; if (P.poderes && P.E.js.some((_, k) => algun(P, k, "hay_fever"))) return "Hay Fever impide jugar Entrenadores";
-      if (c.maxMano !== undefined && J.mano.length - 1 > c.maxMano) return `Solo con ${c.maxMano} cartas o menos en la mano`; if (c.estadio && estadio(P) === c.estadio) return "Ese Estadio ya está en juego"; const no = c.pasos.find(s => s.obliga !== false && !sirve(P, j, i, s)); return no ? "Ahora no tendría efecto" : "";
+      if (c.maxMano !== undefined && J.mano.length - 1 > c.maxMano) return `Solo con ${c.maxMano} cartas o menos en la mano`; const no = c.pasos.find(s => s.obliga !== false && !sirve(P, j, i, s)); return no ? "Ahora no tendría efecto" : "";
     }
     /* Poderes que se activan; los de un Estadio los usa quien juega. */
     function activables(P, i) {

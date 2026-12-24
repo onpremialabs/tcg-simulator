@@ -43,7 +43,7 @@
     };
     return s(j) - s(1 - j) + (P.guiones ? amenaza(P, j, k0) - amenaza(P, 1 - j, k0) * .8 - (E.js[j].mesa.length < 2 ? 4 : 0) + Math.min(0, E.js[j].mazo.length - 8) * .8 : 0);
   }
-  const probar = (P, a) => { const Q = M.clonar(P); const R = Q.E.js[1 - M.decide(P)]; R.trampas = []; R.mano = R.mano.map(i => ({ ...i, c: "?" })); return M.aplicar(Q, a) ? null : Q; };
+  const probar = (P, a) => { const Q = M.clonar(P); Q.supuesta = true; if (!Q.E.turno) Q.E.js[1 - M.decide(P)].mesa = []; const R = Q.E.js[1 - M.decide(P)]; R.trampas = []; R.mano = R.mano.map(i => ({ ...i, c: "?" })); return M.aplicar(Q, a) ? null : Q; };
   /* Resuelve lo que quede en el aire para poder valorar la posición. */
   /* Una jugada con azar se prueba con varias suertes: la IA no debe adivinar la moneda. */
   function esperar(P, a, fin) {
@@ -87,6 +87,7 @@
     if (E.pendiente && E.pendiente.t === "bloquear") return bloqueos(P);
     const pt = E.pendiente && E.pendiente.t;
     if (pt === "mulligan") { const J = E.js[j], n = J.mano.filter(i => M.carta(P, i).tipo === "recurso").length; return { t: J.mano.length > 6 && (n < 2 || n > 5) ? "cambiar" : "mantener" }; }
+    if (pt === "extras") return { t: "robar", n: E.js[j].extras };
     if (pt === "guerra" || pt === "responder" || pt === "elegir") {
       let mejor = -Infinity, sel = null;
       for (const a of M.acciones(P).slice(0, 40).reverse()) { const p = E.pendiente, o = p.modo === "paso" && a.t !== "pasar" && p.ops.find(o => o.uid === a.uid), v = esperar(P, a, j) - (a.t === "pasar" ? 0 : pt === "elegir" ? -.01 : .6) + (o ? (p.mal ? -1 : 1) * utilidad(P, j, o) : 0); if (v > mejor) { mejor = v; sel = a; } }

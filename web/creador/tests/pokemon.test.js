@@ -92,6 +92,28 @@ test("poder Rain Dance: une Agua de la mano sin gastar la Energía del turno", (
 });
 test("pierde quien no puede robar", () => { const P = mesa("Charmander", "Chansey"); P.E.js[1].mazo = []; while (P.E.activo === 0 && P.E.ganador === null) P.haz({ t: "pasar" }); ok.equal(P.E.ganador, 0); });
 
+test("preparación: activo, banca boca abajo y moneda al final", () => {
+  const P = M.crear(J, J.mazos[0], J.mazos[1], { semilla: 11, empieza: 1 }); let bancas = 0;
+  while (!P.E.turno) { const p = P.E.pendiente, l = M.acciones(P), v = M.vista(P, 1 - p.j); ok.ok(/La moneda decide/.test(P.E.log[0])); ok.ok(!P.E.log.some(t => /empieza con/.test(t)));
+    ok.ok(v.js[p.j].mesa.every(i => i.c === "?"), "el rival no ve la mesa todavía"); if (p.t === "banca" && l[0].t === "banca") bancas++; ok.equal(M.aplicar(P, l[0]), ""); }
+  ok.ok(bancas > 0); ok.equal(P.E.activo, 1); ok.ok(M.vista(P, 0).js[1].mesa.every(i => i.c !== "?"));
+});
+test("repetir la mano: el rival puede robar hasta dos por cada vez de más", () => {
+  let visto = 0; for (let s = 1; s < 200 && visto < 5; s++) { const P = M.crear(J, J.mazos[3], J.mazos[5], { semilla: s }), [a, b] = P.E.js.map(K => K.cambios); if (a === b) { ok.ok(!P.E.js.some(K => K.extras)); continue; }
+    const j = a > b ? 1 : 0, n = 2 * Math.abs(a - b); visto++; while (P.E.pendiente.j !== j) M.aplicar(P, M.acciones(P)[0]); ok.equal(P.E.pendiente.t, "extras"); ok.equal(M.acciones(P).length, n + 1); const m = P.E.js[j].mano.length; ok.equal(M.aplicar(P, { t: "robar", n: n + 1 }) !== "", true); ok.equal(M.aplicar(P, { t: "robar", n: 1 }), ""); ok.equal(P.E.js[j].mano.length, m + 1); } ok.equal(visto, 5);
+});
+test("se retira cuantas veces pueda pagar", () => {
+  const P = mesa("Charmander", "Chansey"), o = P.E.js[0].mesa[1]; P.une(P.a, "Fire Energy", 2); P.une(o, "Fire Energy", 2); P.haz({ t: "retirar", uid: o.uid }); ok.equal(M.laActiva(P, 0).uid, o.uid); P.haz({ t: "retirar", uid: P.a.uid }); ok.equal(M.laActiva(P, 0).uid, P.a.uid);
+});
+test("confundido: con cruz se hace 20, y su propia debilidad cuenta", () => {
+  const P = conCara(false, s => { const P = mesa("Abra", "Chansey"); P.a.dano = -20; P.une(P.a, "Psychic Energy", 2); P.combate(); P.a.est = { s: "confundido" }; P.E.rng = s * 7919; P.E.ev.length = 0; P.haz({ t: "atacar", uid: P.a.uid, k: 0 }); return { P, ev: P.E.ev.filter(e => e.t === "moneda").slice(0, 1) }; });
+  ok.equal(P.a.dano, 20, "Abra es débil a Psíquico: 40"); ok.equal(vida(P, 1, P.b), M.vidaMax(P, 1, P.b));
+});
+test("si ambos ganan a la vez hay muerte súbita a un premio", () => {
+  const P = mesa("Charmander", "Chansey"); for (const S of P.E.js) S.mesa = S.mesa.filter(i => i.activa); P.a.dano = 40; P.b.dano = 110; P.b.est = { v: 10 }; P.a.est = { v: 10 }; while (P.E.turno && !P.E.subitas && P.E.ganador === null) P.haz({ t: "pasar" });
+  ok.equal(P.E.subitas, 1); ok.equal(P.E.ganador, null); ok.deepEqual(P.E.js.map(K => K.premios.length), [1, 1]); let n = 0; while (P.E.ganador === null && n++ < 4000) M.aplicar(P, IA.elegir(P)); ok.notEqual(P.E.ganador, null);
+});
+
 test("IA contra IA: termina, es reproducible y no pierde ni duplica cartas", () => {
   const juega = (a, b, s) => { const P = M.crear(J, J.mazos[a], J.mazos[b], { semilla: s }); let n = 0;
     while (P.E.ganador === null && n++ < 4000) { ok.equal(M.aplicar(P, IA.elegir(P)), ""); const u = []; const ve = i => { u.push(i.uid); for (const z of ["energias", "debajo", "armas"]) (i[z] || []).forEach(ve); };
