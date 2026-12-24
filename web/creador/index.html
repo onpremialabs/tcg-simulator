@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Taller TCG</title>
+<meta name="claude:search" content="Creador de juegos de cartas coleccionables (TCG) que funciona entero en el navegador. Se diseñan cartas, habilidades, reglas, fases del turno y mazos, y se juega el resultado en un tablero 3D con WebGL contra la IA o entre dos personas. Incluye simulador de partidas para equilibrar y exportación en JSON. Similar a un editor de cartas tipo Mitos y Leyendas.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze:ital,wght@0,500;0,600;0,700;1,500&family=Grenze+Gotisch:wght@600&display=swap">
+<link rel="stylesheet" href="estilo.css"></head><body>
+<header><h1 id="titulo">Taller TCG</h1><nav id="nav" aria-label="Secciones"></nav><div class="hist"><button type="button" id="deshacer" aria-label="Deshacer">Deshacer</button><button type="button" id="rehacer" aria-label="Rehacer">Rehacer</button></div></header>
+<main id="vista" tabindex="-1"></main>
+<section id="partida" hidden aria-label="Partida"></section>
+<dialog id="dialogo"></dialog><div id="nota" role="status"></div>
+<noscript>Este creador necesita JavaScript.</noscript>
+<script src="catalogo.js"></script><script src="motor.js"></script><script src="ia.js"></script><script src="plantillas.js"></script>
+<script src="arte.js"></script><script src="escena.js"></script><script src="partida.js"></script><script src="app.js"></script>
+</body></html>

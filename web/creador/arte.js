@@ -1,0 +1,98 @@
+"use strict";
+/* Pinta cartas en canvas 2D: ilustración generada por motivo y semilla, o imagen subida. */
+(function (g) {
+  const W = 360, H = 504, C = g.Catalogo;
+  const imgs = new Map();
+  const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+  const mez = (a, b, t) => { const x = hex(a), y = hex(b); return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
+  const rnd = s => () => { s = (s * 16807 + 11) % 2147483647; return s / 2147483647; };
+  const poli = (x, p, c) => { x.fillStyle = c; x.beginPath(); p.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); x.fill(); };
+  const disco = (x, a, b, r, c) => { x.fillStyle = c; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); };
+  const loma = (x, y, amp, r, c) => { x.fillStyle = c; x.beginPath(); x.moveTo(0, H); let a = y; const f = 1 + r() * 2, d = r() * 6; for (let i = 0; i <= W; i += 12) { a = y + Math.sin(i / W * 6 * f + d) * amp + Math.sin(i / W * 17 + d) * amp * .3; x.lineTo(i, a); } x.lineTo(W, H); x.fill(); };
+  /* Cada motivo dibuja una silueta reconocible centrada en (180,190). */
+  const FIG = {
+    volcan(x, o, l) { poli(x, [[40, 330], [140, 130], [165, 142], [195, 136], [220, 130], [320, 330]], o); poli(x, [[140, 130], [165, 142], [195, 136], [220, 130], [205, 190], [190, 165], [180, 250], [168, 170], [152, 200]], l); disco(x, 170, 95, 26, l + "88"); disco(x, 205, 66, 34, l + "55"); },
+    luna(x, o, l) { disco(x, 180, 160, 92, l); disco(x, 222, 138, 80, o); poli(x, [[0, 330], [60, 280], [120, 315], [200, 262], [270, 312], [360, 280], [360, 360], [0, 360]], o); },
+    ola(x, o, l) { x.lineCap = "round"; for (let i = 0; i < 4; i++) { x.strokeStyle = i % 2 ? o : l; x.lineWidth = 26 - i * 3; x.beginPath(); x.arc(200, 215, 118 - i * 26, Math.PI * .75, Math.PI * 1.95); x.stroke(); } poli(x, [[0, 270], [90, 300], [360, 275], [360, 360], [0, 360]], o); },
+    bosque(x, o, l, r) { for (let i = 0; i < 9; i++) { const a = 10 + i * 42 + r() * 16, h = 130 + r() * 110, c = i % 3 ? o : mez(o, l, .35); for (let k = 0; k < 3; k++) poli(x, [[a - 34 + k * 7, 330 - k * h * .25], [a + 34 - k * 7, 330 - k * h * .25], [a, 330 - h * .5 - k * h * .25]], c); } },
+    ojo(x, o, l) { x.fillStyle = l; x.beginPath(); x.moveTo(40, 190); x.quadraticCurveTo(180, 60, 320, 190); x.quadraticCurveTo(180, 320, 40, 190); x.fill(); disco(x, 180, 190, 58, o); x.fillStyle = l; x.beginPath(); x.ellipse(180, 190, 11, 46, 0, 0, 7); x.fill(); },
+    serpiente(x, o, l) { x.lineCap = "round"; x.lineJoin = "round"; for (const [c, w] of [[o, 46], [l, 12]]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.moveTo(60, 315); x.bezierCurveTo(360, 330, 330, 210, 180, 215); x.bezierCurveTo(40, 220, 60, 100, 205, 108); x.stroke(); } poli(x, [[190, 74], [262, 88], [288, 116], [250, 140], [190, 140]], o); disco(x, 240, 104, 7, l); },
+    llama(x, o, l) { for (const [c, s] of [[o, 1], [l, .62]]) { x.fillStyle = c; x.beginPath(); x.moveTo(180, 325); x.bezierCurveTo(180 - 150 * s, 310, 180 - 95 * s, 325 - 150 * s, 180 - 30 * s, 325 - 250 * s); x.bezierCurveTo(180 + 5 * s, 325 - 170 * s, 180 + 40 * s, 325 - 185 * s, 180 + 45 * s, 325 - 215 * s); x.bezierCurveTo(180 + 130 * s, 325 - 100 * s, 180 + 110 * s, 315, 180, 325); x.fill(); } },
+    cristal(x, o, l) { for (const [a, h, w] of [[105, 150, 30], [255, 175, 34], [180, 250, 46]]) { poli(x, [[a - w, 325], [a - w, 325 - h * .7], [a, 325 - h], [a, 325]], l); poli(x, [[a, 325], [a, 325 - h], [a + w, 325 - h * .7], [a + w, 325]], o); } },
+    torre(x, o, l) { poli(x, [[115, 330], [128, 130], [232, 130], [245, 330]], o); for (let i = 0; i < 4; i++) poli(x, [[112 + i * 37, 130], [112 + i * 37, 92], [136 + i * 37, 92], [136 + i * 37, 130]], o); poli(x, [[166, 225], [166, 180], [180, 160], [194, 180], [194, 225]], l); poli(x, [[158, 330], [158, 282], [180, 260], [202, 282], [202, 330]], l); },
+    engranaje(x, o, l) { x.save(); x.translate(180, 190); for (let i = 0; i < 10; i++) { x.rotate(Math.PI / 5); poli(x, [[-20, -128], [20, -128], [27, -84], [-27, -84]], o); } x.restore(); disco(x, 180, 190, 100, o); disco(x, 180, 190, 56, l); disco(x, 180, 190, 30, o); },
+    espectro(x, o, l) { x.fillStyle = l; x.beginPath(); x.moveTo(95, 330); x.bezierCurveTo(85, 130, 115, 70, 180, 70); x.bezierCurveTo(245, 70, 275, 130, 265, 330); for (let i = 0; i < 5; i++) x.lineTo(248 - i * 34 + (i % 2 ? -4 : 4), i % 2 ? 330 : 292); x.fill(); for (const a of [150, 210]) { x.fillStyle = o; x.beginPath(); x.ellipse(a, 160, 15, 24, 0, 0, 7); x.fill(); } },
+    barco(x, o, l) { poli(x, [[172, 60], [184, 60], [184, 262], [172, 262]], o); poli(x, [[166, 78], [166, 226], [74, 240]], l); poli(x, [[190, 92], [190, 232], [288, 240]], l); poli(x, [[184, 60], [232, 74], [184, 88]], o); poli(x, [[52, 256], [318, 256], [276, 318], [98, 318]], o); for (let i = 0; i < 5; i++) disco(x, 116 + i * 34, 282, 8, l); for (const a of [-20, 100, 220]) { x.strokeStyle = l; x.lineWidth = 7; x.beginPath(); x.arc(a + 70, 292, 60, .35, 2.8); x.stroke(); } },
+    espada(x, o, l) { x.save(); x.translate(180, 195); x.rotate(.6); poli(x, [[-17, 60], [-17, -120], [0, -152], [0, 60]], l); poli(x, [[0, 60], [0, -152], [17, -120], [17, 60]], mez(l, o, .35)); poli(x, [[-58, 58], [58, 58], [50, 80], [-50, 80]], o); poli(x, [[-10, 80], [10, 80], [10, 130], [-10, 130]], o); disco(x, 0, 140, 16, l); x.restore(); },
+  };
+  function ilustracion(x, motivo, col, semilla) {
+    const r = rnd(semilla * 7919 + 13), osc = mez(col, "#0c1216", .72), luz = mez(col, "#fff4d8", .78), gr = x.createLinearGradient(0, 0, 0, 360);
+    gr.addColorStop(0, mez(col, "#0c1216", .25)); gr.addColorStop(1, mez(col, "#ffffff", .3)); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+    disco(x, 60 + r() * 240, 70 + r() * 70, 40 + r() * 50, luz + "55");
+    loma(x, 255, 22, r, mez(col, osc, .3)); loma(x, 292, 16, r, mez(col, osc, .55));
+    (FIG[motivo] || FIG.luna)(x, osc, luz, r);
+    for (let i = 0; i < 26; i++) disco(x, r() * W, r() * 330, .8 + r() * 2.4, luz + "aa");
+  }
+  /* Espera a que las imágenes subidas estén decodificadas. */
+  function cargar(juego) {
+    return Promise.all(Object.entries(juego.imagenes).map(([k, u]) => { const i = imgs.get(k); if (i && i.src === u) return 0; return new Promise(f => { const im = new Image(); im.onload = () => { imgs.set(k, im); f(); }; im.onerror = f; im.src = u; }); }));
+  }
+  const F = '"Grenze","Iowan Old Style",Georgia,serif', T = '"Grenze Gotisch","Grenze",Georgia,serif';
+  function parrafo(x, partes, a, y, ancho, alto, maxTam) {
+    /* partes: [{t, i}] con cursiva opcional; baja el cuerpo hasta que quepa. */
+    for (let tam = maxTam; ; tam--) {
+      const lin = [], lh = tam * 1.12;
+      for (const p of partes) { x.font = `${p.i ? "italic " : p.b ? "700 " : "500 "}${tam}px ${F}`; let l = ""; for (const w of p.t.split(/\s+/)) { const z = l ? l + " " + w : w; if (x.measureText(z).width > ancho && l) { lin.push([l, x.font, p.i]); l = w; } else l = z; } lin.push([l, x.font, p.i]); }
+      if (lin.length * lh <= alto || tam <= 13) { let q = y + (alto - lin.length * lh) / 2 + tam * .85; const max = Math.floor(alto / lh); for (const [l, f, i] of lin.slice(0, max)) { x.font = f; x.globalAlpha = i ? .72 : 1; x.fillText(l, a, q); q += lh; } x.globalAlpha = 1; return; }
+    }
+  }
+  const caja = (x, a, b, w, h, r) => { x.beginPath(); x.roundRect(a, b, w, h, r); };
+  function lineas(juego, c) {
+    const p = [], ps = c.palabras.map(i => juego.palabras.find(z => z.id === i)).filter(Boolean);
+    if (ps.length) p.push({ t: ps.map(z => z.nombre).join(", ") + ".", b: 1 });
+    for (const h of c.habilidades) p.push({ t: C.textoHabilidad(juego, h) });
+    if (c.ambiente && p.length < 2) p.push({ t: c.ambiente, i: 1 });
+    return p;
+  }
+  function dibujar(cv, juego, c, x0 = {}) {
+    const e0 = x0.escala || 1; cv.width = W * e0; cv.height = H * e0; const x = cv.getContext("2d"); x.scale(e0, e0); const fa = juego.facciones.find(f => f.id === c.faccion) || juego.facciones[0], col = fa.color, im = c.imagen && imgs.get(c.imagen);
+    if (im) { const e = Math.max(W / im.width, 372 / im.height); x.fillStyle = "#111"; x.fillRect(0, 0, W, H); x.drawImage(im, (W - im.width * e) / 2, (372 - im.height * e) / 2, im.width * e, im.height * e); } else ilustracion(x, c.motivo, col, c.semilla);
+    const papel = "#fbf6e9", tinta = "#1c1a17", osc = mez(col, "#0c1216", .62);
+    x.fillStyle = papel; x.beginPath(); x.moveTo(0, 344); x.quadraticCurveTo(W / 2, 318, W, 344); x.lineTo(W, H); x.lineTo(0, H); x.fill();
+    x.fillStyle = osc; x.beginPath(); x.moveTo(0, 306); x.quadraticCurveTo(W / 2, 280, W, 306); x.lineTo(W, 350); x.quadraticCurveTo(W / 2, 324, 0, 350); x.fill();
+    x.textAlign = "center"; x.textBaseline = "alphabetic"; x.fillStyle = "#fff"; let t = 38; do x.font = `600 ${t}px ${T}`; while (x.measureText(c.nombre).width > 316 && --t > 16); x.fillText(c.nombre, W / 2, 316 + t * .28);
+    x.fillStyle = mez(col, "#1c1a17", .35); x.font = `600 17px ${F}`; x.fillText(`${C.TIPOS[c.tipo]} · ${fa.nombre}`, W / 2, 358);
+    x.fillStyle = tinta; const cri = c.tipo === "criatura"; parrafo(x, lineas(juego, c), W / 2, 366, 304, cri ? 74 : 112, 24);
+    const sello = (a, b, r, f, v, tc) => { disco(x, a, b, r + 4, papel); disco(x, a, b, r, f); x.fillStyle = tc || "#fff"; x.font = `700 ${r * 1.35}px ${F}`; x.fillText(v, a, b + r * .45); };
+    if (c.tipo !== "recurso") sello(42, 42, 27, juego.tema.borde, c.coste, "#1c1a17");
+    if (cri) {
+      const fz = x0.fuerza ?? c.fuerza, vi = x0.vida ?? c.vida; sello(40, 464, 26, fz > c.fuerza ? "#1f7d45" : fz < c.fuerza ? "#a3252c" : "#b3392b", fz);
+      if (juego.reglas.choque === "dano") sello(W - 40, 464, 26, vi < c.vida ? "#a3252c" : "#25597d", vi);
+    }
+    if (c.rareza !== "comun") { x.save(); x.translate(W - 38, 38); x.rotate(Math.PI / 4); x.fillStyle = papel; x.fillRect(-15, -15, 30, 30); x.fillStyle = c.rareza === "epica" ? "#d8483a" : "#2d6f9e"; x.fillRect(-10, -10, 20, 20); x.restore(); }
+    x.lineWidth = 12; x.strokeStyle = mez(col, "#0c1216", .5); caja(x, 6, 6, W - 12, H - 12, 22); x.stroke();
+    if (x0.mudo) { x.fillStyle = "#20242acc"; x.fillRect(12, 352, W - 24, 90); x.fillStyle = "#fff"; x.font = `600 26px ${F}`; x.fillText("Silenciada", W / 2, 405); }
+    if (x0.barrera) { x.lineWidth = 9; x.strokeStyle = "#ffe9a8"; caja(x, 14, 14, W - 28, H - 28, 16); x.stroke(); }
+  }
+  /* Versión para mano y mesa: ilustración a toda carta y números legibles en un teléfono. */
+  function compacta(cv, juego, c, x0) {
+    cv.width = W; cv.height = H; const x = cv.getContext("2d"), col = (juego.facciones.find(f => f.id === c.faccion) || juego.facciones[0]).color, im = c.imagen && imgs.get(c.imagen), osc = mez(col, "#0c1216", .68), cri = c.tipo === "criatura";
+    x.fillStyle = osc; x.fillRect(0, 0, W, H); x.save();
+    if (im) { const e = Math.max(W / im.width, 400 / im.height); x.drawImage(im, (W - im.width * e) / 2, (400 - im.height * e) / 2, im.width * e, im.height * e); } else { x.translate(0, x0.mesa ? -18 : 18); ilustracion(x, c.motivo, col, c.semilla); }
+    x.restore(); const y = 338; x.fillStyle = osc; x.fillRect(0, y, W, H - y); x.textAlign = "center"; x.fillStyle = "#fff"; let t = 58; do x.font = `600 ${t}px ${T}`; while (x.measureText(c.nombre).width > 326 && --t > 22); x.fillText(c.nombre, W / 2, y + 34 + t * .3);
+    const ps = x0.mudo ? ["Silenciada"] : c.palabras.map(i => (juego.palabras.find(z => z.id === i) || {}).nombre).filter(Boolean), an = cri ? 128 : 320; x.fillStyle = "#ffe9b8";
+    (ps.length ? ps : cri ? [] : [C.TIPOS[c.tipo]]).slice(0, 2).forEach((p, i) => { let q = 36; do x.font = `700 ${q}px ${F}`; while (x.measureText(p).width > an && --q > 14); x.fillText(p, W / 2, y + 100 + i * 36); });
+    const sello = (a, b, r, f, v, tc) => { disco(x, a, b, r + 6, "#fbf6e9"); disco(x, a, b, r, f); x.fillStyle = tc || "#fff"; const s = String(v); x.font = `800 ${r * (s.length > 1 ? 1.25 : 1.6)}px "Alegreya Sans","Gill Sans",sans-serif`; x.fillText(s, a, b + r * .5); };
+    if (!x0.mesa && c.tipo !== "recurso") sello(62, 62, 46, juego.tema.borde, c.coste, "#1c1a17");
+    if (cri) { sello(66, 436, 52, x0.fuerza > c.fuerza ? "#1f7d45" : x0.fuerza < c.fuerza ? "#7a1420" : "#c23a2a", x0.fuerza); if (juego.reglas.choque === "dano") sello(W - 66, 436, 52, x0.vida < c.vida ? "#7a1420" : "#25597d", x0.vida); }
+    x.lineWidth = 14; x.strokeStyle = mez(col, "#ffffff", .25); caja(x, 7, 7, W - 14, H - 14, 22); x.stroke();
+    if (x0.barrera) { x.lineWidth = 16; x.strokeStyle = "#ffe9a8"; caja(x, 18, 18, W - 36, H - 36, 16); x.stroke(); }
+  }
+  function dorso(cv, juego) {
+    cv.width = W; cv.height = H; const x = cv.getContext("2d"), a = juego.tema.dorso, b = juego.tema.borde; x.fillStyle = a; x.fillRect(0, 0, W, H);
+    x.strokeStyle = b; x.lineWidth = 8; caja(x, 22, 22, W - 44, H - 44, 16); x.stroke(); x.save(); x.translate(W / 2, H / 2); x.lineWidth = 5;
+    for (let i = 0; i < 12; i++) { x.rotate(Math.PI / 6); x.beginPath(); x.moveTo(0, -46); x.quadraticCurveTo(44, -92, 0, -138); x.quadraticCurveTo(-44, -92, 0, -46); x.stroke(); } x.restore(); disco(x, W / 2, H / 2, 38, b);
+    x.fillStyle = a; x.textAlign = "center"; x.font = `600 46px ${T}`; x.fillText([...juego.nombre.trim()][0] || "T", W / 2, H / 2 + 15);
+  }
+  g.Arte = { W, H, dibujar, compacta, dorso, cargar, mez, hex };
+})(globalThis);

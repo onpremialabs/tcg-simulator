@@ -8,6 +8,11 @@ Leyendas* y la mitología chilena (el Trauco, la Pincoya, el Caleuche,
 Cai-Cai Vilú…); la segunda, *Duelo Rápido*, es un juego de demostración hecho
 **solo con datos**.
 
+## Taller TCG: el creador en la web
+
+[`web/creador/`](web/creador/README.md) permite diseñar cartas, reglas y mazos y jugar
+el resultado en un tablero WebGL, todo dentro del navegador.
+
 ## Cómo jugar
 
 Requiere Python 3.10 o superior. La interfaz gráfica usa pygame:

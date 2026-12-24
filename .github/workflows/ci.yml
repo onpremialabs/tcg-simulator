@@ -30,6 +30,17 @@ jobs:
           SDL_AUDIODRIVER: dummy
         run: python -m unittest discover -s tests -v
 
+  creador-web:
+    name: Creador web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Probar motor, IA y plantillas
+        run: node --test web/creador/tests/*.test.js
+
   grafo:
     name: Grafo de conocimiento
     runs-on: ubuntu-latest
