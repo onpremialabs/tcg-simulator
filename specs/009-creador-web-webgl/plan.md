@@ -27,3 +27,6 @@ Scripts clásicos sin compilación en `web/creador/` (abren también con `file:/
   conoce: las cartas usan el mismo vocabulario de `catalogo.js` y las reglas propias del manual son
   opciones (`guerra`, `mulligan`, `recursoDelMazo`, `recursoPrimero`, `fuerzaCero`, `activarAgota`).
 - La galería se pide por archivo al necesitarse; `carta.imagen` es `archivo/id`.
+- `pasos.js`: efectos como lista de pasos (datos), con decisiones a mitad de camino guardadas en el
+  estado; `motor.js` lo engancha solo si el juego los usa. `pokemon.js` y `galeria/pk_*.js` los
+  genera `herramientas/pokemon/`.

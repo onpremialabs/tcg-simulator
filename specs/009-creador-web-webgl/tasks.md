@@ -19,3 +19,6 @@
 - [x] T16 Motor: armas, búsquedas, duración, costes, control, guerra de hechizos, cambio de mano
 - [x] T17 Crear mazo por raza y edición, y probarlo contra la máquina
 - [ ] T18 Habilidades de Primera Era que faltan (146 cartas)
+- [x] T19 Pokémon de Base Set a Neo Destiny: 1070 cartas reales y 29 mazos temáticos
+- [x] T20 Efectos por pasos (`pasos.js`): estados, monedas, Energías por tipo, entrenadores y poderes
+- [ ] T21 Pokémon que faltan por ejecutar: 120 ataques, 52 entrenadores y 55 poderes

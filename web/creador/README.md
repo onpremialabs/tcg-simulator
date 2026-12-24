@@ -22,6 +22,10 @@ En un teléfono hace falta servirla: el archivo suelto no encuentra los demás.
   Nahual y Ragnarok con sus imágenes, y las reglas del manual de Primera Era (oro inicial, cambio de
   mano, Guerra de Talismanes, robo al final). 296 de las 442 cartas con texto ejecutan su habilidad
   completa; las demás se juegan sin ella y lo avisan.
+- **Pokémon**: las 1070 cartas de Base Set a Neo Destiny (once expansiones) con sus imágenes, 29 mazos
+  temáticos oficiales y las reglas de la época: Energías por tipo, estados, monedas, debilidad,
+  resistencia, retirada, evolución por nombre y seis premios. Se ejecutan 1285 de 1405 ataques, 124
+  de 176 entrenadores y 102 de 157 poderes; los demás muestran su texto con «aún no se ejecuta».
 - **Mazos**: «Crear mazo» arma uno por raza y edición, copia otro o parte vacío. «Probar mazo» lo
   juega contra la máquina sin salir del editor.
 - **Inicio**: elige un juego de base (estilo Mitos y Leyendas, Pokémon o Yu-Gi-Oh, con cartas
@@ -60,6 +64,23 @@ El editor, el texto de la carta y la IA lo recogen solos.
 ## Pruebas
 
     node --test web/creador/tests/*.test.js
+
+## Cartas de Pokémon
+
+`pokemon.js` y `galeria/pk_*.js` se generan; no se editan a mano:
+
+```bash
+python herramientas/pokemon/descargar.py cartas_pokemon   # listado, imágenes y mazos (pokemon-tcg-data)
+node herramientas/pokemon/generar.js cartas_pokemon        # escribe la web
+```
+
+`traducir.js` convierte el texto inglés de los ataques en pasos y devuelve `null` si queda algo sin
+entender. Entrenadores, Energías especiales y poderes están a mano en `cartas.js`. Los ejecuta `pasos.js`.
+
+Diferencias con la mesa: las Energías que se descartan al atacar o retirarse las elige el juego; si
+el atacante puede elegir estado, se aplica el más fuerte; los bebés no evolucionan a su básico; las
+promocionales no están. Nombres e ilustraciones son de Nintendo, Creatures, GAME FREAK y The Pokémon
+Company: solo para uso privado.
 
 ## Cartas de Primera Era
 

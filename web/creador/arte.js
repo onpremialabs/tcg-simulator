@@ -61,13 +61,20 @@
     }
   }
   const caja = (x, a, b, w, h, r) => { x.beginPath(); x.roundRect(a, b, w, h, r); };
+  const G = g.Pasos;
   function lineas(juego, c) {
     const p = [], act = juego.reglas.combate === "activa" && c.tipo === "criatura", ps = c.palabras.map(i => juego.palabras.find(z => z.id === i)).filter(Boolean);
     if (ps.length) p.push({ t: ps.map(z => z.nombre).join(", ") + ".", b: 1 });
     for (const h of c.habilidades) p.push({ t: C.textoHabilidad(juego, h) });
     const nom = i => (juego.cartas.find(z => z.id === i) || {}).nombre;
     if (c.evolucionaDe) p.unshift({ t: `Evoluciona de ${nom(c.evolucionaDe) || "?"}`, i: 1 });
-    if (act) { for (const a of c.ataques) p.push({ t: `${a.nombre} (${a.coste}): ${a.dano}` + (a.hab ? ". " + C.textoHabilidad(juego, { ...a.hab, cuando: "al_entrar" }) : ""), b: !a.hab }); const f = juego.facciones.find(z => z.id === c.debil); p.push({ t: `${f ? "Débil a " + f.nombre + ". " : ""}Retirada ${c.retirada}`, i: 1 }); }
+    const nf = f => (juego.facciones.find(z => z.id === f) || {}).nombre || f;
+    for (const h of c.poderes) p.push({ t: `Poder ${h.nombre}: ${h.k ? h.texto || G.texto(juego, h.pasos) : h.texto + " (aún no se ejecuta)"}` });
+    if (c.pasos.length) p.push({ t: G.texto(juego, c.pasos) });
+    if (c.ataques.some(a => a.pide)) {
+      for (const a of c.ataques) { const inc = a.coste - Object.values(a.pide).reduce((x, y) => x + y, 0), cs = [...Object.entries(a.pide).map(([f, n]) => `${n} ${nf(f)}`), ...(inc ? [`${inc} de cualquiera`] : [])].join(" + ") || "gratis", t = a.x ? a.x + " (aún no se ejecuta)" : G.textoAtaque(juego, a); p.push({ t: `${a.nombre}${a.cifra ? " " + a.cifra : ""} (${cs})${t ? ": " + t : ""}` }); }
+      p.push({ t: `${c.debil ? "Débil a " + nf(c.debil) + ". " : ""}${c.resiste ? "Resiste " + nf(c.resiste) + ". " : ""}Retirada ${c.retirada}.`, i: 1 });
+    } else if (act) { for (const a of c.ataques) p.push({ t: `${a.nombre} (${a.coste}): ${a.dano}` + (a.hab ? ". " + C.textoHabilidad(juego, { ...a.hab, cuando: "al_entrar" }) : ""), b: !a.hab }); const f = juego.facciones.find(z => z.id === c.debil); p.push({ t: `${f ? "Débil a " + f.nombre + ". " : ""}Retirada ${c.retirada}`, i: 1 }); }
     if (c.ambiente && p.length < 2) p.push({ t: c.ambiente, i: 1 });
     return p;
   }
@@ -101,11 +108,17 @@
   }
   /* Versión para mano y mesa: ilustración a toda carta y números legibles en un teléfono. */
   function compacta(cv, juego, c, x0) {
-    cv.width = W; cv.height = H; const x = cv.getContext("2d"), col = (juego.facciones.find(f => f.id === c.faccion) || juego.facciones[0]).color, im = c.imagen && imgs.get(c.imagen), osc = mez(col, "#0c1216", .68), cri = c.tipo === "criatura";
+    cv.width = W; cv.height = H; const x = cv.getContext("2d"), col = (juego.facciones.find(f => f.id === c.faccion) || juego.facciones[0]).color, im = c.imagen && imgs.get(c.imagen), osc = mez(col, "#0c1216", .68), cri = c.tipo === "criatura", R0 = juego.reglas;
     if (im && c.completa && juego.galeria) {
       x.save(); caja(x, 0, 0, W, H, 20); x.clip(); x.drawImage(im, 0, 0, W, H); if (x0.mudo) { x.fillStyle = "#20242acc"; x.fillRect(0, 200, W, 90); } x.restore(); x.textAlign = "center";
       const N = (a, r, f, v, tc) => pildora(x, a, r + 14, r, 7, f, "#fbf6e9", String(v), tc, `800 ${r * 1.55}px "Alegreya Sans","Gill Sans",sans-serif`, .5);
-      if (cri) N(66, 52, x0.fuerza > c.fuerza ? "#1f7d45" : x0.fuerza < c.fuerza ? "#7a1420" : "#c23a2a", x0.fuerza); if (!x0.mesa && c.tipo !== "recurso") N(W - 60, 46, juego.tema.borde, x0.coste ?? c.coste, "#1c1a17");
+      if (R0.combate === "activa") {
+        if (cri && x0.mesa) {
+          N(W - 74, 58, x0.vida < c.vida ? "#7a1420" : "#25597d", x0.vida);
+          const es = x0.energias || [], q = Math.min(62, (W - 40) / Math.max(1, es.length)); es.forEach((e, i) => { const a = 46 + i * q, b = H - 46; disco(x, a, b, 31, "#fbf6e9"); if (e === "*") { const g2 = x.createLinearGradient(a - 25, b, a + 25, b); ["#d9502b", "#e8bd24", "#4c9a3c", "#2f86d1", "#8d4fa3"].forEach((z, k) => g2.addColorStop(k / 4, z)); e = g2; } disco(x, a, b, 25, e); });
+          (x0.estados || []).forEach((s, i) => { const b = 190 + i * 74; x.fillStyle = { v: "#6a2c86", dormido: "#23407a", confundido: "#a34a12", paralizado: "#8a7400" }[s.k]; x.fillRect(0, b, W, 64); x.fillStyle = "#fff"; x.font = `800 48px "Alegreya Sans","Gill Sans",sans-serif`; x.fillText(s.t, W / 2, b + 48); });
+        }
+      } else if (cri) N(66, 52, x0.fuerza > c.fuerza ? "#1f7d45" : x0.fuerza < c.fuerza ? "#7a1420" : "#c23a2a", x0.fuerza); if (!x0.mesa && c.tipo !== "recurso" && !C.sinCoste(R0)) N(W - 60, 46, juego.tema.borde, x0.coste ?? c.coste, "#1c1a17");
       if (x0.mudo) { x.fillStyle = "#fff"; x.font = `600 44px ${F}`; x.fillText("Sin habilidad", W / 2, 260); }
       x.lineWidth = 12; x.strokeStyle = mez(col, "#ffffff", .25); caja(x, 6, 6, W - 12, H - 12, 18); x.stroke(); if (x0.barrera) { x.lineWidth = 16; x.strokeStyle = "#ffe9a8"; caja(x, 18, 18, W - 36, H - 36, 16); x.stroke(); } return;
     }
@@ -127,5 +140,5 @@
     for (let i = 0; i < 12; i++) { x.rotate(Math.PI / 6); x.beginPath(); x.moveTo(0, -46); x.quadraticCurveTo(44, -92, 0, -138); x.quadraticCurveTo(-44, -92, 0, -46); x.stroke(); } x.restore(); disco(x, W / 2, H / 2, 38, b);
     x.fillStyle = a; x.textAlign = "center"; x.font = `600 46px ${T}`; x.fillText([...juego.nombre.trim()][0] || "T", W / 2, H / 2 + 15);
   }
-  g.Arte = { W, H, dibujar, compacta, dorso, cargar, falta, pedir, pedirMazos, mez, hex };
+  g.Arte = { W, H, lineas, dibujar, compacta, dorso, cargar, falta, pedir, pedirMazos, mez, hex };
 })(globalThis);

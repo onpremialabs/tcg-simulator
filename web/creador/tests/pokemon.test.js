@@ -1,0 +1,101 @@
+"use strict";
+/* Pokémon, de Base Set a Neo Destiny: reglas de la época y cartas reales. */
+const test = require("node:test"), ok = require("node:assert/strict");
+const C = require("../catalogo.js"), M = require("../motor.js"), IA = require("../ia.js"), Pasos = require("../pasos.js"), PL = require("../plantillas.js"), K = require("../coleccion.js");
+const J = PL.find(t => t.id === "pokemon").crear(), porId = Object.fromEntries(J.cartas.map(c => [c.id, c])), base = n => J.cartas.find(c => c.nombre === n && c.edicion === "Base Set").id;
+
+/* Mesa armada: turno 5 del jugador 0, un Pokémon activo por lado y las manos vacías. */
+function mesa(a, b) {
+  const P = M.crear(J, J.mazos[0], J.mazos[1], { semilla: 4, empieza: 0 }); let u = 5000;
+  P.haz = x => ok.equal(M.aplicar(P, x), ""); while (P.E.pendiente) P.haz(M.acciones(P)[0]);
+  const nuevo = c => ({ uid: ++u, c, modF: 0, temF: 0, dano: 0, agotada: false, mareo: false, barrera: false, mudo: false });
+  P.pon = (j, n, z = "mesa", activa = false) => { const i = nuevo(base(n)); if (activa) i.activa = true; P.E.js[j][z].push(i); return i; };
+  P.une = (i, n, q = 1) => { while (q--) (i.energias ||= []).push(nuevo(base(n))); };
+  for (const S of P.E.js) { S.mano = []; S.mesa = []; } P.E.turno = 5;
+  P.a = P.pon(0, a, "mesa", true); P.b = P.pon(1, b, "mesa", true); P.pon(0, "Chansey"); P.pon(1, "Chansey");
+  P.lanza = (n, x = {}) => { const i = P.pon(0, n, "mano"); P.haz({ t: "jugar", uid: i.uid, ...x }); return i; };
+  P.combate = () => { while (M.fase(P).tipo !== "combate") P.haz({ t: "pasar" }); };
+  P.ataca = k => { P.combate(); P.haz({ t: "atacar", uid: P.a.uid, k }); };
+  return P;
+}
+/* Repite con otra suerte hasta que la moneda salga como se pide. */
+const conCara = (cara, f) => { for (let s = 1; s < 60; s++) { const r = f(s); if (r.ev.find(e => e.t === "moneda")?.c === cara || r.ev.some(e => e.t === "moneda" && !!e.c === cara)) return r.P; } ok.fail("la moneda nunca salió así"); };
+const vida = (P, j, i) => M.vidaDe(P, j, i);
+
+test("catálogo: 1070 cartas de once expansiones y mazos legales de 60", () => {
+  ok.equal(J.cartas.length, 1070); const n = {}; J.cartas.forEach(c => n[c.edicion] = (n[c.edicion] || 0) + 1);
+  ok.equal(Object.keys(n).length, 11); ok.equal(n["Base Set"], 102); ok.ok(n["Neo Destiny"] > 100); ok.equal(J.mazos.length, 29);
+  for (const m of J.mazos) ok.deepEqual(C.validarMazo(J, m), [], m.nombre);
+  ok.deepEqual(C.normalizar(J), C.normalizar(C.normalizar(J)));
+});
+test("galería: cada carta tiene su imagen", () => {
+  const fs = require("fs"), dir = require("path").join(__dirname, "../galeria"); for (const f of fs.readdirSync(dir)) if (/^pk_.*\.js$/.test(f)) require(dir + "/" + f);
+  ok.deepEqual(J.cartas.filter(c => !/^data:image\/webp;base64,/.test(Galeria[c.imagen] || "")).map(c => c.id), []);
+});
+test("lo que no se ejecuta lo dice y no se puede usar", () => {
+  for (const c of J.cartas) for (const a of c.ataques) { ok.ok(!(a.x && a.pasos.length), c.id); const t = Pasos.textoAtaque(J, a); ok.ok(!/undefined|\[object|NaN/.test(t), c.id + " " + t); }
+  const P = mesa("Gastly", "Chansey"); P.une(P.a, "Psychic Energy", 2); P.combate(); const l = M.ataquesDe(P, P.a); ok.equal(l[0].puede, true); ok.equal(l[1].puede, false); ok.ok(l[1].no);
+});
+test("mazo: cuatro por nombre entre expansiones y energía básica sin límite", () => {
+  const l = J.cartas.filter(c => c.nombre === "Pikachu"); ok.ok(l.length > 1); const m = { cartas: { [l[0].id]: 3, [l[1].id]: 2, [base("Fire Energy")]: 55 } };
+  ok.match(C.validarMazo(J, m).join(), /Pikachu/); ok.doesNotMatch(C.validarMazo(J, m).join(), /Fire Energy/); m.cartas[l[1].id] = 1; ok.equal(C.caben(J, m, l[0]), 0); ok.equal(C.caben(J, m, porId[base("Fire Energy")]), Infinity);
+});
+test("crear mazo por tipo: siempre legal y con Pokémon del tipo", () => {
+  for (const f of J.facciones.map(f => f.id)) { const m = C.completarMazo(J, { id: "q", nombre: "q", cartas: {} }, [f]); ok.deepEqual(C.validarMazo(J, m), [], f); ok.ok(Object.keys(m.cartas).filter(k => porId[k].tipo === "criatura" && porId[k].faccion === f).length >= 2, f); }
+});
+test("sobres: cada expansión da los suyos", () => { for (const e of K.ediciones(J)) { const s = K.abrirSobre(J, Math.random, e); ok.equal(s.length, K.TAM); ok.ok(s.every(i => porId[i].edicion === e)); } });
+
+test("los ataques piden Energía de su tipo", () => {
+  const P = mesa("Pikachu", "Chansey"); P.une(P.a, "Fire Energy", 2); P.combate(); ok.deepEqual(M.ataquesDe(P, P.a).map(a => a.puede), [true, false]);
+  P.a.energias.pop(); P.une(P.a, "Lightning Energy"); ok.deepEqual(M.ataquesDe(P, P.a).map(a => a.puede), [true, true]);
+});
+test("debilidad dobla y resistencia resta 30", () => {
+  let P = mesa("Hitmonchan", "Pikachu"); P.une(P.a, "Fighting Energy"); const v = vida(P, 1, P.b); ok.equal(v, 40); P.ataca(0); ok.ok(!P.E.js[1].mesa.includes(P.b), "20 x 2 lo deja KO"); 
+  P = mesa("Hitmonchan", "Charizard"); P.une(P.a, "Fighting Energy", 3); P.ataca(1); ok.equal(vida(P, 1, P.b), 110);
+});
+test("KO: toma un premio y el rival elige quién sale", () => {
+  const P = mesa("Hitmonchan", "Pikachu"); P.une(P.a, "Fighting Energy"); P.pon(1, "Charmander"); const n = P.E.js[0].premios.length, m = P.E.js[0].mano.length; P.ataca(0);
+  ok.equal(P.E.js[0].premios.length, n - 1); ok.equal(P.E.js[0].mano.length, m + 1); ok.equal(P.E.pendiente.t, "promover"); ok.equal(M.decide(P), 1);
+});
+test("una Energía por turno; Double Colorless vale dos", () => {
+  const P = mesa("Pikachu", "Chansey"); P.lanza("Double Colorless Energy", { objetivo: P.a.uid }); const e = P.pon(0, "Lightning Energy", "mano"); ok.ok(M.jugable(P, e)); P.combate(); ok.equal(M.ataquesDe(P, P.a)[0].puede, true);
+});
+test("evoluciona por nombre, conserva daño y Energía y cura estados", () => {
+  const P = mesa("Charmander", "Chansey"); P.une(P.a, "Fire Energy", 2); P.a.dano = 20; P.a.est = { s: "dormido" }; const c = P.pon(0, "Charmeleon", "mano"); P.haz({ t: "jugar", uid: c.uid, objetivo: P.a.uid });
+  const x = M.laActiva(P, 0); ok.equal(M.carta(P, x).nombre, "Charmeleon"); ok.equal(vida(P, 0, x), 60); ok.equal(x.energias.length, 2); ok.ok(!x.est || !x.est.s);
+});
+test("retirarse descarta Energía y solo si alcanza", () => {
+  const P = mesa("Charmander", "Chansey"); ok.equal(M.puedeRetirar(P), false); P.une(P.a, "Fire Energy", 2); ok.equal(M.puedeRetirar(P), true); const o = P.E.js[0].mesa[1]; P.haz({ t: "retirar", uid: o.uid }); ok.equal(M.laActiva(P, 0).uid, o.uid); ok.equal(P.a.energias.length, 1);
+});
+test("dormido y paralizado ni atacan ni se retiran", () => {
+  for (const s of ["dormido", "paralizado"]) { const P = mesa("Charmander", "Chansey"); P.une(P.a, "Fire Energy", 2); P.a.est = { s }; ok.equal(M.puedeRetirar(P), false, s); P.a.est = { s }; ok.ok(!M.ataquesDe(P, P.a).some(a => a.puede), s); }
+});
+test("veneno: 10 entre turnos hasta que se cure o vaya a la banca", () => {
+  const P = mesa("Charmander", "Chansey"); P.b.est = { v: 10 }; const v = vida(P, 1, P.b); while (P.E.activo === 0) P.haz({ t: "pasar" }); ok.equal(vida(P, 1, P.b), v - 10);
+});
+test("la moneda decide: Poison Sting envenena con cara y con cruz no", () => {
+  for (const cara of [true, false]) { const P = conCara(cara, s => { const P = mesa("Weedle", "Chansey"); P.une(P.a, "Grass Energy"); P.combate(); P.E.rng = s * 7919; P.E.ev.length = 0; P.haz({ t: "atacar", uid: P.a.uid, k: 0 }); return { P, ev: [...P.E.ev] }; }); ok.equal(!!(P.b.est && P.b.est.v), cara); }
+});
+test("entrenadores: Bill, Professor Oak y Potion", () => {
+  let P = mesa("Charmander", "Chansey"); P.lanza("Bill"); ok.equal(P.E.js[0].mano.length, 2); P.lanza("Professor Oak"); ok.equal(P.E.js[0].mano.length, 7); ok.ok(P.E.js[0].cementerio.length >= 4);
+  P = mesa("Charmander", "Chansey"); P.a.dano = 30; P.lanza("Potion"); if (P.E.pendiente) { ok.equal(P.E.pendiente.modo, "paso"); P.haz({ t: "elegir", uid: P.a.uid }); } ok.equal(vida(P, 0, P.a), 40);
+});
+test("Computer Search: descarta dos, elige del mazo y el rival no ve las opciones", () => {
+  const P = mesa("Charmander", "Chansey"); for (const n of ["Potion", "Switch", "Bill"]) P.pon(0, n, "mano"); P.lanza("Computer Search"); let n = 0, visto = false;
+  while (P.E.pendiente && n++ < 9) { const v = M.vista(P, 1); JSON.parse(JSON.stringify(v)); if (P.E.pendiente.ops.length > 5) { visto = true; ok.ok(!v.pendiente.ops || !v.pendiente.ops.some(o => porId[o.c])); } P.haz({ t: "elegir", uid: P.E.pendiente.ops[0].uid }); }
+  ok.ok(visto); ok.equal(P.E.js[0].mano.length, 2);
+});
+test("poder Rain Dance: une Agua de la mano sin gastar la Energía del turno", () => {
+  const P = mesa("Blastoise", "Chansey"); for (let i = 0; i < 3; i++) P.pon(0, "Water Energy", "mano");
+  for (let v = 0; v < 2; v++) { P.haz({ t: "activar", uid: P.a.uid, k: M.activables(P, P.a)[0].k }); for (let n = 0; P.E.pendiente && n < 5; n++) { const o = P.E.pendiente.ops; P.haz({ t: "elegir", uid: (o.find(x => x.uid === P.a.uid) || o[0]).uid }); } }
+  ok.equal(P.a.energias.length, 2); ok.equal(M.jugable(P, P.E.js[0].mano[0]), "");
+});
+test("pierde quien no puede robar", () => { const P = mesa("Charmander", "Chansey"); P.E.js[1].mazo = []; while (P.E.activo === 0 && P.E.ganador === null) P.haz({ t: "pasar" }); ok.equal(P.E.ganador, 0); });
+
+test("IA contra IA: termina, es reproducible y no pierde ni duplica cartas", () => {
+  const juega = (a, b, s) => { const P = M.crear(J, J.mazos[a], J.mazos[b], { semilla: s }); let n = 0;
+    while (P.E.ganador === null && n++ < 4000) { ok.equal(M.aplicar(P, IA.elegir(P)), ""); const u = []; const ve = i => { u.push(i.uid); for (const z of ["energias", "debajo", "armas"]) (i[z] || []).forEach(ve); };
+      for (const S of P.E.js) for (const z of ["mazo", "mano", "cementerio", "premios", "reliquias", "mesa"]) S[z].forEach(ve); if (P.E.guion?.carta) ve(P.E.guion.carta); ok.equal(u.length, 120); ok.equal(new Set(u).size, 120); }
+    ok.notEqual(P.E.ganador, null); return [P.E.ganador, P.E.turno, P.E.log.length]; };
+  for (let g = 0; g < 10; g++) juega(g * 3 % 29, (g * 7 + 1) % 29, g + 1); ok.deepEqual(juega(0, 1, 9), juega(0, 1, 9));
+});

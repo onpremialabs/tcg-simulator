@@ -1,6 +1,7 @@
 "use strict";
 /* Vocabulario del creador: todo lo que una definición de juego puede usar. Sin DOM. */
 (function (g) {
+  const G = g.Pasos || require("./pasos.js");
   const TIPOS = { criatura: "Criatura", hechizo: "Hechizo", reliquia: "Reliquia", arma: "Arma", trampa: "Trampa", recurso: "Recurso" };
   const RAREZAS = { comun: "Común", rara: "Rara", epica: "Épica" };
   const FASES = {
@@ -103,9 +104,9 @@
     primeroRoba: false, primeroAtaca: false, recurso: "automatico", nombreRecurso: "Energía",
     recursoInicial: 0, recursoMaximo: 10, combate: "directo", choque: "dano", excedente: false,
     danoPersiste: true, maxMesa: 6, limiteTurnos: 80,
-    guerra: false, mulligan: false, recursoDelMazo: false, recursoPrimero: false, fuerzaCero: false, activarAgota: true, recursoSinLimite: true,
+    guerra: false, mulligan: false, recursoDelMazo: false, recursoPrimero: false, fuerzaCero: false, activarAgota: true, recursoSinLimite: true, copiasPorNombre: false,
   };
-  const LIMITES = { premios: [1, 12], invocaciones: [0, 5], puntosVida: [1, 20000], tamanoMazo: [10, 100], copias: [1, 10], manoInicial: [1, 10], limiteMano: [1, 12], robo: [0, 5], extraSegundo: [0, 5], recursoInicial: [0, 10], recursoMaximo: [1, 20], maxMesa: [1, 12], limiteTurnos: [10, 300] };
+  const LIMITES = { premios: [1, 12], invocaciones: [0, 5], puntosVida: [1, 20000], tamanoMazo: [10, 100], copias: [1, 10], manoInicial: [1, 10], limiteMano: [1, 60], robo: [0, 5], extraSegundo: [0, 5], recursoInicial: [0, 10], recursoMaximo: [1, 20], maxMesa: [1, 12], limiteTurnos: [10, 300] };
   const OPCIONES = { vida: ["puntos", "mazo", "premios"], recurso: ["automatico", "cartas", "unidas", "ninguno"], combate: ["directo", "bloqueo", "activa"], choque: ["dano", "comparacion", "posicion"], sinCartas: ["dano", "pierde"], directo: ["siempre", "sin_criaturas"] };
 
   const id = p => p + "_" + Math.random().toString(36).slice(2, 9);
@@ -151,11 +152,14 @@
     const facciones = lista(j.facciones).slice(0, 12).map(f => ({ id: unico(f.id, "f"), nombre: cad(f.nombre, 30, "Facción"), color: color(f.color, "#777777") }));
     if (!facciones.length) facciones.push({ id: unico("neutral", "f"), nombre: "Neutral", color: "#6b7a80" });
     const palabras = lista(j.palabras).slice(0, 40).map(p => ({ id: unico(p.id, "p"), nombre: cad(p.nombre, 30, "Palabra"), regla: clave(p.regla, REGLAS_PALABRA, ""), habilidades: lista(p.habilidades).slice(0, 4).map(normHabilidad) }));
-    const cartas = lista(j.cartas).slice(0, 1000).map(c => ({
+    const cartas = lista(j.cartas).slice(0, 1500).map(c => ({
       id: unico(c.id, "c"), nombre: cad(c.nombre, 40, "Sin nombre"), tipo: clave(c.tipo, TIPOS, "criatura"),
       coste: ent(c.coste, 0, 20, 1), fuerza: ent(c.fuerza, 0, 9999, 1), vida: ent(c.vida, 0, 9999, 1),
       evolucionaDe: cad(c.evolucionaDe, 60, ""), debil: facciones.some(f => f.id === c.debil) ? c.debil : "", retirada: ent(c.retirada, 0, 9, 1),
-      ataques: lista(c.ataques).slice(0, 3).map(a => { const x = { nombre: cad(a.nombre, 30, "Ataque"), coste: ent(a.coste, 0, 12, 1), propias: ent(a.propias, 0, 12, 0), dano: ent(a.dano, 0, 9999, 10), hab: a.hab && typeof a.hab === "object" ? { ...normHabilidad(a.hab), cuando: "al_atacar" } : null }; x.propias = Math.min(x.propias, x.coste); return x; }),
+      ataques: lista(c.ataques).slice(0, 4).map(a => { const x = { nombre: cad(a.nombre, 30, "Ataque"), coste: ent(a.coste, 0, 12, 1), propias: ent(a.propias, 0, 12, 0), dano: ent(a.dano, 0, 9999, 10), hab: a.hab && typeof a.hab === "object" ? { ...normHabilidad(a.hab), cuando: "al_atacar" } : null }; x.propias = Math.min(x.propias, x.coste);
+        if (a.pide && typeof a.pide === "object") { x.pide = Object.fromEntries(Object.entries(a.pide).filter(([f]) => facciones.some(z => z.id === f)).map(([f, n]) => [f, ent(n, 0, 12, 1)])); x.pasos = G.limpiar(a.pasos); if (a.cifra) x.cifra = cad(String(a.cifra), 6, ""); if (a.x) x.x = cad(a.x, 700, ""); if (a.si && typeof a.si === "object") x.si = G.limpiar([{ e: "si", c: a.si }])[0].c; if (a.banca === true) x.banca = true; } return x; }),
+      pasos: G.limpiar(c.pasos), poderes: lista(c.poderes).slice(0, 2).map(p => ({ k: cad(p.k, 40, ""), nombre: cad(p.nombre, 40, "Poder"), texto: cad(p.texto, 300, ""), pasos: G.limpiar(p.pasos), ...Object.fromEntries(["activo", "alJugar", "siempre", "no_nuevo"].filter(q => p[q] === true).map(q => [q, true])), ...(p.veces === "libre" ? { veces: "libre" } : {}), ...(p.si && typeof p.si === "object" ? { si: G.limpiar([{ e: "si", c: p.si }])[0].c } : {}) })),
+      ...(facciones.some(f => f.id === c.resiste) ? { resiste: c.resiste } : {}), ...(Array.isArray(c.da) ? { da: c.da.filter(f => f === "*" || facciones.some(z => z.id === f)).slice(0, 4) } : {}), ...Object.fromEntries(["fosil", "bebe", "reciclable", "fugaz"].filter(q => c[q] === true).map(q => [q, true])), ...Object.fromEntries(["alUnir", "especial", "util", "estadio"].filter(q => typeof c[q] === "string" && c[q]).map(q => [q, c[q].slice(0, 30)])), ...(Array.isArray(c.soloEn) ? { soloEn: c.soloEn.slice(0, 4).map(n => cad(n, 30, "")) } : {}), ...(Number.isFinite(c.maxMano) ? { maxMano: ent(c.maxMano, 0, 60, 0) } : {}),
       pendiente: cad(c.pendiente, 700, ""),
       faccion: facciones.some(f => f.id === c.faccion) ? c.faccion : facciones[0].id,
       rareza: clave(c.rareza, RAREZAS, "comun"),
@@ -187,12 +191,15 @@
   }
   const conRegla = (juego, c, r) => c.palabras.some(p => (juego.palabras.find(q => q.id === p) || {}).regla === r);
   const nombreTipo = (juego, t) => (juego.tipos || {})[t] || TIPOS[t];
-  const copiasDe = (juego, c) => c.tipo === "recurso" && juego.reglas.recursoSinLimite || conRegla(juego, c, "sin_limite") ? Infinity : conRegla(juego, c, "unica") ? 1 : juego.reglas.copias;
+  const copiasDe = (juego, c) => c.tipo === "recurso" && juego.reglas.recursoSinLimite && !c.da || conRegla(juego, c, "sin_limite") ? Infinity : conRegla(juego, c, "unica") ? 1 : juego.reglas.copias;
+  /* Cuántas más de esta carta caben en el mazo, contando las que se llaman igual si la regla lo pide. */
+  const caben = (juego, m, c) => copiasDe(juego, c) - (juego.reglas.copiasPorNombre ? juego.cartas.reduce((a, x) => a + (x.nombre === c.nombre ? m.cartas[x.id] || 0 : 0), 0) : m.cartas[c.id] || 0);
   function validarMazo(juego, m) {
     const e = [], total = Object.values(m.cartas).reduce((a, b) => a + b, 0);
     if (total !== juego.reglas.tamanoMazo) e.push(`tiene ${total} cartas y el juego pide ${juego.reglas.tamanoMazo}`);
     for (const [k, n] of Object.entries(m.cartas)) { const c = juego.cartas.find(x => x.id === k); if (c && n > copiasDe(juego, c)) e.push(`lleva ${n} copias de «${c.nombre}» y ${copiasDe(juego, c) === 1 && juego.reglas.copias > 1 ? "es carta única" : "el máximo es " + copiasDe(juego, c)}`); }
-    if (juego.reglas.combate === "activa" && !juego.cartas.some(c => m.cartas[c.id] && c.tipo === "criatura" && !c.evolucionaDe)) e.push("no lleva ninguna criatura básica con la que empezar");
+    if (juego.reglas.copiasPorNombre) { const por = {}; for (const [k, n] of Object.entries(m.cartas)) { const c = juego.cartas.find(x => x.id === k); if (c && copiasDe(juego, c) !== Infinity) (por[c.nombre] ||= { n: 0, v: 0, t: copiasDe(juego, c) }).n += n, por[c.nombre].v++; } for (const [k, x] of Object.entries(por)) if (x.v > 1 && x.n > x.t) e.push(`lleva ${x.n} cartas llamadas «${k}» y el máximo es ${x.t}`); }
+    if (juego.reglas.combate === "activa" && !juego.cartas.some(c => m.cartas[c.id] && c.tipo === "criatura" && !c.evolucionaDe && !c.fosil)) e.push("no lleva ninguna criatura básica con la que empezar");
     return e;
   }
   const sinCoste = r => r.recurso === "unidas" || r.recurso === "ninguno";
@@ -210,9 +217,9 @@
     if (!juego.cartas.some(c => c.tipo === "criatura")) add(true, "Cartas", "hace falta al menos una criatura");
     if (r.recurso === "unidas" && r.combate !== "activa") add(false, "Recurso", "los recursos unidos solo pagan ataques en el combate con criatura activa");
     for (const c of juego.cartas) {
-      if (r.combate === "activa" && c.tipo === "criatura" && !c.ataques.length) add(false, c.nombre, "no tiene ataques");
+      if (r.combate === "activa" && c.tipo === "criatura" && !c.ataques.length && !c.fosil && !c.poderes.length) add(false, c.nombre, "no tiene ataques");
       if (c.tipo === "trampa" && !c.habilidades.some(h => h.cuando.startsWith("rival_"))) add(false, c.nombre, "es una trampa que nada activa");
-      if (c.tipo === "hechizo" && !c.habilidades.some(h => h.cuando === "al_entrar" || h.cuando === "responder")) c.pendiente || add(false, c.nombre, "es un hechizo sin habilidad «Al jugarse»: no hace nada");
+      if (c.tipo === "hechizo" && !c.habilidades.some(h => h.cuando === "al_entrar" || h.cuando === "responder")) c.pendiente || c.pasos.length || add(false, c.nombre, "es un hechizo sin habilidad «Al jugarse»: no hace nada");
       if (r.recurso === "automatico" && c.tipo !== "recurso" && c.coste > r.recursoMaximo) add(false, c.nombre, `cuesta ${c.coste} y el recurso llega como máximo a ${r.recursoMaximo}`);
       for (const h of c.habilidades) if (h.efecto === "invocar" && !juego.cartas.some(x => x.id === h.carta && x.tipo === "criatura")) add(false, c.nombre, "invoca una criatura que no existe");
     }
@@ -248,7 +255,31 @@
     llena(t("arma"), n(.04), 1); llena(t("reliquia"), n(.04), 1); llena(t("hechizo"), n(.2), 2); llena(cri, r.tamanoMazo); llena(c => c.tipo !== "recurso", r.tamanoMazo);
     todo = true; if (r.recurso === "cartas") llena(t("recurso"), n(.32)); llena(cri, r.tamanoMazo); llena(() => true, r.tamanoMazo); return m;
   }
+  /* Energías unidas: líneas evolutivas enteras de uno o dos tipos, entrenadores que se ejecutan y el resto energía. */
+  function completarUnidas(juego, mazo, facciones, edicion) {
+    const r = juego.reglas, m = { ...mazo, cartas: { ...mazo.cartas } }, porId = Object.fromEntries(juego.cartas.map(c => [c.id, c])), gris = juego.facciones[0].id, basicas = juego.cartas.filter(c => c.tipo === "recurso" && !c.da);
+    const total = () => Object.values(m.cartas).reduce((a, b) => a + b, 0), suma = f => Object.entries(m.cartas).reduce((a, [k, n]) => a + (f(porId[k]) ? n : 0), 0), llamadas = c => juego.reglas.copiasPorNombre ? suma(x => x.nombre === c.nombre) : m.cartas[c.id] || 0;
+    const pon = (c, n) => { while (n-- > 0 && total() < r.tamanoMazo && llamadas(c) < copiasDe(juego, c)) m.cartas[c.id] = (m.cartas[c.id] || 0) + 1; };
+    const hayE = new Set(basicas.map(c => c.faccion)), votos = {}; for (const [k, n] of Object.entries(m.cartas)) { const c = porId[k]; if (c.tipo === "criatura") for (const a of c.ataques) for (const [f, q] of Object.entries(a.pide || {})) votos[f] = (votos[f] || 0) + q * n; }
+    let fs = (facciones || []).filter(f => hayE.has(f)); if (!fs.length) fs = Object.keys(votos).filter(f => hayE.has(f)).sort((a, b) => votos[b] - votos[a]).slice(0, 2); if (!fs.length) fs = [(basicas[0] || { faccion: gris }).faccion]; fs = fs.slice(0, 2);
+    /* Tipos cuya energía es especial (Oscuridad, Metal): van sus cuatro copias y un tipo compañero que sí tiene básica. */
+    const raro = (facciones || []).find(f => !hayE.has(f) && juego.cartas.some(c => c.especial && c.faccion === f)), suE = raro && juego.cartas.find(c => c.especial && c.faccion === raro);
+    if (raro) { const v = {}; for (const c of juego.cartas) if (c.tipo === "criatura" && c.faccion === raro) for (const a of c.ataques) for (const f of Object.keys(a.pide || {})) if (hayE.has(f)) v[f] = (v[f] || 0) + 1; fs = [raro, (facciones || []).find(f => hayE.has(f)) || Object.keys(v).sort((a, b) => v[b] - v[a])[0] || fs[0]]; pon(suE, copiasDe(juego, suE) - llamadas(suE)); }
+    const paga = c => c.ataques.every(a => Object.keys(a.pide || {}).every(f => fs.includes(f))), util = c => !c.pendiente && !c.fosil && (c.ataques.length && c.ataques.some(a => !a.x && G.esperado(a) > 0)) && paga(c) && (fs.includes(c.faccion) || c.faccion === gris);
+    const nota = c => Math.max(0, ...c.ataques.filter(a => !a.x).map(a => G.esperado(a) / (a.coste + 1.2))) + c.vida / 12 + (c.poderes || []).filter(p => p.k).length * 2 + (fs.includes(c.faccion) ? 3 : 0);
+    const linea = c => { const l = [c]; let b = c; while (b.evolucionaDe) { const n = porId[b.evolucionaDe].nombre; b = juego.cartas.filter(x => x.nombre === n && (!edicion || x.edicion === edicion || x.id === l[l.length - 1].evolucionaDe)).sort((x, y) => (m.cartas[y.id] || 0) - (m.cartas[x.id] || 0) || (y.edicion === c.edicion) - (x.edicion === c.edicion) || nota(y) - nota(x))[0]; l.push(b); if (b.fosil) return null; } return l.reverse(); };
+    const pide = (facciones || []).find(f => !hayE.has(f)), propia = c => +(!!pide && c.faccion === pide), cri = c => c.tipo === "criatura", quiero = Math.round(r.tamanoMazo * .37), suya = c => !edicion || c.edicion === edicion;
+    /* Primero, lo que falta para que evolucione lo que ya está. */
+    for (const [k, n] of Object.entries(m.cartas)) { const c = porId[k]; if (c && c.evolucionaDe) { const l = linea(c); if (l) l.slice(0, -1).forEach((b, i) => pon(b, Math.max(0, Math.min(4, n + l.length - 1 - i) - suma(x => x.nombre === b.nombre)))); } }
+    const punta = juego.cartas.filter(c => cri(c) && c.evolucionaDe && util(c)).sort((a, b) => propia(b) - propia(a) || suya(b) - suya(a) || nota(b) - nota(a)), vistos = new Set(Object.keys(m.cartas).map(k => porId[k].nombre)); let lineas = 0;
+    for (const c of punta) { if (lineas >= 2 || suma(cri) >= quiero - 6) break; const l = linea(c); if (!l || l.some(b => vistos.has(b.nombre)) || !l.slice(0, -1).every(paga)) continue; const n = l.length === 3 ? [4, 3, 2] : [4, 3]; l.forEach((b, i) => { pon(b, n[i]); vistos.add(b.nombre); }); lineas++; }
+    for (const c of juego.cartas.filter(c => cri(c) && !c.evolucionaDe && util(c)).sort((a, b) => propia(b) - propia(a) || suya(b) - suya(a) || nota(b) - nota(a))) { if (suma(cri) >= quiero) break; if (vistos.has(c.nombre)) continue; pon(c, Math.min(c.vida > 60 ? 3 : 2, quiero - suma(cri))); vistos.add(c.nombre); }
+    const pasos = c => JSON.stringify(c.pasos), valor = c => (c.maxMano !== undefined ? -4 : 0) + (pasos(c).includes('"robar"') ? 4 : 0) + (/"buscar"/.test(pasos(c)) ? 2 : 0) + (/"(atrapar|quitar|mas_dano)"/.test(pasos(c)) ? 3 : 0) + (/"(curar_a|cambiar)"/.test(pasos(c)) ? 2 : 0) - (/"(moneda|monedas)"/.test(pasos(c)) ? 2 : 0) - (/"(rival|sin_cartas|con|descartar|mano_a_mazo|adjuntar)"/.test(pasos(c)) ? 1.5 : 0);
+    const apoyo = c => c.tipo === "hechizo" && !c.pendiente && (c.pasos.length || c.habilidades.length), tope = Math.round(r.tamanoMazo * .23), nombres = new Set(); for (const c of juego.cartas.filter(apoyo).sort((a, b) => suya(b) - suya(a) || valor(b) - valor(a))) { if (suma(x => x.tipo !== "criatura" && x.tipo !== "recurso") >= tope) break; if (nombres.has(c.nombre) || suma(x => x.nombre === c.nombre)) continue; nombres.add(c.nombre); pon(c, Math.min(valor(c) >= 4 ? 3 : 2, tope - suma(x => x.tipo !== "criatura" && x.tipo !== "recurso"))); }
+    const e = fs.map(f => basicas.find(c => c.faccion === f && c.edicion === edicion) || basicas.find(c => c.faccion === f)).filter(Boolean); for (let i = 0; total() < r.tamanoMazo && e.length && i < 200; i++) pon(e[i % e.length], 1); return m;
+  }
   function completarMazo(juego, mazo, facciones, edicion) {
+    if (juego.cartas.length > 80 && juego.reglas.recurso === "unidas") return completarUnidas(juego, mazo, facciones, edicion);
     if (juego.cartas.length > 80) return completarGrande(juego, mazo, facciones, edicion);
     const r = juego.reglas, m = { ...mazo, cartas: { ...mazo.cartas } };
     const total = () => Object.values(m.cartas).reduce((a, b) => a + b, 0);
@@ -261,6 +292,6 @@
     for (let v = 0; v < r.copias; v++) for (const c of orden) { if (total() >= r.tamanoMazo) return m; if ((m.cartas[c.id] || 0) <= v && v < copiasDe(juego, c)) m.cartas[c.id] = (m.cartas[c.id] || 0) + 1; }
     return m;
   }
-  const api = { TIPOS, RAREZAS, FASES, REGLAS_PALABRA, DISPARADORES, OBJETIVOS, ELEGIBLES, CRIATURAS, EFECTOS, CONDICIONES, MOTIVOS, REGLAS, LIMITES, OPCIONES, POR, ZONAS, DESTINOS, DURA, CLASES, APOYO, deClase, nombreTipo, copiasDe, id, normalizar, normHabilidad, revisar, validarMazo, copiasDe, sinCoste, tributosDe, textoHabilidad, completarMazo };
+  const api = { TIPOS, RAREZAS, FASES, REGLAS_PALABRA, DISPARADORES, OBJETIVOS, ELEGIBLES, CRIATURAS, EFECTOS, CONDICIONES, MOTIVOS, REGLAS, LIMITES, OPCIONES, POR, ZONAS, DESTINOS, DURA, CLASES, APOYO, deClase, nombreTipo, caben, id, normalizar, normHabilidad, revisar, validarMazo, copiasDe, sinCoste, tributosDe, textoHabilidad, completarMazo };
   g.Catalogo = api; if (typeof module === "object") module.exports = api;
 })(globalThis);

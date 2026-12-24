@@ -78,11 +78,11 @@ test("sin cartas que robar, el daño crece y la partida acaba", () => {
   const P = banco({}); P.E.js.forEach(J => J.mazo = []); let n = 0; while (P.E.ganador === null && n++ < 200) M.aplicar(P, P.E.pendiente ? M.acciones(P)[0] : { t: "pasar" }); ok.ok(P.E.ganador !== null && P.E.turno < 25);
 });
 test("clonar no toca el original y el azar es reproducible", () => {
-  const j = PL[1].crear(), P = M.crear(j, ...j.mazos, { semilla: 5 }), foto = JSON.stringify(P.E), Q = M.clonar(P); for (let i = 0; i < 30 && Q.E.ganador === null; i++) M.aplicar(Q, IA.elegir(Q)); ok.equal(JSON.stringify(P.E), foto);
+  const j = PL.find(p => p.id === "mitos").crear(), P = M.crear(j, ...j.mazos, { semilla: 5 }), foto = JSON.stringify(P.E), Q = M.clonar(P); for (let i = 0; i < 30 && Q.E.ganador === null; i++) M.aplicar(Q, IA.elegir(Q)); ok.equal(JSON.stringify(P.E), foto);
   const f = () => { const R = IA.partida(j, ...j.mazos, { semilla: 9 }).E; return [R.ganador, R.turno, R.log.length]; }; ok.deepEqual(f(), f());
 });
 test("la IA no usa el contenido de la mano rival", () => {
-  const j = PL[1].crear(), P = M.crear(j, ...j.mazos, { semilla: 3, empieza: 0 }), Q = M.clonar(P); Q.E.js[1].mano.forEach(i => i.c = "titan"); ok.deepEqual(IA.elegir(P), IA.elegir(Q));
+  const j = PL.find(p => p.id === "mitos").crear(), P = M.crear(j, ...j.mazos, { semilla: 3, empieza: 0 }), Q = M.clonar(P); Q.E.js[1].mano.forEach(i => i.c = "titan"); ok.deepEqual(IA.elegir(P), IA.elegir(Q));
 });
 test("normalizar acota, descarta lo desconocido y no acepta marcado ni urls", () => {
   const j = C.normalizar({ nombre: 5, reglas: { tamanoMazo: 9999, vida: "x" }, tema: { mesa: "red;}" }, cartas: [{ id: "<b>", nombre: "Z", tipo: "constructor", coste: "3", palabras: ["nada"], habilidades: [{ efecto: "toString" }] }], imagenes: { a: "https://x", b: "data:image/svg+xml;base64,AA" }, mazos: [{ cartas: { __proto__: 1, no: 3 } }] });

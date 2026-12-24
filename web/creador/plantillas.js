@@ -192,8 +192,23 @@
     j.mazos = [mazo(j, "Mazo A", ["sol"]), mazo(j, "Mazo B", ["sombra"])];
     return j;
   }
+  function pokemon() {
+    const d = g.Pokemon || (typeof require === "function" ? require("./pokemon.js") : { cartas: [], mazos: [] });
+    const ataque = a => ({ nombre: a.n, coste: a.c, pide: a.pide, dano: a.d, cifra: a.s ? (a.v || a.d) + a.s : a.d || "", pasos: a.p || [], ...(a.x ? { x: a.x } : {}), ...(a.si ? { si: a.si } : {}), ...(a.b ? { banca: true } : {}) });
+    return C.normalizar({
+      id: "pokemon", nombre: "Pokémon", descripcion: "De Base Set a Neo Destiny: 1070 cartas. Un Pokémon activo pelea, los demás esperan en la banca. Toma tus seis premios.",
+      tema: { mesa: "#1f4f8f", borde: "#ffcb05", dorso: "#23407a" }, tipos: { criatura: "Pokémon", hechizo: "Entrenador", reliquia: "Estadio", arma: "Herramienta", recurso: "Energía" }, galeria: true,
+      reglas: { vida: "premios", premios: 6, tamanoMazo: 60, copias: 4, copiasPorNombre: true, recursoSinLimite: true, manoInicial: 7, limiteMano: 60, recurso: "unidas", nombreRecurso: "Energía", combate: "activa", choque: "dano", maxMesa: 6, sinCartas: "pierde", primeroRoba: true, primeroAtaca: true, limiteTurnos: 200 },
+      fases: fases(["enderezar", "Inicio"], ["robar", "Robo"], ["principal", "Preparación"], ["combate", "Ataque"], ["final", "Entre turnos"]),
+      facciones: [["incoloro", "Incoloro", "#b9b3a4"], ["fuego", "Fuego", "#d9502b"], ["agua", "Agua", "#2f86d1"], ["planta", "Planta", "#4c9a3c"], ["rayo", "Rayo", "#e8bd24"], ["psiquico", "Psíquico", "#8d4fa3"], ["lucha", "Lucha", "#a8552c"], ["oscuridad", "Oscuridad", "#3b4654"], ["metal", "Metal", "#8796a3"]].map(([id, nombre, color]) => ({ id, nombre, color })),
+      palabras: palabras({ unica: "Carta única" }),
+      cartas: d.cartas.map((c, i) => ({ id: c.id, nombre: c.n, tipo: c.t, coste: 0, fuerza: 0, vida: c.v || 1, faccion: c.f, rareza: c.z, evolucionaDe: c.de || "", debil: c.w || "", resiste: c.k, retirada: c.r || 0, ataques: (c.a || []).map(ataque), poderes: c.p || [], pasos: c.s || [], palabras: c.u ? ["unica"] : [], pendiente: c.x || "", ambiente: c.g || "", imagen: c.i, completa: true, edicion: c.e, bebe: c.bebe, ...(c.o || {}), motivo: "luna", semilla: i + 1 })),
+      mazos: d.mazos,
+    });
+  }
   const api = [
     { id: "primera", nombre: "Mitos y Leyendas", estilo: "Primera Era", texto: "599 cartas reales, de El Reto a Ragnarok, con las reglas del manual.", crear: primera },
+    { id: "pokemon", nombre: "Pokémon", estilo: "Base Set a Neo Destiny", texto: "1070 cartas reales de las once primeras expansiones, con sus mazos temáticos.", crear: pokemon },
     { id: "mitos", nombre: "Mitos del Sur", estilo: "castillo", texto: "El mazo es tu castillo, se paga con Oros y se bloquea.", crear: mitos },
     { id: "liga", nombre: "Liga de Bestias", estilo: "Pokémon", texto: "Activa y banca, energías, evoluciones y seis premios.", crear: liga },
     { id: "arcano", nombre: "Duelo Arcano", estilo: "Yu-Gi-Oh", texto: "8000 puntos, tributos, ataque o defensa y trampas.", crear: arcano },

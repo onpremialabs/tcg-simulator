@@ -29,7 +29,7 @@ test("copias: hasta tres de cada carta, oros incluidos, y una de las únicas", (
   for (const z of J.mazos) for (const [k, q] of Object.entries(z.cartas)) ok.ok(q <= n(k), z.nombre + " " + k);
 });
 test("galería: cada carta tiene su imagen en el archivo que indica", () => {
-  const fs = require("fs"), dir = require("path").join(__dirname, "../galeria"); for (const f of fs.readdirSync(dir)) require("path").extname(f) === ".js" && require(dir + "/" + f);
+  const fs = require("fs"), dir = require("path").join(__dirname, "../galeria"); for (const f of fs.readdirSync(dir)) require("path").extname(f) === ".js" && !f.startsWith("pk_") && require(dir + "/" + f);
   ok.deepEqual(J.cartas.filter(c => !/^data:image\/webp;base64,/.test(Galeria[c.imagen] || "")).map(c => c.id), []); ok.equal(Object.keys(Galeria).length, 599);
 });
 test("inicio: ocho cartas, oro inicial fuera del mazo y cambio de mano por una menos", () => {
