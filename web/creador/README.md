@@ -24,7 +24,7 @@ En un teléfono hace falta servirla: el archivo suelto no encuentra los demás.
   completa; las demás se juegan sin ella y lo avisan.
 - **Pokémon**: las 1070 cartas de Base Set a Neo Destiny (once expansiones) con sus imágenes, 29 mazos
   temáticos oficiales y las reglas de la época: Energías por tipo, estados, monedas, debilidad,
-  resistencia, retirada, evolución por nombre y seis premios. Se ejecutan 1285 de 1405 ataques, 124
+  resistencia, retirada, evolución por nombre y ocho premios (el reglamento usa seis; se cambia en Reglas). Se ejecutan 1285 de 1405 ataques, 124
   de 176 entrenadores y 102 de 157 poderes; los demás muestran su texto con «aún no se ejecuta».
 - **Mazos**: «Crear mazo» arma uno por raza y edición, copia otro o parte vacío. «Probar mazo» lo
   juega contra la máquina sin salir del editor.
@@ -78,8 +78,8 @@ node herramientas/pokemon/generar.js cartas_pokemon        # escribe la web
 entender. Entrenadores, Energías especiales y poderes están a mano en `cartas.js`. Los ejecuta `pasos.js`.
 
 Las reglas siguen la época de Wizards (1999-2002), contrastadas con una guía de aficionados
-(jklaczpokemon.com/pokemon-wotc-rules) y las respuestas a jueces (compendium.pokegym.net): moneda antes de
-colocar, banca inicial boca abajo, hasta dos cartas por mano repetida del rival, retiradas sin límite,
+(jklaczpokemon.com/pokemon-wotc-rules) y las respuestas a jueces (compendium.pokegym.net): preparación y moneda
+como las pidió el dueño, banca inicial boca abajo, hasta dos cartas por mano repetida del rival, retiradas sin límite,
 confusión con debilidad propia y muerte súbita. El reglamento impreso no se pudo consultar.
 
 Diferencias con la mesa: las Energías que se descartan al atacar o retirarse las elige el juego; si

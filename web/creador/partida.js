@@ -100,7 +100,7 @@
     }
     async mostrarJugada(a, c, j, ev, vivo = () => !this.fin) {
       if (c && a && a.t === "jugar") { const ver = j === this.yo || (c.c !== "?" && this.P.idx[c.c].tipo !== "trampa"); this.ponerCarta(c, j, { ...this.centro(ver ? 1 : .5), ry: ver ? 0 : Math.PI, orden: 80, zona: "vuelo" }, ver, true); await esperar(j === this.yo ? 380 : 850); }
-      for (const x of ev) { if (!vivo()) return; await this.animar(x); }
+      this.velado = ev.some(x => x.t === "sorteo"); try { for (const x of ev) { if (!vivo()) return; await this.animar(x); } } finally { this.velado = false; }
     }
     pos(uid, j) { const c = this.esc.cartas.get("c" + uid); return c ? [c.x, c.y, c.z + .15] : j === undefined ? null : [0, j === this.yo ? this.yb + 1 : this.yt - .3, .4]; }
     async animar(x) {
@@ -119,6 +119,7 @@
       else if (x.t === "moneda") { this.aviso(x.c ? "Cara" : "Cruz"); await esperar(620); }
       else if (x.t === "estado") { const i = M.buscar(this.P, x.uid), p = this.pos(x.uid), e = i && i.i.est; if (p && e) this.flotar(p, e.s ? g.Pasos.ESTADOS[e.s] : "Envenenado", "dano"); await esperar(220); }
       else if (x.t === "cambia") { this.sincronizar(); await esperar(260); }
+      else if (x.t === "sorteo") { this.sincronizar(); this.aviso("Se lanza la moneda"); await esperar(1100); this.aviso(this.op.modo === "dos" || this.op.modo === "ver" ? `Empieza ${this.P.E.js[x.j].nombre}` : x.j === this.yo ? "Empiezas tú" : "Empieza el rival"); await esperar(900); this.velado = false; this.sincronizar(); await esperar(900); }
       else if (x.t === "subita") { this.sincronizar(); this.aviso("Muerte súbita"); await esperar(1200); }
       else if (x.t === "turno") { this.sincronizar(); if (this.op.modo !== "dos" && this.op.modo !== "ver") this.aviso(x.j === this.yo ? "Tu turno" : this.op.modo === "ia" ? "Turno de la IA" : "Turno del rival"); else this.aviso("Turno de " + this.P.E.js[x.j].nombre); await esperar(350); }
     }
@@ -144,7 +145,7 @@
       this.plantear(); this.pintar(); const E = this.esc, P = this.P; if (!E || !E.w) return;
       const mid = E.w / 2; this.yb = E.aMesa(mid, E.h)[1]; this.yt = E.aMesa(mid, 0)[1]; this.hw = Math.min(E.mw, 6.2);
       const vistos = new Set(), pend = P.E.pendiente, bloq = pend && pend.t === "bloquear", lucha = pend && !bloq && P.E.combate, pares = lucha ? lucha.pares : this.pares, borde = this.juego.tema.borde, mia = this.miTurno(); E.lado = P.E.ganador !== null ? 0 : M.decide(P) === this.yo ? -1 : 1;
-      const tapado = this.juego.reglas.bancaInicial && !P.E.turno, cands = new Set(this.objetivo ? this.objetivo.lista : []), xAt = {};
+      const tapado = this.juego.reglas.bancaInicial && (!P.E.turno || this.velado), cands = new Set(this.objetivo ? this.objetivo.lista : []), xAt = {};
       const orden = [P.E.activo, 1 - P.E.activo];
       for (const j of orden) {
         const J = P.E.js[j], sg = j === this.yo ? -1 : 1, fila = J.mesa, paso = Math.min(1.4, 2 * this.hw / Math.max(1, fila.length)), s0 = Math.min(1.27, paso * .93), R = this.juego.reglas;
@@ -162,10 +163,12 @@
           else if (!halo && mia && j === this.yo && !this.objetivo) {
             if (bloq ? pend.atacantes.some(u => M.puedeBloquear(P, u, i)) : pend && pend.t !== "guerra" ? pend.t === "promover" : !pend && this.fase() === "combate" ? M.atacantes(P).includes(i) : M.activables(P, i).length) halo = borde;
           }
-          this.ponerCarta(i, j, { x, y, z, s, rx: 0, ry: 0, rz, alfa: 1, gris: i.agotada ? .45 : i.mareo && j === P.E.activo && this.fase() === "combate" ? .3 : 0, halo, orden: ord, zona: "mesa" }, !(tapado && j !== this.yo)); vistos.add("c" + i.uid);
+          this.ponerCarta(i, j, { x, y, z, s, rx: 0, ry: tapado ? Math.PI : 0, rz, alfa: 1, gris: i.agotada ? .45 : i.mareo && j === P.E.activo && this.fase() === "combate" ? .3 : 0, halo, orden: ord, zona: "mesa" }, !tapado); vistos.add("c" + i.uid);
           (i.armas || []).forEach((a, q) => { this.ponerCarta(a, dueno(a, j), { x: x + s * (.27 - q * .3), y: y - s * .42, z: z + .06, s: s * .46, rx: 0, ry: 0, rz: rz + .08, alfa: 1, gris: 0, halo: cands.has(a.uid) ? "#ffffff" : null, orden: ord + .5, zona: "arma" }, true); vistos.add("c" + a.uid); });
         });
-        J.reliquias.forEach((i, k) => { const halo = cands.has(i.uid) ? "#ffffff" : mia && (j === this.yo || P.guiones) && !this.objetivo && M.activables(P, i).length ? borde : null; this.ponerCarta(i, j, { x: -this.hw + .42 + (J.trampas.length + k) * Math.min(.72, (2 * this.hw - 2) / (J.reliquias.length + J.trampas.length)), y: sg * 2.78, z: .05, s: .68, rx: 0, ry: 0, rz: i.agotada ? -.16 : 0, alfa: 1, gris: i.agotada ? .45 : 0, halo, orden: 3, zona: "reliquia" }, true); vistos.add("c" + i.uid); });
+        /* Zona de premios: boca abajo, a la izquierda de la activa. */
+        if (act && R.vida === "premios") { const col = Math.min(4, Math.ceil(R.premios / 2)), an = Math.min(.44, (this.hw - .62) / col); for (let k = 0; k < J.premios.length; k++) { const id = `pre${j}-${k}`; E.poner(id, { x: -this.hw + an / 2 + (k % col) * an, y: sg * (1.36 - Math.floor(k / col) * .58), z: .03, s: Math.min(.52, an * 1.32), ry: Math.PI, alfa: 1, dorso: E.textura("dorso", cv => Arte.dorso(cv, this.juego)), orden: 2 + k * .01 }); vistos.add(id); } }
+        J.reliquias.forEach((i, k) => { const halo = cands.has(i.uid) ? "#ffffff" : mia && (j === this.yo || P.guiones) && !this.objetivo && M.activables(P, i).length ? borde : null; this.ponerCarta(i, j, { ...(act ? { x: this.hw - .55, y: sg * 1.08 } : {}), z: .05, s: act ? .9 : .68, rx: 0, ry: 0, rz: i.agotada ? -.16 : 0, alfa: 1, gris: i.agotada ? .45 : 0, halo, orden: 3, zona: "reliquia", ...(act ? {} : { x: -this.hw + .42 + (J.trampas.length + k) * Math.min(.72, (2 * this.hw - 2) / (J.reliquias.length + J.trampas.length)), y: sg * 2.78 }) }, true); vistos.add("c" + i.uid); });
         J.trampas.forEach((i, k) => { this.ponerCarta(i, j, { x: -this.hw + .42 + k * Math.min(.72, (2 * this.hw - 2) / (J.reliquias.length + J.trampas.length)), y: sg * 2.78, z: .05, s: .68, rx: 0, ry: Math.PI, rz: 0, alfa: 1, gris: 0, orden: 3, zona: "trampa" }, false); vistos.add("c" + i.uid); });
         const n = J.mano.length, mio = j === this.yo, y0 = mio ? this.yb + 1.02 : this.yt - .42, anc = Math.max(.6, Math.min(4.4, E.aMesa(E.w, mio ? E.h - 40 : 40)[0] - (mio ? .68 : .5))), pm = Math.min(mio ? .98 : .5, 2 * anc / Math.max(1, n - 1)), ver = mio || this.op.modo === "ver" && false;
         J.mano.forEach((i, k) => {
@@ -202,7 +205,7 @@
       else if (E.pendiente && E.pendiente.t === "elegir") { msg = "Elige una carta"; bs = b("hoja", "Menú"); }
       else if (E.pendiente && E.pendiente.t === "extras") { const n = E.js[y].extras; msg = `El rival repitió la mano. Puedes robar hasta ${n}`; bs = [...new Set([n, n - 1, 0])].map(k => b("extras", k ? `Robar ${k}` : "No robar", k === n ? "fuerte" : "", `data-n="${k}"`)).join("") + b("hoja", "Menú"); }
       else if (E.pendiente && E.pendiente.t === "banca") { msg = "Toca los básicos que quieras dejar en la banca"; bs = b("pasar", "Listo", "fuerte") + b("hoja", "Menú"); }
-      else if (E.pendiente && E.pendiente.t === "inicial") { msg = this.juego.reglas.bancaInicial ? `${E.primero === y ? "Empiezas tú" : "Empieza el rival"}. Elige tu activo` : "Elige tu primera criatura activa"; bs = b("hoja", "Menú"); }
+      else if (E.pendiente && E.pendiente.t === "inicial") { msg = this.juego.reglas.bancaInicial ? "Elige tu Pokémon activo" : "Elige tu primera criatura activa"; bs = b("hoja", "Menú"); }
       else if (E.pendiente && E.pendiente.t === "promover") { msg = "Toca quién pasa al frente"; bs = b("hoja", "Menú"); }
       else if (E.pendiente) { msg = `Tienes demasiadas cartas: descarta hasta quedar con ${R.limiteMano}`; bs = b("hoja", "Menú"); }
       else if (this.fase() === "combate") {

@@ -94,9 +94,9 @@ test("pierde quien no puede robar", () => { const P = mesa("Charmander", "Chanse
 
 test("preparación: activo, banca boca abajo y moneda al final", () => {
   const P = M.crear(J, J.mazos[0], J.mazos[1], { semilla: 11, empieza: 1 }); let bancas = 0;
-  while (!P.E.turno) { const p = P.E.pendiente, l = M.acciones(P), v = M.vista(P, 1 - p.j); ok.ok(/La moneda decide/.test(P.E.log[0])); ok.ok(!P.E.log.some(t => /empieza con/.test(t)));
+  while (!P.E.turno) { const p = P.E.pendiente, l = M.acciones(P), v = M.vista(P, 1 - p.j); ok.equal(v.primero, 0); ok.ok(!P.E.log.some(t => /empieza con/.test(t)));
     ok.ok(v.js[p.j].mesa.every(i => i.c === "?"), "el rival no ve la mesa todavía"); if (p.t === "banca" && l[0].t === "banca") bancas++; ok.equal(M.aplicar(P, l[0]), ""); }
-  ok.ok(bancas > 0); ok.equal(P.E.activo, 1); ok.ok(M.vista(P, 0).js[1].mesa.every(i => i.c !== "?"));
+  ok.ok(bancas > 0); ok.ok(P.E.log.some(t => /La moneda decide/.test(t))); ok.deepEqual(P.E.js.map(K => K.premios.length), [8, 8]); ok.equal(P.E.activo, 1); ok.ok(M.vista(P, 0).js[1].mesa.every(i => i.c !== "?"));
 });
 test("repetir la mano: el rival puede robar hasta dos por cada vez de más", () => {
   let visto = 0; for (let s = 1; s < 200 && visto < 5; s++) { const P = M.crear(J, J.mazos[3], J.mazos[5], { semilla: s }), [a, b] = P.E.js.map(K => K.cambios); if (a === b) { ok.ok(!P.E.js.some(K => K.extras)); continue; }
