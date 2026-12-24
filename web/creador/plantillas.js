@@ -9,6 +9,31 @@
   const palabras = n => Object.entries(n).map(([regla, nombre]) => ({ id: regla, nombre, regla, habilidades: [] }));
   const fases = (...a) => a.map(([tipo, nombre]) => ({ tipo, nombre }));
 
+  /* Mitos y Leyendas, Primera Era: cartas reales de El Reto a Ragnarok y reglas del manual oficial. */
+  const m = (oro, l) => { const r = {}; l.trim().split(/\s+/).forEach(x => { const [i, n] = x.split("*"); r[i] = +n || 3; }); let q = 50 - Object.values(r).reduce((a, b) => a + b, 0); for (let i = 0; q > 0; i++, q--) { const o = oro[i % oro.length]; r[o] = (r[o] || 0) + 1; } return r; };
+  function primera() {
+    const datos = g.PrimeraEra || (typeof require === "function" ? require("./primera_era.js") : []);
+    const oros = p => datos.filter(c => c.t === "recurso" && c.id.startsWith(p) && !c.x).map(c => c.id).slice(0, 6);
+    return C.normalizar({
+      id: "primera_era", nombre: "Mitos y Leyendas", descripcion: "Primera Era, de El Reto a Ragnarok: 599 cartas. Tu mazo es tu castillo y pierdes cuando se vacía.",
+      tema: { mesa: "#2b1c14", borde: "#e2b04a", dorso: "#3a1410" }, tipos: { criatura: "Aliado", hechizo: "Talismán", reliquia: "Tótem", recurso: "Oro" }, galeria: true,
+      reglas: { vida: "mazo", tamanoMazo: 50, copias: 3, manoInicial: 8, limiteMano: 8, robo: 1, recurso: "cartas", nombreRecurso: "Oro", recursoInicial: 1, recursoMaximo: 20, combate: "bloqueo", choque: "comparacion", excedente: true, maxMesa: 10, limiteTurnos: 150, primeroRoba: true, primeroAtaca: true, guerra: true, mulligan: true, recursoDelMazo: true, recursoPrimero: true, fuerzaCero: true, activarAgota: false, recursoSinLimite: false },
+      fases: fases(["enderezar", "Agrupación"], ["principal", "Vigilia"], ["combate", "Batalla Mitológica"], ["final", "Fase final"], ["robar", "Robar"]),
+      facciones: [["neutral", "Sin raza", "#8a7a62"], ["vampiro", "Vampiro", "#8f2338"], ["cazador", "Cazador", "#5f6f3a"], ["licantropo", "Licántropo", "#7a5230"], ["chaman", "Chamán", "#2f8f86"], ["guerrero", "Guerrero", "#c4622f"], ["bestia", "Bestia", "#3d8a4f"], ["dios", "Dios", "#c79a2c"], ["abominacion", "Abominación", "#5a4a8f"], ["barbaro", "Bárbaro", "#2f6fb0"], ["caballero", "Caballero", "#6d7f92"], ["dragon", "Dragón", "#b0302a"]].map(([id, nombre, color]) => ({ id, nombre, color })),
+      palabras: palabras({ esquiva: "Imbloqueable", prisa: "Ataque inmediato", solo_bloquea: "Solo bloquea", debe_atacar: "Debe atacar", vuelve: "Vuelve a la defensa", caza: "Bloquea imbloqueables", porta2: "Dos armas", quieta: "Inmóvil", unica: "Carta única", sin_limite: "Sin límite de copias" }),
+      cartas: datos.map((c, i) => ({ id: c.id, nombre: c.n, tipo: c.t, coste: c.c || 0, fuerza: c.f || 0, vida: 1, faccion: c.r || "neutral", rareza: c.z || "comun", palabras: c.p || [], habilidades: c.h || [], pendiente: c.x || "", ambiente: c.a || "", imagen: c.i, completa: true, edicion: c.e, enRival: c.enRival, motivo: c.t === "arma" ? "espada" : c.t === "recurso" ? "cristal" : "luna", semilla: i + 1 })),
+      mazos: [
+        ["reto", "Leyendas de El Reto", "el", "el014 el099*2 el027*2 el138 el120 el098 el157*2 el142 el147 el083 el046 el031*2 el168*2 el114*2"],
+        ["vampiros", "Vampiros (Mundo Gótico)", "mu", "mu072 mu150 mu154 mu161*2 mu149 mu084 mu071 mu078*2 mu073 mu146 mu019 mu030*1 mu128*2"],
+        ["cazadores", "Cazadores (Mundo Gótico)", "mu", "mu092 mu094*2 mu096 mu174 mu095 mu110 mu098 mu097*2 mu091*3 mu099*2 mu031*1 mu033*1 mu030*1 mu019 mu029*1 mu141*2"],
+        ["chamanes", "Chamanes (Ira del Nahual)", "ir", "ir055*2 ir056*2 ir058*1 ir060 ir068*2 ir052 ir053*2 ir062 ir067 ir064*2 ir099*2 ir025*2 ir034*2 ir038*2 ir007*1 ir002*2"],
+        ["guerreros", "Guerreros (Ira del Nahual)", "ir", "ir071 ir077*2 ir080*2 ir102 ir074 ir094*2 ir075 ir089 ir091*2 ir096*2 ir046 ir038 ir002 ir011*1"],
+        ["dioses", "Dioses (Ragnarok)", "ra", "ra097*2 ra105 ra090*2 ra091 ra065 ra015 ra101 ra100*2 ra063*2 ra102*2 ra040 ra087*2 ra083*2 ra085*1 ra050*1"],
+        ["barbaros", "Bárbaros (Ragnarok)", "ra", "ra033*2 ra035*2 ra074*2 ra030*1 ra036 ra090 ra106 ra101 ra110 ra097*2 ra040*1 ra075 ra039*2 ra083*2 ra078*1"],
+        ["abominaciones", "Abominaciones (Ragnarok)", "ra", "ra072 ra018 ra073 ra108*2 ra109 ra066*2 ra021*2 ra026 ra071 ra040*2 ra075*2 ra083*2 ra006*1 ra085*2"],
+      ].map(([id, nombre, p, l]) => ({ id, nombre, cartas: m(oros(p), l) })),
+    });
+  }
   function mitos() {
     const j = C.normalizar({
       id: "mitos_del_sur", nombre: "Mitos del Sur", descripcion: "Tu mazo es tu castillo: cada golpe bota cartas y pierdes cuando se vacía. Gana la criatura más fuerte y la diferencia daña al rival.",
@@ -168,7 +193,8 @@
     return j;
   }
   const api = [
-    { id: "mitos", nombre: "Mitos del Sur", estilo: "Mitos y Leyendas", texto: "El mazo es tu castillo, se paga con Oros y se bloquea.", crear: mitos },
+    { id: "primera", nombre: "Mitos y Leyendas", estilo: "Primera Era", texto: "599 cartas reales, de El Reto a Ragnarok, con las reglas del manual.", crear: primera },
+    { id: "mitos", nombre: "Mitos del Sur", estilo: "castillo", texto: "El mazo es tu castillo, se paga con Oros y se bloquea.", crear: mitos },
     { id: "liga", nombre: "Liga de Bestias", estilo: "Pokémon", texto: "Activa y banca, energías, evoluciones y seis premios.", crear: liga },
     { id: "arcano", nombre: "Duelo Arcano", estilo: "Yu-Gi-Oh", texto: "8000 puntos, tributos, ataque o defensa y trampas.", crear: arcano },
     { id: "duelo", nombre: "Duelo Rápido", estilo: "energía automática", texto: "20 puntos, recurso que crece solo y ataque directo.", crear: duelo },

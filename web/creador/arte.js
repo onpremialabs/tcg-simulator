@@ -34,6 +34,20 @@
     for (let i = 0; i < 26; i++) disco(x, r() * W, r() * 330, .8 + r() * 2.4, luz + "aa");
   }
   /* Espera a que las imágenes subidas estén decodificadas. */
+  /* Galería: las imágenes de un juego grande viven en galeria/<archivo>.js y se piden al necesitarlas. La clave es "archivo/id". */
+  const guiones = new Map();
+  function archivo(a) {
+    if (!guiones.has(a)) guiones.set(a, new Promise(f => { const s = document.createElement("script"); s.src = `galeria/${a}.js`; s.onload = () => f(true); s.onerror = () => { guiones.delete(a); s.remove(); f(false); }; document.head.append(s); }));
+    return guiones.get(a);
+  }
+  const abrir = (k, u) => new Promise(f => { const im = new Image(); im.onload = () => { imgs.set(k, im); f(true); }; im.onerror = () => f(false); im.src = u; });
+  /* Falta traer la imagen de esta carta. */
+  const falta = (juego, c) => !!(juego.galeria && c && c.imagen && !imgs.has(c.imagen) && !juego.imagenes[c.imagen] && /^[a-z0-9_]+\/\w+$/.test(c.imagen));
+  async function pedir(juego, c) {
+    if (!falta(juego, c)) return true; const k = c.imagen; if (!(g.Galeria || {})[k] && !await archivo(k.split("/")[0])) return false;
+    return imgs.has(k) || !!(g.Galeria || {})[k] && abrir(k, g.Galeria[k]);
+  }
+  const pedirMazos = (juego, mazos) => { const ids = new Set(mazos.flatMap(m => Object.keys(m.cartas))); return Promise.all(juego.cartas.filter(c => ids.has(c.id)).map(c => pedir(juego, c))); };
   function cargar(juego) {
     return Promise.all(Object.entries(juego.imagenes).map(([k, u]) => { const i = imgs.get(k); if (i && i.src === u) return 0; return new Promise(f => { const im = new Image(); im.onload = () => { imgs.set(k, im); f(); }; im.onerror = f; im.src = u; }); }));
   }
@@ -61,14 +75,14 @@
     const e0 = x0.escala || 1; cv.width = W * e0; cv.height = H * e0; const x = cv.getContext("2d"); x.scale(e0, e0); const fa = juego.facciones.find(f => f.id === c.faccion) || juego.facciones[0], col = fa.color, im = c.imagen && imgs.get(c.imagen);
     if (im && c.completa) {
       const e = Math.max(W / im.width, H / im.height); x.save(); caja(x, 0, 0, W, H, 24); x.clip(); x.drawImage(im, (W - im.width * e) / 2, (H - im.height * e) / 2, im.width * e, im.height * e); x.restore();
-      if (x0.fuerza !== undefined && x0.fuerza !== c.fuerza && c.tipo === "criatura") { x.textAlign = "center"; pildora(x, 46, 456, 34, 5, x0.fuerza > c.fuerza ? "#1f7d45" : "#a3252c", "#fbf6e9", x0.fuerza, "#fff", `700 46px ${F}`, .45); } return;
+      if (x0.fuerza !== undefined && x0.fuerza !== c.fuerza && c.tipo === "criatura") { x.textAlign = "center"; pildora(x, juego.galeria ? 42 : 46, juego.galeria ? 48 : 456, 34, 5, x0.fuerza > c.fuerza ? "#1f7d45" : "#a3252c", "#fbf6e9", x0.fuerza, "#fff", `700 46px ${F}`, .45); } return;
     }
     if (im) { const e = Math.max(W / im.width, 372 / im.height); x.fillStyle = "#111"; x.fillRect(0, 0, W, H); x.drawImage(im, (W - im.width * e) / 2, (372 - im.height * e) / 2, im.width * e, im.height * e); } else ilustracion(x, c.motivo, col, c.semilla);
     const papel = "#fbf6e9", tinta = "#1c1a17", osc = mez(col, "#0c1216", .62);
     x.fillStyle = papel; x.beginPath(); x.moveTo(0, 344); x.quadraticCurveTo(W / 2, 318, W, 344); x.lineTo(W, H); x.lineTo(0, H); x.fill();
     x.fillStyle = osc; x.beginPath(); x.moveTo(0, 306); x.quadraticCurveTo(W / 2, 280, W, 306); x.lineTo(W, 350); x.quadraticCurveTo(W / 2, 324, 0, 350); x.fill();
     x.textAlign = "center"; x.textBaseline = "alphabetic"; x.fillStyle = "#fff"; let t = 38; do x.font = `600 ${t}px ${T}`; while (x.measureText(c.nombre).width > 316 && --t > 16); x.fillText(c.nombre, W / 2, 316 + t * .28);
-    x.fillStyle = mez(col, "#1c1a17", .35); x.font = `600 17px ${F}`; x.fillText(`${C.TIPOS[c.tipo]} · ${fa.nombre}`, W / 2, 358);
+    x.fillStyle = mez(col, "#1c1a17", .35); x.font = `600 17px ${F}`; x.fillText(`${C.nombreTipo(juego, c.tipo)} · ${fa.nombre}`, W / 2, 358);
     x.fillStyle = tinta; const cri = c.tipo === "criatura", act = juego.reglas.combate === "activa", pos = juego.reglas.choque === "posicion"; parrafo(x, lineas(juego, c), W / 2, 366, 304, cri ? 74 : 112, 24);
     const sello = (a, b, r, f, v, tc) => { pildora(x, a, b, r, 4, f, papel, v, tc, `700 ${r * 1.35}px ${F}`, .45); };
     if (c.tipo !== "recurso" && (!C.sinCoste(juego.reglas) || (juego.reglas.tributos && cri))) sello(42, 42, 27, juego.tema.borde, c.coste, "#1c1a17");
@@ -88,11 +102,18 @@
   /* Versión para mano y mesa: ilustración a toda carta y números legibles en un teléfono. */
   function compacta(cv, juego, c, x0) {
     cv.width = W; cv.height = H; const x = cv.getContext("2d"), col = (juego.facciones.find(f => f.id === c.faccion) || juego.facciones[0]).color, im = c.imagen && imgs.get(c.imagen), osc = mez(col, "#0c1216", .68), cri = c.tipo === "criatura";
+    if (im && c.completa && juego.galeria) {
+      x.save(); caja(x, 0, 0, W, H, 20); x.clip(); x.drawImage(im, 0, 0, W, H); if (x0.mudo) { x.fillStyle = "#20242acc"; x.fillRect(0, 200, W, 90); } x.restore(); x.textAlign = "center";
+      const N = (a, r, f, v, tc) => pildora(x, a, r + 14, r, 7, f, "#fbf6e9", String(v), tc, `800 ${r * 1.55}px "Alegreya Sans","Gill Sans",sans-serif`, .5);
+      if (cri) N(66, 52, x0.fuerza > c.fuerza ? "#1f7d45" : x0.fuerza < c.fuerza ? "#7a1420" : "#c23a2a", x0.fuerza); if (!x0.mesa && c.tipo !== "recurso") N(W - 60, 46, juego.tema.borde, x0.coste ?? c.coste, "#1c1a17");
+      if (x0.mudo) { x.fillStyle = "#fff"; x.font = `600 44px ${F}`; x.fillText("Sin habilidad", W / 2, 260); }
+      x.lineWidth = 12; x.strokeStyle = mez(col, "#ffffff", .25); caja(x, 6, 6, W - 12, H - 12, 18); x.stroke(); if (x0.barrera) { x.lineWidth = 16; x.strokeStyle = "#ffe9a8"; caja(x, 18, 18, W - 36, H - 36, 16); x.stroke(); } return;
+    }
     x.fillStyle = osc; x.fillRect(0, 0, W, H); x.save();
     if (im) { const e = Math.max(W / im.width, 400 / im.height); x.drawImage(im, (W - im.width * e) / 2, (400 - im.height * e) / 2, im.width * e, im.height * e); } else { x.translate(0, x0.mesa ? -18 : 18); ilustracion(x, c.motivo, col, c.semilla); }
     x.restore(); const y = 338; x.fillStyle = osc; x.fillRect(0, y, W, H - y); x.textAlign = "center"; x.fillStyle = "#fff"; let t = 58; do x.font = `600 ${t}px ${T}`; while (x.measureText(c.nombre).width > 326 && --t > 22); x.fillText(c.nombre, W / 2, y + 34 + t * .3);
     const ps = juego.reglas.choque === "posicion" && cri && !x0.mudo ? [] : x0.mudo ? ["Silenciada"] : c.palabras.map(i => (juego.palabras.find(z => z.id === i) || {}).nombre).filter(Boolean), an = cri ? 128 : 320; x.fillStyle = "#ffe9b8";
-    (ps.length ? ps : cri ? [] : [C.TIPOS[c.tipo]]).slice(0, 2).forEach((p, i) => { let q = 36; do x.font = `700 ${q}px ${F}`; while (x.measureText(p).width > an && --q > 14); x.fillText(p, W / 2, y + 100 + i * 36); });
+    (ps.length ? ps : cri ? [] : [C.nombreTipo(juego, c.tipo)]).slice(0, 2).forEach((p, i) => { let q = 36; do x.font = `700 ${q}px ${F}`; while (x.measureText(p).width > an && --q > 14); x.fillText(p, W / 2, y + 100 + i * 36); });
     const sello = (a, b, r, f, v, tc) => { const s = String(v); pildora(x, a, b, r, 6, f, "#fbf6e9", s, tc, `800 ${r * (s.length > 3 ? 1.12 : s.length > 1 ? 1.3 : 1.6)}px "Alegreya Sans","Gill Sans",sans-serif`, .48); }, R = juego.reglas, act = R.combate === "activa", pos = R.choque === "posicion";
     if (!x0.mesa && c.tipo !== "recurso" && (!C.sinCoste(R) || (R.tributos && cri))) sello(62, 62, 46, juego.tema.borde, c.coste, "#1c1a17");
     if (cri) { if (!act) sello(pos ? 58 : 66, pos ? 446 : 436, pos ? 38 : 52, x0.fuerza > c.fuerza ? "#1f7d45" : x0.fuerza < c.fuerza ? "#7a1420" : "#c23a2a", x0.fuerza); if (R.choque === "dano" || pos) sello(W - (pos ? 58 : 66), pos ? 446 : 436, pos ? 38 : 52, x0.vida < c.vida ? "#7a1420" : "#25597d", x0.vida); }
@@ -106,5 +127,5 @@
     for (let i = 0; i < 12; i++) { x.rotate(Math.PI / 6); x.beginPath(); x.moveTo(0, -46); x.quadraticCurveTo(44, -92, 0, -138); x.quadraticCurveTo(-44, -92, 0, -46); x.stroke(); } x.restore(); disco(x, W / 2, H / 2, 38, b);
     x.fillStyle = a; x.textAlign = "center"; x.font = `600 46px ${T}`; x.fillText([...juego.nombre.trim()][0] || "T", W / 2, H / 2 + 15);
   }
-  g.Arte = { W, H, dibujar, compacta, dorso, cargar, mez, hex };
+  g.Arte = { W, H, dibujar, compacta, dorso, cargar, falta, pedir, pedirMazos, mez, hex };
 })(globalThis);

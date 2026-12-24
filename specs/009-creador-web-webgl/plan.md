@@ -19,3 +19,11 @@ Scripts clásicos sin compilación en `web/creador/` (abren también con `file:/
 - **V, desviación justificada**: el núcleo del proyecto es Python; este creador usa un segundo
   motor en JavaScript porque el requisito es correr 100 % en el navegador. Sin dependencias.
 - IV: pruebas en `web/creador/tests/` con `node --test`, añadidas al CI.
+
+## Añadidos posteriores
+
+- `importar.js`, `enlace.js`, `coleccion.js`: subir reglas y cartas, juego en línea, sobres y guía.
+- `primera_era.js` y `galeria/*.js`: datos generados por `herramientas/primera_era/`. El motor no los
+  conoce: las cartas usan el mismo vocabulario de `catalogo.js` y las reglas propias del manual son
+  opciones (`guerra`, `mulligan`, `recursoDelMazo`, `recursoPrimero`, `fuerzaCero`, `activarAgota`).
+- La galería se pide por archivo al necesitarse; `carta.imagen` es `archivo/id`.

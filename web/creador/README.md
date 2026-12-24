@@ -18,6 +18,12 @@ En un teléfono hace falta servirla: el archivo suelto no encuentra los demás.
 
 ## Jugar
 
+- **Mitos y Leyendas** (juego inicial): las 599 cartas de El Reto, Mundo Gótico, La Ira del
+  Nahual y Ragnarok con sus imágenes, y las reglas del manual de Primera Era (oro inicial, cambio de
+  mano, Guerra de Talismanes, robo al final). 296 de las 442 cartas con texto ejecutan su habilidad
+  completa; las demás se juegan sin ella y lo avisan.
+- **Mazos**: «Crear mazo» arma uno por raza y edición, copia otro o parte vacío. «Probar mazo» lo
+  juega contra la máquina sin salir del editor.
 - **Inicio**: elige un juego de base (estilo Mitos y Leyendas, Pokémon o Yu-Gi-Oh, con cartas
   propias) y juega al instante. La guía «Cómo se juega» se redacta sola desde las reglas.
 - **Jugar**: contra la IA, dos personas en un dispositivo, otra persona en línea o IA contra IA.
@@ -54,3 +60,16 @@ El editor, el texto de la carta y la IA lo recogen solos.
 ## Pruebas
 
     node --test web/creador/tests/*.test.js
+
+## Cartas de Primera Era
+
+`primera_era.js` y `galeria/` se generan; no se editan a mano:
+
+```bash
+python herramientas/primera_era/descargar.py descarga   # listado e imágenes (API oficial)
+node herramientas/primera_era/generar.js descarga       # escribe la web
+```
+
+Las habilidades se traducen a datos en `herramientas/primera_era/habilidades.js`. Solo entra ahí una
+carta si se ejecuta entera. Textos e ilustraciones son de Fénix Entertainment: están para uso
+privado y hace falta su permiso para publicarlos.

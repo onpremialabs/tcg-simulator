@@ -10,8 +10,12 @@
 - [x] T8 Partidas completas por toque en Chromium móvil
 - [x] T9 Importar `juegos/<id>/juego.json` y su planilla
 - [ ] T9b Exportar hacia `juegos/<id>/juego.json`
-- [ ] T10 Pila de respuestas (Relámpago, Anulación)
+- [x] T10 Respuestas: anular la carta recién jugada y contestar esa anulación
 - [x] T11 Reglas nuevas: activa y banca, premios, energías unidas, evolución, tributos, posición, trampas
 - [x] T12 Subir reglas, cartas e imágenes, con informe
 - [x] T13 Juego en línea (sala de claude.ai y WebRTC) con estado oculto
 - [x] T14 Portada, guía, sobres y colección
+- [x] T15 Mitos y Leyendas Primera Era: 599 cartas reales, galería por archivos y reglas del manual
+- [x] T16 Motor: armas, búsquedas, duración, costes, control, guerra de hechizos, cambio de mano
+- [x] T17 Crear mazo por raza y edición, y probarlo contra la máquina
+- [ ] T18 Habilidades de Primera Era que faltan (146 cartas)

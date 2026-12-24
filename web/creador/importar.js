@@ -54,7 +54,7 @@
   const reglaDe = t => elige(t || "", { esquiva: /esquiv|imbloque|evasi|volar|sigilo|ataque directo/, guardian: /guardian|provoca|taunt/, barrera: /barrera|escudo|blinda/, drenar: /dren|vincul|chupa/, letal: /letal|toque mortal|veneno/, arrollar: /arroll|perfor|pisote|trample/, inmune: /inmun|intoca|indemne/, prisa: /prisa|furia|celerid|veloz|haste/ }) || "";
   /* Manifiesto del motor Python: juegos/<id>/juego.json */
   function manifiesto(o) {
-    const j = PL[0].crear(); j.id = C.id("j"); j.nombre = o.nombre || "Juego importado"; j.descripcion = o.descripcion || ""; const r = j.reglas, inf = [];
+    const j = PL.find(p => p.id === "mitos").crear(); j.id = C.id("j"); j.nombre = o.nombre || "Juego importado"; j.descripcion = o.descripcion || ""; const r = j.reglas, inf = [];
     for (const [a, b] of [["tamano_mazo", "tamanoMazo"], ["copias_maximas", "copias"], ["mano_inicial", "manoInicial"], ["limite_mano", "limiteMano"], ["limite_turnos", "limiteTurnos"]]) if (Number.isInteger(o[a])) { const [x, y] = C.LIMITES[b]; r[b] = Math.min(y, Math.max(x, o[a])); if (r[b] !== o[a]) inf.push(`${a}: se ajustó a ${r[b]}`); }
     if (o.recurso) r.nombreRecurso = o.recurso; if (Array.isArray(o.palabras_clave)) j.palabras = o.palabras_clave.map(n => ({ id: idde(n, "p"), nombre: String(n)[0].toUpperCase() + String(n).slice(1), regla: reglaDe(n), habilidades: [] })); const no = j.palabras.filter(p => !p.regla).map(p => p.nombre); if (no.length) inf.push("Palabras sin regla equivalente aquí: " + no.join(", ")); if (o.arbol) inf.push("El árbol de habilidades del perfil no existe en la web."); return { juego: j, informe: inf };
   }
