@@ -104,7 +104,7 @@
     primeroRoba: false, primeroAtaca: false, recurso: "automatico", nombreRecurso: "Energía",
     recursoInicial: 0, recursoMaximo: 10, combate: "directo", choque: "dano", excedente: false,
     danoPersiste: true, maxMesa: 6, limiteTurnos: 80,
-    guerra: false, mulligan: false, recursoDelMazo: false, recursoPrimero: false, fuerzaCero: false, activarAgota: true, recursoSinLimite: true, copiasPorNombre: false, bancaInicial: false, extraMulligan: 0, muerteSubita: false,
+    guerra: false, mulligan: false, recursoDelMazo: false, recursoPrimero: false, fuerzaCero: false, activarAgota: true, recursoSinLimite: true, copiasPorNombre: false, bancaInicial: false, monedaInicio: false, extraMulligan: 0, muerteSubita: false,
   };
   const LIMITES = { premios: [1, 12], invocaciones: [0, 5], puntosVida: [1, 20000], tamanoMazo: [10, 100], copias: [1, 10], manoInicial: [1, 10], limiteMano: [1, 60], robo: [0, 5], extraSegundo: [0, 5], extraMulligan: [0, 4], recursoInicial: [0, 10], recursoMaximo: [1, 20], maxMesa: [1, 12], limiteTurnos: [10, 300] };
   const OPCIONES = { vida: ["puntos", "mazo", "premios"], recurso: ["automatico", "cartas", "unidas", "ninguno"], combate: ["directo", "bloqueo", "activa"], choque: ["dano", "comparacion", "posicion"], sinCartas: ["dano", "pierde"], directo: ["siempre", "sin_criaturas"] };

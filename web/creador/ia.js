@@ -88,6 +88,7 @@
     const pt = E.pendiente && E.pendiente.t;
     if (pt === "mulligan") { const J = E.js[j], n = J.mano.filter(i => M.carta(P, i).tipo === "recurso").length; return { t: J.mano.length > 6 && (n < 2 || n > 5) ? "cambiar" : "mantener" }; }
     if (pt === "moneda" || pt === "voltear" || pt === "empezar") return M.acciones(P)[0];
+    if (pt === "orden") return { t: "orden", primero: !!P.juego.reglas.primeroAtaca };
     if (pt === "extras") return { t: "robar", n: E.js[j].extras };
     if (pt === "guerra" || pt === "responder" || pt === "elegir") {
       let mejor = -Infinity, sel = null;

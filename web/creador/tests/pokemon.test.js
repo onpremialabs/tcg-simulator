@@ -92,15 +92,23 @@ test("poder Rain Dance: une Agua de la mano sin gastar la Energía del turno", (
 });
 test("pierde quien no puede robar", () => { const P = mesa("Charmander", "Chansey"); P.E.js[1].mazo = []; while (P.E.activo === 0 && P.E.ganador === null) P.haz({ t: "pasar" }); ok.equal(P.E.ganador, 0); });
 
-test("preparación: moneda con todo boca abajo, volteo y después el robo", () => {
-  const P = M.crear(J, J.mazos[0], J.mazos[1], { semilla: 11, empieza: 1 }), haz = () => ok.equal(M.aplicar(P, M.acciones(P)[0]), ""), tapada = () => ok.ok([0, 1].every(j => M.vista(P, j).js[1 - j].mesa.every(i => i.c === "?"))); let bancas = 0;
+test("con la moneda al final: moneda con todo boca abajo, volteo y después el robo", () => {
+  const F = C.normalizar({ ...J, reglas: { ...J.reglas, monedaInicio: false } }), P = M.crear(F, F.mazos[0], F.mazos[1], { semilla: 11, empieza: 1 }), haz = () => ok.equal(M.aplicar(P, M.acciones(P)[0]), ""), tapada = () => ok.ok([0, 1].every(j => M.vista(P, j).js[1 - j].mesa.every(i => i.c === "?"))); let bancas = 0;
   while (P.E.pendiente.t !== "moneda") { const p = P.E.pendiente; ok.equal(M.vista(P, 1 - p.j).primero, 0); tapada(); if (p.t === "banca" && M.acciones(P)[0].t === "banca") bancas++; haz(); }
   ok.ok(bancas > 0); ok.deepEqual(P.E.js.map(K => K.premios.length), [6, 6]); ok.ok(!P.E.log.some(t => /empieza/.test(t))); ok.equal(M.vista(P, 0).primero, 0); tapada(); const m = P.E.js.map(K => [K.mazo.length, K.mano.length]), igual = () => ok.deepEqual(P.E.js.map(K => [K.mazo.length, K.mano.length]), m);
   ok.notEqual(M.aplicar(P, { t: "pasar" }), ""); haz(); ok.equal(P.E.pendiente.t, "voltear"); ok.equal(M.vista(P, 0).primero, 1); tapada(); igual(); haz(); ok.equal(P.E.pendiente.t, "empezar"); ok.ok(M.vista(P, 0).js[1].mesa.every(i => i.c !== "?")); igual(); ok.equal(P.E.turno, 0);
   haz(); ok.equal(P.E.turno, 1); ok.equal(P.E.activo, 1); ok.deepEqual(P.E.js.map(K => K.mazo.length), [m[0][0], m[1][0] - 1]);
 });
+test("moneda al principio: quien gana elige y recién entonces se reparte", () => {
+  const caras = [0, 0]; for (let s = 1; s <= 40; s++) for (const primero of [true, false]) {
+    const P = M.crear(J, J.mazos[0], J.mazos[1], { semilla: s }), haz = a => ok.equal(M.aplicar(P, a || M.acciones(P)[0]), "");
+    ok.equal(P.E.pendiente.t, "moneda"); ok.ok(P.E.js.every(K => K.mazo.length === 60 && !K.mano.length && !K.premios.length)); haz(); const g = P.E.pendiente.j; caras[g]++; ok.equal(P.E.pendiente.t, "orden"); ok.notEqual(M.aplicar(P, { t: "orden" }), ""); ok.ok(P.E.js.every(K => K.mazo.length === 60));
+    haz({ t: "orden", primero }); const e = primero ? g : 1 - g; ok.equal(M.vista(P, 0).primero, e); ok.ok(P.E.js.every(K => K.mano.length === 7 && K.premios.length === 6 && K.mazo.length === 47)); while (P.E.pendiente.t !== "voltear") { ok.ok(M.vista(P, 0).js[1].mesa.every(i => i.c === "?")); ok.notEqual(P.E.pendiente.t, "moneda"); haz(); }
+    const m = P.E.js.map(K => K.mazo.length); haz(); ok.equal(P.E.pendiente.t, "empezar"); haz(); ok.equal(P.E.activo, e); ok.equal(P.E.js[e].mazo.length, m[e] - 1); ok.equal(P.E.js[1 - e].mazo.length, m[1 - e]);
+  } ok.ok(caras[0] > 20 && caras[1] > 20);
+});
 test("repetir la mano: el rival puede robar hasta dos por cada vez de más", () => {
-  let visto = 0; for (let s = 1; s < 200 && visto < 5; s++) { const P = M.crear(J, J.mazos[3], J.mazos[5], { semilla: s }), [a, b] = P.E.js.map(K => K.cambios); if (a === b) { ok.ok(!P.E.js.some(K => K.extras)); continue; }
+  let visto = 0; for (let s = 1; s < 200 && visto < 5; s++) { const P = M.crear(J, J.mazos[3], J.mazos[5], { semilla: s, empieza: s % 2 }), [a, b] = P.E.js.map(K => K.cambios); if (a === b) { ok.ok(!P.E.js.some(K => K.extras)); continue; }
     const j = a > b ? 1 : 0, n = 2 * Math.abs(a - b); visto++; while (P.E.pendiente.j !== j) M.aplicar(P, M.acciones(P)[0]); ok.equal(P.E.pendiente.t, "extras"); ok.equal(M.acciones(P).length, n + 1); const m = P.E.js[j].mano.length; ok.equal(M.aplicar(P, { t: "robar", n: n + 1 }) !== "", true); ok.equal(M.aplicar(P, { t: "robar", n: 1 }), ""); ok.equal(P.E.js[j].mano.length, m + 1); } ok.equal(visto, 5);
 });
 test("se retira cuantas veces pueda pagar", () => {
@@ -132,7 +140,7 @@ test("Peek mira una carta, Shift copia un tipo y Clairvoyance abre la mano rival
 });
 test("si ambos ganan a la vez hay muerte súbita a un premio", () => {
   const P = mesa("Charmander", "Chansey"); for (const S of P.E.js) S.mesa = S.mesa.filter(i => i.activa); P.a.dano = 40; P.b.dano = 110; P.b.est = { v: 10 }; P.a.est = { v: 10 }; while (P.E.turno && !P.E.subitas && P.E.ganador === null) P.haz({ t: "pasar" });
-  ok.equal(P.E.subitas, 1); ok.equal(P.E.ganador, null); ok.deepEqual(P.E.js.map(K => K.premios.length), [1, 1]); let n = 0; while (P.E.ganador === null && n++ < 4000) M.aplicar(P, IA.elegir(P)); ok.notEqual(P.E.ganador, null);
+  ok.equal(P.E.subitas, 1); ok.equal(P.E.ganador, null); ok.equal(P.E.pendiente.t, "moneda"); P.haz({ t: "lanzar" }); P.haz({ t: "orden", primero: true }); ok.deepEqual(P.E.js.map(K => K.premios.length), [1, 1]); let n = 0; while (P.E.ganador === null && n++ < 4000) M.aplicar(P, IA.elegir(P)); ok.notEqual(P.E.ganador, null);
 });
 
 test("IA contra IA: termina, es reproducible y no pierde ni duplica cartas", () => {
