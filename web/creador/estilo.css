@@ -48,3 +48,6 @@ dialog{border:0;border-radius:18px;padding:22px;width:min(560px,calc(100vw - 28p
 
 .rej .opcion{grid-column:1/-1;min-height:48px;padding:10px 14px;text-align:left;font:inherit;border:1px solid currentColor;border-radius:12px}
 .tit button{flex:none}
+.moneda{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:#0007}.moneda div{width:128px;height:128px;position:relative;transform-style:preserve-3d;transform:rotateY(1440deg);animation:lanza 1.6s cubic-bezier(.2,.6,.3,1)}.moneda.cruz div{transform:rotateY(1620deg)}
+.moneda b{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;backface-visibility:hidden;background:#ffcf2e;color:#3a2a00;border:7px double #a87900;font:600 34px/1 "Grenze Gotisch",Georgia,serif}.moneda b+b{transform:rotateY(180deg);background:#d7dce2;color:#22303c;border-color:#7d8894}.moneda p{margin:0;padding:8px 18px;border-radius:99px;background:#101a1c;color:#fff;font-size:20px;font-weight:700}
+@keyframes lanza{0%{transform:translateY(0) rotateY(0)}45%{transform:translateY(-130px) rotateY(720deg)}}

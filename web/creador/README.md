@@ -78,8 +78,8 @@ node herramientas/pokemon/generar.js cartas_pokemon        # escribe la web
 entender. Entrenadores, Energías especiales y poderes están a mano en `cartas.js`. Los ejecuta `pasos.js`.
 
 Las reglas siguen la época de Wizards (1999-2002), contrastadas con una guía de aficionados
-(jklaczpokemon.com/pokemon-wotc-rules) y las respuestas a jueces (compendium.pokegym.net): preparación y moneda
-como en la guía oficial de Nintendo de 1999 (págs. 6-18), banca inicial boca abajo, hasta dos cartas por mano repetida del rival, retiradas sin límite,
+(jklaczpokemon.com/pokemon-wotc-rules) y las respuestas a jueces (compendium.pokegym.net): preparación (moneda con todo boca abajo,
+volteo y recién entonces el robo) como en la guía oficial de Nintendo de 1999 (págs. 6-18), banca inicial boca abajo, hasta dos cartas por mano repetida del rival, retiradas sin límite,
 confusión con debilidad propia y muerte súbita. La guía de Nintendo cubre el juego básico, no Neo: las
 cartas extra por mano repetida y la muerte súbita salen de las otras dos fuentes.
 
