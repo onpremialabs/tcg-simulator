@@ -8,5 +8,10 @@
 - [x] T6 Editor de cartas, reglas, mazos y juego, con deshacer y guardado
 - [x] T7 Laboratorio de equilibrio
 - [x] T8 Partidas completas por toque en Chromium móvil
-- [ ] T9 Convertir desde y hacia `juegos/<id>/juego.json` y su planilla
+- [x] T9 Importar `juegos/<id>/juego.json` y su planilla
+- [ ] T9b Exportar hacia `juegos/<id>/juego.json`
 - [ ] T10 Pila de respuestas (Relámpago, Anulación)
+- [x] T11 Reglas nuevas: activa y banca, premios, energías unidas, evolución, tributos, posición, trampas
+- [x] T12 Subir reglas, cartas e imágenes, con informe
+- [x] T13 Juego en línea (sala de claude.ai y WebRTC) con estado oculto
+- [x] T14 Portada, guía, sobres y colección

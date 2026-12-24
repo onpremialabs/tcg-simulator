@@ -10,8 +10,8 @@ Cai-Cai Vilú…); la segunda, *Duelo Rápido*, es un juego de demostración hec
 
 ## Taller TCG: el creador en la web
 
-[`web/creador/`](web/creador/README.md) permite diseñar cartas, reglas y mazos y jugar
-el resultado en un tablero WebGL, todo dentro del navegador.
+[`web/creador/`](web/creador/README.md) permite subir o diseñar cartas, reglas y mazos y jugar
+el resultado en un tablero WebGL contra la IA o con otra persona en línea, todo en el navegador.
 
 ## Cómo jugar
 

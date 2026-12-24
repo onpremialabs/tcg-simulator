@@ -44,7 +44,7 @@
       this.iniciar();
       cv.addEventListener("webglcontextlost", e => { e.preventDefault(); this.perdido = true; });
       cv.addEventListener("webglcontextrestored", () => { this.tex.clear(); this.iniciar(); this.perdido = false; for (const c of this.cartas.values()) c.clave = null; this.op.alRestaurar && this.op.alRestaurar(); });
-      this.ro = new ResizeObserver(() => this.medir()); this.ro.observe(cv); this.medir();
+      this.ro = new ResizeObserver(() => { this.medir(); if (!this.perdido && !this.fin && cv.offsetParent !== null) this.cuadro(performance.now()); }); this.ro.observe(cv); this.medir();
       const paso = t => { if (this.fin) return; this.raf = requestAnimationFrame(paso); if (!this.perdido && cv.offsetParent !== null) this.cuadro(t); }; this.raf = requestAnimationFrame(paso);
     }
     cerrar() { this.fin = true; cancelAnimationFrame(this.raf); this.ro.disconnect(); const x = this.gl.getExtension("WEBGL_lose_context"); x && x.loseContext(); }
@@ -57,7 +57,7 @@
       gl.enable(gl.BLEND);
     }
     medir() {
-      const cv = this.cv, k = Math.min(devicePixelRatio || 1, 2), w = Math.max(1, cv.clientWidth), h = Math.max(1, cv.clientHeight); cv.width = w * k; cv.height = h * k; this.w = w; this.h = h; const asp = w / h;
+      const cv = this.cv, k = Math.min(devicePixelRatio || 1, 2), w = Math.max(1, cv.clientWidth), h = Math.max(1, cv.clientHeight), W = Math.round(w * k), H = Math.round(h * k); if (cv.width !== W) cv.width = W; if (cv.height !== H) cv.height = H; this.w = w; this.h = h; const asp = w / h;
       const mesa = this.op.vista !== "carta", fov = mesa ? .62 : .5, f = 1 / Math.tan(fov / 2);
       /* La mesa cabe a lo alto; el ancho útil (mw) depende de la pantalla. */
       const alto = mesa ? 10.4 : 1.75, dist = alto / 2 * f; const inc = mesa ? .30 : 0; this.inc = inc;
@@ -93,7 +93,7 @@
       return null;
     }
     cuadro(ahora) {
-      const gl = this.gl, dt = Math.min(.05, (ahora - this.ant) / 1000), rel = quieto.matches ? 0 : (ahora - this.t0) / 1000; this.ant = ahora; const k = quieto.matches ? 1 : 1 - Math.exp(-dt * 9);
+      const gl = this.gl, dt = Math.max(0, Math.min(.05, (ahora - this.ant) / 1000)), rel = quieto.matches ? 0 : (ahora - this.t0) / 1000; this.ant = ahora; const k = quieto.matches ? 1 : 1 - Math.exp(-dt * 9);
       this.op.antes && this.op.antes(rel);
       gl.viewport(0, 0, this.cv.width, this.cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       let vp = this.vp; if (this.sacude > .01 && !quieto.matches) { vp = this.vp.slice(); vp[12] += Math.sin(ahora * .09) * this.sacude * .25; vp[13] += Math.cos(ahora * .11) * this.sacude * .25; this.sacude *= Math.exp(-dt * 7); } else this.sacude = 0;

@@ -92,6 +92,32 @@ test("normalizar acota, descarta lo desconocido y no acepta marcado ni urls", ()
 test("revisar nombra dónde está el problema", () => {
   const j = C.normalizar({ reglas: { recurso: "cartas" }, fases: [{ tipo: "principal" }] }); const p = C.revisar(j).filter(x => x.grave).map(x => x.donde); ok.ok(p.includes("Fases") && p.includes("Recurso") && p.includes("Cartas"));
 });
+const poke = () => { const e = (id, x) => ({ id, nombre: id, tipo: "criatura", vida: 60, faccion: "f", ataques: [{ nombre: "A", coste: 1, dano: 30 }], ...x }); return C.normalizar({ facciones: [{ id: "f", nombre: "F" }, { id: "g", nombre: "G" }], reglas: { vida: "premios", premios: 2, recurso: "unidas", combate: "activa", tamanoMazo: 20, manoInicial: 5 }, cartas: [e("b"), e("d", { debil: "f", retirada: 1 }), e("evo", { vida: 100, evolucionaDe: "b" }), { id: "en", nombre: "En", tipo: "recurso", faccion: "f" }] }); };
+const mesaPoke = () => { const j = poke(), P = M.crear(j, { cartas: { b: 10, en: 10 } }, { cartas: { d: 10, en: 10 } }, { semilla: 4, empieza: 0 }); let u = 5000; P.haz = a => ok.equal(M.aplicar(P, a), ""); P.da = (j, c) => { const i = { uid: ++u, c, modF: 0, temF: 0, dano: 0 }; P.E.js[j].mano.push(i); return i; }; while (P.E.pendiente) P.haz(M.acciones(P)[0]); return P; };
+test("criatura activa: inicio con básica, energía, debilidad doble, premio y relevo", () => {
+  const P = mesaPoke(), [A, B] = P.E.js; ok.ok(M.laActiva(P, 0) && M.laActiva(P, 1)); ok.equal(A.premios.length, 2); P.E.turno = 5;
+  const e = P.da(0, "en"); ok.deepEqual(M.objetivosJugar(P, e), A.mesa.map(i => i.uid)); P.haz({ t: "jugar", uid: e.uid, objetivo: A.mesa[0].uid }); ok.match(M.jugable(P, P.da(0, "en")), /Ya bajaste/);
+  B.mesa.push({ uid: 900, c: "d", modF: 0, temF: 0, dano: 0 }, { uid: 901, c: "d", modF: 0, temF: 0, dano: 0 }); const m = A.mano.length;
+  P.haz({ t: "pasar" }); P.haz({ t: "atacar", uid: A.mesa[0].uid, k: 0 }); ok.equal(A.premios.length, 1); ok.equal(A.mano.length, m + 1); ok.deepEqual([P.E.pendiente.t, P.E.pendiente.j], ["promover", 1]); P.haz({ t: "promover", uid: 901 }); ok.equal(M.laActiva(P, 1).uid, 901); ok.equal(P.E.activo, 1);
+});
+test("evolución conserva daño y energías; retirada paga energía; sin criaturas se pierde", () => {
+  const P = mesaPoke(), A = P.E.js[0], x = A.mesa[0]; P.E.turno = 5; x.nueva = false; x.dano = 20; x.energias = [{ uid: 1, c: "en" }]; const ev = P.da(0, "evo"); P.haz({ t: "jugar", uid: ev.uid, objetivo: x.uid }); const y = M.laActiva(P, 0); ok.equal(y.c, "evo"); ok.equal(M.vidaDe(P, 0, y), 80); ok.equal(y.energias.length, 1);
+  A.mesa.push({ uid: 902, c: "b", modF: 0, temF: 0, dano: 0 }); P.haz({ t: "retirar", uid: 902 }); ok.equal(M.laActiva(P, 0).uid, 902); ok.equal(y.energias.length, 0); ok.equal(M.puedeRetirar(P), false);
+  P.E.js[1].mesa = [P.E.js[1].mesa[0]]; P.E.js[1].mesa[0].dano = 50; M.laActiva(P, 0).energias = [{ uid: 3, c: "en" }]; P.haz({ t: "pasar" }); P.haz({ t: "atacar", uid: 902, k: 0 }); ok.equal(P.E.ganador, 0);
+});
+const yugi = (x = []) => banco({ choque: "posicion", recurso: "ninguno", directo: "sin_criaturas", puntosVida: 8000, invocaciones: 1, tributos: true, sinCartas: "pierde" }, [{ ...cri("a", 1800, 1000), coste: 4 }, { ...cri("b", 1500, 2000), coste: 4 }, { ...cri("gr", 2500, 2000), coste: 7 }, ...x]);
+test("posiciones: ataque contra ataque resta la diferencia y la defensa no daña al dueño", () => {
+  let P = yugi(), a = P.pon(0, "a"), b = P.pon(1, "b"); P.combate(); ok.deepEqual(M.blancosDe(P, a), [b.uid]); P.haz({ t: "atacar", uid: a.uid, objetivo: b.uid }); ok.equal(P.E.js[1].vida, 7700); ok.equal(P.E.js[1].mesa.length, 0);
+  P = yugi(); a = P.pon(0, "a"); b = P.pon(1, "b", "mesa", { defensa: true }); P.combate(); P.haz({ t: "atacar", uid: a.uid, objetivo: b.uid }); ok.equal(P.E.js[0].vida, 7800); ok.ok(P.E.js[0].mesa.includes(a) && P.E.js[1].mesa.includes(b));
+});
+test("una invocación por turno y tributos según nivel", () => {
+  const P = yugi(), g = P.pon(0, "gr", "mano"), a = P.pon(0, "a", "mano"); ok.match(M.jugable(P, g), /2 tributos/); const x = P.pon(0, "a"), y = P.pon(0, "b"), z = P.pon(0, "b"); ok.notEqual(M.aplicar(P, { t: "jugar", uid: g.uid, tributos: [x.uid] }), ""); P.haz({ t: "jugar", uid: g.uid, tributos: [x.uid, z.uid], defensa: true }); ok.deepEqual(P.E.js[0].mesa.map(i => i.uid), [y.uid, g.uid]); ok.equal(g.defensa, true); ok.match(M.jugable(P, a), /Ya invocaste/);
+});
+test("trampas: detienen el ataque, destruyen a la invocada y quien no puede robar pierde", () => {
+  const T = (id, hs) => ({ id, nombre: id, tipo: "trampa", habilidades: hs }), P = yugi([T("muro", [h("rival_ataca", "detener", 0)]), T("foso", [h("rival_invoca", "destruir", 0, "causante")])]);
+  P.pon(1, "muro", "trampas"); P.pon(1, "foso", "trampas"); const n = P.pon(0, "a", "mano"), a = P.pon(0, "a"); P.haz({ t: "jugar", uid: n.uid }); ok.equal(P.E.js[0].mesa.length, 1); P.combate(); P.haz({ t: "atacar", uid: a.uid, objetivo: "rival" }); ok.equal(P.E.js[1].vida, 8000); ok.equal(P.E.js[1].trampas.length, 0);
+  const Q = yugi(); Q.E.js[1].mazo = []; Q.haz({ t: "pasar" }); ok.equal(Q.E.ganador, 0);
+});
 for (const t of PL) test(`plantilla ${t.nombre}: sin problemas y 40 partidas IA contra IA`, () => {
   const j = t.crear(); ok.deepEqual(C.revisar(j), []); const g = [0, 0, 0], tur = [];
   for (let s = 0; s < 40; s++) { const E = IA.partida(j, ...j.mazos, { semilla: s, empieza: s % 2 }).E; g[E.ganador < 0 ? 2 : E.ganador]++; tur.push(E.turno); }

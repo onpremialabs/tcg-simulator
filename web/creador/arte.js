@@ -48,31 +48,42 @@
   }
   const caja = (x, a, b, w, h, r) => { x.beginPath(); x.roundRect(a, b, w, h, r); };
   function lineas(juego, c) {
-    const p = [], ps = c.palabras.map(i => juego.palabras.find(z => z.id === i)).filter(Boolean);
+    const p = [], act = juego.reglas.combate === "activa" && c.tipo === "criatura", ps = c.palabras.map(i => juego.palabras.find(z => z.id === i)).filter(Boolean);
     if (ps.length) p.push({ t: ps.map(z => z.nombre).join(", ") + ".", b: 1 });
     for (const h of c.habilidades) p.push({ t: C.textoHabilidad(juego, h) });
+    const nom = i => (juego.cartas.find(z => z.id === i) || {}).nombre;
+    if (c.evolucionaDe) p.unshift({ t: `Evoluciona de ${nom(c.evolucionaDe) || "?"}`, i: 1 });
+    if (act) { for (const a of c.ataques) p.push({ t: `${a.nombre} (${a.coste}): ${a.dano}` + (a.hab ? ". " + C.textoHabilidad(juego, { ...a.hab, cuando: "al_entrar" }) : ""), b: !a.hab }); const f = juego.facciones.find(z => z.id === c.debil); p.push({ t: `${f ? "Débil a " + f.nombre + ". " : ""}Retirada ${c.retirada}`, i: 1 }); }
     if (c.ambiente && p.length < 2) p.push({ t: c.ambiente, i: 1 });
     return p;
   }
   function dibujar(cv, juego, c, x0 = {}) {
     const e0 = x0.escala || 1; cv.width = W * e0; cv.height = H * e0; const x = cv.getContext("2d"); x.scale(e0, e0); const fa = juego.facciones.find(f => f.id === c.faccion) || juego.facciones[0], col = fa.color, im = c.imagen && imgs.get(c.imagen);
+    if (im && c.completa) {
+      const e = Math.max(W / im.width, H / im.height); x.save(); caja(x, 0, 0, W, H, 24); x.clip(); x.drawImage(im, (W - im.width * e) / 2, (H - im.height * e) / 2, im.width * e, im.height * e); x.restore();
+      if (x0.fuerza !== undefined && x0.fuerza !== c.fuerza && c.tipo === "criatura") { x.textAlign = "center"; pildora(x, 46, 456, 34, 5, x0.fuerza > c.fuerza ? "#1f7d45" : "#a3252c", "#fbf6e9", x0.fuerza, "#fff", `700 46px ${F}`, .45); } return;
+    }
     if (im) { const e = Math.max(W / im.width, 372 / im.height); x.fillStyle = "#111"; x.fillRect(0, 0, W, H); x.drawImage(im, (W - im.width * e) / 2, (372 - im.height * e) / 2, im.width * e, im.height * e); } else ilustracion(x, c.motivo, col, c.semilla);
     const papel = "#fbf6e9", tinta = "#1c1a17", osc = mez(col, "#0c1216", .62);
     x.fillStyle = papel; x.beginPath(); x.moveTo(0, 344); x.quadraticCurveTo(W / 2, 318, W, 344); x.lineTo(W, H); x.lineTo(0, H); x.fill();
     x.fillStyle = osc; x.beginPath(); x.moveTo(0, 306); x.quadraticCurveTo(W / 2, 280, W, 306); x.lineTo(W, 350); x.quadraticCurveTo(W / 2, 324, 0, 350); x.fill();
     x.textAlign = "center"; x.textBaseline = "alphabetic"; x.fillStyle = "#fff"; let t = 38; do x.font = `600 ${t}px ${T}`; while (x.measureText(c.nombre).width > 316 && --t > 16); x.fillText(c.nombre, W / 2, 316 + t * .28);
     x.fillStyle = mez(col, "#1c1a17", .35); x.font = `600 17px ${F}`; x.fillText(`${C.TIPOS[c.tipo]} · ${fa.nombre}`, W / 2, 358);
-    x.fillStyle = tinta; const cri = c.tipo === "criatura"; parrafo(x, lineas(juego, c), W / 2, 366, 304, cri ? 74 : 112, 24);
-    const sello = (a, b, r, f, v, tc) => { disco(x, a, b, r + 4, papel); disco(x, a, b, r, f); x.fillStyle = tc || "#fff"; x.font = `700 ${r * 1.35}px ${F}`; x.fillText(v, a, b + r * .45); };
-    if (c.tipo !== "recurso") sello(42, 42, 27, juego.tema.borde, c.coste, "#1c1a17");
+    x.fillStyle = tinta; const cri = c.tipo === "criatura", act = juego.reglas.combate === "activa", pos = juego.reglas.choque === "posicion"; parrafo(x, lineas(juego, c), W / 2, 366, 304, cri ? 74 : 112, 24);
+    const sello = (a, b, r, f, v, tc) => { pildora(x, a, b, r, 4, f, papel, v, tc, `700 ${r * 1.35}px ${F}`, .45); };
+    if (c.tipo !== "recurso" && (!C.sinCoste(juego.reglas) || (juego.reglas.tributos && cri))) sello(42, 42, 27, juego.tema.borde, c.coste, "#1c1a17");
     if (cri) {
-      const fz = x0.fuerza ?? c.fuerza, vi = x0.vida ?? c.vida; sello(40, 464, 26, fz > c.fuerza ? "#1f7d45" : fz < c.fuerza ? "#a3252c" : "#b3392b", fz);
-      if (juego.reglas.choque === "dano") sello(W - 40, 464, 26, vi < c.vida ? "#a3252c" : "#25597d", vi);
+      const fz = x0.fuerza ?? c.fuerza, vi = x0.vida ?? c.vida; if (!act) sello(40, 464, 26, fz > c.fuerza ? "#1f7d45" : fz < c.fuerza ? "#a3252c" : "#b3392b", fz);
+      if (juego.reglas.choque === "dano" || pos) sello(W - 40, 464, 26, vi < c.vida ? "#a3252c" : "#25597d", vi);
     }
     if (c.rareza !== "comun") { x.save(); x.translate(W - 38, 38); x.rotate(Math.PI / 4); x.fillStyle = papel; x.fillRect(-15, -15, 30, 30); x.fillStyle = c.rareza === "epica" ? "#d8483a" : "#2d6f9e"; x.fillRect(-10, -10, 20, 20); x.restore(); }
     x.lineWidth = 12; x.strokeStyle = mez(col, "#0c1216", .5); caja(x, 6, 6, W - 12, H - 12, 22); x.stroke();
     if (x0.mudo) { x.fillStyle = "#20242acc"; x.fillRect(12, 352, W - 24, 90); x.fillStyle = "#fff"; x.font = `600 26px ${F}`; x.fillText("Silenciada", W / 2, 405); }
     if (x0.barrera) { x.lineWidth = 9; x.strokeStyle = "#ffe9a8"; caja(x, 14, 14, W - 28, H - 28, 16); x.stroke(); }
+  }
+  /* Círculo que se alarga si la cifra no cabe; en los bordes crece hacia dentro. */
+  function pildora(x, a, b, r, m, f, papel, v, tc, letra, dy) {
+    x.font = letra; const w = Math.max(r * 2, x.measureText(String(v)).width + r * .9), x0 = a < W / 2 ? a - r : a + r - w; x.fillStyle = papel; caja(x, x0 - m, b - r - m, w + 2 * m, 2 * (r + m), r + m); x.fill(); x.fillStyle = f; caja(x, x0, b - r, w, 2 * r, r); x.fill(); x.fillStyle = tc || "#fff"; x.fillText(v, x0 + w / 2, b + r * dy);
   }
   /* Versión para mano y mesa: ilustración a toda carta y números legibles en un teléfono. */
   function compacta(cv, juego, c, x0) {
@@ -80,11 +91,12 @@
     x.fillStyle = osc; x.fillRect(0, 0, W, H); x.save();
     if (im) { const e = Math.max(W / im.width, 400 / im.height); x.drawImage(im, (W - im.width * e) / 2, (400 - im.height * e) / 2, im.width * e, im.height * e); } else { x.translate(0, x0.mesa ? -18 : 18); ilustracion(x, c.motivo, col, c.semilla); }
     x.restore(); const y = 338; x.fillStyle = osc; x.fillRect(0, y, W, H - y); x.textAlign = "center"; x.fillStyle = "#fff"; let t = 58; do x.font = `600 ${t}px ${T}`; while (x.measureText(c.nombre).width > 326 && --t > 22); x.fillText(c.nombre, W / 2, y + 34 + t * .3);
-    const ps = x0.mudo ? ["Silenciada"] : c.palabras.map(i => (juego.palabras.find(z => z.id === i) || {}).nombre).filter(Boolean), an = cri ? 128 : 320; x.fillStyle = "#ffe9b8";
+    const ps = juego.reglas.choque === "posicion" && cri && !x0.mudo ? [] : x0.mudo ? ["Silenciada"] : c.palabras.map(i => (juego.palabras.find(z => z.id === i) || {}).nombre).filter(Boolean), an = cri ? 128 : 320; x.fillStyle = "#ffe9b8";
     (ps.length ? ps : cri ? [] : [C.TIPOS[c.tipo]]).slice(0, 2).forEach((p, i) => { let q = 36; do x.font = `700 ${q}px ${F}`; while (x.measureText(p).width > an && --q > 14); x.fillText(p, W / 2, y + 100 + i * 36); });
-    const sello = (a, b, r, f, v, tc) => { disco(x, a, b, r + 6, "#fbf6e9"); disco(x, a, b, r, f); x.fillStyle = tc || "#fff"; const s = String(v); x.font = `800 ${r * (s.length > 1 ? 1.25 : 1.6)}px "Alegreya Sans","Gill Sans",sans-serif`; x.fillText(s, a, b + r * .5); };
-    if (!x0.mesa && c.tipo !== "recurso") sello(62, 62, 46, juego.tema.borde, c.coste, "#1c1a17");
-    if (cri) { sello(66, 436, 52, x0.fuerza > c.fuerza ? "#1f7d45" : x0.fuerza < c.fuerza ? "#7a1420" : "#c23a2a", x0.fuerza); if (juego.reglas.choque === "dano") sello(W - 66, 436, 52, x0.vida < c.vida ? "#7a1420" : "#25597d", x0.vida); }
+    const sello = (a, b, r, f, v, tc) => { const s = String(v); pildora(x, a, b, r, 6, f, "#fbf6e9", s, tc, `800 ${r * (s.length > 3 ? 1.12 : s.length > 1 ? 1.3 : 1.6)}px "Alegreya Sans","Gill Sans",sans-serif`, .48); }, R = juego.reglas, act = R.combate === "activa", pos = R.choque === "posicion";
+    if (!x0.mesa && c.tipo !== "recurso" && (!C.sinCoste(R) || (R.tributos && cri))) sello(62, 62, 46, juego.tema.borde, c.coste, "#1c1a17");
+    if (cri) { if (!act) sello(pos ? 58 : 66, pos ? 446 : 436, pos ? 38 : 52, x0.fuerza > c.fuerza ? "#1f7d45" : x0.fuerza < c.fuerza ? "#7a1420" : "#c23a2a", x0.fuerza); if (R.choque === "dano" || pos) sello(W - (pos ? 58 : 66), pos ? 446 : 436, pos ? 38 : 52, x0.vida < c.vida ? "#7a1420" : "#25597d", x0.vida); }
+    (x0.energias || []).forEach((e, i) => { const a = 40 + (i % 7) * 46, b = 42 + Math.floor(i / 7) * 46; disco(x, a, b, 22, "#fbf6e9"); disco(x, a, b, 17, e); });
     x.lineWidth = 14; x.strokeStyle = mez(col, "#ffffff", .25); caja(x, 7, 7, W - 14, H - 14, 22); x.stroke();
     if (x0.barrera) { x.lineWidth = 16; x.strokeStyle = "#ffe9a8"; caja(x, 18, 18, W - 36, H - 36, 16); x.stroke(); }
   }

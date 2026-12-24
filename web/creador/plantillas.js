@@ -90,6 +90,76 @@
     return j;
   }
   const mazo = (j, nombre, f) => C.completarMazo(j, { id: C.id("m"), nombre, cartas: {} }, f);
+  /* Estilo Pokémon: criatura activa y banca, energías unidas, evoluciones, debilidad y premios. */
+  function liga() {
+    const at = (nombre, coste, propias, dano, hab) => ({ nombre, coste, propias, dano, hab: hab || null });
+    const b = (id, nombre, faccion, motivo, ps, debil, retirada, ataques, de, rareza) => ({ ...k(id, nombre, "criatura", 0, 0, ps, faccion, motivo, [], [], rareza || (de ? "rara" : "comun")), debil, retirada, ataques, evolucionaDe: de || "" });
+    const en = (id, n, f, m) => k(id, "Energía " + n, "recurso", 0, 0, 1, f, m), x = (id, n, f, m, ...hs) => k(id, n, "hechizo", 0, 0, 1, f, m, [], hs);
+    const j = C.normalizar({
+      id: "liga_de_bestias", nombre: "Liga de Bestias", descripcion: "Estilo Pokémon. Una criatura activa pelea y las demás esperan en la banca. Une energías para pagar ataques, evoluciona y toma los seis premios.",
+      tema: { mesa: "#1f5fa8", borde: "#ffd23f", dorso: "#c9342c" },
+      reglas: { vida: "premios", premios: 6, tamanoMazo: 60, copias: 4, manoInicial: 7, limiteMano: 12, recurso: "unidas", nombreRecurso: "Energía", combate: "activa", choque: "dano", maxMesa: 6, sinCartas: "pierde", primeroRoba: true, limiteTurnos: 200 },
+      fases: fases(["enderezar", "Inicio"], ["robar", "Robo"], ["principal", "Preparación"], ["combate", "Ataque"], ["final", "Entre turnos"]),
+      facciones: [{ id: "fuego", nombre: "Fuego", color: "#d9482b" }, { id: "agua", nombre: "Agua", color: "#2f7fc4" }, { id: "planta", nombre: "Planta", color: "#3f9148" }, { id: "rayo", nombre: "Rayo", color: "#d9a514" }],
+      cartas: [
+        en("e_fuego", "fuego", "fuego", "llama"), en("e_agua", "agua", "agua", "ola"), en("e_planta", "planta", "planta", "bosque"), en("e_rayo", "rayo", "rayo", "cristal"),
+        b("brasin", "Brasín", "fuego", "llama", 60, "agua", 1, [at("Chispazo", 1, 1, 10), at("Mordisco tibio", 2, 1, 30)]),
+        b("fogarro", "Fogarro", "fuego", "llama", 90, "agua", 2, [at("Llamarada", 2, 2, 50)], "brasin"),
+        b("volcanteo", "Volcanteo", "fuego", "volcan", 130, "agua", 3, [at("Erupción", 4, 3, 110)], "fogarro", "epica"),
+        b("cenizo", "Cenizo", "fuego", "espectro", 70, "agua", 1, [at("Tizne", 1, 0, 20), at("Rescoldo", 3, 2, 50)]),
+        b("gotin", "Gotín", "agua", "ola", 60, "rayo", 1, [at("Salpicar", 1, 1, 10, h("al_atacar", "robar", 1)), at("Chorro", 2, 1, 30)]),
+        b("marejo", "Marejo", "agua", "ola", 100, "rayo", 2, [at("Marea", 3, 2, 60)], "gotin"),
+        b("buzarron", "Buzarrón", "agua", "ojo", 80, "rayo", 2, [at("Presión", 2, 1, 30), at("Hundir", 4, 2, 70)]),
+        b("hielaco", "Hielaco", "agua", "cristal", 70, "rayo", 1, [at("Escarcha", 1, 1, 20)]),
+        b("brotin", "Brotín", "planta", "bosque", 60, "fuego", 1, [at("Raicilla", 1, 1, 10, h("al_atacar", "curar", 10, "si_misma")), at("Hojazo", 2, 1, 30)]),
+        b("matorro", "Matorro", "planta", "bosque", 90, "fuego", 2, [at("Enredadera", 2, 1, 40), at("Espinas", 3, 2, 60)], "brotin"),
+        b("robledal", "Robledal", "planta", "torre", 140, "fuego", 4, [at("Aplastar", 4, 3, 100)], "matorro", "epica"),
+        b("esporal", "Esporal", "planta", "ojo", 70, "fuego", 1, [at("Esporas", 1, 0, 20), at("Drenaje", 3, 2, 40, h("al_atacar", "curar", 20, "si_misma"))]),
+        b("chispin", "Chispín", "rayo", "cristal", 50, "planta", 0, [at("Estática", 1, 1, 20), at("Descarga", 2, 2, 30)]),
+        b("tronador", "Tronador", "rayo", "espada", 90, "planta", 1, [at("Trueno", 3, 2, 80)], "chispin"),
+        b("voltiave", "Voltiave", "rayo", "luna", 70, "planta", 0, [at("Picada", 1, 0, 20), at("Relámpago", 3, 2, 50)]),
+        b("imanudo", "Imanudo", "rayo", "engranaje", 80, "planta", 2, [at("Imán", 2, 1, 30), at("Sobrecarga", 4, 2, 80)]),
+        x("profe", "Consejo del profesor", "rayo", "ojo", h(E, "robar", 3)), x("pocion", "Poción", "planta", "cristal", h(E, "curar", 30, "criatura_propia")),
+        x("entrenar", "Entrenamiento", "fuego", "espada", h(E, "robar", 2)), x("gran_pocion", "Venda de hojas", "agua", "bosque", h(E, "curar", 20, "todas_propias")),
+      ],
+    });
+    const m = (nombre, l) => ({ id: C.id("m"), nombre, cartas: l });
+    j.mazos = [
+      m("Brasas y hojas", { e_fuego: 11, e_planta: 11, brasin: 4, fogarro: 3, volcanteo: 2, cenizo: 3, brotin: 4, matorro: 3, robledal: 1, esporal: 3, profe: 4, entrenar: 4, pocion: 4, gran_pocion: 3 }),
+      m("Mareas y truenos", { e_agua: 11, e_rayo: 11, gotin: 4, marejo: 3, buzarron: 2, hielaco: 3, chispin: 4, tronador: 3, voltiave: 3, imanudo: 1, profe: 4, entrenar: 4, pocion: 4, gran_pocion: 3 }),
+    ];
+    return j;
+  }
+  /* Estilo Yu-Gi-Oh: 8000 puntos, una invocación por turno, tributos por nivel, posiciones y trampas. */
+  function arcano() {
+    const m = (id, n, nivel, atk, def, f, mo, ps, hs, r) => k(id, n, "criatura", nivel, atk, def, f, mo, ps, hs, r), H = (id, n, f, mo, r, ...hs) => k(id, n, "hechizo", 0, 0, 1, f, mo, [], hs, r), T = (id, n, f, mo, r, ...hs) => k(id, n, "trampa", 0, 0, 1, f, mo, [], hs, r);
+    const j = C.normalizar({
+      id: "duelo_arcano", nombre: "Duelo Arcano", descripcion: "Estilo Yu-Gi-Oh. 8000 puntos, una invocación por turno, tributos para los niveles altos, posición de ataque o defensa y trampas boca abajo.",
+      tema: { mesa: "#4a2c6e", borde: "#f2a65a", dorso: "#7a3b16" },
+      reglas: { vida: "puntos", puntosVida: 8000, tamanoMazo: 40, copias: 3, manoInicial: 5, limiteMano: 6, recurso: "ninguno", nombreRecurso: "Nivel", combate: "directo", choque: "posicion", directo: "sin_criaturas", invocaciones: 1, tributos: true, sinCartas: "pierde", maxMesa: 5, primeroRoba: false, limiteTurnos: 200 },
+      fases: fases(["enderezar", "Espera"], ["robar", "Robo"], ["principal", "Principal 1"], ["combate", "Batalla"], ["principal", "Principal 2"], ["final", "Final"]),
+      facciones: [{ id: "dragon", nombre: "Dragón", color: "#c23b3b" }, { id: "guerrero", nombre: "Guerrero", color: "#b8842f" }, { id: "hechicero", nombre: "Hechicero", color: "#6b4fc0" }, { id: "no_muerto", nombre: "No muerto", color: "#4f7a6a" }],
+      palabras: palabras({ arrollar: "Perforar", barrera: "Escudo rúnico", inmune: "Intocable", esquiva: "Ataque directo" }),
+      cartas: [
+        m("cria", "Cría de dragón", 3, 1400, 1200, "dragon", "llama"), m("wyverno", "Wyverno rojo", 4, 1900, 1200, "dragon", "volcan", ["arrollar"]), m("sierpe", "Sierpe de cobre", 4, 1600, 1800, "dragon", "serpiente", [], [h(E, "danar", 200, "rival")]),
+        m("dracocorona", "Dragón de la corona", 6, 2400, 2000, "dragon", "volcan", [], [], "rara"), m("tirano", "Tirano del cielo rojo", 8, 3000, 2500, "dragon", "volcan", ["arrollar"], [], "epica"),
+        m("escudero", "Escudero de hierro", 3, 800, 2000, "guerrero", "torre"), m("lancera", "Lancera del alba", 4, 1700, 1000, "guerrero", "espada", ["arrollar"]), m("duelista", "Duelista errante", 4, 1900, 600, "guerrero", "espada"),
+        m("capitan", "Capitana del bastión", 5, 2200, 1800, "guerrero", "torre", [], [h(E, "potenciar", 300, "todas_propias")], "rara"),
+        m("aprendiz", "Aprendiz arcano", 3, 1200, 1100, "hechicero", "ojo", [], [h(E, "robar", 1)]), m("oraculo", "Oráculo velado", 4, 1400, 1600, "hechicero", "ojo", [], [h("activada", "danar", 200, "rival", { coste: 0 })], "rara"), m("ilusion", "Ilusionista", 4, 1000, 1000, "hechicero", "luna", ["esquiva"]),
+        m("archimago", "Archimago del eclipse", 7, 2600, 2100, "hechicero", "luna", ["inmune"], [h(E, "destruir", 0, "criatura_rival")], "epica"),
+        m("esqueleto", "Esqueleto centinela", 2, 700, 1500, "no_muerto", "espectro", ["barrera"]), m("necrofago", "Necrófago", 4, 1600, 800, "no_muerto", "espectro", [], [h("al_morir", "danar", 200, "rival")]), m("liche", "Liche antiguo", 6, 2300, 1900, "no_muerto", "espectro", [], [h("inicio_turno", "danar", 200, "rival")], "rara"), m("banshi", "Dama del cementerio", 4, 1500, 1400, "no_muerto", "luna", [], [h(E, "debilitar", 400, "criatura_rival")]),
+        H("rayo", "Fisura arcana", "hechicero", "cristal", "rara", h(E, "destruir", 0, "criatura_rival")), H("codicia", "Cofre de sabiduría", "hechicero", "ojo", "rara", h(E, "robar", 2)), H("filo", "Filo encantado", "guerrero", "espada", "comun", h(E, "potenciar", 500, "criatura_propia")), H("bola", "Bola de brasas", "dragon", "llama", "comun", h(E, "danar", 600, "rival")), H("curacion", "Cáliz de alivio", "hechicero", "cristal", "comun", h(E, "curar", 1000, "propio")),
+        T("foso", "Foso oculto", "guerrero", "torre", "comun", h("rival_invoca", "destruir", 0, "causante")), T("espejo", "Muro de espejos", "hechicero", "cristal", "epica", h("rival_ataca", "destruir", 0, "todas_rivales"), h("rival_ataca", "detener", 0)), T("cadenas", "Cadenas del sepulcro", "no_muerto", "espectro", "comun", h("rival_ataca", "debilitar", 700, "causante")), T("bastion", "Bastión fugaz", "guerrero", "torre", "comun", h("rival_ataca", "detener", 0), h("rival_ataca", "curar", 500, "propio")),
+      ],
+    });
+    const z = (nombre, cartas) => ({ id: C.id("m"), nombre, cartas }), comun = { rayo: 2, codicia: 2, filo: 2 };
+    j.mazos = [
+      z("Furia de dragones", { cria: 3, wyverno: 3, sierpe: 3, dracocorona: 2, tirano: 2, lancera: 3, duelista: 3, escudero: 1, capitan: 2, ...comun, rayo: 3, codicia: 3, bola: 1, foso: 3, bastion: 3, espejo: 2 }),
+      z("Noche del sepulcro", { esqueleto: 3, necrofago: 3, banshi: 3, liche: 2, aprendiz: 3, oraculo: 3, ilusion: 3, archimago: 2, sierpe: 1, ...comun, curacion: 2, filo: 3, cadenas: 3, foso: 3, espejo: 2 }),
+    ];
+    for (const q of j.mazos) { let n = Object.values(q.cartas).reduce((a, b) => a + b, 0); if (n < 40) Object.assign(q, C.completarMazo(j, q)); }
+    return j;
+  }
   function blanco() {
     const j = C.normalizar({ nombre: "Mi juego", descripcion: "", tema: { mesa: "#23407a", borde: "#ff8a5c", dorso: "#141f3d" }, reglas: { tamanoMazo: 28, copias: 4, manoInicial: 4, extraSegundo: 2 },
       facciones: [{ id: "sol", nombre: "Sol", color: "#d9822b" }, { id: "sombra", nombre: "Sombra", color: "#5a4a8a" }], palabras: palabras({ prisa: "Prisa", guardian: "Guardián" }),
@@ -98,9 +168,11 @@
     return j;
   }
   const api = [
-    { id: "mitos", nombre: "Mitos del Sur", texto: "El mazo es tu vida, se paga con cartas de Oro y se bloquea.", crear: mitos },
-    { id: "duelo", nombre: "Duelo Rápido", texto: "20 puntos, energía automática y ataque directo.", crear: duelo },
-    { id: "blanco", nombre: "Empezar de cero", texto: "Siete cartas simples para cambiarlo todo.", crear: blanco },
+    { id: "mitos", nombre: "Mitos del Sur", estilo: "Mitos y Leyendas", texto: "El mazo es tu castillo, se paga con Oros y se bloquea.", crear: mitos },
+    { id: "liga", nombre: "Liga de Bestias", estilo: "Pokémon", texto: "Activa y banca, energías, evoluciones y seis premios.", crear: liga },
+    { id: "arcano", nombre: "Duelo Arcano", estilo: "Yu-Gi-Oh", texto: "8000 puntos, tributos, ataque o defensa y trampas.", crear: arcano },
+    { id: "duelo", nombre: "Duelo Rápido", estilo: "energía automática", texto: "20 puntos, recurso que crece solo y ataque directo.", crear: duelo },
+    { id: "blanco", nombre: "Empezar de cero", estilo: "", texto: "Siete cartas simples para cambiarlo todo.", crear: blanco },
   ];
   g.Plantillas = api; if (typeof module === "object") module.exports = api;
 })(globalThis);
