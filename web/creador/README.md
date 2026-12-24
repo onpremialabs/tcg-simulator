@@ -24,8 +24,8 @@ En un teléfono hace falta servirla: el archivo suelto no encuentra los demás.
   completa; las demás se juegan sin ella y lo avisan.
 - **Pokémon**: las 1070 cartas de Base Set a Neo Destiny (once expansiones) con sus imágenes, 29 mazos
   temáticos oficiales y las reglas de la época: Energías por tipo, estados, monedas, debilidad,
-  resistencia, retirada, evolución por nombre y ocho premios (el reglamento usa seis; se cambia en Reglas). Se ejecutan 1285 de 1405 ataques, 124
-  de 176 entrenadores y 102 de 157 poderes; los demás muestran su texto con «aún no se ejecuta».
+  resistencia, retirada, evolución por nombre y seis premios. Se ejecutan 1285 de 1405 ataques, 124
+  de 176 entrenadores y 107 de 157 poderes; los demás muestran su texto con «aún no se ejecuta».
 - **Mazos**: «Crear mazo» arma uno por raza y edición, copia otro o parte vacío. «Probar mazo» lo
   juega contra la máquina sin salir del editor.
 - **Inicio**: elige un juego de base (estilo Mitos y Leyendas, Pokémon o Yu-Gi-Oh, con cartas
@@ -79,11 +79,11 @@ entender. Entrenadores, Energías especiales y poderes están a mano en `cartas.
 
 Las reglas siguen la época de Wizards (1999-2002), contrastadas con una guía de aficionados
 (jklaczpokemon.com/pokemon-wotc-rules) y las respuestas a jueces (compendium.pokegym.net): preparación y moneda
-como las pidió el dueño, banca inicial boca abajo, hasta dos cartas por mano repetida del rival, retiradas sin límite,
-confusión con debilidad propia y muerte súbita. El reglamento impreso no se pudo consultar.
+como en la guía oficial de Nintendo de 1999 (págs. 6-18), banca inicial boca abajo, hasta dos cartas por mano repetida del rival, retiradas sin límite,
+confusión con debilidad propia y muerte súbita. La guía de Nintendo cubre el juego básico, no Neo: las
+cartas extra por mano repetida y la muerte súbita salen de las otras dos fuentes.
 
-Diferencias con la mesa: las Energías que se descartan al atacar o retirarse las elige el juego; si
-el atacante puede elegir estado, se aplica el más fuerte; los bebés no evolucionan a su básico; las
+Diferencias con la mesa: el premio se toma solo (están boca abajo); si el atacante puede elegir estado, se aplica el más fuerte; los bebés no evolucionan a su básico; las
 promocionales no están. Nombres e ilustraciones son de Nintendo, Creatures, GAME FREAK y The Pokémon
 Company: solo para uso privado.
 

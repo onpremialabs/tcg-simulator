@@ -5,7 +5,7 @@
   const azar = E => { let t = (E.rng = (E.rng + 0x6D2B79F5) | 0); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const barajar = (E, a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(azar(E) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } };
   const OCULTA = { id: "?", nombre: "Carta oculta", tipo: "hechizo", coste: 0, fuerza: 0, vida: 1, faccion: "", rareza: "comun", palabras: [], habilidades: [], ataques: [], ambiente: "", motivo: "luna", semilla: 1, evolucionaDe: "", debil: "", retirada: 0, pasos: [], poderes: [] };
-  const carta = (P, i) => P.idx[i.c];
+  const carta = (P, i) => i.fac ? { ...P.idx[i.c], faccion: i.fac } : P.idx[i.c];
   const jug = (P, j) => P.E.js[j];
   const nombreJ = (P, j) => P.E.js[j].nombre;
   const ev = (P, t, d) => P.E.ev.push({ t, ...d });
@@ -668,16 +668,17 @@
     }
   }
   /* Lo que un jugador puede saber del estado: se envía al otro navegador. "?" es una carta oculta. */
+  const manoAbierta = (P, k) => !!P.guiones && G.manoAbierta(P, k);
   function vista(P, j) {
     const E = P.E, q = i => ({ uid: i.uid, c: "?" });
     const prep = E.pendiente && P.juego.reglas.bancaInicial && !E.turno;
     const p = E.pendiente, tapa = p && p.t === "elegir" && p.j !== j ? { ...p, ops: p.mesa ? p.ops : [], h: null } : p;
-    return { ...E, ...(prep ? { primero: 0, activo: 0 } : {}), pendiente: tapa, guion: null, espera: [], rng: 0, log: [], ev: [], js: E.js.map((J, k) => ({ ...J, mazo: J.mazo.length, premios: J.premios.length, mesa: prep && k !== j ? J.mesa.map(i => ({ ...q(i), activa: i.activa, modF: 0, temF: 0, dano: 0 })) : J.mesa, mano: k === j ? J.mano : J.mano.map(q), trampas: k === j ? J.trampas : J.trampas.map(q) })) };
+    return { ...E, ...(prep ? { primero: 0, activo: 0 } : {}), pendiente: tapa, guion: null, espera: [], rng: 0, log: [], ev: [], js: E.js.map((J, k) => ({ ...J, mazo: J.mazo.length, premios: J.premios.length, mesa: prep && k !== j ? J.mesa.map(i => ({ ...q(i), activa: i.activa, modF: 0, temF: 0, dano: 0 })) : J.mesa, mano: k === j || !prep && manoAbierta(P, k) ? J.mano : J.mano.map(q), trampas: k === j ? J.trampas : J.trampas.map(q) })) };
   }
   function deVista(juego, v) {
     const P = preparar(juego, { ...v, js: v.js.map((J, k) => ({ ...J, mazo: Array.from({ length: J.mazo }, (_, i) => ({ uid: -1 - i - k * 1000, c: "?" })), premios: Array.from({ length: J.premios }, (_, i) => ({ uid: -5001 - i - k * 1000, c: "?" })) })) });
     return P;
   }
-  const api = { crear, vista, deVista, preparar, clonar, acciones, aplicar, decide, fase, fuerza, vidaDe, vidaMax, vidaJug, jugable, objetivosJugar, activables, atacantes, blancosDe, puedeBloquear, obligadas, costeDe, disponible, anulan, ataquesDe, laActiva, retirada: (P, j) => P.guiones ? G.retirada(P, j) : carta(P, laActiva(P, j)).retirada, estadio: P => G.estadio(P), basica, puedePosicion, puedeRetirar, tiene, carta, buscar, habs };
+  const api = { manoAbierta, crear, vista, deVista, preparar, clonar, acciones, aplicar, decide, fase, fuerza, vidaDe, vidaMax, vidaJug, jugable, objetivosJugar, activables, atacantes, blancosDe, puedeBloquear, obligadas, costeDe, disponible, anulan, ataquesDe, laActiva, retirada: (P, j) => P.guiones ? G.retirada(P, j) : carta(P, laActiva(P, j)).retirada, estadio: P => G.estadio(P), basica, puedePosicion, puedeRetirar, tiene, carta, buscar, habs };
   g.Motor = api; if (typeof module === "object") module.exports = api;
 })(globalThis);

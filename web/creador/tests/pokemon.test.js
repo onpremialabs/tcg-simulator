@@ -96,7 +96,7 @@ test("preparación: activo, banca boca abajo y moneda al final", () => {
   const P = M.crear(J, J.mazos[0], J.mazos[1], { semilla: 11, empieza: 1 }); let bancas = 0;
   while (!P.E.turno) { const p = P.E.pendiente, l = M.acciones(P), v = M.vista(P, 1 - p.j); ok.equal(v.primero, 0); ok.ok(!P.E.log.some(t => /empieza con/.test(t)));
     ok.ok(v.js[p.j].mesa.every(i => i.c === "?"), "el rival no ve la mesa todavía"); if (p.t === "banca" && l[0].t === "banca") bancas++; ok.equal(M.aplicar(P, l[0]), ""); }
-  ok.ok(bancas > 0); ok.ok(P.E.log.some(t => /La moneda decide/.test(t))); ok.deepEqual(P.E.js.map(K => K.premios.length), [8, 8]); ok.equal(P.E.activo, 1); ok.ok(M.vista(P, 0).js[1].mesa.every(i => i.c !== "?"));
+  ok.ok(bancas > 0); ok.ok(P.E.log.some(t => /La moneda decide/.test(t))); ok.deepEqual(P.E.js.map(K => K.premios.length), [6, 6]); ok.equal(P.E.activo, 1); ok.ok(M.vista(P, 0).js[1].mesa.every(i => i.c !== "?"));
 });
 test("repetir la mano: el rival puede robar hasta dos por cada vez de más", () => {
   let visto = 0; for (let s = 1; s < 200 && visto < 5; s++) { const P = M.crear(J, J.mazos[3], J.mazos[5], { semilla: s }), [a, b] = P.E.js.map(K => K.cambios); if (a === b) { ok.ok(!P.E.js.some(K => K.extras)); continue; }
@@ -108,6 +108,26 @@ test("se retira cuantas veces pueda pagar", () => {
 test("confundido: con cruz se hace 20, y su propia debilidad cuenta", () => {
   const P = conCara(false, s => { const P = mesa("Abra", "Chansey"); P.a.dano = -20; P.une(P.a, "Psychic Energy", 2); P.combate(); P.a.est = { s: "confundido" }; P.E.rng = s * 7919; P.E.ev.length = 0; P.haz({ t: "atacar", uid: P.a.uid, k: 0 }); return { P, ev: P.E.ev.filter(e => e.t === "moneda").slice(0, 1) }; });
   ok.equal(P.a.dano, 20, "Abra es débil a Psíquico: 40"); ok.equal(vida(P, 1, P.b), M.vidaMax(P, 1, P.b));
+});
+test("al retirarse o pagar un ataque, el jugador elige qué Energía descarta", () => {
+  let P = mesa("Charmander", "Chansey"), o = P.E.js[0].mesa[1]; P.une(P.a, "Fire Energy"); P.une(P.a, "Water Energy"); const agua = P.a.energias[1]; P.haz({ t: "retirar", uid: o.uid }); ok.equal(P.E.pendiente.ops.length, 2); P.haz({ t: "elegir", uid: agua.uid }); ok.deepEqual(P.a.energias.map(e => porId[e.c].nombre), ["Fire Energy"]); ok.equal(M.laActiva(P, 0).uid, o.uid); ok.equal(M.fase(P).tipo, "principal");
+  P = mesa("Charizard", "Chansey"); P.une(P.a, "Fire Energy", 3); P.une(P.a, "Double Colorless Energy"); P.ataca(0); ok.equal(P.E.pendiente.t, "elegir"); P.haz({ t: "elegir", uid: P.a.energias[3].uid }); ok.equal(P.a.energias.length + (P.E.pendiente ? 1 : 0) > 0, true); ok.equal(vida(P, 1, P.b), 20);
+});
+test("un veneno nuevo reemplaza al anterior", () => {
+  const P = mesa("Charmander", "Chansey"), c = J.cartas.find(c => c.nombre === "Gloom" && c.ataques[0].nombre === "Poisonpowder"), k = 0, a = c.ataques[0]; P.a.c = c.id;
+  for (const e of ["Fire", "Water", "Grass", "Lightning", "Psychic", "Fighting"]) P.une(P.a, e + " Energy", 3); P.b.est = { v: 20 }; P.ataca(k); ok.equal(P.b.est.v, 10, c.nombre + " " + a.nombre);
+});
+test("Machamp devuelve 10 aunque el ataque lo deje KO", () => {
+  const P = mesa("Charmander", "Machamp"); P.a.c = base("Hitmonchan"); P.une(P.a, "Fighting Energy"); P.pon(1, "Chansey"); P.b.dano = J.cartas.find(c => c.id === P.b.c).vida - 10; const v = vida(P, 0, P.a); P.ataca(0); ok.equal(vida(P, 0, P.a), v - 10);
+});
+test("las reducciones del atacante se restan después de la debilidad", () => {
+  const P = mesa("Hitmonchan", "Chansey"); P.une(P.a, "Fighting Energy"); P.a.efs = [{ r: "debil_golpe", n: 10, hasta: 99 }]; const v = vida(P, 1, P.b); P.ataca(0); ok.equal(vida(P, 1, P.b), v - 30, "20 x 2 - 10");
+});
+test("Peek mira una carta, Shift copia un tipo y Clairvoyance abre la mano rival", () => {
+  const con = (n, k) => { const P = mesa("Charmander", "Chansey"), c = J.cartas.find(c => c.poderes.some(p => p.nombre === n)).id; P.a.c = c; P.a.dano = 0; return P; };
+  let P = con("Peek"); P.pon(1, "Bill", "mano"); P.haz({ t: "activar", uid: P.a.uid, k: 0 }); ok.equal(P.E.pendiente.ops.length, 5); P.E.ev.length = 0; P.haz({ t: "elegir", uid: -9003 }); const v = P.E.ev.find(e => e.t === "ver"); ok.equal(v.j, 0); ok.equal(v.cs.length, 1); ok.equal(M.activables(P, P.a).length, 0);
+  P = con("Shift"); P.b.c = base("Charizard"); P.haz({ t: "activar", uid: P.a.uid, k: 0 }); if (P.E.pendiente) P.haz({ t: "elegir", uid: P.b.uid }); ok.equal(M.carta(P, P.a).faccion, "fuego"); ok.notEqual(porId[P.a.c].faccion, "fuego");
+  P = con("Clairvoyance"); P.pon(1, "Bill", "mano"); P.pon(0, "Bill", "mano"); ok.notEqual(M.vista(P, 0).js[1].mano[0].c, "?"); ok.equal(M.vista(P, 1).js[0].mano[0].c, "?"); P.a.est = { s: "dormido" }; ok.equal(M.vista(P, 0).js[1].mano[0].c, "?");
 });
 test("si ambos ganan a la vez hay muerte súbita a un premio", () => {
   const P = mesa("Charmander", "Chansey"); for (const S of P.E.js) S.mesa = S.mesa.filter(i => i.activa); P.a.dano = 40; P.b.dano = 110; P.b.est = { v: 10 }; P.a.est = { v: 10 }; while (P.E.turno && !P.E.subitas && P.E.ganador === null) P.haz({ t: "pasar" });

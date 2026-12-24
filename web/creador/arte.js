@@ -116,7 +116,7 @@
         if (cri && x0.mesa) {
           N(W - 74, 58, x0.vida < c.vida ? "#7a1420" : "#25597d", x0.vida);
           const es = x0.energias || [], q = Math.min(62, (W - 40) / Math.max(1, es.length)); es.forEach((e, i) => { const a = 46 + i * q, b = H - 46; disco(x, a, b, 31, "#fbf6e9"); if (e === "*") { const g2 = x.createLinearGradient(a - 25, b, a + 25, b); ["#d9502b", "#e8bd24", "#4c9a3c", "#2f86d1", "#8d4fa3"].forEach((z, k) => g2.addColorStop(k / 4, z)); e = g2; } disco(x, a, b, 25, e); });
-          (x0.estados || []).forEach((s, i) => { const b = 190 + i * 74; x.fillStyle = { v: "#6a2c86", dormido: "#23407a", confundido: "#a34a12", paralizado: "#8a7400" }[s.k]; x.fillRect(0, b, W, 64); x.fillStyle = "#fff"; x.font = `800 48px "Alegreya Sans","Gill Sans",sans-serif`; x.fillText(s.t, W / 2, b + 48); });
+          (x0.estados || []).forEach((s, i) => { const b = 190 + i * 74; x.fillStyle = { v: "#6a2c86", dormido: "#23407a", confundido: "#a34a12", paralizado: "#8a7400", tipo: "#2b5d4a" }[s.k]; x.fillRect(0, b, W, 64); x.fillStyle = "#fff"; x.font = `800 48px "Alegreya Sans","Gill Sans",sans-serif`; x.fillText(s.t, W / 2, b + 48); });
         }
       } else if (cri) N(66, 52, x0.fuerza > c.fuerza ? "#1f7d45" : x0.fuerza < c.fuerza ? "#7a1420" : "#c23a2a", x0.fuerza); if (!x0.mesa && c.tipo !== "recurso" && !C.sinCoste(R0)) N(W - 60, 46, juego.tema.borde, x0.coste ?? c.coste, "#1c1a17");
       if (x0.mudo) { x.fillStyle = "#fff"; x.font = `600 44px ${F}`; x.fillText("Sin habilidad", W / 2, 260); }

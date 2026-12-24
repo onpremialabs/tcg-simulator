@@ -45,3 +45,6 @@ dialog{border:0;border-radius:18px;padding:22px;width:min(560px,calc(100vw - 28p
 .mesaEd{display:flex;flex-direction:column;height:auto}.mesaEd>*{overflow:visible}.mesaEd.ed .indice{display:none}.mesaEd:not(.ed) .foco,.mesaEd:not(.ed) .ficha{display:none}.foco{height:46dvh;flex:none;position:sticky;top:0;z-index:2}.volver{display:flex}.rej{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.pag{padding:20px 16px 40px;gap:32px}#p-aviso{font-size:44px}.ficha{padding:14px 16px 40px}}
 @media(max-height:560px) and (max-width:900px){.foco{height:60dvh;position:relative}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}#p-aviso.va{animation-duration:1.2s!important}}
+
+.rej .opcion{grid-column:1/-1;min-height:48px;padding:10px 14px;text-align:left;font:inherit;border:1px solid currentColor;border-radius:12px}
+.tit button{flex:none}
