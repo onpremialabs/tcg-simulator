@@ -57,6 +57,14 @@ module.exports = {
   mu144: [h(E, "vetar_talisman", 0, R, { si: "primera_vez" })], mu148: ["esquiva", h(FT, "destruir", 0, YO, { si: "sin_otra", siFaccion: va })], mu151: [da(E, "prisa", YO, T1), da(E, "debe_atacar", YO, T1)], mu152: ["debe_ser_bloqueada"],
   mu156: [h(E, "limitar_ataque", 4, R, { si: "defiendo" })], mu163: [h(E, "revivir", 0, "", { faccion: va, solo: true })],
 
+  /* La Ira del Nahual: cartas con reglas propias. */
+  ir001: [mata(E, CR, { mayor: true })], ir009: [h(E, "entregar", 1, R, { clases: ["criatura"], si: "fui_atacado" })], ir010: [h(E, "tributo", 1, R)], ir020: [h(E, "oro_rival", 0, "", { si: "rival_sin_oro" })],
+  ir021: [h(E, "devolver_oro", 0, "ambos")], ir023: [pot(E, 1, TP, { ...T1, si: "misma_raza" })], ir027: [da(E, "ilesa", TP, { ...T1, en: "defensa" })], ir028: [h(E, "canje", 0, "", { sub: ch })], ir029: [mata(E, TP), h(E, "poner", 0, "", { clase: "criatura" })],
+  ir031: [h(E, "raza", 0, "")], ir033: [h(K, "salva", 0, "")], ir036: [h(K, "coste", 1, R, { clase: "recurso" })], ir039: [h(K, "prohibir", 0, "ambos", { clase: "recurso" }), h(X, "autodestruir", 0, "", { coste: 0, pagaMazo: 3, cualquiera: true })],
+  ir040: [h(K, "tras_ataque", 1, "")], ir041: [h(E, "insignia", 0, ""), h(K, "considera", 0, YO)], ir044: [da(K, "bloquea_todos", YO)], ir069: [pot(K, 1, YO, { por: "atacantes" })], ir082: [pot("muere_otra", 1, YO, { deFaccion: gu })],
+  ir083: ["esquiva", h(E, "devorar", 0, "")], ir090: ["bloquea_todos"], ir095: ["solo_bloquea", h(K, "aguanta", 0, "")], ir101: [h(E, "excluir", 0, "")],
+  ir109: [h(Q, "nada", 0, "", { si: "otro_oro" }), h(E, "devolver_oro", 0, "propio"), h(K, "vale_por", 2, "")], ir110: [h(Q, "nada", 0, "", { si: "mesa", siN: 2 }), h(E, "entregar", 2, P, { clases: ["criatura"] }), h(K, "vale_por", 3, "")],
+
   mu001: [mata(E, CR, { en: "ataque" })], mu002: [mata(E, CR, { en: "defensa" })], mu003: [da(E, "solo_bloquea", CR, T2)], mu004: [mata(E, T, { faccion: va })], mu006: [mata(E, C, { faccion: va })], mu007: [tirar(1, "ambos", E, { azar: true })],
   mu010: [da(E, "debe_atacar", TR, T2)], mu012: ["unica", oro(1, { por: "recursos" })], mu013: [da(E, "sin_dano", CR, { ...T1, faccion: va, en: "ataque" })], mu014: [pot(E, 1, T, { ...T1, faccion: li })], mu015: [da(E, "sin_dano", T, { ...T1, faccion: va })],
   mu017: [mata(E, T)], mu018: [h(E, "doblar", 0, CP), h(E, "condenar", 0, CP)], mu019: [moler(3)], mu020: [da(E, "vuelve", TP, T1)], mu022: [sinOro(2)], mu023: [mata(E, C), da(E, "solo_bloquea", TR, T2)], mu024: [sinOro(1, P, Q), robar(1)],

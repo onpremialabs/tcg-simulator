@@ -21,7 +21,7 @@
       for (const o of [...R.mesa, ...R.reliquias]) if (P.callan.has(o.c) && !o.mudo) for (const h of P.idx[o.c].habilidades) if (h.efecto === "acalla" && (i.vivo ? h.clase === "recurso" : (h.nombres || []).includes(n))) return true;
       return false;
     }
-    const oro = (P, i) => { const o = limpia(i), c = P.idx[o.c]; if (c && c.habilidades.some(h => h.cuando !== "al_entrar")) o.vivo = true; return o; };
+    const oro = (P, i) => { const o = limpia(i), c = P.idx[o.c], v = c && c.habilidades.find(h => h.efecto === "vale_por"); if (v) o.extra = v.n - 1; if (c && c.habilidades.some(h => h.cuando !== "al_entrar")) o.vivo = true; return o; };
     const desterrar = (P, j, i) => { const J = jug(P, j); J.destierro = [...(J.destierro || []), limpia(i)]; log(P, `${nom(P, i)} queda en el destierro.`); };
     /* Dónde va un hechizo ya usado. */
     function finHechizo(P, j, i) {
@@ -41,6 +41,9 @@
         case "defiendo": return !!E.combate && E.activo !== j;
         case "bloquea": return !!E.combate && !!i && Object.values(E.combate.pares).includes(i.uid);
         case "contra": { const u = E.combate && i && Object.keys(E.combate.pares).find(u => E.combate.pares[u] === i.uid && (x => x && tiene(P, x, "esquiva"))(jug(P, E.activo).mesa.find(x => x.uid === +u))); return !!u; }
+        case "fui_atacado": return (J.atacado || 0) > 0;
+        case "rival_sin_oro": return R.recursos.length > 0 && R.recurso === 0;
+        case "otro_oro": return J.recursos.some(x => !i || x.uid !== i.uid);
         case "primera_vez": return !i || !(J.unaVez || []).includes(carta(P, i).nombre);
         case "sin_otra": return !J.mesa.some(x => x !== i && carta(P, x).faccion === h.siFaccion);
         case "en_juego": return E.js.some(K => K.mesa.some(x => P.idx[x.c].nombre === h.siCarta));
@@ -59,7 +62,7 @@
     const por = (P, j, h, i) => ({
       max_fuerza: () => Math.max(0, ...jug(P, j).mesa.filter(x => x !== i && x.c !== i.c && x.como !== i.c).map(x => fuerza(P, j, x))),
       fuerza: () => jug(P, j).mesa.includes(i) ? fuerza(P, j, i) : 0,
-      dano_recibido: () => jug(P, j).golpes || 0, atacantes_previos: () => jug(P, j).atacado || 0,
+      atacantes: () => P.E.combate && P.E.activo !== j ? P.E.combate.at.length : 0, dano_recibido: () => jug(P, j).golpes || 0, atacantes_previos: () => jug(P, j).atacado || 0,
       armas_todas: () => P.E.js.reduce((a, J) => a + J.mesa.reduce((b, x) => b + (x.armas || []).length, 0), 0),
       sub: () => P.E.js.reduce((a, J) => a + J.mesa.filter(x => carta(P, x).sub === h.sub).length, 0),
     })[h.por];
@@ -68,6 +71,7 @@
       const j = jug(P, 0).mesa.includes(i) ? 0 : 1;
       if (fuente && (P.idx[fuente.c] || {}).tipo === "hechizo" && tiene(P, i, "inmune_hechizos")) return false;
       if (h.distinta && (P.E.elegidos || []).includes(i.uid)) return false;
+      if (h.mayor && jug(P, j).mesa.some(x => !tiene(P, x, "inmune") && fuerza(P, j, x) > fuerza(P, j, i))) return false;
       return (!h.con || tiene(P, i, h.con)) && (!h.desarmada || !(i.armas || []).length) && (!h.nueva || !!i.nueva) && (!h.sub || !!h.por || carta(P, i).sub === h.sub) && (!h.copiada || !!(i.como || i.presta))
         && (!h.masFuerza || fuerza(P, j, i) > carta(P, i).coste) && (!h.igual || !!fuente && fuerza(P, j, i) === fuerza(P, jug(P, 0).mesa.includes(fuente) ? 0 : 1, fuente));
     }
@@ -146,7 +150,7 @@
     const sigue = (P, s, n) => { if (n > 0) P.E.espera.unshift({ ...s, n }); };
     const vivas = (P, k) => { const J = jug(P, k); return [...J.mesa.map(i => ["criatura", i]), ...J.reliquias.map(i => ["reliquia", i]), ...J.mesa.flatMap(i => (i.armas || []).map(a => ["arma", a])), ...J.recursos.map(i => ["recurso", i])]; };
     const unicas = l => { const v = new Set(); return l.filter(([t, i]) => t !== "recurso" || !v.has(i.c) && v.add(i.c)); };
-    function quitarOro(P, j, uid, a = "cementerio") { const J = jug(P, j), x = J.recursos.findIndex(i => i.uid === uid); if (x < 0) return; const i = J.recursos.splice(x, 1)[0]; J.recursoMax--; J.recurso = Math.min(J.recurso, J.recursoMax); J[a].push(limpia(i)); ev(P, a === "mano" ? "vuelve" : "muere", { uid, j }); log(P, `${nom(P, i)} ${a === "mano" ? "vuelve a la mano" : "sale del juego"}.`); }
+    function quitarOro(P, j, uid, a = "cementerio") { const J = jug(P, j), x = J.recursos.findIndex(i => i.uid === uid); if (x < 0) return; const i = J.recursos.splice(x, 1)[0]; J.recursoMax -= 1 + (i.extra || 0); J.recurso = Math.max(0, Math.min(J.recurso, J.recursoMax)); J[a].push(limpia(i)); ev(P, a === "mano" ? "vuelve" : "muere", { uid, j }); log(P, `${nom(P, i)} ${a === "mano" ? "vuelve a la mano" : "sale del juego"}.`); }
     const ref = i => ({ uid: i.uid, c: i.c });
     const cantidad = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
     const MODOS = {
@@ -170,7 +174,7 @@
         } },
       salvar: { ops: (P, s) => { const b = buscar(P, s.h.uid), i = buscar(P, s.h.quien); return b && b.z !== "mano" && i && i.i.peligro ? [op(s.h.uid, `Destruir ${nom(P, b.i)} para salvar a ${nom(P, i.i)}`)] : []; },
         elige(P, s) { const i = buscar(P, s.h.quien).i; delete i.peligro; quitar(P, s.h.uid); log(P, `${nom(P, i)} se salva.`); }, pasa(P, s) { const b = buscar(P, s.h.quien); if (b && b.i.peligro) b.i.muere = true; } },
-      raza: { ops: (P, s) => P.juego.facciones.map((f, k) => [f, k]).filter(([f]) => !s.h.presente || P.E.js.some(J => J.mesa.some(i => carta(P, i).faccion === f.id))).map(([f, k]) => op(indice(k), f.nombre)), elige(P, s, u) { const f = P.juego.facciones[-100 - u], b = buscar(P, s.fuente.uid); if (!b) return; b.i[s.h.efecto === "excluir" ? "evita" : "raza"] = f.id; log(P, `${nom(P, b.i)}: ${f.nombre}.`); } },
+      raza: { ops: (P, s) => P.juego.facciones.map((f, k) => [f, k]).filter(([f]) => !s.h.presente || P.E.js.some(J => J.mesa.some(i => carta(P, i).faccion === f.id))).map(([f, k]) => op(indice(k), f.nombre)), elige(P, s, u) { const f = P.juego.facciones[-100 - u], b = buscar(P, s.fuente.uid); if (!b) return; b.i[{ excluir: "evita", insignia: "tipoFac" }[s.h.efecto] || "raza"] = f.id; log(P, `${nom(P, b.i)}: ${f.nombre}.`); } },
       nivel: { ops: () => cantidad.map(n => op(indice(n), `Fuerza ${n}`)), elige(P, s, u) { const b = buscar(P, s.fuente.uid); if (b) { b.i.evitaF = -100 - u; log(P, `${nom(P, b.i)}: no la bloquean las de fuerza ${-100 - u}.`); } } },
       ordenar: { ops: (P, s) => jug(P, s.h.de).mazo.filter(i => s.h.uids.includes(i.uid) && !s.h.puestas.includes(i.uid)).map(ref),
         elige(P, s, u) { const h = { ...s.h, puestas: [...s.h.puestas, u] }; if (h.puestas.length < h.uids.length - 1) return P.E.espera.unshift({ ...s, h, titulo: "¿Cuál va después?" }); const K = jug(P, h.de), o = [...h.puestas, ...h.uids.filter(x => !h.puestas.includes(x))], cs = o.map(x => K.mazo.find(i => i.uid === x)).filter(Boolean); K.mazo = [...K.mazo.filter(i => !o.includes(i.uid)), ...cs.reverse()]; } },
@@ -182,6 +186,18 @@
       quitar_mano: { ops: (P, s) => jug(P, 1 - s.j).mano.filter(i => C.deClase(s.h.clase, carta(P, i).tipo)).map(ref), elige(P, s, u) { const i = jug(P, 1 - s.j).mano.find(i => i.uid === u); if (i) tirar(P, 1 - s.j, i); } },
       oro_rival: { ops: (P, s) => unicas(jug(P, 1 - s.j).recursos.filter(i => (!s.h.conHab || P.idx[i.c].habilidades.length || P.idx[i.c].pendiente) && !(s.h.deCriatura && intocable(P, i))).map(i => ["recurso", i])).map(([, i]) => ref(i)), elige(P, s, u) { quitarOro(P, 1 - s.j, u, s.h.destino === "mano" ? "mano" : "cementerio"); } },
       botar: { ops: (P, s) => cantidad.slice(0, s.h.max + 1).map(n => op(indice(n), n ? `Botar ${n}: +${n} de fuerza` : "No botar nada")), elige(P, s, u) { const n = -100 - u, b = buscar(P, s.fuente.uid); if (!n || !b) return; moler(P, s.j, n); b.i.modF += n; log(P, `${jug(P, s.j).nombre} bota ${n}: ${nom(P, b.i)} gana +${n}.`); } },
+      devolver_oro: { ops: (P, s) => (s.h.objetivo === "ambos" ? [s.j, 1 - s.j] : [s.j]).flatMap(k => unicas(jug(P, k).recursos.filter(i => !(s.fuente && i.uid === s.fuente.uid)).map(i => ["recurso", i])).map(([, i]) => ref(i))),
+        elige(P, s, u) { quitarOro(P, jug(P, s.j).recursos.some(i => i.uid === u) ? s.j : 1 - s.j, u, "mano"); } },
+      /* Primero la del cementerio y después la de la mesa que le deja el sitio. */
+      canje: { ops: (P, s) => { const J = jug(P, s.j); if (vetado(P, s.j, "cementerio")) return []; if (!s.h.saca) return J.mesa.length ? J.cementerio.filter(i => criatura(P, i) && carta(P, i).sub === s.h.sub || criatura(P, i) && carta(P, i).faccion === s.h.sub).map(ref) : []; return J.mesa.map(ref); },
+        elige(P, s, u) {
+          const J = jug(P, s.j); if (!s.h.saca) return void P.E.espera.unshift({ ...s, h: { ...s.h, saca: u }, titulo: "Elige cuál sale del juego" });
+          const k = J.cementerio.findIndex(i => i.uid === s.h.saca), x = J.mesa.findIndex(i => i.uid === u); if (k < 0 || x < 0) return;
+          const entra = limpia(J.cementerio.splice(k, 1)[0]), sale = J.mesa.splice(x, 1)[0]; J.cementerio.push(limpia(sale), ...(sale.armas || []).map(limpia)); ev(P, "muere", { uid: sale.uid, j: s.j });
+          if (entrar(P, s.j, entra)) { log(P, `${nom(P, entra)} ocupa el lugar de ${nom(P, sale)}.`); disparar(P, s.j, entra, "al_entrar"); }
+        } },
+      aguantar: { ops: (P, s) => { const b = buscar(P, s.h.uid); return b && b.i.peligro && jug(P, s.j).recurso >= 1 ? [op(-100, `Pagar 1 para que ${nom(P, b.i)} siga en juego`)] : []; },
+        elige(P, s) { const b = buscar(P, s.h.uid); jug(P, s.j).recurso--; delete b.i.peligro; log(P, `${nom(P, b.i)} sigue en juego.`); }, pasa(P, s) { const b = buscar(P, s.h.uid); if (b && b.i.peligro) b.i.muere = true; } },
       de_mas: { ops: (P, s) => cantidad.slice(0, Math.max(0, s.h.max) + 1).map(n => op(indice(n), n ? `Robar ${n} de más y descartar ${n}` : "No robar de más")), elige(P, s, u) { const n = -100 - u; if (n) { robar(P, s.j, n); M.descartarN(P, s.j, n, "", true, null); } } },
       trueque: { ops: (P, s) => jug(P, s.j).mesa.some(i => i.uid === s.h.mio) ? jug(P, 1 - s.j).mesa.filter(i => !tiene(P, i, "fiel") && !tiene(P, i, "inmune")).map(ref) : [],
         elige(P, s, u) {
@@ -197,7 +213,7 @@
           if (s.h.copiaFuerza) for (const h of c.habilidades) if (h.cuando === "al_entrar") resolver(P, b.j, i, h);
         } },
     };
-    const TITULO = { entregar: "Elige qué carta tuya pierdes", nombrar: "Elige la carta que pierde su habilidad", raza: "Elige una raza", nivel: "Elige un nivel de fuerza", ordenar: "¿Cuál va primero?", kyudo: "Elige una carta para desterrar", cambiar: "Elige qué barajar en el mazo", inari: "Elige qué descartar", poner: "Elige qué poner en juego", quitar_mano: "Elige qué descarta el rival", oro_rival: "Elige un Oro rival", prestar: "Elige qué copiar", botar: "Elige cuántas cartas botar", de_mas: "Elige cuántas robar de más", trueque: "Elige la carta rival", opcion: "Elige una opción", tributo: "Elige una opción", salvar: "¿La salvas?" };
+    const TITULO = { entregar: "Elige qué carta tuya pierdes", nombrar: "Elige la carta que pierde su habilidad", raza: "Elige una raza", nivel: "Elige un nivel de fuerza", ordenar: "¿Cuál va primero?", kyudo: "Elige una carta para desterrar", cambiar: "Elige qué barajar en el mazo", inari: "Elige qué descartar", poner: "Elige qué poner en juego", quitar_mano: "Elige qué descarta el rival", oro_rival: "Elige un Oro rival", prestar: "Elige qué copiar", botar: "Elige cuántas cartas botar", devolver_oro: "Elige el Oro que vuelve a la mano", canje: "Elige el Chamán del cementerio", aguantar: "¿Pagas para que siga?", de_mas: "Elige cuántas robar de más", trueque: "Elige la carta rival", opcion: "Elige una opción", tributo: "Elige una opción", salvar: "¿La salvas?" };
     const intocable = (P, i) => (P.idx[i.c].palabras || []).some(p => (P.pal[p] || {}).regla === "intocable");
     const pide = (P, j, modo, h, n, fuente, libre) => { encolar(P, j, modo, h, n, fuente, libre); const e = P.E.espera, s = e[e.length - 1], c = fuente && P.idx[fuente.c]; s.titulo = `${c ? c.nombre + ": " : ""}${TITULO[modo][0].toLowerCase() + TITULO[modo].slice(1)}`; };
 
@@ -237,6 +253,11 @@
         case "callar_armas": for (const K of E.js) for (const i of K.mesa) if (i.armas) i.armas = i.armas.map(a => ({ ...a, mudo: true, mudoHasta: E.turno })); log(P, "Las armas pierden su habilidad."); break;
         case "elegir_copias": if (fuente) blancos.forEach(([, i]) => { fuente.elegida = nom(P, i); log(P, `${nom(P, fuente)} protege a ${fuente.elegida}.`); }); break;
         case "a_muerte": E.suicida = { j, turno: E.turno + 1 }; break;
+        case "insignia": pide(P, j, "raza", { efecto: "insignia" }, 1, fuente); break;
+        case "devolver_oro": pide(P, j, "devolver_oro", h, 1, fuente); break;
+        case "canje": pide(P, j, "canje", h, 1, fuente); break;
+        case "autodestruir": if (fuente) quitar(P, fuente.uid); break;
+        case "devorar": if (fuente) { let k = 0; for (const i of J.mesa) if (i !== fuente) { destruir(P, i); if (i.muere) k++; } if (k) { fuente.modF += k; ev(P, "mejora", { uid: fuente.uid, n: k }); } } break;
         case "sumar_coste": blancos.forEach(([, i]) => { M.efimero(P, i, h, { f: carta(P, i).coste }); ev(P, "mejora", { uid: i.uid, n: carta(P, i).coste }); }); break;
         case "vetar_talisman": if (fuente) J.unaVez = [...(J.unaVez || []), nom(P, fuente)]; pide(P, j, "nombrar", { talisman: true }, 1, fuente); break;
         case "limitar_ataque": if (E.combate) { E.combate = { at: E.combate.at, pares: {} }; E.limite = { turno: E.turno, n }; log(P, `El ataque no puede hacer más de ${n} de daño.`); } break;
@@ -263,7 +284,7 @@
       const hay = P.efectos.has("considera"), suya = (i, o) => hay ? habs(P, i).find(h => h.efecto === "considera" && h.objetivo === o) : null;
       for (const J of P.E.js) {
         const t = J.reliquias.find(i => i.raza && !i.mudo), c = J.mesa.map(i => suya(i, "todas_propias")).find(Boolean), f = t ? t.raza : c && c.faccion;
-        for (const i of J.mesa) { const s = !f && suya(i, "si_misma"), g = f || s && s.faccion; if (g) { i.fac = g; i.facR = true; } else if (i.facR) { delete i.fac; delete i.facR; } }
+        for (const i of J.mesa) { const s = !f && suya(i, "si_misma"), g = f || s && (s.faccion || i.tipoFac); if (g) { i.fac = g; i.facR = true; } else if (i.facR) { delete i.fac; delete i.facR; } }
       }
     }
     function finTurno(P) {
@@ -277,10 +298,12 @@
     }
     /* Antes de morir, su dueño puede sacrificar en su lugar el permanente que la salva. */
     function peligra(P, j, i) {
-      if (i.peligro) return; const o = permanentes(jug(P, j)).find(o => o !== i && habs(P, o).some(h => h.efecto === "salva") && !P.E.espera.some(s => s.modo === "salvar" && s.h.uid === o.uid)); if (!o) return;
+      if (i.peligro) return;
+      if (jug(P, j).recurso >= 1 && P.E.combate && Object.values(P.E.combate.pares).includes(i.uid) && habs(P, i).some(h => h.efecto === "aguanta")) { delete i.muere; i.peligro = true; return pide(P, j, "aguantar", { uid: i.uid }, 1, i, true); } const o = permanentes(jug(P, j)).find(o => o !== i && habs(P, o).some(h => h.efecto === "salva") && !P.E.espera.some(s => s.modo === "salvar" && s.h.uid === o.uid)); if (!o) return;
       delete i.muere; i.peligro = true; pide(P, j, "salvar", { uid: o.uid, quien: i.uid }, 1, o, true);
     }
-    return { peligra, tope, vetado, callada, oro, desterrar, finHechizo, si, por, filtra, protegida, gratis, abarata, gastaGratis, firme, saldoHab, pagarHab, peajeOro, robo, descarteExtra, pueden, ataqueIlegal, alDeclarar, excluye, cabe, usos, falta, forzados, pagaBloqueos, choqueMultiple, escudero, responde, cadena, MODOS, aplica, trampa, finales, razas, finTurno, avisa, quitarOro, intocable, lleva, sirveHab: conHab };
+    function trasAtaque(P) { const c = P.E.combate; if (!c) return; for (const [k, , h] of activas(P, "tras_ataque")) if (k !== P.E.activo && c.at.length) { const q = moler(P, P.E.activo, h.n * c.at.length); if (q) { ev(P, "dano", { j: P.E.activo, n: q }); log(P, `${jug(P, P.E.activo).nombre} bota ${q} de su mazo.`); } } }
+    return { trasAtaque, peligra, tope, vetado, callada, oro, desterrar, finHechizo, si, por, filtra, protegida, gratis, abarata, gastaGratis, firme, saldoHab, pagarHab, peajeOro, robo, descarteExtra, pueden, ataqueIlegal, alDeclarar, excluye, cabe, usos, falta, forzados, pagaBloqueos, choqueMultiple, escudero, responde, cadena, MODOS, aplica, trampa, finales, razas, finTurno, avisa, quitarOro, intocable, lleva, sirveHab: conHab };
   }
   const api = { crear }; g.Leyendas = api; if (typeof module === "object") module.exports = api;
 })(globalThis);

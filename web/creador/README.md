@@ -20,7 +20,7 @@ En un teléfono hace falta servirla: el archivo suelto no encuentra los demás.
 
 - **Mitos y Leyendas** (juego inicial): 1005 cartas en ocho ediciones: El Reto, Mundo Gótico (cada una
   con su Extensión), La Ira del Nahual, Ragnarok, La Cofradía y Espíritu de Dragón. Las 1005 tienen su imagen; «Subir imágenes» permite cambiarlas por nombre o número. Con las reglas del manual de Primera Era (oro inicial, cambio de
-  mano, Guerra de Talismanes, robo al final). 737 de las 821 cartas con texto ejecutan su habilidad (todas las de El Reto y Mundo Gótico con sus Extensiones, salvo Tótem del Bosque)
+  mano, Guerra de Talismanes, robo al final). 761 de las 821 cartas con texto ejecutan su habilidad (todas las de El Reto, Mundo Gótico, sus Extensiones y La Ira del Nahual, salvo Tótem del Bosque)
   completa; las demás se juegan sin ella y lo avisan.
 - **Pokémon**: las 1070 cartas de Base Set a Neo Destiny (once expansiones) con sus imágenes, las 53 promos, 29 mazos
   temáticos oficiales y las reglas de la época: Energías por tipo, estados, monedas, debilidad,
