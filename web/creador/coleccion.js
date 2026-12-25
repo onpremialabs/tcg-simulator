@@ -23,6 +23,9 @@
   const infre = {}; const infrecuente = c => { const m = /^([a-z]+\d)_(\d+)$/.exec(c.id); if (!m || !INFRECUENTES[m[1]] || c.rareza !== "comun") return false; infre[m[1]] ||= INFRECUENTES[m[1]].split(",").map(x => x.split("-").map(Number)); return infre[m[1]].some(([a, b = a]) => +m[2] >= a && +m[2] <= b); };
   const rareza = c => EDICIONES_MYL.has(c.edicion) ? energia(c) ? "Oro" : { epica: "Real", rara: "Cortesana", comun: "Vasalla" }[c.rareza] : energia(c) ? "Energía" : c.rareza === "epica" ? "Rara holográfica" : c.rareza === "rara" ? "Rara" : infrecuente(c) ? "Infrecuente" : "Común";
   const clasico = juego => juego.reglas.recurso === "unidas" && juego.cartas.some(infrecuente);
+  /* La colección completa, de la primera a la última según el número impreso de cada edición. Un juego subido usa el orden de su listado. */
+  const numero = c => { const m = c.edicion && /(\d+)$/.exec(c.id); return m ? +m[1] : 0; };
+  const album = (juego, edicion) => { const eds = ediciones(juego), l = clasico(juego) || mito(juego) ? juego.cartas : deSobre(juego); return l.filter(c => !edicion || c.edicion === edicion).map((c, i) => [c, i]).sort(([a, i], [b, k]) => eds.indexOf(a.edicion) - eds.indexOf(b.edicion) || numero(a) - numero(b) || i - k).map(x => x[0]); };
   /* Cuántas cartas trae: 11 en los sobres clásicos, 6 en los demás juegos. */
   const tamano = juego => clasico(juego) || mito(juego) ? 11 : TAM;
   function abrirSobre(juego, azar = Math.random, edicion = "") {
@@ -63,7 +66,7 @@
     return m;
   }
   const ediciones = juego => [...new Set(juego.cartas.map(c => c.edicion).filter(Boolean))];
-  const progreso = (juego, col, edicion) => { const t = deSobre(juego).filter(c => !edicion || c.edicion === edicion); return { tengo: t.filter(c => col.cartas[c.id]).length, total: t.length }; };
+  const progreso = (juego, col, edicion) => { const t = album(juego, edicion); return { tengo: t.filter(c => col.cartas[c.id]).length, total: t.length }; };
 
   const pl = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
   /* La guía se redacta desde las reglas: al cambiarlas, cambia sola. */
@@ -81,5 +84,5 @@
     const ps = juego.palabras.filter(p => juego.cartas.some(c => c.palabras.includes(p.id))); if (ps.length) s.push({ t: "Palabras clave", l: ps.map(p => [p.nombre, p.regla ? C.REGLAS_PALABRA[p.regla] + "." : p.habilidades.map(h => C.textoHabilidad(juego, h)).join(" ")]) });
     return s;
   }
-  g.Coleccion = { TAM, tamano, mito, rareza, infrecuente, abrirSobre, armarMazo, ediciones, leer, sumar, progreso, guia, deSobre }; if (typeof module === "object") module.exports = g.Coleccion;
+  g.Coleccion = { TAM, album, numero, tamano, mito, rareza, infrecuente, abrirSobre, armarMazo, ediciones, leer, sumar, progreso, guia, deSobre }; if (typeof module === "object") module.exports = g.Coleccion;
 })(globalThis);
