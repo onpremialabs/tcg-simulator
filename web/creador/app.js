@@ -15,7 +15,7 @@
   const bd = () => new Promise((si, no) => { const r = indexedDB.open("taller-tcg", 1); r.onupgradeneeded = () => r.result.createObjectStore("juegos", { keyPath: "id" }); r.onsuccess = () => si(r.result); r.onerror = () => no(r.error); r.onblocked = () => no(new Error("bloqueada")); });
   const tx = async (modo, f) => { const d = await bd(); try { return await new Promise((si, no) => { const t = d.transaction("juegos", modo), r = f(t.objectStore("juegos")); t.oncomplete = () => si(r.result); t.onerror = t.onabort = () => no(t.error); }); } finally { d.close(); } };
   let reloj = 0;
-  const podar = j => { const u = new Set(j.cartas.map(c => c.imagen)); return { ...j, imagenes: Object.fromEntries(Object.entries(j.imagenes).filter(([k]) => u.has(k))) }; };
+  const podar = j => { const u = new Set([...j.cartas.map(c => c.imagen), j.tema.reverso]); return { ...j, imagenes: Object.fromEntries(Object.entries(j.imagenes).filter(([k]) => u.has(k))) }; };
   async function guardar() { clearTimeout(reloj); reloj = 0; const j = podar(J); try { await tx("readwrite", s => s.put({ id: j.id, nombre: j.nombre, fecha: Date.now(), juego: j })); try { localStorage.setItem("taller-ultimo", j.id); } catch { } if (!guardable) { guardable = true; } } catch { if (guardable) { guardable = false; nota("Este navegador no deja guardar aquí. Exporta el juego para no perderlo."); } } }
   const luego = () => { clearTimeout(reloj); reloj = setTimeout(guardar, 500); };
   addEventListener("pagehide", () => reloj && guardar()); document.addEventListener("visibilitychange", () => document.hidden && reloj && guardar());
@@ -45,6 +45,7 @@
   const elegir = (r, t, o) => `<label class="c"><span>${t}</span><select id="${idc(r)}" data-c="${r}">${opciones(o, leer(r))}</select></label>`;
   const marca = (r, t) => `<label class="t"><input type="checkbox" id="${idc(r)}" data-c="${r}"${leer(r) ? " checked" : ""}> <span>${t}</span></label>`;
   const radio = (r, t, o) => `<fieldset class="op"><legend>${t}</legend>${Object.entries(o).map(([k, [n, d]]) => `<label><input type="radio" name="${idc(r)}" id="${idc(r)}-${k}" data-c="${r}" value="${k}"${leer(r) === k ? " checked" : ""}><b>${n}</b><small>${d}</small></label>`).join("")}</fieldset>`;
+  const filaReverso = () => `<div class="fila" style="align-items:center"><canvas data-dorso="1" style="width:72px;height:auto;border-radius:6px" role="img" aria-label="Reverso actual"></canvas>${bot("subirReverso", J.tema.reverso ? "Cambiar reverso" : "Subir reverso")}${J.tema.reverso ? bot("sinReverso", "Volver al original") : ""}</div>`;
   /* Mazos en un selector: primero los propios. */
   const esMio = m => m.mio || !!J.galeria && /^m_/.test(m.id);
   const opMazos = (l, v) => { const f = q => l.filter(([, m]) => esMio(m) === q).map(([k, m]) => `<option value="${esc(k)}"${String(k) === String(v) ? " selected" : ""}>${esc(m.nombre)}</option>`).join(""), a = f(true), b = f(false); return a && b ? `<optgroup label="Mis mazos">${a}</optgroup><optgroup label="Del juego">${b}</optgroup>` : a + b; };
@@ -123,9 +124,10 @@
       const nA = prep.modo === "ia" || prep.modo === "linea" ? "Tu mazo" : prep.modo === "dos" ? "Mazo del jugador 1" : "Mazo de la IA 1", nB = prep.modo === "ia" ? "Mazo de la IA" : prep.modo === "dos" ? "Mazo del jugador 2" : "Mazo de la IA 2";
       const enL = prep.modo === "linea";
       return `<div class="pag"><section><h2>Jugar</h2>${ops("modo", "Modo", { ia: ["Contra la IA", ""], dos: ["Dos personas", "En el mismo dispositivo, por turnos."], linea: ["Otra persona en línea", "Cada quien en su navegador."], ver: ["IA contra IA", "Para mirar cómo se juega."] })}<div class="dos"><label class="c"><span>${nA}</span><select id="j-a" data-j="a">${opMazos(o, prep.a)}</select></label>${enL ? "" : `<label class="c"><span>${nB}</span><select id="j-b" data-j="b">${opMazos(o, prep.b)}</select></label>`}<label class="c"><span>Empieza</span><select id="j-empieza" data-j="empieza">${opciones({ azar: "Al azar", 0: "El primero", 1: "El segundo" }, prep.empieza)}</select></label></div>${no.length ? `<ul class="prob">${no.map(e => `<li class="g">${esc(e)}</li>`).join("")}</ul>` : ""}${enL ? panelRed(no.length) : `<div>${bot("jugar", "Empezar partida", no.length ? "disabled" : "", "fuerte")}</div>`}</section>
+        <section><h2>Reverso de las cartas</h2>${filaReverso()}</section>
         <section><h2>Laboratorio de equilibrio</h2><p>La IA juega 200 partidas entre los dos mazos elegidos y mide qué pesa demasiado.</p><div>${lab?.va ? bot("parar", "Detener") : bot("simular", "Simular 200 partidas", no.length ? "disabled" : "")}</div><div id="lab">${informe()}</div></section></div>`;
     },
-    juego: () => { const p = C.revisar(J); return `<div class="pag"><section><h2>Tu juego</h2><div class="dos">${texto("nombre", "Nombre", 50)}</div>${area("descripcion", "Descripción", 300)}<div class="fila">${[["mesa", "Mesa"], ["borde", "Acento"], ["dorso", "Dorso"]].map(([k, t]) => `<label class="t"><input type="color" id="f-tema-${k}" data-c="tema.${k}" value="${J.tema[k]}"> ${t}</label>`).join("")}</div></section>
+    juego: () => { const p = C.revisar(J); return `<div class="pag"><section><h2>Tu juego</h2><div class="dos">${texto("nombre", "Nombre", 50)}</div>${area("descripcion", "Descripción", 300)}<div class="fila">${[["mesa", "Mesa"], ["borde", "Acento"], ["dorso", "Dorso"]].map(([k, t]) => `<label class="t"><input type="color" id="f-tema-${k}" data-c="tema.${k}" value="${J.tema[k]}"> ${t}</label>`).join("")}</div>${filaReverso()}</section>
       <section><h2>${p.length ? `${p.length} ${p.length === 1 ? "cosa" : "cosas"} por revisar` : "Listo para jugar"}</h2>${p.length ? `<ul class="prob">${p.sort((a, b) => b.grave - a.grave).slice(0, 30).map(x => `<li class="${x.grave ? "g" : ""}"><b>${esc(x.donde)}</b>: ${esc(x.msg)}</li>`).join("")}${p.length > 30 ? `<li>Y ${p.length - 30} más.</li>` : ""}</ul>` : `<p>${J.cartas.length} cartas, ${J.mazos.length} mazos y ninguna regla contradictoria.</p>`}</section>
       <section><h2>Compartir y respaldar</h2><p>El archivo JSON contiene todo el juego, imágenes incluidas.</p><div class="fila">${bot("exportar", "Exportar archivo", "", "fuerte")}${bot("copiar", "Copiar JSON")}${bot("importar", "Importar juego")}</div></section>
       <section><h2>Proyectos en este navegador</h2><div id="proyectos"><p>Cargando.</p></div></section><section><h2>Crear otro juego</h2><p>Sube tus reglas y tu listado de cartas, o parte de un juego que ya funciona.</p><div>${bot("importarTodo", "Subir reglas y cartas", "", "fuerte")}</div><div class="op">${Plantillas.map(t => `<button type="button" data-a="plantilla" data-id="${t.id}" style="text-align:left;padding:12px 14px"><b>${t.nombre}</b><small>${t.estilo ? `<b>Estilo ${t.estilo}.</b> ` : ""}${t.texto}</small></button>`).join("")}</div></section></div>`; },
@@ -142,7 +144,7 @@
   function redCortar() { const x = red; red = null; if (x?.abort) x.abort.abort(); if (x?.pc) x.pc.cerrar(); if (x?.enlace) x.enlace.cerrar(); }
   function abrirMesa(op) { $("partida").hidden = false; $("vista").inert = document.querySelector("header").inert = true; if (lab) lab.va = false; partida = new Partida($("partida"), { alFinal: ["ia", "anfitrion", "invitado"].includes(op.modo) ? premio : null, ...op, salir }); window.partidaActual = partida; }
   function comoAnfitrion(en) {
-    const j = C.normalizar(J), mio = j.mazos[+prep.a], buenos = j.mazos.filter(m => !C.validarMazo(j, m).length), us = new Set(buenos.flatMap(m => Object.keys(m.cartas)).map(i => j.cartas.find(c => c.id === i)?.imagen)), env = { ...j, mazos: buenos, imagenes: Object.fromEntries(Object.entries(j.imagenes).filter(([k]) => us.has(k))) };
+    const j = C.normalizar(J), mio = j.mazos[+prep.a], buenos = j.mazos.filter(m => !C.validarMazo(j, m).length), us = new Set([j.tema.reverso, ...buenos.flatMap(m => Object.keys(m.cartas)).map(i => j.cartas.find(c => c.id === i)?.imagen)]), env = { ...j, mazos: buenos, imagenes: Object.fromEntries(Object.entries(j.imagenes).filter(([k]) => us.has(k))) };
     if (j.cartas.length > 200) { const ids = new Set(buenos.flatMap(m => Object.keys(m.cartas))); for (const c of j.cartas) if (ids.has(c.id)) for (const h of c.habilidades) if (h.carta) ids.add(h.carta); env.cartas = j.cartas.filter(c => ids.has(c.id)); }
     red = { paso: "espera", titulo: "Conectados", msg: "Enviando el juego. La otra persona está eligiendo mazo.", enlace: en }; pintar(); en.alCerrar = t => redFalla(new Error(t)); en.enviar({ t: "juego", juego: env });
     en.escuchar(async m => { if (m.t !== "listo" || partida) return; const suyo = buenos[m.mazo]; if (!suyo) return; await Arte.cargar(j); await Arte.pedirMazos(j, [mio, suyo]); en.alRecibir = null; abrirMesa({ juego: j, modo: "anfitrion", mazos: [mio, suyo], empieza: prep.empieza === "azar" ? undefined : +prep.empieza, enlace: en }); });
@@ -301,7 +303,7 @@ ${t.slice(0, 40000)}`;
   }
 
   /* --- Proyectos y archivos --- */
-  async function abrir(j, ok) { if (reloj) await guardar(); J = C.normalizar(j); atras = []; alante = []; sel = mazoSel = lab = null; prep.a = 0; prep.b = 1; filtro = { q: "", tipo: "", fac: "", ed: "" }; tope = 60; await Arte.cargar(J); luego(); pintar(); if (ok) nota(ok); }
+  async function abrir(j, ok) { if (reloj) await guardar(); J = alDia(C.normalizar(j)); atras = []; alante = []; sel = mazoSel = lab = null; prep.a = 0; prep.b = 1; filtro = { q: "", tipo: "", fac: "", ed: "" }; tope = 60; await Arte.cargar(J); luego(); pintar(); if (ok) nota(ok); }
   async function proyectos() { let l = []; try { l = await tx("readonly", s => s.getAll()); } catch { } const d = $("proyectos"); if (!d) return; d.innerHTML = l.sort((a, b) => b.fecha - a.fecha).map(p => `<div class="fase"><div><b>${esc(p.nombre)}</b><br><small>${new Date(p.fecha).toLocaleString("es")}</small></div><div class="fila">${p.id === J.id ? "<small>Abierto</small>" : bot("abrir", "Abrir", `data-id="${esc(p.id)}"`) + bot("borrarProy", "Eliminar", `data-id="${esc(p.id)}" data-n="${esc(p.nombre)}"`, "malo")}</div></div>`).join("") || "<p>Aún no hay ninguno guardado.</p>"; }
   const json = () => JSON.stringify(podar(C.normalizar(J)), null, 1);
   async function exportar() {
@@ -322,6 +324,17 @@ ${t.slice(0, 40000)}`;
     i.onchange = async () => { const f = i.files[0]; if (!f) return; try { const k = C.id("i"), d = await reducir(f, 640); await Arte.cargar({ imagenes: { [k]: d } }); estructura(j => { const c = j.cartas.find(c => c.id === id); if (c) { j.imagenes[k] = d; c.imagen = k; } }); } catch { nota("No se pudo leer esa imagen."); } }; i.click();
   }
 
+  function subirReverso() {
+    const i = document.createElement("input"); i.type = "file"; i.accept = "image/*";
+    i.onchange = async () => { const f = i.files[0]; if (!f) return; try { const k = C.id("i"), d = await reducir(f, 640); await Arte.cargar({ cartas: [], tema: {}, imagenes: { [k]: d } }); estructura(j => { j.imagenes[k] = d; j.tema.reverso = k; }); nota("Reverso cambiado"); } catch { nota("No se pudo leer esa imagen."); } }; i.click();
+  }
+  /* Un juego de la galería guardado hace tiempo trae las reglas de entonces: se ponen las actuales una vez y se conserva todo lo demás. */
+  const REVISION = 2;
+  function alDia(j) {
+    if (!j.galeria || (j.revision || 0) >= REVISION) return j; const t = Plantillas.map(t => t.galeria !== false && t.crear()).find(t => t && t.galeria && t.cartas[0].id === (j.cartas[0] || {}).id); j.revision = REVISION; if (!t) return j;
+    const r = C.normalizar(t).reglas; if (JSON.stringify(r) !== JSON.stringify(j.reglas)) { j.reglas = r; setTimeout(() => { nota("Se actualizaron las reglas de este juego. Tus mazos siguen igual."); luego(); }, 300); } return j;
+  }
+
   /* --- Acciones --- */
   const A = {
     yaJugar: () => { prep.modo = "ia"; prep.empieza = "azar"; if (impide().length) { vista = "jugar"; return pintar(); } A.jugar(); },
@@ -340,7 +353,7 @@ ${t.slice(0, 40000)}`;
     borrarCarta: () => { const id = sel; editando = false; estructura(j => j.cartas = j.cartas.filter(c => c.id !== id)); nota("Carta eliminada. Puedes deshacerlo."); },
     palabra: d => estructura(() => { const c = leer(d.r); c.palabras = c.palabras.includes(d.id) ? c.palabras.filter(x => x !== d.id) : [...c.palabras, d.id]; }),
     masHab: d => estructura(() => leer(d.r).push({ cuando: "al_entrar", efecto: "robar", n: 1 })), quitar: d => estructura(() => leer(d.r).splice(+d.i, 1)),
-    variar: d => { cambiar(() => leer(d.r).semilla = Math.floor(Math.random() * 9e5)); refrescar(d.r); }, sinImagen: d => estructura(() => leer(d.r).imagen = ""), subir,
+    variar: d => { cambiar(() => leer(d.r).semilla = Math.floor(Math.random() * 9e5)); refrescar(d.r); }, subirReverso, sinReverso: () => estructura(j => delete j.tema.reverso), sinImagen: d => estructura(() => leer(d.r).imagen = ""), subir,
     fase: d => estructura(j => { const [f] = j.fases.splice(+d.i, 1); j.fases.splice(+d.i + +d.d, 0, f); }), masFase: d => estructura(j => { const f = { tipo: d.t, nombre: C.FASES[d.t].nombre }, k = j.fases.findIndex(x => x.tipo === "final"); j.fases.splice(k < 0 || d.t === "final" ? j.fases.length : k, 0, f); }),
     masPalabra: () => { estructura(j => j.palabras.push({ nombre: "Palabra nueva", regla: "", habilidades: [] })); const l = document.querySelectorAll("#vista details.hab"); const u = [...l].filter(x => x.querySelector('[data-r="palabras"]')).pop(); if (u) { u.open = true; u.querySelector("input").focus(); } },
     masFaccion: () => estructura(j => j.facciones.push({ nombre: "Facción nueva", color: "#4f7f8c" })),
@@ -398,7 +411,7 @@ ${t.slice(0, 40000)}`;
     let j = null; try { if (d?.juego) j = C.normalizar(d.juego); } catch { }
     if (j) { vista = Object.hasOwn(VISTAS, d.vista) ? d.vista : vista; sel = d.sel; mazoSel = d.mazo; } else { try { const id = localStorage.getItem("taller-ultimo"), p = id && await tx("readonly", s => s.get(id)); const visto = localStorage.getItem("taller-primera"); localStorage.setItem("taller-primera", "1"); if (p && (visto || !/^base_/.test(id))) j = C.normalizar(p.juego); } catch { } }
     if (!j) { j = Plantillas[0].crear(); j.id = "base_" + Plantillas[0].id; sel = portada(j)[0]?.id; }
-    J = j; const letras = ['600 30px "Grenze Gotisch"', '500 20px Grenze', '700 20px Grenze', 'italic 500 20px Grenze'];
+    J = alDia(j); const letras = ['600 30px "Grenze Gotisch"', '500 20px Grenze', '700 20px Grenze', 'italic 500 20px Grenze'];
     await Arte.cargar(J); pintar(); Promise.allSettled(letras.map(l => document.fonts.load(l, "aáñ"))).then(() => { if (vista === "cartas") mostrar(); minis(); });
   }
   const hot = window.claude?.hot; if (hot?.snapshot) hot.snapshot(() => ({ juego: podar(J), vista, sel, mazo: mazoSel }));

@@ -183,10 +183,10 @@
     const t = j.tema || {};
     return {
       formato: "taller-tcg/1", id: cad(j.id, 60, "") || id("j"), nombre: cad(j.nombre, 50, "Juego sin nombre"), descripcion: cad(j.descripcion, 300, ""),
-      tema: { mesa: color(t.mesa, "#0b4a50"), borde: color(t.borde, "#ff6a48"), dorso: color(t.dorso, "#0a2b33") },
+      tema: { mesa: color(t.mesa, "#0b4a50"), borde: color(t.borde, "#ff6a48"), dorso: color(t.dorso, "#0a2b33"), ...(typeof t.reverso === "string" && Object.hasOwn(imagenes, t.reverso) ? { reverso: t.reverso } : {}) },
       reglas, fases, facciones, palabras, cartas, mazos, imagenes,
       ...(j.tipos && typeof j.tipos === "object" ? { tipos: Object.fromEntries(Object.entries(j.tipos).filter(([k, v]) => Object.hasOwn(TIPOS, k) && typeof v === "string").map(([k, v]) => [k, v.slice(0, 20)])) } : {}),
-      ...(j.galeria === true ? { galeria: true } : {}),
+      ...(j.galeria === true ? { galeria: true } : {}), ...(ent(j.revision, 0, 999, 0) ? { revision: ent(j.revision, 0, 999, 0) } : {}),
     };
   }
   const conRegla = (juego, c, r) => c.palabras.some(p => (juego.palabras.find(q => q.id === p) || {}).regla === r);

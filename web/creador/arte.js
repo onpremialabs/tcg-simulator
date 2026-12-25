@@ -135,7 +135,9 @@
     if (x0.barrera) { x.lineWidth = 16; x.strokeStyle = "#ffe9a8"; caja(x, 18, 18, W - 36, H - 36, 16); x.stroke(); }
   }
   function dorso(cv, juego) {
-    cv.width = W; cv.height = H; const x = cv.getContext("2d"), a = juego.tema.dorso, b = juego.tema.borde; x.fillStyle = a; x.fillRect(0, 0, W, H);
+    cv.width = W; cv.height = H; const x = cv.getContext("2d"), a = juego.tema.dorso, b = juego.tema.borde, im = juego.tema.reverso && imgs.get(juego.tema.reverso);
+    if (im) { const e = Math.max(W / im.width, H / im.height); x.drawImage(im, (W - im.width * e) / 2, (H - im.height * e) / 2, im.width * e, im.height * e); return; }
+    x.fillStyle = a; x.fillRect(0, 0, W, H);
     x.strokeStyle = b; x.lineWidth = 8; caja(x, 22, 22, W - 44, H - 44, 16); x.stroke(); x.save(); x.translate(W / 2, H / 2); x.lineWidth = 5;
     for (let i = 0; i < 12; i++) { x.rotate(Math.PI / 6); x.beginPath(); x.moveTo(0, -46); x.quadraticCurveTo(44, -92, 0, -138); x.quadraticCurveTo(-44, -92, 0, -46); x.stroke(); } x.restore(); disco(x, W / 2, H / 2, 38, b);
     x.fillStyle = a; x.textAlign = "center"; x.font = `600 46px ${T}`; x.fillText([...juego.nombre.trim()][0] || "T", W / 2, H / 2 + 15);

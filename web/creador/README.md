@@ -26,6 +26,7 @@ En un teléfono hace falta servirla: el archivo suelto no encuentra los demás.
   temáticos oficiales y las reglas de la época: Energías por tipo, estados, monedas, debilidad,
   resistencia, retirada, evolución por nombre y seis premios. Se ejecutan todos: 1405
   ataques, 176 entrenadores y 157 poderes. Lo que el motor no entendiera mostraría su texto con «aún no se ejecuta».
+- **Reverso**: en «Jugar» o en «Juego» se puede subir una imagen propia para el dorso de las cartas.
 - **Zonas**: los juegos de líneas muestran ataque, defensa, apoyo, Cementerio, Castillo, oro en reserva (bajo el
   Castillo) y oro pagado (encima). Toda carta boca arriba se abre en grande con su habilidad.
 - **Mazos**: «Crear mazo» lee una lista en texto (`4 Nombre`, con edición y número opcionales), arma uno
