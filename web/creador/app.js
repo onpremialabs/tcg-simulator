@@ -384,7 +384,7 @@ const nivel = x => x.rareza === "epica" ? 3 : x.rareza === "rara" ? K.mito(J) ? 
     const a = $("dialogo").querySelector("#l-img"); a.onchange = () => $("dialogo").querySelector("#l-n").textContent = `${a.files.length} elegidas`;
   }
   /* Un juego de la galería guardado hace tiempo trae las reglas de entonces: se ponen las actuales una vez y se conserva todo lo demás. */
-  const REVISION = 18;
+  const REVISION = 19;
   /* Habilidades que se programaron después de guardar: solo en cartas que seguían pendientes y sin tocar. */
   const sinEjecutar = c => !!c.pendiente || (c.ataques || []).some(a => a.x) || (c.poderes || []).some(p => !p.k);
   function habilitar(j, n, hay) {
@@ -394,6 +394,8 @@ const nivel = x => x.rareza === "epica" ? 3 : x.rareza === "rara" ? K.mito(J) ? 
       if (/^(base|gym|neo)/.test(c.id) && sinEjecutar(v) && !sinEjecutar(c)) { const suyo = { imagen: v.imagen, edicion: v.edicion }; for (const q in v) if (!(q in c)) delete v[q]; Object.assign(v, c, suyo.imagen ? suyo : { edicion: suyo.edicion }); k++; continue; }
       /* Delfos da Oros virtuales: antes los ponía desde el mazo. */
       if (c.id === "el022" && v.habilidades.some(h => h.efecto === "recurso_fijo")) { v.habilidades = c.habilidades; k++; }
+      /* La Espada Real de Cofradía es Oro Inicial. */
+      if (c.id === "co065" && c.palabras.includes("oro_inicial") && !v.palabras.includes("oro_inicial")) { v.palabras = [...v.palabras, "oro_inicial"]; k++; }
       /* Ilustraciones nuevas: solo donde no hay una imagen propia. */
       if (c.imagen && c.imagen !== v.imagen && (!v.imagen || v.imagen.includes("/"))) { v.imagen = c.imagen; v.completa = c.completa; v.ambiente = c.ambiente; fotos++; } if (!v.pendiente || c.pendiente || v.habilidades.length || v.palabras.some(p => p !== "unica" && p !== "sin_limite")) continue; for (const q of ["habilidades", "palabras", "pendiente", "enRival"]) if (c[q] === undefined) delete v[q]; else v[q] = c[q]; k++; }
     if (fotos) setTimeout(() => { nota(`${fotos} cartas tienen ahora su ilustración.`); luego(); }, 1500);

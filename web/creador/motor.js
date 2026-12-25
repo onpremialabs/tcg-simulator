@@ -91,7 +91,7 @@
       /* Se numeran ya barajadas: el número no delata qué carta es. */
       barajar(E, mazo); mazo.forEach((c, i) => mazo[i] = nueva(P, c));
       E.js.push({ nombre: (op.nombres || ["Tú", "La IA"])[k], vida: r.puntosVida, mazo, mano: [], mesa: [], reliquias: [], trampas: [], premios: [], cementerio: [], recurso: r.recursoInicial, recursoMax: r.recursoInicial, bajo: false, invocadas: 0, retiro: false, perdio: false, fatiga: 0, recursos: [], vales: [], jugadas: 0, turno: 0 });
-      if (r.recursoDelMazo && !conPreparativos(r, op)) { const J = E.js[k], x = J.mazo.findIndex(i => P.idx[i.c].tipo === "recurso"); if (x >= 0) J.recursos.push(L.oro(P, J.mazo.splice(x, 1)[0])); }
+      if (r.recursoDelMazo && !conPreparativos(r, op)) { const J = E.js[k], liso = J.mazo.findIndex(i => oroDeInicio(P.idx[i.c])), x = liso >= 0 ? liso : J.mazo.findIndex(i => P.idx[i.c].tipo === "recurso"); if (x >= 0) J.recursos.push(L.oro(P, J.mazo.splice(x, 1)[0])); }
     }
     E.primero = E.activo = op.empieza ?? (azar(E) < .5 ? 0 : 1);
     if (conPreparativos(r, op)) { E.preparativos = true; for (const J of E.js) J.recurso = J.recursoMax = 0; if (op.empieza === undefined) E.pendiente = { t: "sorteo", j: 0 }; else oroInicial(P, E.primero); return P; }

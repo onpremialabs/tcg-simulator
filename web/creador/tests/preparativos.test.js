@@ -38,9 +38,13 @@ test("con dos Oros sin habilidad distintos, el jugador elige", () => {
 });
 
 test("un Oro marcado «Oro Inicial» sirve aunque tenga habilidad", () => {
-  const K = C.normalizar(PL.find(t => t.id === "primera").crear()), liso = K.cartas.find(c => c.tipo === "recurso" && !c.habilidades.length), con = K.cartas.find(c => c.id === "co065"); con.palabras.push("oro_inicial");
+  const K = C.normalizar(PL.find(t => t.id === "primera").crear()), liso = K.cartas.find(c => c.tipo === "recurso" && !c.habilidades.length), con = K.cartas.find(c => c.id === "co065"); ok.ok(con.habilidades.length && con.palabras.includes("oro_inicial"), "Espada Real de Cofradía es Oro Inicial");
   const mazo = { id: "z", nombre: "z", cartas: { ...K.mazos[0].cartas } }; for (const c of K.cartas) if (c.tipo === "recurso") delete mazo.cartas[c.id]; mazo.cartas[liso.id] = 1; mazo.cartas[con.id] = 1;
   const P = M.crear(K, mazo, K.mazos[1], { semilla: 4, preparativos: true, empieza: 0 }); ok.deepEqual(P.E.pendiente.ops.map(o => o.c).sort(), [liso.id, con.id].sort()); ok.ok(!C.validarMazo(K, mazo).some(e => /sin habilidad/.test(e)));
+});
+
+test("sin preparativos (laboratorio) también se empieza con un Oro válido", () => {
+  for (let s = 0; s < 60; s++) { const P = M.crear(J, J.mazos[0], J.mazos[1], { semilla: s, empieza: 0 }); for (const K of P.E.js) { const c = P.idx[K.recursos[0].c]; ok.ok(!c.habilidades.length || c.palabras.includes("oro_inicial"), c.nombre); } }
 });
 
 test("un mazo sin Oro sin habilidad se avisa, y el armado automático lo incluye", () => {
