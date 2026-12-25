@@ -171,10 +171,10 @@
     for (const c of cartas) { const b = cartas.find(x => x.id === c.evolucionaDe); if (c.tipo !== "criatura" || !b || b === c || b.tipo !== "criatura") c.evolucionaDe = ""; }
     if (reglas.combate === "activa" && reglas.choque !== "dano") reglas.choque = "dano";
     const tiposCarta = Object.fromEntries(cartas.map(c => [c.id, c]));
-    const mazos = lista(j.mazos).slice(0, 40).map(m => {
+    const mazos = lista(j.mazos).slice(0, 200).map(m => {
       const n = {};
       for (const [k, v] of Object.entries(m.cartas || {})) if (Object.hasOwn(tiposCarta, k)) { const x = ent(v, 0, 100, 0); if (x) n[k] = x; }
-      return { id: unico(m.id, "m"), nombre: cad(m.nombre, 40, "Mazo"), cartas: n };
+      return { id: unico(m.id, "m"), nombre: cad(m.nombre, 40, "Mazo"), cartas: n, ...(m.mio ? { mio: true } : {}) };
     });
     let fases = lista(j.fases).filter(f => Object.hasOwn(FASES, f.tipo)).slice(0, 12).map(f => ({ tipo: f.tipo, nombre: cad(f.nombre, 24, FASES[f.tipo].nombre) }));
     if (!fases.length) fases = ["enderezar", "robar", "principal", "combate", "final"].map(t => ({ tipo: t, nombre: FASES[t].nombre }));

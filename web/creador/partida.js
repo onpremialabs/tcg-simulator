@@ -31,7 +31,7 @@
     cerrar() { this.fin = true; if (this.alVer) this.alVer(); this.vez = 0; if (this.esc) this.esc.cerrar(); this.r.innerHTML = ""; this.r.onclick = null; }
     nueva() {
       const m = this.op.modo, n = m === "dos" ? ["Jugador 1", "Jugador 2"] : m === "ver" ? ["IA 1", "IA 2"] : m === "anfitrion" ? ["Anfitrión", "Invitado"] : ["Tú", "La IA"];
-      this.vez = (this.vez || 0) + 1; this.rep = null; this.P = M.crear(this.juego, ...this.op.mazos, { nombres: n, empieza: this.op.empieza });
+      this.vez = (this.vez || 0) + 1; this.rep = null; this.P = M.crear(this.juego, ...this.op.mazos, { nombres: n, empieza: this.op.empieza, moneda: true });
       this.historial = []; this.yo = m === "dos" ? M.decide(this.P) : 0; this.limpiar(); this.ocupado = false;
       if (this.esc) { this.esc.cartas.clear(); this.esc.puntos = []; }
       this.$("hoja").hidden = this.$("cortina").hidden = true; const log = this.tomarLog(), ev = this.P.E.ev.splice(0).filter(x => x.t === "reparte"); this.difundir({ inicio: 1, log, ev });
@@ -74,7 +74,7 @@
     cortado(t) { this.ocupado = true; this.vez++; const c = this.$("cortina"); c.hidden = false; c.innerHTML = `<h2>Partida interrumpida</h2><p>${esc(t)}</p><button type="button" class="fuerte" data-p="salir">Salir</button>`; }
 
     /* --- Ciclo --- */
-    preparando() { return !!this.juego.reglas.bancaInicial && !this.P.E.turno; }
+    preparando() { const p = this.P.E.pendiente; return !this.P.E.turno && (!!this.juego.reglas.bancaInicial || !!p && /^(moneda|orden)$/.test(p.t)); }
     async seguir() {
       const vez = this.vez;
       while (!this.fin && vez === this.vez && this.P.E.ganador === null) {
@@ -138,7 +138,7 @@
     }
     /* Moneda en 3D que sube, gira y cae por la cara que decidió el motor. Va por JS: así no la apaga el ajuste del sistema. */
     async lanzarMoneda(cara, ms, ver, quien) {
-      const m = document.createElement("div"), d = document.createElement("div"), t = document.createElement("p"), fin = 360 * (ms > 1200 ? 7 : 4) + (cara ? 0 : 180); m.className = "moneda" + (quien ? " grande" : "");
+      const m = document.createElement("div"), d = document.createElement("div"), t = document.createElement("p"), fin = 360 * (ms > 1200 ? 7 : 4) + (cara ? 0 : 180); m.className = "moneda" + (quien ? " grande" : ""); const q = this.r.querySelector(".toca"); if (q) q.remove();
       d.innerHTML = [-4, -2, 0, 2, 4].map(z => `<i style="transform:translateZ(${z}px)"></i>`).join("") + '<b>Cara</b><b class="cruz">Cruz</b>'; d.style.transform = `rotateX(${fin}deg)`; t.textContent = quien ? "Se lanza la moneda" : "Moneda"; m.append(d, t); this.$("flota").append(m);
       if (Partida.anima && d.animate) d.animate([{ transform: "translateY(150px) scale(.7) rotateX(0deg)", easing: "cubic-bezier(.15,.6,.4,1)" }, { transform: `translateY(-150px) scale(1.25) rotateX(${fin * .55}deg)`, offset: .45, easing: "cubic-bezier(.6,0,.85,.5)" }, { transform: `translateY(0) scale(1) rotateX(${fin}deg)`, offset: .88 }, { transform: `translateY(-16px) scale(1) rotateX(${fin}deg)`, offset: .94 }, { transform: `translateY(0) scale(1) rotateX(${fin}deg)` }], { duration: ms * Partida.ritmo });
       await esperar(Partida.anima ? ms : 200); t.textContent = (cara ? "Cara" : "Cruz") + (quien ? ": " + quien : ""); await esperar(ver); m.remove();
@@ -247,7 +247,7 @@
       else if (E.pendiente && E.pendiente.t === "guerra") { msg = `Guerra de ${this.juego.tipos ? "Talismanes" : "hechizos"}: juega uno o pasa`; bs = b("pasar", "Pasar", "fuerte") + b("hoja", "Menú"); }
       else if (E.pendiente && E.pendiente.t === "elegir") { msg = "Elige una carta"; bs = b("hoja", "Menú"); }
       else if (E.pendiente && E.pendiente.t === "extras") { const n = E.js[y].extras; msg = `El rival repitió la mano. Puedes robar hasta ${n}`; bs = [...new Set([n, n - 1, 0])].map(k => b("extras", k ? `Robar ${k}` : "No robar", k === n ? "fuerte" : "", `data-n="${k}"`)).join("") + b("hoja", "Menú"); }
-      else if (E.pendiente && E.pendiente.t === "moneda") { msg = this.juego.reglas.monedaInicio ? "Lanza la moneda: quien gana elige si parte" : "Lanza la moneda: quien gana decide si parte"; bs = b("lanzar", "Lanzar moneda", "fuerte") + b("hoja", "Menú"); }
+      else if (E.pendiente && E.pendiente.t === "moneda") { msg = "Lanza la moneda: quien gana decide si parte"; bs = b("lanzar", "Lanzar moneda", "fuerte") + b("hoja", "Menú"); }
       else if (E.pendiente && E.pendiente.t === "orden") { msg = "Ganaste la moneda. ¿Quieres partir?"; bs = b("primero", "Ir primero", "fuerte") + b("segundo", "Ir segundo") + b("hoja", "Menú"); }
       else if (E.pendiente && E.pendiente.t === "banca") { msg = "Toca los básicos que quieras dejar en la banca"; bs = b("pasar", "Listo", "fuerte") + b("hoja", "Menú"); }
       else if (E.pendiente && E.pendiente.t === "inicial") { msg = this.juego.reglas.bancaInicial ? "Elige tu Pokémon activo" : "Elige tu primera criatura activa"; bs = b("hoja", "Menú"); }
@@ -259,6 +259,8 @@
         else { msg = `${M.fase(P).nombre}: toca una criatura para atacar`; bs = b("pasar", this.sigue(), "fuerte"); }
         bs += b("hoja", "Menú");
       } else { const hay = E.js[y].mano.some(i => !M.jugable(P, i)); msg = hay ? `${M.fase(P).nombre}: toca una carta o arrástrala a la mesa` : `${M.fase(P).nombre}: no te queda nada que jugar de la mano`; bs = b("pasar", this.sigue(), "fuerte") + b("hoja", "Menú"); }
+      const q = this.r.querySelector(".toca"), lanza = !!this.esc && mio && !!E.pendiente && E.pendiente.t === "moneda" && this.$("cortina").hidden;
+      if (lanza && !q) { const m = document.createElement("button"); m.type = "button"; m.className = "moneda grande toca"; m.dataset.p = "lanzar"; m.innerHTML = '<div><b>Cara</b></div><p>Toca la moneda para lanzarla</p>'; this.cv.parentElement.append(m); } else if (!lanza && q) q.remove();
       this.mensaje(msg); this.$("botones").innerHTML = bs; if (!this.$("hoja").hidden || !this.esc) this.hoja();
     }
     sigue() { const P = this.P, r = this.juego.reglas; for (const f of this.juego.fases.slice(P.E.fase + 1)) { if (f.tipo === "principal") return "Ir a " + esc(f.nombre); if (f.tipo === "combate" && (P.E.turno > 1 || r.primeroAtaca) && M.atacantes(P).length) return "Ir a " + esc(f.nombre); } return "Terminar turno"; }

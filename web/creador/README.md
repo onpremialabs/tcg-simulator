@@ -26,7 +26,8 @@ En un teléfono hace falta servirla: el archivo suelto no encuentra los demás.
   temáticos oficiales y las reglas de la época: Energías por tipo, estados, monedas, debilidad,
   resistencia, retirada, evolución por nombre y seis premios. Se ejecutan todos: 1405
   ataques, 176 entrenadores y 157 poderes. Lo que el motor no entendiera mostraría su texto con «aún no se ejecuta».
-- **Mazos**: «Crear mazo» arma uno por raza y edición, copia otro o parte vacío. «Probar mazo» lo
+- **Mazos**: «Crear mazo» lee una lista en texto (`4 Nombre`, con edición y número opcionales), arma uno
+  por raza y edición, copia otro o parte vacío. Quedan guardados en el navegador; «Copiar lista» los saca en texto. «Probar mazo» lo
   juega contra la máquina sin salir del editor.
 - **Inicio**: elige un juego de base (estilo Mitos y Leyendas, Pokémon o Yu-Gi-Oh, con cartas
   propias) y juega al instante. La guía «Cómo se juega» se redacta sola desde las reglas.
