@@ -17,6 +17,18 @@
     if (hoy && v.dia !== hoy) { if (v.dia) v.sobres++; v.dia = hoy; } return v;
   }
   const sumar = (col, ids) => { const nuevas = []; for (const i of ids) { if (!col.cartas[i]) nuevas.push(i); col.cartas[i] = (col.cartas[i] || 0) + 1; } return nuevas; };
+  /* Un mazo solo con lo que salió en los sobres, sin pasar de las copias que se tienen. Los recursos no salen en sobres: son libres. */
+  function armarMazo(juego, col) {
+    const r = juego.reglas, m = {}, porId = Object.fromEntries(juego.cartas.map(c => [c.id, c])), mias = deSobre(juego).filter(c => col.cartas[c.id]), nombres = new Set(mias.map(c => c.nombre)), cri = c => c.tipo === "criatura";
+    const total = () => Object.values(m).reduce((a, b) => a + b, 0), pon = (c, tope) => { while (total() < tope && (m[c.id] || 0) < (c.tipo === "recurso" ? Infinity : col.cartas[c.id]) && C.caben(juego, { cartas: m }, c) > 0) m[c.id] = (m[c.id] || 0) + 1; };
+    const peso = {}, neutra = juego.facciones[0].id; for (const c of mias) if (cri(c) && c.faccion !== neutra) peso[c.faccion] = (peso[c.faccion] || 0) + Math.min(col.cartas[c.id], r.copias); const fs = Object.keys(peso).sort((a, b) => peso[b] - peso[a]).slice(0, 2);
+    const linea = c => { for (let b = c, k = 0; b && b.evolucionaDe && k < 4; k++) { b = porId[b.evolucionaDe]; if (!b || !nombres.has(b.nombre)) return false; } return true; };
+    const nota = c => (fs[0] === c.faccion ? 4 : fs[1] === c.faccion ? 3 : c.faccion === neutra || !cri(c) ? 2 : 0) + (c.pendiente ? -2 : 0) + (cri(c) && !c.evolucionaDe ? 1.5 : 0) - Math.abs(c.coste - 2.5) * .2;
+    const rec = juego.cartas.filter(c => c.tipo === "recurso" && !c.da && !c.especial), hay = (r.recurso === "cartas" || r.recurso === "unidas") && rec.length, tope = r.tamanoMazo - (hay ? Math.round(r.tamanoMazo * (r.recurso === "unidas" ? .4 : .32)) : 0);
+    for (const c of mias.filter(linea).sort((a, b) => nota(b) - nota(a))) pon(c, tope);
+    if (hay) { const suyos = rec.filter(c => fs.includes(c.faccion)), l = suyos.length ? suyos : rec, unicos = l.filter((c, i) => l.findIndex(x => x.nombre === c.nombre) === i), quiero = r.recurso === "unidas" ? r.tamanoMazo : Math.min(r.tamanoMazo, total() + r.tamanoMazo - tope); for (let v = 0; v < r.tamanoMazo && total() < quiero; v++) for (const c of unicos) pon(c, Math.min(quiero, total() + 1)); }
+    return m;
+  }
   const ediciones = juego => [...new Set(juego.cartas.map(c => c.edicion).filter(Boolean))];
   const progreso = (juego, col, edicion) => { const t = deSobre(juego).filter(c => !edicion || c.edicion === edicion); return { tengo: t.filter(c => col.cartas[c.id]).length, total: t.length }; };
 
@@ -36,5 +48,5 @@
     const ps = juego.palabras.filter(p => juego.cartas.some(c => c.palabras.includes(p.id))); if (ps.length) s.push({ t: "Palabras clave", l: ps.map(p => [p.nombre, p.regla ? C.REGLAS_PALABRA[p.regla] + "." : p.habilidades.map(h => C.textoHabilidad(juego, h)).join(" ")]) });
     return s;
   }
-  g.Coleccion = { TAM, abrirSobre, ediciones, leer, sumar, progreso, guia, deSobre }; if (typeof module === "object") module.exports = g.Coleccion;
+  g.Coleccion = { TAM, abrirSobre, armarMazo, ediciones, leer, sumar, progreso, guia, deSobre }; if (typeof module === "object") module.exports = g.Coleccion;
 })(globalThis);
