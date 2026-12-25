@@ -47,6 +47,16 @@ module.exports = {
   el169: [h(E, "ver_mano", 0, R, { deOtro: true })], el170: [h(E, "descubrir", 0, R)], el172: [h(E, "igualar", 0, T, T1)], el173: [h(E, "secar", 0, R), veda(R, "oros", T1)],
   el174: [da(K, "solo_bloquea", YO, { si: "menos_mano", siNo: true })],
 
+  /* Mundo Gótico: cartas con reglas propias. mu130 queda sin programar: su texto impreso está incompleto. */
+  mu005: [veda("ambos", "hechizo", T1), veda("ambos", "habilidad", T1)], mu008: [veda("ambos", "cementerio")], mu009: [h(E, "igualar", 0, C)], mu011: ["unica", tirar(1, R, E, { por: "dano_recibido" })], mu016: [h(E, "retroceder", 0, CR)],
+  mu021: [veda(R, "cementerio")], mu028: [h(E, "aplazar", 0, P, { ops: [h(E, "robar_descartar", 5, P)] })], mu034: [h(M, "al_mazo", 0, "")], mu035: [h(K, "igualar", 0, YO)], mu039: [h(K, "considera", 0, YO, { faccion: va })], mu041: [h(K, "robo", 1, "ambos")],
+  mu042: [h(K, "un_talisman", 0, "")], mu048: [h(X, "callar_armas", 0, "", { coste: 1 })], mu051: ["bloquea_todos"], mu057: [h(X, "destruir", 0, CP, { coste: 0, faccion: li, luego: [pot(E, 1, YO)] })], mu075: [grupo(1)],
+  mu076: [tirar(1, R, M, { si: "batalla", elige: true })], mu083: [h(D, "entregar", 1, R, { clases: ["criatura"] })], mu086: [h(A, "clavar", 0, YO)], mu100: ["bloquea_todos"], mu108: [h(B, "igualar", 0, YO, T1)],
+  mu131: [h(K, "oro_extra", 0, "")], mu133: [h(E, "elegir_copias", 0, CP), h(K, "potenciar", 1, TP, { elegida: true })], mu134: [h(K, "diezmo", 0, "")], mu136: [h(K, "descubre", 0, "")],
+  mu139: ["unica", h(E, "turno_extra", 0, ""), h(E, "a_muerte", 0, "")], mu142: [h(E, "sumar_coste", 0, C, { faccion: li, dura: 1 })], mu143: [h(E, "buscar", 1, R, { zona: "mazo", destino: "cementerio", clase: "hechizo", todas: true })],
+  mu144: [h(E, "vetar_talisman", 0, R, { si: "primera_vez" })], mu148: ["esquiva", h(FT, "destruir", 0, YO, { si: "sin_otra", siFaccion: va })], mu151: [da(E, "prisa", YO, T1), da(E, "debe_atacar", YO, T1)], mu152: ["debe_ser_bloqueada"],
+  mu156: [h(E, "limitar_ataque", 4, R, { si: "defiendo" })], mu163: [h(E, "revivir", 0, "", { faccion: va, solo: true })],
+
   mu001: [mata(E, CR, { en: "ataque" })], mu002: [mata(E, CR, { en: "defensa" })], mu003: [da(E, "solo_bloquea", CR, T2)], mu004: [mata(E, T, { faccion: va })], mu006: [mata(E, C, { faccion: va })], mu007: [tirar(1, "ambos", E, { azar: true })],
   mu010: [da(E, "debe_atacar", TR, T2)], mu012: ["unica", oro(1, { por: "recursos" })], mu013: [da(E, "sin_dano", CR, { ...T1, faccion: va, en: "ataque" })], mu014: [pot(E, 1, T, { ...T1, faccion: li })], mu015: [da(E, "sin_dano", T, { ...T1, faccion: va })],
   mu017: [mata(E, T)], mu018: [h(E, "doblar", 0, CP), h(E, "condenar", 0, CP)], mu019: [moler(3)], mu020: [da(E, "vuelve", TP, T1)], mu022: [sinOro(2)], mu023: [mata(E, C), da(E, "solo_bloquea", TR, T2)], mu024: [sinOro(1, P, Q), robar(1)],

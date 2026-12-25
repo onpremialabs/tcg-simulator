@@ -41,6 +41,8 @@
         case "defiendo": return !!E.combate && E.activo !== j;
         case "bloquea": return !!E.combate && !!i && Object.values(E.combate.pares).includes(i.uid);
         case "contra": { const u = E.combate && i && Object.keys(E.combate.pares).find(u => E.combate.pares[u] === i.uid && (x => x && tiene(P, x, "esquiva"))(jug(P, E.activo).mesa.find(x => x.uid === +u))); return !!u; }
+        case "primera_vez": return !i || !(J.unaVez || []).includes(carta(P, i).nombre);
+        case "sin_otra": return !J.mesa.some(x => x !== i && carta(P, x).faccion === h.siFaccion);
         case "en_juego": return E.js.some(K => K.mesa.some(x => P.idx[x.c].nombre === h.siCarta));
         case "hay_raza": return E.js.some(K => K.mesa.some(x => carta(P, x).faccion === h.siFaccion));
         case "soy_faccion": return !!i && carta(P, i).faccion === h.siFaccion;
@@ -155,13 +157,14 @@
       tributo: { ops: (P, s) => { const b = buscar(P, s.h.uid); return !b ? [] : [...(jug(P, s.j).recurso >= s.h.n ? [op(-100, `Pagar ${s.h.n} por ${nom(P, b.i)}`)] : []), op(-101, `Enviar ${nom(P, b.i)} al cementerio`)]; }, elige(P, s, u) { if (u === -100) jug(P, s.j).recurso -= s.h.n; else destruir(P, buscar(P, s.h.uid).i); } },
       /* Nombrar cualquier carta del juego: las que están a la vista o, por su letra, todas las demás. */
       nombrar: { ops: (P, s) => {
-          const vale = c => s.h.mano ? c.tipo !== "recurso" : c.habilidades.length || c.palabras.length, letra = c => c.nombre.normalize("NFD")[0].toUpperCase(), v = new Set(), cs = P.juego.cartas.filter(c => c.nombre !== "Carta oculta" && vale(c) && !v.has(c.nombre) && v.add(c.nombre));
+          const vale = c => s.h.talisman ? c.tipo === "hechizo" : s.h.mano ? c.tipo !== "recurso" : c.habilidades.length || c.palabras.length, letra = c => c.nombre.normalize("NFD")[0].toUpperCase(), v = new Set(), cs = P.juego.cartas.filter(c => c.nombre !== "Carta oculta" && vale(c) && !v.has(c.nombre) && v.add(c.nombre));
           if (s.h.letra) return cs.filter(c => letra(c) === s.h.letra).sort((a, b) => a.nombre.localeCompare(b.nombre)).map(c => op(indice(P.juego.cartas.indexOf(c)), c.nombre));
           const w = new Set(); return [...[1 - s.j, s.j].flatMap(k => vivas(P, k)).map(x => x[1]).filter(i => vale(carta(P, i)) && !w.has(nom(P, i)) && w.add(nom(P, i))).map(ref), ...[...new Set(cs.map(letra))].sort().map(l => op(indice(l.charCodeAt(0)), `Otra carta con ${l}`))];
         },
         elige(P, s, u) {
           let n; if (u > 0) n = nom(P, [0, 1].flatMap(k => vivas(P, k)).map(x => x[1]).find(i => i.uid === u)); else if (!s.h.letra) { const h = { ...s.h, letra: String.fromCharCode(-100 - u) }; return void P.E.espera.unshift({ ...s, h }); } else n = P.juego.cartas[-100 - u].nombre;
           log(P, `${jug(P, s.j).nombre} nombra ${n}.`);
+          if (s.h.talisman) { P.E.vetadas = [...(P.E.vetadas || []), { j: 1 - s.j, n }]; return; }
           if (!s.h.mano) { P.E.mudas = [...(P.E.mudas || []), n]; return; }
           const R = jug(P, 1 - s.j), i = R.mano.find(i => P.idx[i.c].nombre === n); ev(P, "ver", { j: s.j, titulo: "Mano de " + R.nombre, cs: R.mano.map(i => i.c) }); if (i) tirar(P, 1 - s.j, i);
         } },
@@ -179,6 +182,7 @@
       quitar_mano: { ops: (P, s) => jug(P, 1 - s.j).mano.filter(i => C.deClase(s.h.clase, carta(P, i).tipo)).map(ref), elige(P, s, u) { const i = jug(P, 1 - s.j).mano.find(i => i.uid === u); if (i) tirar(P, 1 - s.j, i); } },
       oro_rival: { ops: (P, s) => unicas(jug(P, 1 - s.j).recursos.filter(i => (!s.h.conHab || P.idx[i.c].habilidades.length || P.idx[i.c].pendiente) && !(s.h.deCriatura && intocable(P, i))).map(i => ["recurso", i])).map(([, i]) => ref(i)), elige(P, s, u) { quitarOro(P, 1 - s.j, u, s.h.destino === "mano" ? "mano" : "cementerio"); } },
       botar: { ops: (P, s) => cantidad.slice(0, s.h.max + 1).map(n => op(indice(n), n ? `Botar ${n}: +${n} de fuerza` : "No botar nada")), elige(P, s, u) { const n = -100 - u, b = buscar(P, s.fuente.uid); if (!n || !b) return; moler(P, s.j, n); b.i.modF += n; log(P, `${jug(P, s.j).nombre} bota ${n}: ${nom(P, b.i)} gana +${n}.`); } },
+      de_mas: { ops: (P, s) => cantidad.slice(0, Math.max(0, s.h.max) + 1).map(n => op(indice(n), n ? `Robar ${n} de más y descartar ${n}` : "No robar de más")), elige(P, s, u) { const n = -100 - u; if (n) { robar(P, s.j, n); M.descartarN(P, s.j, n, "", true, null); } } },
       trueque: { ops: (P, s) => jug(P, s.j).mesa.some(i => i.uid === s.h.mio) ? jug(P, 1 - s.j).mesa.filter(i => !tiene(P, i, "fiel") && !tiene(P, i, "inmune")).map(ref) : [],
         elige(P, s, u) {
           const A = jug(P, s.j), B = jug(P, 1 - s.j), x = A.mesa.find(i => i.uid === s.h.mio), y = B.mesa.find(i => i.uid === u); if (!x || !y || tiene(P, x, "fiel")) return;
@@ -193,7 +197,7 @@
           if (s.h.copiaFuerza) for (const h of c.habilidades) if (h.cuando === "al_entrar") resolver(P, b.j, i, h);
         } },
     };
-    const TITULO = { entregar: "Elige qué carta tuya pierdes", nombrar: "Elige la carta que pierde su habilidad", raza: "Elige una raza", nivel: "Elige un nivel de fuerza", ordenar: "¿Cuál va primero?", kyudo: "Elige una carta para desterrar", cambiar: "Elige qué barajar en el mazo", inari: "Elige qué descartar", poner: "Elige qué poner en juego", quitar_mano: "Elige qué descarta el rival", oro_rival: "Elige un Oro rival", prestar: "Elige qué copiar", botar: "Elige cuántas cartas botar", trueque: "Elige la carta rival", opcion: "Elige una opción", tributo: "Elige una opción", salvar: "¿La salvas?" };
+    const TITULO = { entregar: "Elige qué carta tuya pierdes", nombrar: "Elige la carta que pierde su habilidad", raza: "Elige una raza", nivel: "Elige un nivel de fuerza", ordenar: "¿Cuál va primero?", kyudo: "Elige una carta para desterrar", cambiar: "Elige qué barajar en el mazo", inari: "Elige qué descartar", poner: "Elige qué poner en juego", quitar_mano: "Elige qué descarta el rival", oro_rival: "Elige un Oro rival", prestar: "Elige qué copiar", botar: "Elige cuántas cartas botar", de_mas: "Elige cuántas robar de más", trueque: "Elige la carta rival", opcion: "Elige una opción", tributo: "Elige una opción", salvar: "¿La salvas?" };
     const intocable = (P, i) => (P.idx[i.c].palabras || []).some(p => (P.pal[p] || {}).regla === "intocable");
     const pide = (P, j, modo, h, n, fuente, libre) => { encolar(P, j, modo, h, n, fuente, libre); const e = P.E.espera, s = e[e.length - 1], c = fuente && P.idx[fuente.c]; s.titulo = `${c ? c.nombre + ": " : ""}${TITULO[modo][0].toLowerCase() + TITULO[modo].slice(1)}`; };
 
@@ -222,12 +226,20 @@
         case "rebarajar": if (!vetado(P, j, "cementerio")) { J.mazo.push(...J.cementerio.splice(0).map(limpia)); barajar(E, J.mazo); log(P, `${J.nombre} baraja su cementerio en el mazo.`); } break;
         case "destapar": for (const q of js) { const K = jug(P, q), i = K.mazo.pop(); if (!i) continue; const c = { ...i }; if (criatura(P, c) && entrar(P, q, c)) { log(P, `Sale ${nom(P, c)} y entra en juego.`); disparar(P, q, c, "al_entrar"); } else { K.cementerio.push(i); log(P, `Sale ${nom(P, i)} y va al cementerio.`); } } break;
         case "botar_fuerza": if (fuente && J.mazo.length > 1) pide(P, j, "botar", { max: Math.min(n, J.mazo.length - 1) }, 1, fuente); break;
-        case "revivir": for (const x of (E.caidas || []).filter(x => x.t === E.turno)) { const K = jug(P, x.j), k = K.cementerio.findIndex(c => c.uid === x.uid); if (k < 0 || !criatura(P, K.cementerio[k])) continue; const i = limpia(K.cementerio[k]); if (entrar(P, x.j, i)) { K.cementerio.splice(k, 1); log(P, `${nom(P, i)} vuelve al juego.`); disparar(P, x.j, i, "al_entrar"); } } E.caidas = []; break;
+        case "revivir": for (const x of (E.caidas || []).filter(x => x.t === E.turno && (!h.solo || x.j === j))) { if (vetado(P, x.j, "cementerio")) continue; const K = jug(P, x.j), k = K.cementerio.findIndex(c => c.uid === x.uid); if (k < 0 || !criatura(P, K.cementerio[k]) || h.faccion && carta(P, K.cementerio[k]).faccion !== h.faccion) continue; const i = limpia(K.cementerio[k]); if (entrar(P, x.j, i)) { K.cementerio.splice(k, 1); log(P, `${nom(P, i)} vuelve al juego.`); disparar(P, x.j, i, "al_entrar"); } } break;
         case "trueque": blancos.forEach(([, i]) => pide(P, j, "trueque", { mio: i.uid }, 1, fuente)); break;
         case "vetar_copias": blancos.forEach(([q, i]) => { E.vetadas = [...(E.vetadas || []), { j: q, n: nom(P, i) }]; log(P, `${jug(P, q).nombre} no puede jugar más copias de ${nom(P, i)}.`); }); break;
         case "destapar_guardia": blancos.forEach(([, i]) => M.efimero(P, i, { dura: 1 }, { sin: "esquiva" })); break;
         case "descubrir": R.abierta = true; log(P, `${R.nombre} juega con la mano descubierta.`); break;
         case "secar": R.recurso = 0; R.vales = []; break;
+        case "robar_descartar": pide(P, j, "de_mas", { max: Math.min(n, J.mazo.length - 1) }, 1, fuente); break;
+        case "al_mazo": { const k = fuente ? J.cementerio.findIndex(c => c.uid === fuente.uid) : -1; if (k >= 0) { J.mazo.push(limpia(J.cementerio.splice(k, 1)[0])); barajar(E, J.mazo); log(P, `${nom(P, fuente)} se baraja en el mazo.`); } break; }
+        case "callar_armas": for (const K of E.js) for (const i of K.mesa) if (i.armas) i.armas = i.armas.map(a => ({ ...a, mudo: true, mudoHasta: E.turno })); log(P, "Las armas pierden su habilidad."); break;
+        case "elegir_copias": if (fuente) blancos.forEach(([, i]) => { fuente.elegida = nom(P, i); log(P, `${nom(P, fuente)} protege a ${fuente.elegida}.`); }); break;
+        case "a_muerte": E.suicida = { j, turno: E.turno + 1 }; break;
+        case "sumar_coste": blancos.forEach(([, i]) => { M.efimero(P, i, h, { f: carta(P, i).coste }); ev(P, "mejora", { uid: i.uid, n: carta(P, i).coste }); }); break;
+        case "vetar_talisman": if (fuente) J.unaVez = [...(J.unaVez || []), nom(P, fuente)]; pide(P, j, "nombrar", { talisman: true }, 1, fuente); break;
+        case "limitar_ataque": if (E.combate) { E.combate = { at: E.combate.at, pares: {} }; E.limite = { turno: E.turno, n }; log(P, `El ataque no puede hacer más de ${n} de daño.`); } break;
         case "cambiar": pide(P, j, "cambiar", h, n, fuente, true); break;
         case "inari": pide(P, j, "inari", h, 1, fuente); break;
         case "poner": pide(P, j, "poner", h, 1, fuente, true); break;
@@ -248,9 +260,10 @@
     /* Mientras un permanente fije una raza, todas las criaturas de su dueño son de ella. */
     function razas(P) {
       if (!P.efectos.has("raza") && !P.efectos.has("considera")) return;
+      const hay = P.efectos.has("considera"), suya = (i, o) => hay ? habs(P, i).find(h => h.efecto === "considera" && h.objetivo === o) : null;
       for (const J of P.E.js) {
-        const t = J.reliquias.find(i => i.raza && !i.mudo), c = P.efectos.has("considera") && J.mesa.flatMap(i => habs(P, i)).find(h => h.efecto === "considera"), f = t ? t.raza : c && c.faccion;
-        for (const i of J.mesa) if (f) { i.fac = f; i.facR = true; } else if (i.facR) { delete i.fac; delete i.facR; }
+        const t = J.reliquias.find(i => i.raza && !i.mudo), c = J.mesa.map(i => suya(i, "todas_propias")).find(Boolean), f = t ? t.raza : c && c.faccion;
+        for (const i of J.mesa) { const s = !f && suya(i, "si_misma"), g = f || s && s.faccion; if (g) { i.fac = g; i.facR = true; } else if (i.facR) { delete i.fac; delete i.facR; } }
       }
     }
     function finTurno(P) {
