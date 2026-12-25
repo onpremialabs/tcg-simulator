@@ -37,7 +37,7 @@ module.exports = {
   el159: [h(E, "sin_robo", 0, R)], el162: ["unica", anula()], el164: [da(E, "sin_dano", CR, { ...T1, en: "ataque" })], el168: [h(E, "barajar", 0, CR)], el171: [deb(BB, 1, "causante", T1)],
 
   /* El Reto: cartas con reglas propias. */
-  el011: [h(X, "prestar", 0, "", { coste: 0, copiaFuerza: true, porTurno: true, dura: 1 })], el017: [h(E, "botar_fuerza", 5, P)], el022: [h(E, "recurso_fijo", 5, "")], el024: ["arrastra"],
+  el011: [h(X, "prestar", 0, "", { coste: 0, copiaFuerza: true, porTurno: true, dura: 1 })], el017: [h(E, "botar_fuerza", 5, P)], el022: [oro(5)], el024: ["arrastra"],
   el036: [h(K, "acalla", 0, "", { nombres: ["Medusa", "Sirenas"] })], el042: [h(E, "revivir", 0, "")], el043: ["solo_bloquea", "duro"], el063: [h(K, "abarata", 99, "", { si: "en_juego", siCarta: "Amazonas" })],
   el069: [grupo(2)], el071: [pot(K, 3, YO, { si: "hay_raza", siFaccion: dr })], el082: [h(E, "ver_mano", 0, R, { azar: true })], el095: ["debe_ser_bloqueada"],
   el101: [h(E, "ordenar", 6, P)], el102: [h(K, "considera", 0, TP, { faccion: cb })], el103: [deb(E, 1, CR, T1), deb(E, 1, CR, { ...T1, distinta: true })], el106: [pot(E, 1, CP, { en: "batalla" })],

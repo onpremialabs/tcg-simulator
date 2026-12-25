@@ -38,8 +38,8 @@ test("Vampiro bota hasta 5 y gana esa fuerza para siempre", () => {
   const P = mesa(), antes = P.mazo(YO), v = P.lanza("el017"); P.di("Botar 4"); ok.equal(P.f(v), 4); ok.equal(antes - P.mazo(YO), 4); P.turno(); P.turno(); ok.equal(P.f(v), 4);
 });
 
-test("Oráculo de Delfos pone en juego Oros del mazo", () => {
-  const P = mesa(); P.E.js[0].recurso = P.E.js[0].recursoMax = 2; const hay = P.E.js[0].mazo.filter(i => P.idx[i.c].tipo === "recurso").length; P.lanza("el022"); ok.equal(P.E.js[0].recursoMax, 2 + Math.min(5, hay));
+test("Oráculo de Delfos da 5 Oros virtuales solo por el turno", () => {
+  const P = mesa(); P.E.js[0].recurso = P.E.js[0].recursoMax = 2; const mazo = P.mazo(YO); P.lanza("el022"); ok.deepEqual([P.E.js[0].recurso, P.E.js[0].recursoMax, P.mazo(YO)], [7, 2, mazo]); P.turno(); ok.ok(P.E.js[0].recurso <= 2);
 });
 
 test("Ek Chuah arrastra a todos al ataque", () => {
