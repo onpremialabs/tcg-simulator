@@ -16,7 +16,7 @@
     return 1 + f * k * 1.1 + v * k * .7 + (i.mudo ? 0 : c.palabras.length * .7 + c.habilidades.filter(h => h.cuando !== "al_entrar").length) + (i.barrera ? 1 : 0) + (i.armas || []).length * .8 + (i.condena ? -2 - f * k * .8 : 0) + (i.efs || []).reduce((a, e) => a + (e.r ? (["esquiva", "vuelve", "caza", "prisa"].includes(e.r) ? .3 : -.45) * f * k : 0), 0) - (P.juego.reglas.fuerzaCero && !f ? .6 : 0);
   }
   /* Pokémon con guiones: vida, avance de sus ataques según la energía unida, estados y efectos. */
-  const EF = { escudo: 3, sin_dano: 2.5, moneda_dano: 1.5, mitad: 1.2, umbral: 1, tapa: 1, reduce: .8, aguante: 1, contra: 1, contra_moneda: .6, sin_efectos: .4, base_de: 1.5, dobla: 1.5, debil_golpe: -.8, ciego: -2, no_ataca: -3, no_retira: -.4, herida: -.8, sin_poder: -1, sin_ataque: -.8, sin_estados: .3 };
+  const EF = { escudo: 3, sin_dano: 2.5, moneda_dano: 1.5, mitad: 1.2, umbral: 1, tapa: 1, reduce: .8, aguante: 1, contra: 1, contra_moneda: .6, sin_efectos: .4, base_de: 1.5, dobla: 1.5, debil_golpe: -.8, ciego: -2, no_ataca: -3, no_retira: -.4, herida: -.8, sin_poder: -1, sin_ataque: -.8, sin_energia: -.5, imagenes: 1.8, contra_ataque: .7, crecido: 1, no_ataca_a: -1.2, recuerdo: .1, sin_estados: .3 };
   function valorGuion(P, i, v, c, k) {
     let av = 0; for (const { a, puede } of M.ataquesDe(P, i)) { if (a.x) continue; const e = G.esperado(a) * k + (a.pasos.length ? .6 : 0), f = puede ? 1 : a.coste ? Math.min(.85, .2 + .65 * avance(P, i, a)) : .5; av = Math.max(av, e * f); }
     const e = i.est || {}, en = (i.energias || []).length, tope = Math.max(1, ...c.ataques.map(a => a.coste));
@@ -43,7 +43,7 @@
     };
     return s(j) - s(1 - j) + (P.guiones ? amenaza(P, j, k0) - amenaza(P, 1 - j, k0) * .8 - (E.js[j].mesa.length < 2 ? 4 : 0) + Math.min(0, E.js[j].mazo.length - 8) * .8 : 0);
   }
-  const probar = (P, a) => { const Q = M.clonar(P); Q.supuesta = true; if (!Q.E.turno) Q.E.js[1 - M.decide(P)].mesa = []; const R = Q.E.js[1 - M.decide(P)]; R.trampas = []; R.mano = R.mano.map(i => ({ ...i, c: "?" })); return M.aplicar(Q, a) ? null : Q; };
+  const probar = (P, a) => { const Q = M.clonar(P); Q.supuesta = true; if (!Q.E.turno) Q.E.js[1 - M.decide(P)].mesa = []; const R = Q.E.js[1 - M.decide(P)]; R.trampas = []; R.mano = R.mano.map(i => ({ ...i, c: "?" })); R.mesa.forEach(i => { if (i.tapada) i.c = "?t"; }); return M.aplicar(Q, a) ? null : Q; };
   /* Resuelve lo que quede en el aire para poder valorar la posición. */
   /* Una jugada con azar se prueba con varias suertes: la IA no debe adivinar la moneda. */
   function esperar(P, a, fin) {
@@ -51,9 +51,12 @@
     let s = 0; const N = 5; for (let k = 1; k <= N; k++) { const R = M.clonar(P); R.E.rng = (P.E.rng + k * 0x9E3779B1) | 0; const T = probar(R, a); s += T ? evaluar(asentar(T), fin) : v; } return s / N;
   }
   const tasar = (P, o) => { if (o.uid === "rival") return 9; const c = P.idx[o.c]; return c.coste * 1.2 + c.fuerza + (c.tipo === "recurso" ? 2 : 0); };
+  /* Adivinanzas y piedra, papel o tijera: responde a la suerte, sin mirar la respuesta. */
+  const aSuerte = P => { const l = M.acciones(P); return l[(Math.imul(P.E.rng ^ P.E.log.length * 977 ^ P.E.turno, 0x9E3779B1) >>> 8) % l.length]; };
   function asentar(Q) {
     for (let n = 0; Q.E.ganador === null && Q.E.pendiente && n < 40; n++) {
       const p = Q.E.pendiente; let a;
+      if (p.azar) { if (M.aplicar(Q, aSuerte(Q))) break; continue; }
       if (p.t === "elegir" && p.modo === "paso") { const l = [...p.ops].sort((x, y) => utilidad(Q, p.j, y) - utilidad(Q, p.j, x)); if (M.aplicar(Q, { t: "elegir", uid: (p.mal ? l[l.length - 1] : l[0]).uid })) break; continue; }
       if (p.t === "promover") { const l = [...Q.E.js[p.j].mesa].sort((x, y) => valorCriatura(Q, p.j, y) - valorCriatura(Q, p.j, x)); if (!M.acciones(Q).some(x => l.length && x.uid === l[0].uid && !M.aplicar(Q, x))) break; continue; }
       if (p.t === "elegir") { const l = [...p.ops].sort((x, y) => tasar(Q, y) - tasar(Q, x)), mia = p.modo === "descartar"; a = { t: "elegir", uid: (mia ? l[l.length - 1] : l[0]).uid }; }
@@ -90,6 +93,7 @@
     if (pt === "moneda" || pt === "voltear" || pt === "empezar") return M.acciones(P)[0];
     if (pt === "orden") return { t: "orden", primero: !!P.juego.reglas.primeroAtaca };
     if (pt === "extras") return { t: "robar", n: E.js[j].extras };
+    if (pt === "elegir" && E.pendiente.azar) return aSuerte(P);
     if (pt === "guerra" || pt === "responder" || pt === "elegir") {
       let mejor = -Infinity, sel = null;
       for (const a of M.acciones(P).slice(0, 40).reverse()) { const p = E.pendiente, o = p.modo === "paso" && a.t !== "pasar" && p.ops.find(o => o.uid === a.uid), v = esperar(P, a, j) - (a.t === "pasar" ? 0 : pt === "elegir" ? -.01 : .6) + (o ? (p.mal ? -1 : 1) * utilidad(P, j, o) : 0); if (v > mejor) { mejor = v; sel = a; } }

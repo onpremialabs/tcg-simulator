@@ -5,7 +5,7 @@
      node herramientas/pokemon/generar.js descarga
 
    Escribe web/creador/pokemon.js y web/creador/galeria/pk_*.js. */
-const fs = require("fs"), path = require("path"), { traducir, TIPO } = require("./traducir.js"), M = require("./cartas.js");
+const fs = require("fs"), path = require("path"), { traducir, TIPO } = require("./traducir.js"), M = require("./cartas.js"), ALTURA = require("./alturas.js");
 const origen = process.argv[2] || "descarga", web = path.join(__dirname, "../../web/creador");
 const SETS = [["base1", "Base Set"], ["base2", "Jungle"], ["base3", "Fossil"], ["base4", "Base Set 2"], ["base5", "Team Rocket"], ["gym1", "Gym Heroes"], ["gym2", "Gym Challenge"], ["neo1", "Neo Genesis"], ["neo2", "Neo Discovery"], ["neo3", "Neo Revelation"], ["neo4", "Neo Destiny"]];
 const lee = f => JSON.parse(fs.readFileSync(path.join(origen, f))), idDe = x => x.replace("-", "_"), llano = s => s.replace(/\s+/g, " ").trim();
@@ -17,6 +17,7 @@ function ataque(a, c) {
   const d = a.damage || "", x = { n: a.name, c: n, pide }, texto = llano(a.text || ""); cuenta.ataques++;
   x.d = /×/.test(d) ? 0 : parseInt(d) || 0; const signo = (d.match(/[+×-]/) || [""])[0]; if (signo) { x.s = signo; if (signo === "×") x.v = parseInt(d); }
   if (!texto) { cuenta.si++; return x; }
+  const mano = [c.name + "|" + a.name, "*|" + a.name].find(k => M.ATAQUES[k] && (!M.ATAQUES[k].texto || M.ATAQUES[k].texto.test(texto))); if (mano) { usados.add(mano); cuenta.si++; const { pasos, si } = M.ATAQUES[mano]; if (pasos.length) x.p = pasos; if (si) x.si = si; return x; }
   const r = traducir(texto, c.name); if (!r) { x.x = texto; return x; } cuenta.si++;
   /* "este ataque hace 20" solo importa cuando no es el daño impreso. */
   const poda = l => l.filter(p => !(p.dicho && p.n === x.d)).map(p => { p = { ...p }; delete p.dicho; for (const k of ["si", "no", "cada"]) if (p[k]) p[k] = poda(p[k]); if (p.casos) p.casos = Object.fromEntries(Object.entries(p.casos).map(([k, v]) => [k, poda(v)])); if (p.con_n && !c.attacks.some(q => q.name === p.con_n)) { const q = c.attacks.find(q => q.name.startsWith(p.con_n)); if (!q) throw new Error(c.id + ": " + p.con_n); p.con_n = q.name; } return p; });
@@ -27,6 +28,7 @@ const cartas = todas.map(c => {
   if (/can't have more than 1/.test(reglas)) x.u = 1;
   if (c.supertype === "Pokémon") {
     Object.assign(x, { t: "criatura", v: +c.hp, f: TIPO[c.types[0]], r: (c.retreatCost || []).length }); if (c.evolvesFrom) x.de = base(c); if ((c.subtypes || []).includes("Baby")) x.bebe = true;
+    const dex = (c.nationalPokedexNumbers || [])[0]; if (ALTURA[dex]) x.o = { largo: Math.round(ALTURA[dex] * 10 / 2.54) };
     if (c.weaknesses) x.w = TIPO[c.weaknesses[0].type]; if (c.resistances) x.k = TIPO[c.resistances[0].type]; if (c.attacks) x.a = c.attacks.map(a => ataque(a, c));
     if (c.abilities) x.p = c.abilities.map(h => { cuenta.po++; const m = M.PODERES[h.name], t = llano(h.text); if (!m) return { nombre: h.name, k: "", texto: t }; cuenta.poSi++; usados.add(h.name); return { nombre: h.name, k: m.k || h.name.toLowerCase().replace(/\W+/g, "_"), ...m, ...(!/Asleep, Confused, or Paralyzed/.test(t) || /even (if|while)/.test(t) ? { siempre: true } : {}) }; });
     if (c.attacks && c.attacks.length && x.a.every(a => a.x) && !x.p) x.x = "Ninguno de sus ataques se ejecuta todavía.";
@@ -38,11 +40,11 @@ const cartas = todas.map(c => {
   } else {
     cuenta.tr++; const e = M.ENTRENADORES[c.name], u = M.UTILES[c.name], s = M.ESTADIOS[c.name]; x.f = "incoloro"; if (e || u || s) { cuenta.trSi++; usados.add(c.name); }
     if ((c.subtypes || []).includes("Stadium")) { x.t = "reliquia"; if (s) { x.o = { estadio: s[0] }; if (s[1]) x.g = s[1]; if (s[2]) x.p = s[2].map(p => ({ k: "estadio", ...p })); } else { x.o = { estadio: "sin_efecto" }; x.x = reglas; } }
-    else if (u) { x.t = "arma"; x.o = { util: u[0] }; x.g = u[1]; } else { x.t = "hechizo"; if (e) { x.s = e; if (M.EXTRA[c.name]) x.o = M.EXTRA[c.name]; } else x.x = reglas; }
+    else if (u) { x.t = "arma"; x.o = { util: u[0], ...(u[2] || {}) }; x.g = u[1]; } else { x.t = "hechizo"; if (e) { x.s = e; if (M.EXTRA[c.name]) x.o = M.EXTRA[c.name]; } else x.x = reglas; }
   }
   return x;
 });
-for (const [q, o] of [["entrenador", { ...M.ENTRENADORES, ...M.UTILES, ...M.ESTADIOS }], ["poder", M.PODERES]]) for (const n of Object.keys(o)) if (!usados.has(n)) throw new Error(`${q} que no existe: ${n}`);
+for (const [q, o] of [["entrenador", { ...M.ENTRENADORES, ...M.UTILES, ...M.ESTADIOS }], ["poder", M.PODERES], ["ataque", M.ATAQUES]]) for (const n of Object.keys(o)) if (!usados.has(n)) throw new Error(`${q} que no existe: ${n}`);
 const porId = Object.fromEntries(cartas.map(c => [c.id, c])), mazos = [];
 for (const [s, ed] of SETS) { const f = path.join(origen, "mazos", s + ".json"); if (!fs.existsSync(f)) continue; for (const m of JSON.parse(fs.readFileSync(f))) { const l = {}; let n = 0; for (const c of m.cards) { const id = idDe(c.id); if (!porId[id]) throw new Error("mazo con carta ajena " + c.id); l[id] = (l[id] || 0) + c.count; n += c.count; } if (n === 60) mazos.push({ id: "pk_" + m.name.toLowerCase().replace(/\W+/g, ""), nombre: `${m.name} (${ed})`, cartas: l }); else console.log("fuera", m.name, n); } }
 /* Galería: lo compartido por tres mazos o más, un archivo por mazo y el resto en tandas. */

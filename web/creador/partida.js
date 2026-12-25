@@ -170,9 +170,11 @@
     centro(z) { const s = Math.min(3.5, this.esc.mw * 1.28); return { x: 0, y: .1, z: 1.2, s: s * z, rx: this.esc.inc, ry: 0, rz: 0, alfa: 1, gris: 0 }; }
     /* Con activa y banca, la mitad rival se ve girada, como en la mesa real. */
     lado(j) { return this.juego.reglas.combate === "activa" && j !== this.yo ? -1 : 1; }
+    /* Una carta boca abajo en juego solo la conoce quien la puso. */
+    oculta(i, j) { return !!i.tapada && (j !== this.yo || this.op.modo === "ver"); }
     ponerCarta(i, j, d, cara, grande) {
-      const P = this.P, c = P.idx[i.c], b = M.buscar(P, i.uid), en = b && b.z === "mesa";
-      const x = { estados: en && i.est ? [...(i.est.s ? [{ k: i.est.s, t: g.Pasos.ESTADOS[i.est.s] }] : []), ...(i.est.v ? [{ k: "v", t: "Veneno " + i.est.v }] : []), ...(i.fac ? [{ k: "tipo", t: "Tipo " + (this.juego.facciones.find(z => z.id === i.fac) || {}).nombre }] : [])] : i.fac && en ? [{ k: "tipo", t: "Tipo " + (this.juego.facciones.find(z => z.id === i.fac) || {}).nombre }] : [], energias: en ? (i.energias || []).flatMap(e => { const c = P.idx[e.c] || {}; return c.da && c.da.length ? c.da : [c.faccion]; }).map(f => f === "*" ? f : (this.juego.facciones.find(z => z.id === f) || {}).color || "#888888") : [], fuerza: en ? M.fuerza(P, j, i) : c.fuerza, vida: en ? M.vidaDe(P, j, i) : c.vida, mudo: i.mudo, barrera: i.barrera, coste: b && b.z === "mano" ? M.costeDe(P, j, c) : c.coste, escala: grande ? 2 : 1, mesa: !!b && b.z !== "mano" };
+      const P = this.P, b = M.buscar(P, i.uid), en = b && b.z === "mesa", c = P.idx[en && this.oculta(i, j) ? "?t" : en && i.como || i.c];
+      const x = { estados: en && i.est ? [...(i.est.s ? [{ k: i.est.s, t: g.Pasos.ESTADOS[i.est.s] }] : []), ...(i.est.v ? [{ k: "v", t: "Veneno " + i.est.v }] : []), ...(i.fac ? [{ k: "tipo", t: "Tipo " + (this.juego.facciones.find(z => z.id === i.fac) || {}).nombre }] : [])] : en && i.tapada ? [{ k: "tipo", t: "Boca abajo" }] : i.fac && en ? [{ k: "tipo", t: "Tipo " + (this.juego.facciones.find(z => z.id === i.fac) || {}).nombre }] : [], energias: en ? (i.energias || []).flatMap(e => { const c = P.idx[e.c] || {}; return c.da && c.da.length ? c.da : [c.faccion]; }).map(f => f === "*" ? f : (this.juego.facciones.find(z => z.id === f) || {}).color || "#888888") : [], fuerza: en ? M.fuerza(P, j, i) : c.fuerza, vida: en ? M.vidaDe(P, j, i) : c.vida, mudo: i.mudo, barrera: i.barrera, coste: b && b.z === "mano" ? M.costeDe(P, j, c) : c.coste, escala: grande ? 2 : 1, mesa: !!b && b.z !== "mano" };
       const E = this.esc, T = { dorso: E.textura("dorso", cv => Arte.dorso(cv, this.juego)) };
       const sin = cara && Arte.falta(this.juego, c); if (sin && !(this.pedidas ||= new Set()).has(c.id)) { this.pedidas.add(c.id); Arte.pedir(this.juego, c).then(ok => ok && !this.fin && this.P && this.sincronizar()); }
       if (cara) T.tex = E.textura([sin ? "~" + c.id : c.id, x.fuerza, x.vida, +x.mudo, +x.barrera, grande ? "g" : x.mesa, x.coste, x.energias.join(""), x.estados.map(s => s.t).join("")].join("|"), cv => Arte[grande ? "dibujar" : "compacta"](cv, this.juego, c, x));
@@ -203,7 +205,7 @@
           else if (!halo && mia && j === this.yo && !this.objetivo) {
             if (bloq ? pend.atacantes.some(u => M.puedeBloquear(P, u, i)) : pend && pend.t !== "guerra" ? pend.t === "promover" : !pend && this.fase() === "combate" ? M.atacantes(P).includes(i) : M.activables(P, i).length) halo = borde;
           }
-          this.ponerCarta(i, j, { x, y, z, s, rx: 0, ry: tapado ? Math.PI : 0, rz, alfa: 1, gris: i.agotada ? .45 : i.mareo && j === P.E.activo && this.fase() === "combate" ? .3 : 0, halo, orden: ord, zona: "mesa" }, !tapado); vistos.add("c" + i.uid);
+          const vuelta = tapado || this.oculta(i, j); this.ponerCarta(i, j, { x, y, z, s, rx: 0, ry: vuelta ? Math.PI : 0, rz, alfa: 1, gris: i.agotada ? .45 : i.mareo && j === P.E.activo && this.fase() === "combate" ? .3 : 0, halo, orden: ord, zona: "mesa" }, !vuelta); vistos.add("c" + i.uid);
           (i.armas || []).forEach((a, q) => { this.ponerCarta(a, dueno(a, j), { x: x + s * (.27 - q * .3), y: y - s * .42, z: z + .06, s: s * .46, rx: 0, ry: 0, rz: rz + .08, alfa: 1, gris: 0, halo: cands.has(a.uid) ? "#ffffff" : null, orden: ord + .5, zona: "arma" }, true); vistos.add("c" + a.uid); });
         });
         /* Zona de premios: boca abajo, a la izquierda de la activa. */
@@ -265,7 +267,7 @@
       const o = a.objetivo ? ` → ${esc(this.nombre(a.objetivo))}` : "";
       if (a.t === "lanzar") return "Lanzar la moneda"; if (a.t === "orden") return a.primero ? "Ir primero" : "Ir segundo"; if (a.t === "robar") return a.n ? `Robar ${a.n}` : "No robar"; if (a.t === "banca") return `A la banca: ${esc(this.nombre(a.uid))}`; if (a.t === "pasar" && this.P.E.pendiente && this.P.E.pendiente.t === "banca") return "Listo";
       if (a.t === "jugar") return `Jugar ${esc(this.nombre(a.uid))}${a.defensa ? " en defensa" : ""}${o}`; if (a.t === "posicion") return `Cambiar de posición a ${esc(this.nombre(a.uid))}`; if (a.t === "retirar") return `Retirarse y traer a ${esc(this.nombre(a.uid))}`; if (a.t === "promover") return `Adelantar a ${esc(this.nombre(a.uid))}`; if (a.t === "inicial") return `Empezar con ${esc(this.nombre(a.uid))}`; if (a.t === "activar") { const p = this.P.guiones && (M.carta(this.P, M.buscar(this.P, a.uid).i).poderes[a.k] || {}).nombre; return p ? `Usar ${esc(p)} de ${esc(this.nombre(a.uid))}` : `Activar ${esc(this.nombre(a.uid))}${o}`; }; if (a.t === "descartar") return `Descartar ${esc(this.nombre(a.uid))}`;
-      if (a.t === "atacar" && a.k !== undefined) { const q = M.carta(this.P, M.buscar(this.P, a.uid).i).ataques[a.k]; return `Atacar con ${esc(q.nombre)}${q.pide ? q.cifra ? ": " + q.cifra : "" : ": " + q.dano}`; } if (a.t === "atacar") return a.uid ? `${esc(this.nombre(a.uid))} ataca${o}` : "Atacar con todas"; return this.sigue();
+      if (a.t === "atacar" && a.k !== undefined) { const q = (M.ataquesDe(this.P, M.buscar(this.P, a.uid).i).find(x => x.k === a.k) || {}).a || {}; return `Atacar con ${esc(q.nombre)}${q.pide ? q.cifra ? ": " + q.cifra : "" : ": " + q.dano}`; } if (a.t === "atacar") return a.uid ? `${esc(this.nombre(a.uid))} ataca${o}` : "Atacar con todas"; return this.sigue();
     }
     /* Lista de jugadas e historial: sirve también sin WebGL y con lector de pantalla. */
     hoja() {
@@ -300,7 +302,7 @@
       if (p === "lanzar") return this.hacer({ t: "lanzar" }); if (p === "primero" || p === "segundo") return this.hacer({ t: "orden", primero: p === "primero" }); if (p === "extras") return this.hacer({ t: "robar", n: +d.n }); if (p === "banca") return this.hacer({ t: "banca", uid: this.zoom });
       if (p === "inicial") return this.hacer({ t: "inicial", uid: this.zoom });
       if (p === "posicion" || p === "retirar") return this.hacer({ t: p, uid: this.zoom });
-      if (p === "ataque") return this.hacer({ t: "atacar", uid: M.laActiva(P, this.yo).uid, k: +d.k });
+      if (p === "ataque") return this.hacer({ t: "atacar", uid: M.laActiva(P, this.yo).uid, k: isNaN(+d.k) ? d.k : +d.k });
       if (p === "tributar") return this.hacer({ ...this.tributo.ac, tributos: [...this.tributo.sel] });
       if (p === "pasar") return this.hacer({ t: "pasar" });
       if (p === "bloquear") return this.hacer({ t: "bloquear", pares: { ...this.pares } });

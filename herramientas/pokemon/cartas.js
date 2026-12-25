@@ -30,19 +30,30 @@ const ENTRENADORES = {
   "Thought Wave Machine": [{ e: "monedas", hasta: true }, { e: "quitar", n: 1, por: { k: "caras" }, a_mano: true, obliga: false }, { e: "fin_turno" }], "Energy Amplifier": [tira(1, 0, { f: EN, mazo: true }), ...mo([busca(EB, 3)])], Magnifier: [{ e: "efecto", elige: true, r: "lupa", dura: 3 }],
   "Team Rocket's Evil Deeds": [{ e: "ver_mano", quita: true, f: {} }, { e: "robar", a: "rival", n: 2 }], "Heal Powder": mo([{ e: "limpiar", a: "activo" }, { e: "curar", a: "activo", n: 20 }]), "Mail from Bill": [{ e: "hasta", n: 4 }],
 };
+Object.assign(ENTRENADORES, {
+  "Lt. Surge": [{ e: "relevo" }], "Blaine's Quiz #1": [{ e: "acertijo", n: 1, q: 2 }], "Blaine's Quiz #2": [{ e: "acertijo", n: 2, q: 2 }], "Blaine's Quiz #3": [{ e: "acertijo", n: 3, q: 3 }], "Erika's Perfume": [{ e: "ver_mano" }, { e: "perfume" }], "Lt. Surge's Treaty": [{ e: "tratado" }],
+  Recall: [{ e: "recordar" }], "Secret Mission": [{ e: "ver_mano" }, { e: "cambiar_mano" }], "Tickling Machine": mo([{ e: "apartar" }], [{ e: "fin_turno" }]), "Blaine's Gamble": [{ e: "tirar_libre" }, ...mo([{ e: "robar", n: 2, por: { k: "pagadas" } }])], "Energy Flow": [{ e: "refluir" }], "Misty's Duel": [{ e: "duelo" }],
+  "Trash Exchange": [{ e: "canje" }], Blaine: [{ e: "blaine" }], Giovanni: [{ e: "giovanni" }], "Lt. Surge's Secret Plan": [{ e: "plan" }], "Misty's Wish": [{ e: "deseo" }], "Sabrina's Psychic Control": mo([{ e: "control" }]),
+});
 const EXTRA = { "Blaine's Last Resort": { maxMano: 0 }, "Mail from Bill": { maxMano: 3 } };
 /* Herramientas que se quedan unidas al Pokémon: [clave del motor, texto]. */
 const UTILES = {
   "Focus Band": ["banda", "Si un ataque rival fuera a dejarlo KO, lanza una moneda: con cara queda con 10 HP. Luego se descarta."], "Gold Berry": ["baya40", "Con 40 o más de daño, cura 40 entre turnos y se descarta."], Berry: ["baya20", "Con 20 o más de daño, cura 20 entre turnos y se descarta."],
   "Miracle Berry": ["baya_estados", "Lo cura de sus estados entre turnos y se descarta."], "Balloon Berry": ["globo", "Al retirarse se descarta esta carta en vez de Energías."], "Counterattack Claws": ["garras", "Si un ataque rival lo daña, lanza una moneda: con cara, 20 de daño al atacante. Luego se descarta."],
+  Charity: ["caridad", "Se une a tu activo. Cuando ataque puedes hacer menos daño al defensor. Vuelve a tu mano al final del turno, salvo que ese Pokémon caiga.", { soloActivo: true }], "Sabrina's ESP": ["esp", "Se une a un Pokémon con «Sabrina». Si su ataque lanza monedas, puedes lanzarlas todas de nuevo una vez. Se descarta al final del turno.", { soloEn: ["Sabrina"] }],
+  "Brock's Protection": ["proteccion", "Se une a un Pokémon con «Brock». Los ataques y Entrenadores rivales no pueden quitarle Energías.", { soloEn: ["Brock"] }], "Koga's Ninja Trick": ["ninja", "Se une a tu activo con «Koga». Cuando el rival ataca, puedes cambiarlo antes por uno de tu banca. Se descarta si pasa a la banca.", { soloEn: ["Koga"], soloActivo: true }],
 };
-const una = (nombre, pasos) => [{ nombre, activo: true, siempre: true, pasos }];
+const una = (nombre, pasos, x) => [{ nombre, activo: true, siempre: true, pasos, ...(x || {}) }];
 const ESTADIOS = {
   "The Rocket's Training Gym": ["retirada", "Retirarse cuesta una Energía más."], "Broken Ground Gym": ["retirada_basicos", "Retirar un Pokémon básico cuesta una Energía más."], "Cerulean City Gym": ["retirada_misty", "Retirar un Pokémon con «Misty» en el nombre cuesta una Energía menos."],
   "Cinnabar City Gym": ["sin_debil_blaine", "Los Pokémon con «Blaine» en el nombre no son débiles al Agua."], "Pewter City Gym": ["sin_resistencia_brock", "No se aplica la resistencia a los ataques de los Pokémon con «Brock» en el nombre."], "Resistance Gym": ["resistencia_menor", "La resistencia resta 10 en vez de 30."],
   "Sprout Tower": ["incoloros_flojos", "Los ataques de Pokémon Incoloros hacen 30 menos de daño."], "Rocket's Hideout": ["oscuros_vida", "Los Pokémon con «Dark» en el nombre tienen 20 HP más."],
   "Lucky Stadium": ["suerte", "", una("Lucky Stadium", mo([roba(1)]))], "Healing Field": ["curacion", "", una("Healing Field", mo([{ e: "curar", a: "activo", n: 20 }]))], "Energy Stadium": ["energia", "", una("Energy Stadium", mo([basura(EB)]))],
   "Radio Tower": ["radio", "", una("Radio Tower", [{ e: "ver_mazo", a: "yo", n: 2 }])], "Fuchsia City Gym": ["fucsia", "", una("Fuchsia City Gym", mo([{ e: "devolver", a: "elige", d: "mazo", con: "Koga", libre: true }]))],
+  "No Removal Gym": ["sin_quitar", "Para jugar Energy Removal o Super Energy Removal hay que descartar 2 cartas de la mano."], "Vermilion City Gym": ["vermilion", "Al atacar con un Pokémon con «Lt. Surge» puedes lanzar una moneda: con cara hace 10 más si daña al defensor; con cruz, se hace 10 a sí mismo."],
+  "Narrow Gym": ["estrecho", "Nadie puede tener más de 4 Pokémon en la banca. Al jugarla, quien tenga 5 devuelve uno a su mano con sus cartas."], "Chaos Gym": ["caos", "Al jugar un Entrenador que no sea Estadio se lanza una moneda: con cruz no se puede jugar y el rival puede usarlo en su lugar."],
+  "Rocket's Minefield Gym": ["minas", "Al poner un Pokémon básico de la mano en la banca se lanza una moneda: con cruz recibe 2 contadores de daño."], "Viridian City Gym": ["viridian", "Cuando evoluciona un Pokémon con «Giovanni» se le quitan 2 contadores de daño."],
+  "Celadon City Gym": ["celadon", "", una("Celadon City Gym", [{ e: "aroma", con: "Erika" }], { veces: "libre" })], "Saffron City Gym": ["saffron", "", una("Saffron City Gym", [{ e: "recuperar", con: "Sabrina" }], { veces: "libre" })],
 };
 const ENERGIAS = {
   "Double Colorless Energy": [{ da: ["incoloro", "incoloro"] }, "Vale por dos Energías incoloras."], "Rainbow Energy": [{ da: ["*"], alUnir: "dano" }, "Vale por una Energía de cualquier tipo. Al unirla desde la mano hace 10 de daño a ese Pokémon."],
@@ -77,4 +88,25 @@ const PODERES = {
   "[Darkness]": pas("unown_d", "Tus Pokémon reciben 30 menos de daño de los Pokémon Oscuridad."), "[Metal]": pas("unown_m", "Tus Pokémon reciben 30 menos de daño de los Pokémon Metal."), "[Normal]": pas("unown_n", "Tus Pokémon reciben 30 menos de daño de los Pokémon Incoloros."),
   "Crystal Body": pas("crystal_body", "No recibe efectos de los ataques rivales, salvo el daño."), "Hard Shell": pas("hard_shell", "Los daños de 40 o menos quedan en 10."), Conductivity: pas("conductivity", "Cuando el rival une una Energía desde la mano, ese Pokémon recibe 10 de daño."), "Fluffy Wool": pas("fluffy_wool", "Si un ataque rival lo daña siendo tu activo, una cara duerme al atacante."), "[Zoom]": pas("zoom", "En la banca, tus Pokémon con «Unown» en el nombre se retiran gratis."),
 };
-module.exports = { ENTRENADORES, EXTRA, UTILES, ESTADIOS, ENERGIAS, PODERES };
+Object.assign(PODERES, {
+  "Bench Guard": pas("bench_guard", "En la banca, cuando un ataque dañe a otro de tu banca, puedes pasarle 10 de ese daño a este Pokémon."), Flee: pas("flee", "Si un ataque lo daña siendo tu activo, puedes cambiarlo por uno de tu banca y evitar los demás efectos."), Rebirth: pas("rebirth", "Cuando cae, vuelve a tu mano."),
+  Rebellion: pas("rebellion", "Al atacar se lanzan 2 monedas: con dos cruces el ataque no se hace y este Pokémon se baraja con sus cartas en tu mazo."), Psylink: pas("psylink", "Tiene también los ataques de tus otros Pokémon Psíquicos en juego, con su mismo coste."), Scram: pas("scram", "Si le quedan exactamente 10 HP, se baraja con sus cartas en tu mazo."),
+  Shapeshift: act([{ e: "disfraz" }], libre),
+});
+/* Ataques que la traducción automática no cubre, por "Pokémon|Ataque" ("*" vale para cualquiera con ese texto). */
+const M1 = { k: "caras" }, PG = { k: "pagadas" }, ef = (r, x = {}) => ({ e: "efecto", a: "yo", r, ...x }), at = (pasos, x = {}) => ({ pasos, ...x });
+const ATAQUES = {
+  "*|Metronome": at([{ e: "copiar" }], { texto: /^Choose 1 of the Defending Pokémon's attacks\. Metronome copies that attack except for its Energy costs and anything else required/ }),
+  "*|Super Metronome": at(mo([{ e: "copiar", a: "rivales", todo: true }])), "*|Amnesia": at([{ e: "amnesia" }], { texto: /^Choose 1 of the Defending Pokémon's attacks\. That Pokémon can't use that attack during your opponent's next turn\.$/ }),
+  "Erika's Clefable|Fairy Power": at(mo([{ e: "recoger_varios" }])), "Rocket's Moltres|Fire Wall": at([ef("contra_ataque", { n: 10, dura: 1 })]), "Rocket's Scyther|Shadow Images": at([ef("imagenes")]), "Sabrina's Gengar|Pain Amplifier": at([{ e: "contadores", n: 10 }]),
+  "Misty's Tentacool|Jellyfish Pod": at([busca({ l: ["Tentacool", "Tentacruel", "Misty's Tentacool", "Misty's Tentacruel"] }, 60)]), "Misty's Tentacool|Crystal Beam": at(mo([ef("sin_energia", { a: "rival", dura: 1 })])),
+  "Blaine's Magmar|Lava Burst": at([{ e: "moler", a: "yo", n: 5, f: "fuego", antes: true }, { e: "mas", n: 20, por: PG }]), "Sabrina's Jynx|Good Morning": at([{ e: "limpiar", a: "rival", s: ["dormido"] }]), "Sabrina's Jynx|Helping Hand": at([{ e: "ayuda" }]),
+  "Sabrina's Mr. Mime|Sleight of Hand": at([{ e: "poner_arriba", n: 3 }, busca(EB, 1, { por: PG })]), "Blaine's Charizard|Roaring Flames": at([{ e: "pagar", todo: true, f: "fuego" }, { e: "mas", n: 20, por: PG }]),
+  "Giovanni's Nidoking|Intimidate": at([{ e: "si", c: { k: "vida_max", a: "rival", n: 50 }, si: [ef("no_ataca_a", { a: "rival", dura: 1 })] }]), "Koga's Ditto|Giant Growth": at(mo([ef("crecido", { n: 80, dura: 9 }), ef("base_de", { con_n: "Pound", n: 30, dura: 9 })])),
+  "Brock's Dugtrio|Earthdrill": at([], { si: { k: "uso", a: "yo", n: "Lie Low" } }), "Giovanni's Nidoqueen|Love Lariat": at(mo([{ e: "si", c: { k: "en_banca", l: ["Giovanni's Nidoking"] }, si: [{ e: "mas", n: 50 }] }], [{ e: "fallar" }])), "Sabrina's Golduck|Damage Shift": at([{ e: "volcar" }]),
+  "Blaine's Charmeleon|Bonfire": at([{ e: "monedas", n: 3 }, { e: "pagar", n: 1, f: "fuego", por: M1 }, { e: "danar", a: "rivales", n: 10, por: M1 }]), "Giovanni's Meowth|False Charity": at(mo([{ e: "falsa_caridad" }])),
+  "Koga's Pidgey|Messenger": at([{ e: "devolver", a: "yo", d: "mazo" }, busca({ ...PK, no: "Koga's Pidgey" })]), "Lt. Surge's Raticate|Focus Energy": at([ef("dobla", { con_n: "Double-edge", todo: true, dura: 2 })]), "Lt. Surge's Rattata|Focus Energy": at([ef("dobla", { con_n: "Quick Attack", dura: 2 })], { texto: /Quick Attack/ }),
+  "Sabrina's Hypno|Invigorate": at([{ e: "reanimar" }]), "Blaine's Mankey|Pranks": at(mo([busca({}, 1, { z: "basura_rival", d: "encima" })])), "Koga's Zubat|Group Attack": at([busca({ l: ["Koga's Zubat"] }, 5, { d: "banca", antes: true }), { e: "mas", n: 10, por: { k: "nombre", l: ["Koga's Zubat"] } }]),
+  "Misty's Psyduck|ESP": at([{ e: "monedas", n: 3, casos: { c1: [roba(1)], c2: [{ e: "base", n: 20 }], c3: [{ e: "copiar", todo: true }] } }]), "Sabrina's Gastly|Fade Out": at([{ e: "devolver", a: "yo", d: "mano", suelta: true }]),
+};
+module.exports = { ATAQUES, ENTRENADORES, EXTRA, UTILES, ESTADIOS, ENERGIAS, PODERES };
