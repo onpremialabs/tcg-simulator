@@ -47,7 +47,7 @@ module.exports = {
   el169: [h(E, "ver_mano", 0, R, { deOtro: true })], el170: [h(E, "descubrir", 0, R)], el172: [h(E, "igualar", 0, T, T1)], el173: [h(E, "secar", 0, R), veda(R, "oros", T1)],
   el174: [da(K, "solo_bloquea", YO, { si: "menos_mano", siNo: true })],
 
-  /* Mundo Gótico: cartas con reglas propias. mu130 queda sin programar: su texto impreso está incompleto. */
+  /* Mundo Gótico: cartas con reglas propias. mu130, incompleta impresa, sigue la regla de la mesa: tus Licántropos cuestan 1 menos. */
   mu005: [veda("ambos", "hechizo", T1), veda("ambos", "habilidad", T1)], mu008: [veda("ambos", "cementerio")], mu009: [h(E, "igualar", 0, C)], mu011: ["unica", tirar(1, R, E, { por: "dano_recibido" })], mu016: [h(E, "retroceder", 0, CR)],
   mu021: [veda(R, "cementerio")], mu028: [h(E, "aplazar", 0, P, { ops: [h(E, "robar_descartar", 5, P)] })], mu034: [h(M, "al_mazo", 0, "")], mu035: [h(K, "igualar", 0, YO)], mu039: [h(K, "considera", 0, YO, { faccion: va })], mu041: [h(K, "robo", 1, "ambos")],
   mu042: [h(K, "un_talisman", 0, "")], mu048: [h(X, "callar_armas", 0, "", { coste: 1 })], mu051: ["bloquea_todos"], mu057: [h(X, "destruir", 0, CP, { coste: 0, faccion: li, luego: [pot(E, 1, YO)] })], mu075: [grupo(1)],
@@ -81,6 +81,10 @@ module.exports = {
   ra068: [h(E, "barajar_aliado", 0, R)], ra070: ["porta_todas", h("al_armar", "robo_extra", 1, P)], ra080: [h(E, "duelo", 0, CR)], ra081: [h(E, "destruir", 0, TR, { atacaron: true })], ra082: [h(E, "sin_bonos", 0, "", { si: "batalla" })],
   ra092: [h(M, "barajar_aliado", 0, R)], ra093: [h(K, "aguanta", 1, "", { paga: "mano", siempre: true })], ra094: ["vuelve"], ra098: [h(K, "mano_extra", 1, "")], ra099: ["prisa", h(K, "peaje", 1, "", { clase: "mano", si: "recien_llegado" })],
   ra111: [h(M, "buscar", 2, P, { zona: "mazo", destino: "mesa", clase: "recurso" })], ra112: [h(X, "debilitar", 9999, C, { coste: 0, sacrifica: true, dura: 1 })], ra113: [h(K, "oro_restringido", 2, "", { clase: "apoyo" })], ra114: [h(X, "doblar_oro", 2, "", { coste: 0, sacrifica: true })],
+
+  /* Las últimas. Merlín y Men Shen siguen la carta impresa: el listado oficial las trae mal. */
+  mu130: [h(K, "coste", 1, P, { menos: true, clase: "criatura", faccion: li })], co081: [busca(E, "mesa", { clase: "criatura", faccion: cb })],
+  es012: [h(E, "lazo", 0, CR)], es047: [h(E, "guardar_bajo", 5, P)], es056: [h(E, "oro_rival", 0, "", { conHab: true, destino: "mazo" })], es181: [h(K, "desterrar_muerto", 0, "")],
 
   mu001: [mata(E, CR, { en: "ataque" })], mu002: [mata(E, CR, { en: "defensa" })], mu003: [da(E, "solo_bloquea", CR, T2)], mu004: [mata(E, T, { faccion: va })], mu006: [mata(E, C, { faccion: va })], mu007: [tirar(1, "ambos", E, { azar: true })],
   mu010: [da(E, "debe_atacar", TR, T2)], mu012: ["unica", oro(1, { por: "recursos" })], mu013: [da(E, "sin_dano", CR, { ...T1, faccion: va, en: "ataque" })], mu014: [pot(E, 1, T, { ...T1, faccion: li })], mu015: [da(E, "sin_dano", T, { ...T1, faccion: va })],

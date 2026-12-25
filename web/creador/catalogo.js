@@ -146,6 +146,9 @@
     duelo: { nombre: "Retar a duelo", n: 0, obj: ["criatura_rival"], txt: () => "en su próximo turno debe atacarte; si no puede, se destruye" },
     mano_extra: { nombre: "Más mano", n: 1, obj: [], continua: true, txt: n => `puedes tener ${n} carta más en la mano` },
     oro_restringido: { nombre: "Recurso restringido", n: 2, obj: [], continua: true, txt: (n, o, x) => `cuenta como ${n} de ${x.juego.reglas.nombreRecurso}, solo para armas, permanentes y hechizos` },
+    lazo: { nombre: "Unir sus suertes", n: 0, obj: ["criatura_rival"], txt: () => "elige una criatura rival: lo que un efecto le haga a una de las dos, le pasa también a la otra" },
+    guardar_bajo: { nombre: "Guardar cartas debajo", n: 5, obj: ["propio"], txt: n => `pon hasta ${n} cartas de tu mano debajo: las juegas como si estuvieran en la mano` },
+    desterrar_muerto: { nombre: "Desterrar al que cae", n: 0, obj: [], continua: true, txt: () => "juégala cuando una criatura rival vaya al cementerio: queda desterrada" },
     doblar_oro: { nombre: "Doble este turno", n: 2, obj: [], txt: (n, o, x) => `genera ${n} de ${x.juego.reglas.nombreRecurso} este turno` },
     vale_por: { nombre: "Cuenta como varios", n: 2, obj: [], continua: true, txt: (n, o, x) => `cuenta como ${n} de ${x.juego.reglas.nombreRecurso}` },
     sumar_coste: { nombre: "Sumar su coste", n: 0, obj: ["criatura", "criatura_propia"], txt: (n, o) => `${OBJETIVOS[o]} gana fuerza igual a su coste` },
@@ -236,7 +239,7 @@
     if (typeof h.con === "string" && h.con && Object.hasOwn(REGLAS_PALABRA, h.con)) r.con = h.con; for (const k of ["sub", "siCarta", "deFaccion", "toca", "aquien", "paraFaccion", "paga"]) if (typeof h[k] === "string" && h[k]) r[k] = h[k].slice(0, 60); if (h.txt) r.txt = cad(h.txt, 200, "");
     for (const k of ["robas", "usos", "rescate", "destruye"]) if (h[k]) r[k] = ent(h[k], 1, 20, 1); if (Array.isArray(h.clases)) r.clases = h.clases.filter(k => typeof k === "string" && Object.hasOwn(CLASES, k)).slice(0, 5); if (Array.isArray(h.nombres)) r.nombres = h.nombres.slice(0, 6).map(n => cad(n, 40, ""));
     if (hondo < 2) { if (ef.ops) r.ops = lista(h.ops).slice(0, 4).map(o => normHabilidad(o, hondo + 1)); if (lista(h.luego).length) r.luego = lista(h.luego).slice(0, 3).map(o => normHabilidad(o, hondo + 1)); }
-    if (hondo && h.coste) r.coste = ent(h.coste, 0, 20, 0); if (efecto === "oro_rival" && h.destino === "mano") r.destino = "mano";
+    if (hondo && h.coste) r.coste = ent(h.coste, 0, 20, 0); if (efecto === "oro_rival" && (h.destino === "mano" || h.destino === "mazo")) r.destino = h.destino;
     if (cuando === "replica") { if (h.sacrifica === true) r.sacrifica = true; if (h.pagaAliado) r.pagaAliado = 1; r.coste = ent(h.coste, 0, 20, 0); }
     if (cuando === "activada") { if (h.sacrifica === true) r.sacrifica = true; if (h.exilia === true) r.exilia = true; for (const k of ["pagaMano", "pagaMazo", "pagaRecurso"]) if (h[k]) r[k] = ent(h[k], 0, 20, 0); }
     for (const k of ["piso", "costeMax"]) if (Number.isFinite(h[k])) r[k] = ent(h[k], 0, 9999, 0);
@@ -331,7 +334,7 @@
     for (const c of juego.cartas) {
       if (r.combate === "activa" && c.tipo === "criatura" && !c.ataques.length && !c.fosil && !c.poderes.length) add(false, c.nombre, "no tiene ataques");
       if (c.tipo === "trampa" && !c.habilidades.some(h => h.cuando.startsWith("rival_"))) add(false, c.nombre, "es una trampa que nada activa");
-      if (c.tipo === "hechizo" && !c.habilidades.some(h => h.cuando === "al_entrar" || h.cuando === "responder" || h.efecto === "valquiria")) c.pendiente || c.pasos.length || add(false, c.nombre, "es un hechizo sin habilidad «Al jugarse»: no hace nada");
+      if (c.tipo === "hechizo" && !c.habilidades.some(h => h.cuando === "al_entrar" || h.cuando === "responder" || h.efecto === "valquiria" || h.efecto === "desterrar_muerto")) c.pendiente || c.pasos.length || add(false, c.nombre, "es un hechizo sin habilidad «Al jugarse»: no hace nada");
       if (r.recurso === "automatico" && c.tipo !== "recurso" && c.coste > r.recursoMaximo) add(false, c.nombre, `cuesta ${c.coste} y el recurso llega como máximo a ${r.recursoMaximo}`);
       for (const h of c.habilidades) if (h.efecto === "invocar" && !juego.cartas.some(x => x.id === h.carta && x.tipo === "criatura")) add(false, c.nombre, "invoca una criatura que no existe");
     }

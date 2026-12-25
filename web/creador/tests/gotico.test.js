@@ -27,8 +27,8 @@ const rico = P => { P.E.js[0].recurso = P.E.js[1].recurso = 9; };
 const VA = J.cartas.find(c => c.faccion === "vampiro" && c.tipo === "criatura" && !c.habilidades.length && !c.palabras.length).id;
 const LI = J.cartas.find(c => c.faccion === "licantropo" && c.tipo === "criatura" && !c.habilidades.length && !c.palabras.length).id;
 
-test("solo Tótem del Bosque queda pendiente en Mundo Gótico", () => {
-  ok.deepEqual(J.cartas.filter(c => c.id.startsWith("mu") && c.pendiente).map(c => c.id), ["mu130"]);
+test("Mundo Gótico queda entero", () => {
+  ok.deepEqual(J.cartas.filter(c => c.id.startsWith("mu") && c.pendiente).map(c => c.id), []);
 });
 
 test("Vigilia de Armas cierra hechizos y habilidades por el turno", () => {

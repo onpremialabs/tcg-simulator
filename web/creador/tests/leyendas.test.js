@@ -104,6 +104,6 @@ test("Lei Kung entra como otro Xian y el Tótem del Olvido iguala las razas", ()
   const P = mesa(), x = P.pon(YO, "Yu Huang"), l = P.lanza("Lei Kung"); if (P.E.pendiente) P.toca(x); ok.equal(M.carta(P, M.buscar(P, l.uid).i).nombre, "Yu Huang");
   const Q = mesa(), a = Q.pon(YO, conF(2)); Q.pon(EL, "es069"); Q.pon(YO, "es069"); Q.lanza("Tótem del Olvido"); Q.di("Campe"); ok.equal(M.carta(Q, a).faccion, "campeon"); ok.equal(Q.f(a), 3);
 });
-test("textos: ninguna habilidad deja huecos y las pendientes son cinco", () => {
-  for (const c of J.cartas) for (const h of c.habilidades) ok.doesNotMatch(C.textoHabilidad(J, h), /undefined|NaN|\bnull\b/, c.id); ok.equal(J.cartas.filter(c => c.pendiente && /^(co|es)/.test(c.id)).length, 5);
+test("textos: ninguna habilidad deja huecos y no queda ninguna pendiente", () => {
+  for (const c of J.cartas) for (const h of c.habilidades) ok.doesNotMatch(C.textoHabilidad(J, h), /undefined|NaN|\bnull\b/, c.id); ok.equal(J.cartas.filter(c => c.pendiente && /^(co|es)/.test(c.id)).length, 0);
 });

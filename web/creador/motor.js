@@ -221,8 +221,10 @@
       for (const [j, i, hs] of m) for (const h of hs) if (h.cuando === "al_morir" && P.E.ganador === null) resolver(P, j, i, h);
       for (const [j, i] of m) L.avisa(P, j, i, "muere_otra");
       for (const [j, i] of m) if (i.porRival) L.perdio(P, j, "criatura");
+      if (P.efectos.has("desterrar_muerto")) for (const [j, i] of m) L.alCaer(P, j, i);
       for (const u of vengan) { const b = buscar(P, u); if (b && b.z === "mesa") destruir(P, b.i); else if (b && (b.z === "reliquias" || b.z === "armas")) quitar(P, u); }
     }
+    if (P.efectos.has("guardar_bajo")) L.guardadas(P);
     const ko = P.E.turno ? [0, 1].filter(j => vidaJug(P, j) <= 0 || jug(P, j).perdio || (activa(P) && !jug(P, j).mesa.length)) : [];
     if (ko.length) perder(P, ko);
   }
@@ -258,7 +260,7 @@
   const porCarta = l => { const v = new Set(); return l.filter(i => !v.has(i.c) && v.add(i.c)); };
   /* La carta que causó la decisión, aunque ya no esté en juego. */
   const causa = (P, s) => s.fuente ? (buscar(P, s.fuente.uid) || {}).i || base(s.fuente.uid, s.fuente.c) : null;
-  const opcionesDe = (P, s) => L.MODOS[s.modo] ? L.MODOS[s.modo].ops(P, s) : s.modo === "buscar" ? porCarta(hallar(P, s.j, s.h)).map(i => ({ uid: i.uid, c: i.c })) : s.modo === "descartar" ? jug(P, s.j).mano.filter(i => C.deClase(s.h.clase, carta(P, i).tipo)).map(i => ({ uid: i.uid, c: i.c }))
+  const opcionesDe = (P, s) => L.MODOS[s.modo] ? L.MODOS[s.modo].ops(P, s) : s.modo === "buscar" ? porCarta(hallar(P, s.j, s.h)).map(i => ({ uid: i.uid, c: i.c })) : s.modo === "descartar" ? jug(P, s.j).mano.filter(i => !i.bajo && C.deClase(s.h.clase, carta(P, i).tipo)).map(i => ({ uid: i.uid, c: i.c }))
     : candidatos(P, s.j, s.h, causa(P, s)).map(u => u === "rival" ? { uid: "rival" } : { uid: u, c: buscar(P, u).i.c });
   function presentar(P) {
     const E = P.E;
@@ -278,7 +280,7 @@
   }
   function tirar(P, j, i) { const J = jug(P, j); J.mano.splice(J.mano.indexOf(i), 1); J.cementerio.push(i); ev(P, "descarta", { uid: i.uid, j }); log(P, `${J.nombre} descarta ${carta(P, i).nombre}.`); }
   function descartarN(P, j, n, clase, elige, fuente) {
-    const J = jug(P, j), l = J.mano.filter(i => C.deClase(clase, carta(P, i).tipo));
+    const J = jug(P, j), l = J.mano.filter(i => !i.bajo && C.deClase(clase, carta(P, i).tipo));
     if (n >= l.length) l.forEach(i => tirar(P, j, i)); else if (elige) encolar(P, j, "descartar", { clase }, n, fuente); else for (let k = 0; k < n; k++) tirar(P, j, l.splice(Math.floor(azar(P.E) * l.length), 1)[0]);
   }
   const efimero = (P, i, h, e) => { i.efs = [...(i.efs || []), { ...e, hasta: h.dura ? P.E.turno + h.dura - 1 : 1e9 }]; };
@@ -308,6 +310,7 @@
       if (C.APOYO.includes(o)) { const b = buscar(P, x); if (b.z !== "mesa") { if (h.efecto === "devolver") { quitar(P, x); const K = jug(P, dueno(b.i, b.j)); K.mano.push(K.cementerio.pop()); } else if (h.efecto === "barajar") { quitar(P, x); const K = jug(P, dueno(b.i, b.j)); K.mazo.push(K.cementerio.pop()); barajar(P.E, K.mazo); } else if (h.efecto === "silenciar") callar(P, b, h); else { quitar(P, x); if (h.efecto === "destruir" && b.j !== j && b.z !== "recursos") L.perdio(P, b.j, b.z === "armas" ? "arma" : "reliquia"); } sigue([]); return; } blancos = [[b.j, b.i]]; }
       else if (x === "rival") aJug = 1 - j; else { const b = buscar(P, x); blancos = [[b.j, b.i]]; }
     }
+    if (P.efectos.has("lazo") && h.efecto !== "lazo" && blancos.length) blancos = L.enlazar(P, blancos);
     if (fuente) ev(P, "habilidad", { uid: fuente.uid, a: blancos.map(b => b[1].uid), j: aJug });
     const n = h.n * veces(P, j, h, fuente || {}), js = o === "ambos" ? [j, 1 - j] : o === "propio" || !o && h.efecto === "robar" ? [j] : [1 - j]; if (!n && h.n) return;
     switch (h.efecto) {
@@ -379,7 +382,7 @@
     dispararMesa(P, E.activo, "inicio_turno"); if (P.disparos.has("inicio_rival")) dispararMesa(P, 1 - E.activo, "inicio_rival");
     avanzar(P);
   }
-  const limiteDe = (P, j) => P.juego.reglas.limiteMano + (P.efectos.has("mano_extra") ? permanentes(jug(P, j)).reduce((a, o) => a + habs(P, o).reduce((b, h) => b + (h.efecto === "mano_extra" ? h.n : 0), 0), 0) : 0);
+  const limiteDe = (P, j) => P.juego.reglas.limiteMano + (P.efectos.has("mano_extra") ? permanentes(jug(P, j)).reduce((a, o) => a + habs(P, o).reduce((b, h) => b + (h.efecto === "mano_extra" ? h.n : 0), 0), 0) : 0) + (P.efectos.has("guardar_bajo") ? jug(P, j).mano.filter(i => i.bajo).length : 0);
   function avanzar(P) {
     const E = P.E, r = P.juego.reglas, fs = P.juego.fases;
     /* El límite de mano se revisa en la última fase que lo hace: la final o un robo posterior. */
@@ -579,7 +582,7 @@
       const t = C.tributosDe(r, c); if (c.evolucionaDe) { if (!basesDe(P, E.activo, c).length) return `Evoluciona de ${P.idx[c.evolucionaDe].nombre}, que debe llevar un turno en mesa`; }
       else if (J.mesa.length < t) return `Necesita ${t} ${t === 1 ? "tributo" : "tributos"}`; else if (J.mesa.length - t >= maxMesa(P)) return "Tu mesa está llena";
     }
-    if (c.tipo === "hechizo") { const hs = habs(P, i).filter(h => h.cuando === "al_entrar" && cumple(P, j, h, i)); if (!hs.length && habs(P, i).some(h => h.cuando === "responder")) return "Se juega como respuesta a una carta del rival"; if (!hs.length && habs(P, i).some(h => h.efecto === "valquiria")) return "Se juega sola cuando van a destruir un Aliado tuyo"; if (!hs.some(h => !C.ELEGIBLES.includes(h.objetivo) || candidatos(P, j, h, i).length)) return !hs.length && c.pendiente ? "Su habilidad aún no está programada" : "No hay objetivo válido"; }
+    if (c.tipo === "hechizo") { const hs = habs(P, i).filter(h => h.cuando === "al_entrar" && cumple(P, j, h, i)); if (!hs.length && habs(P, i).some(h => h.cuando === "responder")) return "Se juega como respuesta a una carta del rival"; if (!hs.length && habs(P, i).some(h => h.efecto === "desterrar_muerto")) return "Se juega sola cuando un Aliado rival va al cementerio"; if (!hs.length && habs(P, i).some(h => h.efecto === "valquiria")) return "Se juega sola cuando van a destruir un Aliado tuyo"; if (!hs.some(h => !C.ELEGIBLES.includes(h.objetivo) || candidatos(P, j, h, i).length)) return !hs.length && c.pendiente ? "Su habilidad aún no está programada" : "No hay objetivo válido"; }
     return "";
   }
   function objetivosJugar(P, i) { const c = carta(P, i); if (c.tipo === "recurso" && P.juego.reglas.recurso === "unidas") { const J = jug(P, P.E.activo), u = P.guiones && J.bajo && G.gym.segunda(P, P.E.activo, c); return J.mesa.filter(x => G.recibe(P, x, c) && (!u || x.uid === u)).map(x => x.uid); } if (c.evolucionaDe) return basesDe(P, P.E.activo, c).map(x => x.uid); if (c.tipo === "trampa") return null; const j = quien(P); if (c.tipo === "arma") return portadores(P, j, c); const h = eleccion(P, j, i, "al_entrar"); return h ? candidatos(P, j, h, i) : null; }
@@ -594,7 +597,7 @@
   function acciones(P) {
     const E = P.E, r = []; if (E.ganador !== null) return r;
     if (E.pendiente) {
-      if (E.pendiente.t === "descartar") return jug(P, E.pendiente.j).mano.map(i => ({ t: "descartar", uid: i.uid }));
+      if (E.pendiente.t === "descartar") return jug(P, E.pendiente.j).mano.filter(i => !i.bajo).map(i => ({ t: "descartar", uid: i.uid }));
       if (E.pendiente.t === "promover") return jug(P, E.pendiente.j).mesa.map(i => ({ t: "promover", uid: i.uid }));
       if (PASO[E.pendiente.t]) return [{ t: PASO[E.pendiente.t] }];
       if (E.pendiente.t === "orden") return [{ t: "orden", primero: true }, { t: "orden", primero: false }];
@@ -668,7 +671,7 @@
         const e = a.t === "jugar" ? jugar(P, p.j, a) : activar(P, p.j, a); return e || seguirGuerra(P);
       }
       if (p.t === "descartar") {
-        const J = jug(P, p.j), k = J.mano.findIndex(i => i.uid === a.uid); if (a.t !== "descartar" || k < 0) return "Debes descartar una carta";
+        const J = jug(P, p.j), k = J.mano.findIndex(i => i.uid === a.uid); if (a.t !== "descartar" || k < 0 || J.mano[k].bajo) return "Debes descartar una carta";
         const i = J.mano.splice(k, 1)[0]; J.cementerio.push(i); ev(P, "descarta", { uid: i.uid, j: p.j }); log(P, `${J.nombre} descarta ${carta(P, i).nombre}.`);
         if (J.mano.length <= limiteDe(P, p.j)) { E.pendiente = null; avanzar(P); }
         return "";
@@ -748,7 +751,7 @@
       const ob = objetivosJugar(P, i); if (ob && !ob.includes(a.objetivo)) return "Elige un objetivo válido";
       const c = carta(P, i), nt = C.tributosDe(P.juego.reglas, c), tr = nt && !c.evolucionaDe ? Array.isArray(a.tributos) ? a.tributos : debiles(P, j, nt) : [];
       if (tr.length !== (c.evolucionaDe ? 0 : nt) || new Set(tr).size !== tr.length || tr.some(u => !J.mesa.some(x => x.uid === u))) return `Elige ${nt} ${nt === 1 ? "tributo" : "tributos"}`;
-      J.mano.splice(J.mano.indexOf(i), 1);
+      J.mano.splice(J.mano.indexOf(i), 1); delete i.bajo;
       if (c.tipo === "recurso" && P.juego.reglas.recurso === "unidas") { const b = J.mesa.find(x => x.uid === a.objetivo); const eraNormal = !J.bajo; J.bajo = true; if (P.guiones) { G.unir(P, j, b, i, true); G.gym.trasUnir(P, j, b, c, eraNormal); const l = G.neo.alUnir(P, j, b, i, true); if (l.length) { log(P, `${J.nombre} une ${c.nombre} a ${carta(P, b).nombre}.`); G.correrPasos(P, j, b, l, { tipo: "poder" }); return ""; } comprobar(P); } else { b.energias = [...(b.energias || []), { uid: i.uid, c: i.c }]; ev(P, "une", { uid: b.uid }); } log(P, `${J.nombre} une ${c.nombre} a ${carta(P, b).nombre}.`); return ""; }
       if (c.tipo === "recurso") { if (J.bajo) J.extraEn = E.turno; J.bajo = true; J.recursoMax = Math.min(P.juego.reglas.recursoMaximo, J.recursoMax + 1); J.recurso += 1 - (P.encarece ? L.peajeOro(P, j) : 0); { const o = L.oro(P, i); contarDoble(P, J, o); J.recursos.push(o); } ev(P, "recurso", { uid: i.uid, j }); log(P, `${J.nombre} baja ${c.nombre}.`); disparar(P, j, i, "al_entrar", a.objetivo); comprobar(P); return ""; }
       if (c.tipo === "hechizo") J.hechizoEn = E.turno; const b0 = c.tipo === "arma" && buscar(P, a.objetivo); gastar(P, j, c, costeDe(P, j, c, b0 && b0.j === j ? b0.i : null)); if (c.tipo === "criatura") J.rebaja = 0; const firme = L.gastaGratis(P, j, c) || L.firme(P, j, i); J.jugadas++; J.turno++;
