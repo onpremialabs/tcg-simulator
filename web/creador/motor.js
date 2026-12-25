@@ -37,7 +37,7 @@
   /* ¿El efecto continuo h de la carta o (del jugador k) alcanza a la criatura i (del jugador j)? */
   function alcanza(P, k, o, h, j, i) {
     const b = h.objetivo; if (b === "si_misma" ? o !== i : b === "todas_rivales" ? k === j : b === "todas" ? false : k !== j || o === i) return false;
-    if (h.faccion && h.efecto !== "evadir" && h.faccion !== carta(P, i).faccion || h.armada && !i.armas || h.elegida && o.elegida !== carta(P, i).nombre) return false;
+    if (h.faccion && h.efecto !== "evadir" && h.faccion !== carta(P, i).faccion || h.armada && !i.armas || h.elegida && o.elegida !== carta(P, i).nombre || h.mismoNombre && carta(P, o).nombre !== carta(P, i).nombre || h.aquien && carta(P, i).nombre !== h.aquien) return false;
     if (h.en && !enLucha(P, h.en, i) || (h.con || h.sub || h.desarmada) && !L.filtra(P, h, i)) return false;
     return cumple(P, k, h, o);
   }
@@ -52,8 +52,11 @@
   const tiene = (P, i, r) => contar(P, i, r) > 0;
 
   function fuerza(P, j, i) {
-    let f = carta(P, i).fuerza; if (P.efectos.has("igualar")) continuas(P, j, i, "igualar", () => f = carta(P, i).coste); f += i.modF + i.temF; for (const e of i.efs || []) f += e.f || 0;
-    if (P.continua) { continuas(P, j, i, "potenciar", (h, k, o) => f += h.n * veces(P, k, h, o)); continuas(P, j, i, "debilitar", (h, k, o) => f -= h.n * veces(P, k, h, o)); }
+    let f = carta(P, i).fuerza; if (P.efectos.has("igualar")) continuas(P, j, i, "igualar", () => f = carta(P, i).coste);
+    /* Ragnarok: los bonos pueden quedar anulados o restar. */
+    const mas = v => { if (v <= 0 || !P.E.invertido && P.E.sinBonos !== P.E.turno) f += v; else if (P.E.sinBonos !== P.E.turno) f -= v; };
+    mas(i.modF); mas(i.temF); for (const e of i.efs || []) mas(e.f || 0);
+    if (P.continua) { continuas(P, j, i, "potenciar", (h, k, o) => mas(h.n * veces(P, k, h, o))); continuas(P, j, i, "debilitar", (h, k, o) => f -= h.n * veces(P, k, h, o)); }
     return Math.max(0, f);
   }
   const compara = P => P.juego.reglas.choque === "comparacion";
@@ -177,9 +180,11 @@
     if (b.z === "armas") { b.en.armas = b.en.armas.filter(a => a.uid !== uid); if (!b.en.armas.length) delete b.en.armas; } else { const l = jug(P, b.j)[b.z]; l.splice(l.indexOf(b.i), 1); }
     jug(P, dueno(b.i, b.j)).cementerio.push(limpia(b.i));
   }
-  function quitarRecurso(P, j, n, deCriatura) { const J = jug(P, j); let k = Math.min(n, J.recursoMax); for (let x = 0; x < k; x++) { let q = J.recursos.length - 1; if (deCriatura) while (q >= 0 && L.intocable(P, J.recursos[q])) q--; if (q < 0 && J.recursos.length) { k = x; break; } const c = q < 0 ? null : J.recursos.splice(q, 1)[0]; if (c) { J.cementerio.push(limpia(c)); J.recursoMax -= c.extra || 0; } } J.recursoMax = Math.max(0, J.recursoMax - k); J.recurso = Math.max(0, Math.min(J.recurso, J.recursoMax)); if (k) log(P, `${J.nombre} pierde ${k} de ${P.juego.reglas.nombreRecurso}.`); }
+  function quitarRecurso(P, j, n, deCriatura) { if (L.orosASalvo(P, j)) return; const J = jug(P, j), idos = []; let k = Math.min(n, J.recursoMax); for (let x = 0; x < k; x++) { let q = J.recursos.length - 1; if (deCriatura) while (q >= 0 && L.intocable(P, J.recursos[q])) q--; if (q < 0 && J.recursos.length) { k = x; break; } const c = q < 0 ? null : J.recursos.splice(q, 1)[0]; if (c) { idos.push(c); J.cementerio.push(limpia(c)); J.recursoMax -= c.extra || 0; } } J.recursoMax = Math.max(0, J.recursoMax - k); J.recurso = Math.max(0, Math.min(J.recurso, J.recursoMax)); if (k) log(P, `${J.nombre} pierde ${k} de ${P.juego.reglas.nombreRecurso}.`); for (const c of idos) disparar(P, j, c, "al_morir"); }
   /* Lo que un recurso vale de más, hasta el máximo del juego. */
-  function contarDoble(P, J, o) { if (!o.extra) return; o.extra = Math.max(0, Math.min(o.extra, P.juego.reglas.recursoMaximo - J.recursoMax)); J.recursoMax += o.extra; J.recurso += o.extra; }
+  function contarDoble(P, J, o) { if (!o.extra) return; if (o.extra > 0) o.extra = Math.max(0, Math.min(o.extra, P.juego.reglas.recursoMaximo - J.recursoMax)); else valeOro(P, J, o); J.recursoMax += o.extra; J.recurso = Math.max(0, J.recurso + o.extra); }
+  /* El Oro restringido no suma al general: deja su parte apartada para lo que admite. */
+  function valeOro(P, J, o) { for (const h of P.idx[o.c].habilidades) if (h.efecto === "oro_restringido") J.vales.push({ n: h.n, clase: h.clase }); }
   function ponerRecurso(P, j, i) { const J = jug(P, j); if (J.recursoMax < P.juego.reglas.recursoMaximo) J.recursoMax++; J.recurso++; const o = L.oro(P, i); contarDoble(P, J, o); J.recursos.push(o); ev(P, "recurso", { uid: i.uid, j }); }
   function robar(P, j, n) {
     const J = jug(P, j);
@@ -194,18 +199,18 @@
     if (i.barrera) { i.barrera = false; ev(P, "barrera", { uid: i.uid }); return 0; }
     i.dano += n; ev(P, "dano", { uid: i.uid, n }); return n;
   }
-  function destruir(P, i) { if (i.barrera) { i.barrera = false; ev(P, "barrera", { uid: i.uid }); } else i.muere = true; }
+  function destruir(P, i) { if ((P.origen === "hechizo" || P.origen === "reliquia" || P.origen === "arma") && tiene(P, i, "inmortal")) return; if (i.barrera) { i.barrera = false; ev(P, "barrera", { uid: i.uid }); } else i.muere = true; }
   const maxMesa = P => P.juego.reglas.maxMesa - (P.guiones && G.estadio(P) === "estrecho" ? 1 : 0);
   function entrar(P, j, i) {
     const J = jug(P, j); if (J.mesa.length >= maxMesa(P)) return false;
-    J.mesa.push(i); i.barrera = tiene(P, i, "barrera"); i.mareo = !tiene(P, i, "prisa"); i.agotada = false; i.nueva = true; ev(P, "entra", { uid: i.uid, j }); L.avisa(P, j, i, "entra_otra"); return true;
+    J.mesa.push(i); J.aliados = (J.aliados || 0) + 1; if (J.aliados === 1) i.primero = true; i.barrera = tiene(P, i, "barrera"); i.mareo = !tiene(P, i, "prisa"); i.agotada = false; i.nueva = true; ev(P, "entra", { uid: i.uid, j }); L.avisa(P, j, i, "entra_otra"); return true;
   }
   /* Muertes en cadena y fin de partida. */
   function comprobar(P) {
     if (P.guiones) G.neo.sinHerramientas(P);
     if (P.guiones && P.poderes) for (const j of [0, 1]) for (const i of jug(P, j).mesa.slice()) if (vidaDe(P, j, i) === 10 && G.poder(P, i, "scram")) { log(P, `${carta(P, i).nombre} se escabulle.`); G.recoger(P, j, i, "mazo"); }
     for (let v = 0; v < 30; v++) {
-      L.razas(P); if (P.efectos.has("salva") || P.efectos.has("aguanta")) for (const j of [0, 1]) for (const i of jug(P, j).mesa) if (i.muere) L.peligra(P, j, i);
+      L.razas(P); if (P.efectos.has("salva") || P.efectos.has("aguanta") || P.efectos.has("valquiria")) for (const j of [0, 1]) for (const i of jug(P, j).mesa) if (i.muere) L.peligra(P, j, i);
       const m = [];
       for (const j of [0, 1]) for (const i of jug(P, j).mesa) if (i.muere || (P.juego.reglas.choque === "posicion" ? i.dano > 0 : !P.juego.reglas.fuerzaCero) && vidaDe(P, j, i) <= 0 && (i.muere || !P.guiones || !G.neo.aguarda(P, j, i))) m.push([j, i, habs(P, i)]);
       if (!m.length) break;
@@ -215,6 +220,7 @@
         const K = jug(P, 1 - j); if (P.juego.reglas.vida === "premios" && K.premios.length && !carta(P, i).fosil) { const p = K.premios.pop(); K.mano.push(p); ev(P, "premio", { j: 1 - j, uid: p.uid }); } log(P, `${carta(P, i).nombre} muere${renace ? " y vuelve a la mano" : ""}.`); }
       for (const [j, i, hs] of m) for (const h of hs) if (h.cuando === "al_morir" && P.E.ganador === null) resolver(P, j, i, h);
       for (const [j, i] of m) L.avisa(P, j, i, "muere_otra");
+      for (const [j, i] of m) if (i.porRival) L.perdio(P, j, "criatura");
       for (const u of vengan) { const b = buscar(P, u); if (b && b.z === "mesa") destruir(P, b.i); else if (b && (b.z === "reliquias" || b.z === "armas")) quitar(P, u); }
     }
     const ko = P.E.turno ? [0, 1].filter(j => vidaJug(P, j) <= 0 || jug(P, j).perdio || (activa(P) && !jug(P, j).mesa.length)) : [];
@@ -279,6 +285,9 @@
   /* mismos: las cartas a las que afectó la habilidad de la que esta es continuación. */
   function callar(P, b, h) { const x = { ...b.i, mudo: true }; if (h.dura) x.mudoHasta = P.E.turno + h.dura - 1; else delete x.mudoHasta; if (b.z === "armas") b.en.armas = b.en.armas.map(a => a === b.i ? x : a); else { const l = jug(P, b.j)[b.z]; l[l.indexOf(b.i)] = x; } log(P, `${carta(P, b.i).nombre} pierde su habilidad.`); }
   function resolver(P, j, fuente, h, elegido, mismos) {
+    const antes = P.origen; P.origen = fuente && (P.idx[fuente.c] || {}).tipo; try { resolverEfecto(P, j, fuente, h, elegido, mismos); } finally { P.origen = antes; }
+  }
+  function resolverEfecto(P, j, fuente, h, elegido, mismos) {
     if (h.deOtro) { j = 1 - j; h = { ...h, deOtro: false }; }
     if (!cumple(P, j, h, fuente)) return;
     const o = h.objetivo, J = jug(P, j), R = jug(P, 1 - j);
@@ -296,7 +305,7 @@
       const c = candidatos(P, j, h, fuente); if (!c.length) return;
       if (!c.includes(elegido) && c.length > 1 && P.juego.reglas.guerra) return encolar(P, j, "objetivo", h, 1, fuente);
       const x = c.includes(elegido) ? elegido : c[Math.floor(azar(P.E) * c.length)]; P.E.elegidos = [...(P.E.elegidos || []), x];
-      if (C.APOYO.includes(o)) { const b = buscar(P, x); if (b.z !== "mesa") { if (h.efecto === "devolver") { quitar(P, x); const K = jug(P, dueno(b.i, b.j)); K.mano.push(K.cementerio.pop()); } else if (h.efecto === "barajar") { quitar(P, x); const K = jug(P, dueno(b.i, b.j)); K.mazo.push(K.cementerio.pop()); barajar(P.E, K.mazo); } else if (h.efecto === "silenciar") callar(P, b, h); else quitar(P, x); sigue([]); return; } blancos = [[b.j, b.i]]; }
+      if (C.APOYO.includes(o)) { const b = buscar(P, x); if (b.z !== "mesa") { if (h.efecto === "devolver") { quitar(P, x); const K = jug(P, dueno(b.i, b.j)); K.mano.push(K.cementerio.pop()); } else if (h.efecto === "barajar") { quitar(P, x); const K = jug(P, dueno(b.i, b.j)); K.mazo.push(K.cementerio.pop()); barajar(P.E, K.mazo); } else if (h.efecto === "silenciar") callar(P, b, h); else { quitar(P, x); if (h.efecto === "destruir" && b.j !== j && b.z !== "recursos") L.perdio(P, b.j, b.z === "armas" ? "arma" : "reliquia"); } sigue([]); return; } blancos = [[b.j, b.i]]; }
       else if (x === "rival") aJug = 1 - j; else { const b = buscar(P, x); blancos = [[b.j, b.i]]; }
     }
     if (fuente) ev(P, "habilidad", { uid: fuente.uid, a: blancos.map(b => b[1].uid), j: aJug });
@@ -309,7 +318,7 @@
       case "moler": js.forEach(q => { const k = moler(P, q, n); if (k) { ev(P, "dano", { j: q, n: k }); log(P, `${nombreJ(P, q)} bota ${k} de su mazo.`); } }); break;
       case "potenciar": blancos.forEach(([, i]) => { if (h.dura) efimero(P, i, h, { f: n }); else i.modF += n; ev(P, "mejora", { uid: i.uid, n }); }); break;
       case "debilitar": blancos.forEach(([k, i]) => { const q = n >= 9999 ? fuerza(P, k, i) : n; if (h.dura) efimero(P, i, h, { f: -n }); else i.modF -= n; ev(P, "dano", { uid: i.uid, n: q }); }); break;
-      case "destruir": blancos.forEach(([k, i]) => { destruir(P, i); if (fuente && i.muere && permanentes(jug(P, 1 - k)).some(x => x.uid === fuente.uid)) i.por = fuente.uid; }); break;
+      case "destruir": blancos.forEach(([k, i]) => { destruir(P, i); if (fuente && i.muere && permanentes(jug(P, 1 - k)).some(x => x.uid === fuente.uid)) i.por = fuente.uid; if (i.muere && k !== j) i.porRival = true; }); break;
       case "devolver": blancos.forEach(([k, i]) => { jug(P, dueno(i, k)).mano.push(sacar(P, k, i)); ev(P, "vuelve", { uid: i.uid }); }); break;
       case "silenciar": blancos.forEach(([, i]) => { i.mudo = true; if (h.dura) i.mudoHasta = P.E.turno + h.dura - 1; else delete i.mudoHasta; i.barrera = false; ev(P, "barrera", { uid: i.uid }); }); break;
       case "recurso": if (L.vetado(P, j, "oros")) break; if (h.clase || h.faccion) J.vales.push({ n, clase: h.clase, faccion: h.faccion }); else J.recurso += n; break;
@@ -370,20 +379,21 @@
     dispararMesa(P, E.activo, "inicio_turno"); if (P.disparos.has("inicio_rival")) dispararMesa(P, 1 - E.activo, "inicio_rival");
     avanzar(P);
   }
+  const limiteDe = (P, j) => P.juego.reglas.limiteMano + (P.efectos.has("mano_extra") ? permanentes(jug(P, j)).reduce((a, o) => a + habs(P, o).reduce((b, h) => b + (h.efecto === "mano_extra" ? h.n : 0), 0), 0) : 0);
   function avanzar(P) {
     const E = P.E, r = P.juego.reglas, fs = P.juego.fases;
     /* El límite de mano se revisa en la última fase que lo hace: la final o un robo posterior. */
     const cierra = t => { const u = fs.map(f => f.tipo).lastIndexOf(t); return u > fs.map(f => f.tipo).lastIndexOf("final") && u >= E.fase; };
-    const excede = J => E.ganador === null && J.mano.length > r.limiteMano && !!(E.pendiente = { t: "descartar", j: E.activo });
+    const excede = J => E.ganador === null && J.mano.length > limiteDe(P, E.activo) && !!(E.pendiente = { t: "descartar", j: E.activo });
     while (E.ganador === null) {
       if (E.espera.length) { E.sigue = true; return; }
       if (promocion(P, true)) return;
       E.fase++;
       if (E.fase >= P.juego.fases.length) { terminarTurno(P); return; }
       const t = fase(P).tipo, J = jug(P, E.activo);
-      if (t === "enderezar") { J.mesa.forEach(i => { if (i.clavada) delete i.clavada; else i.agotada = false; }); if (r.recurso === "automatico") J.recursoMax = Math.min(r.recursoMaximo, J.recursoMax + 1); J.recurso = J.helado ? 0 : J.recursoMax; J.helado = false; if (P.disparos.has("tras_reagrupar")) dispararMesa(P, E.activo, "tras_reagrupar"); if (P.disparos.has("rival_reagrupa")) dispararMesa(P, 1 - E.activo, "rival_reagrupa"); }
+      if (t === "enderezar") { J.mesa.forEach(i => { if (i.clavada) delete i.clavada; else i.agotada = false; }); if (r.recurso === "automatico") J.recursoMax = Math.min(r.recursoMaximo, J.recursoMax + 1); J.recurso = J.helado ? 0 : J.recursoMax; J.helado = false; if (P.efectos.has("oro_restringido")) J.recursos.forEach(o => valeOro(P, J, o)); if (P.disparos.has("tras_reagrupar")) dispararMesa(P, E.activo, "tras_reagrupar"); if (P.disparos.has("rival_reagrupa")) dispararMesa(P, 1 - E.activo, "rival_reagrupa"); }
       else if (t === "robar") { if (J.sinRobo) { J.sinRobo = false; log(P, `${J.nombre} no roba este turno.`); } else if (E.turno > 1 || r.primeroRoba) { robar(P, E.activo, L.robo(P, E.activo, r.robo)); comprobar(P); } if (cierra("robar") && excede(J)) return; }
-      else if (t === "principal") return;
+      else if (t === "principal") { if (P.efectos.has("regreso")) L.regresos(P); return; }
       else if (t === "combate") { if ((E.turno > 1 || r.primeroAtaca) && atacantes(P).length) return; }
       else if (t === "final") { dispararMesa(P, E.activo, "fin_turno"); if (P.disparos.has("fin_cualquiera")) for (const k of [E.activo, 1 - E.activo]) dispararMesa(P, k, "fin_cualquiera"); if (!cierra("robar") && excede(J)) return; }
     }
@@ -391,7 +401,7 @@
   function terminarTurno(P) {
     const E = P.E, r = P.juego.reglas; L.finales(P); if (E.ganador !== null) return;
     if (E.suicida && E.turno >= E.suicida.turno) { perder(P, [E.suicida.j]); return; }
-    for (const J of E.js) for (const i of J.mesa) { i.temF = 0; if (i.condena) i.muere = true; if (i.efs) { i.efs = i.efs.filter(e => e.hasta > E.turno); if (!i.efs.length) delete i.efs; } if (i.mudoHasta <= E.turno) { i.mudo = false; delete i.mudoHasta; } if (compara(P) || !r.danoPersiste) i.dano = 0; }
+    for (const J of E.js) for (const i of J.mesa) { i.temF = 0; if (i.condena) i.muere = true; if (i.duelo <= E.turno) { if (J === E.js[E.activo] && i.ataco !== E.turno) i.muere = true; if (J === E.js[E.activo]) delete i.duelo; } if (i.efs) { i.efs = i.efs.filter(e => e.hasta > E.turno); if (!i.efs.length) delete i.efs; } if (i.mudoHasta <= E.turno) { i.mudo = false; delete i.mudoHasta; } if (compara(P) || !r.danoPersiste) i.dano = 0; }
     if (P.efectos.has("silenciar") || P.efectos.has("callar_armas")) for (const J of E.js) { const habla = i => i.mudoHasta <= E.turno ? (({ mudoHasta, ...x }) => ({ ...x, mudo: false }))(i) : i; J.reliquias = J.reliquias.map(habla); J.recursos = J.recursos.map(habla); for (const i of J.mesa) if (i.armas) i.armas = i.armas.map(habla); }
     if (P.guiones) { G.entreTurnos(P); for (const J of E.js) for (const i of J.mesa) if (vidaDe(P, E.js.indexOf(J), i) <= 0) i.muere = true; }
     L.finTurno(P);
@@ -436,7 +446,7 @@
     const R = jug(P, 1 - P.E.activo).mesa, g = tiene(P, i, "esquiva") ? [] : R.filter(x => tiene(P, x, "guardian"));
     return g.length ? g.map(x => x.uid) : P.juego.reglas.directo === "sin_criaturas" && R.length && !tiene(P, i, "esquiva") ? R.map(x => x.uid) : [...R.map(x => x.uid), "rival"];
   }
-  function golpeJugador(P, a, i, n) { if (tiene(P, i, "sin_dano")) return; const d = danarJugador(P, 1 - a, n); if (d && tiene(P, i, "drenar")) curarJugador(P, a, d); if (d) disparar(P, a, i, "al_danar"); }
+  function golpeJugador(P, a, i, n) { if (tiene(P, i, "sin_dano")) return; const d = danarJugador(P, 1 - a, n); if (d && tiene(P, i, "drenar")) curarJugador(P, a, d); if (d) { P.E.golpe = d; disparar(P, a, i, "al_danar"); } }
   function choque(P, a, x, y) {
     const d = 1 - a, fx = tiene(P, x, "sin_dano") ? 0 : fuerza(P, a, x), fy = tiene(P, y, "sin_dano") ? 0 : fuerza(P, d, y), r = P.juego.reglas;
     log(P, `${carta(P, x).nombre} (${fx}) contra ${carta(P, y).nombre} (${fy}).`);
@@ -453,8 +463,8 @@
     if (compara(P)) {
       sobra = fx - fy;
       const cae = (f, i, g) => f && f >= g * (tiene(P, i, "duro") ? 2 : 1) && !tiene(P, i, "ilesa");
-      if (cae(fx, y, fy) || tiene(P, x, "letal")) { destruir(P, y); if (y.muere) y.por = x.uid; }
-      if (cae(fy, x, fx) || tiene(P, y, "letal")) { destruir(P, x); if (x.muere) x.por = y.uid; }
+      if (cae(fx, y, fy) || tiene(P, x, "letal")) { destruir(P, y); if (y.muere) { y.por = x.uid; y.porRival = true; } }
+      if (cae(fy, x, fx) || tiene(P, y, "letal")) { destruir(P, x); if (x.muere) { x.por = y.uid; x.porRival = true; } }
     } else {
       sobra = fx - vidaDe(P, d, y);
       const dy = danarCriatura(P, d, y, fx), dx = danarCriatura(P, a, x, fy);
@@ -466,6 +476,7 @@
   /* Lo que le pasa al atacante que sobrevive. */
   function trasAtacar(P, j, i) {
     if (!jug(P, j).mesa.includes(i)) return;
+    if (P.efectos.has("bono_tras_atacar")) for (const o of permanentes(jug(P, j))) for (const h of habs(P, o)) if (h.efecto === "bono_tras_atacar" && (!h.faccion || h.faccion === carta(P, i).faccion)) i.modF += h.n;
     if (tiene(P, i, "regresa")) { log(P, `${carta(P, i).nombre} vuelve a la mano.`); ev(P, "vuelve", { uid: i.uid }); jug(P, dueno(i, j)).mano.push(sacar(P, j, i)); } else if (tiene(P, i, "vuelve")) i.agotada = false;
   }
   /* Si el rival bloquea, el atacante escoge quién para a los que tienen esa regla. Deja la decisión pendiente. */
@@ -485,7 +496,7 @@
     const en = (j, u, cuando, otro) => { const i = E.ganador === null && jug(P, j).mesa.find(x => x.uid === u); if (i) disparar(P, j, i, cuando, otro); };
     for (const u of E.combate.at) if (pares[u]) { en(d, pares[u], "al_bloquear", u); en(a, u, "al_ser_bloqueada", pares[u]); } else en(a, u, "sin_bloqueo");
     comprobar(P); if (E.ganador !== null) return;
-    if (P.juego.reglas.guerra) turnoDeGuerra(P, d, 0); else asignar(P);
+    if (P.juego.reglas.guerra) turnoDeGuerra(P, E.combate.at.some(u => { const x = jug(P, a).mesa.find(i => i.uid === u); return x && tiene(P, x, "iniciativa"); }) ? a : d, 0); else asignar(P);
   }
   /* Guerra de hechizos: se alternan desde quien bloquea hasta que ambos pasan. Se salta a quien no puede jugar nada. */
   function turnoDeGuerra(P, j, pasos) {
@@ -516,9 +527,9 @@
   /* Coste real de jugar una carta: b es el portador si es un arma. */
   function costeDe(P, j, c, b) {
     let n = pagar(P, c); if (C.sinCoste(P.juego.reglas)) return n; if (c.tipo === "recurso") return P.encarece ? L.peajeOro(P, j) : n;
-    if (P.efectos.has("gratis") && L.gratis(P, j, c)) return 0; if (P.efectos.has("abarata")) n = Math.max(0, n - L.abarata(P, j, c)); if (!P.encarece) return n;
+    if (P.efectos.has("gratis") && L.gratis(P, j, c)) return 0; if (P.efectos.has("abarata")) n = Math.max(0, n - L.abarata(P, j, c)); if (c.tipo === "criatura") n = Math.max(0, n - (jug(P, j).rebaja || 0)); if (!P.encarece) return n;
     for (const k of [0, 1]) for (const o of permanentes(jug(P, k))) for (const h of habs(P, o)) if (h.cuando === "continua" && h.efecto === "coste" && cumple(P, k, h, o)) {
-      if (h.objetivo === "si_misma" ? c.tipo !== "arma" || o !== b : (h.objetivo === "propio" && k !== j || h.objetivo === "rival" && k === j || !C.deClase(h.clase, c.tipo) || h.faccion && h.faccion !== c.faccion)) continue;
+      if (h.objetivo === "si_misma" ? c.tipo !== "arma" || o !== b : (h.objetivo === "propio" && k !== j || h.objetivo === "rival" && k === j || !C.deClase(h.clase, c.tipo) || h.faccion && h.faccion !== c.faccion || h.paraFaccion && (!b || carta(P, b).faccion !== h.paraFaccion))) continue;
       n += h.menos ? -h.n : h.n;
     }
     return Math.max(0, n);
@@ -554,7 +565,7 @@
     if (gu ? c.tipo !== "hechizo" : E.pendiente || E.ganador !== null || fase(P).tipo !== "principal") return gu ? "Ahora solo hechizos" : "Solo en la fase principal";
     if (c.tipo === "recurso" && (L.vetado(P, j, "recurso") || L.vetado(P, j, "oros"))) return `No puedes bajar ${r.nombreRecurso} ahora`;
     if (c.tipo === "recurso" && r.recurso === "cartas" && P.encarece && L.peajeOro(P, j) > J.recurso) return `Bajarlo cuesta ${L.peajeOro(P, j)} de ${r.nombreRecurso}`;
-    if ((E.vetadas || []).some(v => v.j === j && v.n === c.nombre)) return "El rival te impide jugar más copias de esa carta";
+    if ((E.vetadas || []).some(v => v.j === j && v.n === c.nombre && (!v.mientras || E.js.some(K => K.mesa.some(x => x.uid === v.mientras))))) return "El rival te impide jugar más copias de esa carta";
     if (c.tipo === "hechizo" && L.vetado(P, j, "hechizo")) return "No puedes jugarla: algo en juego lo impide"; if (c.tipo === "hechizo" && yaJugoHechizo(P, j)) return "Solo un Talismán por turno"; if (i.veda === E.turno) return "No puede volver a jugarse este turno";
     if (c.tipo === "recurso" && requisito(P, j, i)) return requisito(P, j, i);
     if (c.tipo === "recurso") return r.recurso !== "cartas" && r.recurso !== "unidas" ? "Este juego no usa cartas de recurso" : J.bajo && !(P.guiones && G.gym.segunda(P, j, c)) && !oroExtra(P, j) ? "Ya bajaste un recurso este turno" : r.recursoPrimero && J.turno ? `${r.nombreRecurso}: solo antes de jugar otra carta` : r.recurso === "unidas" && !J.mesa.length ? "Necesitas una criatura a la que unirlo" : "";
@@ -568,7 +579,7 @@
       const t = C.tributosDe(r, c); if (c.evolucionaDe) { if (!basesDe(P, E.activo, c).length) return `Evoluciona de ${P.idx[c.evolucionaDe].nombre}, que debe llevar un turno en mesa`; }
       else if (J.mesa.length < t) return `Necesita ${t} ${t === 1 ? "tributo" : "tributos"}`; else if (J.mesa.length - t >= maxMesa(P)) return "Tu mesa está llena";
     }
-    if (c.tipo === "hechizo") { const hs = habs(P, i).filter(h => h.cuando === "al_entrar" && cumple(P, j, h, i)); if (!hs.length && habs(P, i).some(h => h.cuando === "responder")) return "Se juega como respuesta a una carta del rival"; if (!hs.some(h => !C.ELEGIBLES.includes(h.objetivo) || candidatos(P, j, h, i).length)) return !hs.length && c.pendiente ? "Su habilidad aún no está programada" : "No hay objetivo válido"; }
+    if (c.tipo === "hechizo") { const hs = habs(P, i).filter(h => h.cuando === "al_entrar" && cumple(P, j, h, i)); if (!hs.length && habs(P, i).some(h => h.cuando === "responder")) return "Se juega como respuesta a una carta del rival"; if (!hs.length && habs(P, i).some(h => h.efecto === "valquiria")) return "Se juega sola cuando van a destruir un Aliado tuyo"; if (!hs.some(h => !C.ELEGIBLES.includes(h.objetivo) || candidatos(P, j, h, i).length)) return !hs.length && c.pendiente ? "Su habilidad aún no está programada" : "No hay objetivo válido"; }
     return "";
   }
   function objetivosJugar(P, i) { const c = carta(P, i); if (c.tipo === "recurso" && P.juego.reglas.recurso === "unidas") { const J = jug(P, P.E.activo), u = P.guiones && J.bajo && G.gym.segunda(P, P.E.activo, c); return J.mesa.filter(x => G.recibe(P, x, c) && (!u || x.uid === u)).map(x => x.uid); } if (c.evolucionaDe) return basesDe(P, P.E.activo, c).map(x => x.uid); if (c.tipo === "trampa") return null; const j = quien(P); if (c.tipo === "arma") return portadores(P, j, c); const h = eleccion(P, j, i, "al_entrar"); return h ? candidatos(P, j, h, i) : null; }
@@ -659,7 +670,7 @@
       if (p.t === "descartar") {
         const J = jug(P, p.j), k = J.mano.findIndex(i => i.uid === a.uid); if (a.t !== "descartar" || k < 0) return "Debes descartar una carta";
         const i = J.mano.splice(k, 1)[0]; J.cementerio.push(i); ev(P, "descarta", { uid: i.uid, j: p.j }); log(P, `${J.nombre} descarta ${carta(P, i).nombre}.`);
-        if (J.mano.length <= P.juego.reglas.limiteMano) { E.pendiente = null; avanzar(P); }
+        if (J.mano.length <= limiteDe(P, p.j)) { E.pendiente = null; avanzar(P); }
         return "";
       }
       if (p.t === "promover") { const i = jug(P, p.j).mesa.find(i => i.uid === a.uid); if (a.t !== "promover" || !i) return "Elige una criatura de tu banca"; i.activa = true; E.pendiente = null; log(P, `${nombreJ(P, p.j)} adelanta a ${carta(P, i).nombre}.`); if (P.transforma) comprobar(P); if (p.sigue && E.ganador === null) avanzar(P); return ""; }
@@ -740,7 +751,7 @@
       J.mano.splice(J.mano.indexOf(i), 1);
       if (c.tipo === "recurso" && P.juego.reglas.recurso === "unidas") { const b = J.mesa.find(x => x.uid === a.objetivo); const eraNormal = !J.bajo; J.bajo = true; if (P.guiones) { G.unir(P, j, b, i, true); G.gym.trasUnir(P, j, b, c, eraNormal); const l = G.neo.alUnir(P, j, b, i, true); if (l.length) { log(P, `${J.nombre} une ${c.nombre} a ${carta(P, b).nombre}.`); G.correrPasos(P, j, b, l, { tipo: "poder" }); return ""; } comprobar(P); } else { b.energias = [...(b.energias || []), { uid: i.uid, c: i.c }]; ev(P, "une", { uid: b.uid }); } log(P, `${J.nombre} une ${c.nombre} a ${carta(P, b).nombre}.`); return ""; }
       if (c.tipo === "recurso") { if (J.bajo) J.extraEn = E.turno; J.bajo = true; J.recursoMax = Math.min(P.juego.reglas.recursoMaximo, J.recursoMax + 1); J.recurso += 1 - (P.encarece ? L.peajeOro(P, j) : 0); { const o = L.oro(P, i); contarDoble(P, J, o); J.recursos.push(o); } ev(P, "recurso", { uid: i.uid, j }); log(P, `${J.nombre} baja ${c.nombre}.`); disparar(P, j, i, "al_entrar", a.objetivo); comprobar(P); return ""; }
-      if (c.tipo === "hechizo") J.hechizoEn = E.turno; const b0 = c.tipo === "arma" && buscar(P, a.objetivo); gastar(P, j, c, costeDe(P, j, c, b0 && b0.j === j ? b0.i : null)); const firme = L.gastaGratis(P, j, c) || L.firme(P, j, i); J.jugadas++; J.turno++;
+      if (c.tipo === "hechizo") J.hechizoEn = E.turno; const b0 = c.tipo === "arma" && buscar(P, a.objetivo); gastar(P, j, c, costeDe(P, j, c, b0 && b0.j === j ? b0.i : null)); if (c.tipo === "criatura") J.rebaja = 0; const firme = L.gastaGratis(P, j, c) || L.firme(P, j, i); J.jugadas++; J.turno++;
       if (c.tipo === "trampa") { J.trampas.push(i); log(P, `${J.nombre} coloca una trampa.`); ev(P, "coloca", { uid: i.uid, j }); return ""; }
       log(P, `${J.nombre} juega ${c.nombre}.`);
       for (const h of propias(P, i)) if (h.cuando === "requisito" && h.efecto !== "nada") resolver(P, j, i, h);
@@ -768,7 +779,7 @@
       if (P.guiones && c.tipo === "criatura" && !c.evolucionaDe) G.gym.mina(P, i);
       if (P.guiones && c.tipo === "criatura" && c.poderes.length && G.alJugar(P, j, i)) return;
       disparar(P, j, i, "al_entrar", a.objetivo);
-      if (c.tipo === "criatura" && J.mesa.includes(i)) trampas(P, 1 - j, "rival_invoca", i.uid);
+      if (c.tipo === "criatura" && J.mesa.includes(i)) { trampas(P, 1 - j, "rival_invoca", i.uid); if (!P.guiones) L.aliadoJugado(P, j, i); }
       if (c.tipo === "hechizo") L.finHechizo(P, j, i);
       comprobar(P);
     }

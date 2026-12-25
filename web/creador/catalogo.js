@@ -25,7 +25,7 @@
     vuelve: "Después de atacar vuelve a la defensa y puede bloquear", caza: "Puede bloquear a las que no pueden ser bloqueadas",
     sin_dano: "No daña al jugador", porta2: "Puede llevar un arma más", unica: "Solo una copia por mazo", quieta: "No puede atacar ni bloquear", sin_limite: "Puedes llevar todas las copias que quieras",
     bloquea2: "Puede bloquear a una criatura más", bloquea2p: "Puede bloquear a una criatura más pagando 1", bloquea_todos: "Puede bloquear a varias criaturas hasta agotar su fuerza", debe_ser_bloqueada: "Si ataca, debe ser bloqueada",
-    porta_todas: "Puede llevar cualquier cantidad de armas", inmune_hechizos: "Los hechizos no la afectan", firme: "No puede ser anulada", fiel: "No cambia de controlador", intocable: "Las habilidades de criaturas rivales no pueden destruirla",
+    porta_todas: "Puede llevar cualquier cantidad de armas", inmortal: "No la destruyen hechizos, armas ni permanentes", iniciativa: "Si ataca, tienes la primera acción de combate", inmune_hechizos: "Los hechizos no la afectan", firme: "No puede ser anulada", fiel: "No cambia de controlador", intocable: "Las habilidades de criaturas rivales no pueden destruirla",
     ilesa: "No recibe daño en combate", absorbe: "Al bloquear recibe todo el daño del atacante", arrastra: "Si ataca, también atacan todas las que puedan", duro: "En combate solo la destruye el doble de su fuerza", guia_bloqueo: "Si el rival bloquea, tú eliges quién la bloquea", regresa: "Después de atacar vuelve a la mano", venganza: "Si una carta rival la destruye, esa carta también se destruye", escudero: "Recibe el daño que iba a su dueño",
   };
   const DISPARADORES = {
@@ -124,7 +124,29 @@
     tras_ataque: { nombre: "Botar al atacante", n: 1, obj: [], continua: true, txt: n => `al final de cada ataque rival, este bota ${n} carta por cada criatura que atacó` },
     insignia: { nombre: "Elegir facción de quien la lleva", n: 0, obj: [], txt: () => "eliges la facción de quien la lleve" },
     devorar: { nombre: "Devorar a las tuyas", n: 0, obj: [], txt: () => "destruye todas tus otras criaturas y gana 1 de fuerza por cada una" },
-    aguanta: { nombre: "Pagar para seguir", n: 0, obj: [], continua: true, txt: (n, o, x) => `si va a ser destruida en combate, puedes pagar 1 ${x.juego.reglas.nombreRecurso} para que siga en juego` },
+    aguanta: { nombre: "Pagar para seguir", n: 1, obj: [], continua: true, txt: (n, o, x) => `si ${x.hab.deFaccion ? "una criatura tuya de esa facción" : "esta criatura"} va a ser destruida${x.hab.siempre ? "" : " en combate"}, puedes pagar ${n} ${x.hab.paga === "mano" ? "cartas de tu mano" : x.hab.paga === "mazo" ? "cartas de tu mazo" : x.juego.reglas.nombreRecurso} para que siga en juego` },
+    copiar_talisman: { nombre: "Copiar un hechizo usado", n: 0, obj: [], txt: () => "copia la habilidad de un hechizo de tu cementerio" },
+    reciclar: { nombre: "Barajar el cementerio", n: 1, obj: ["propio"], txt: n => `baraja ${n} cartas al azar de tu cementerio en tu mazo` },
+    sobornar: { nombre: "Comprar al que entra", n: 0, obj: [], continua: true, txt: () => "cuando el rival juega una criatura, puedes pagar su coste y quedártela" },
+    usurpar: { nombre: "Tomar la forma de una rival", n: 0, obj: ["criatura_rival"], txt: () => "se convierte en copia de una criatura rival, que vuelve barajada a su mazo" },
+    armar_gratis: { nombre: "Armarse gratis", n: 0, obj: [], txt: () => "puedes ponerle un arma de tu mano sin pagarla" },
+    bono_tras_atacar: { nombre: "Crecer al atacar", n: 1, obj: [], continua: true, txt: n => `después de atacar ganan +${n} de fuerza permanente` },
+    regreso: { nombre: "Volver del cementerio", n: 2, obj: [], continua: true, txt: (n, o, x) => `desde tu cementerio puedes pagar ${n} ${x.juego.reglas.nombreRecurso}${x.hab.destruye ? ` y destruir una criatura de fuerza ${x.hab.destruye} o más` : ""} para ponerla en juego` },
+    contar_raza: { nombre: "Elegir una facción rival", n: 0, obj: [], txt: () => "elige una facción" },
+    rebaja_prox: { nombre: "Abaratar la próxima criatura", n: 1, obj: [], txt: n => `tu próxima criatura cuesta ${n} menos` },
+    nidos: { nombre: "Buscar dos y perder una", n: 0, obj: [], txt: () => "busca dos cartas en tu mazo: el rival descarta una y la otra va a tu mano" },
+    moler_hasta_oro: { nombre: "Botar hasta un recurso", n: 0, obj: ["rival"], txt: (n, o, x) => `el rival bota cartas de su mazo hasta que salga una de ${x.juego.reglas.nombreRecurso}` },
+    invertir: { nombre: "Invertir los bonos", n: 0, obj: [], txt: () => "desde ahora los bonos de fuerza restan" },
+    sin_bonos: { nombre: "Quitar los bonos", n: 0, obj: [], txt: () => "las criaturas pierden sus bonos de fuerza este turno" },
+    valquiria: { nombre: "Salvar desde la mano", n: 0, obj: [], continua: true, txt: () => "juégala cuando destruyan una criatura tuya: sigue en juego y robas 1" },
+    oros_a_salvo: { nombre: "Proteger los recursos", n: 0, obj: [], continua: true, txt: (n, o, x) => `tus cartas de ${x.juego.reglas.nombreRecurso} no pueden ser destruidas` },
+    represalia: { nombre: "Represalia", n: 0, obj: [], continua: true, txt: () => "cada vez que el rival destruye una carta tuya, destruye una suya del mismo tipo" },
+    peaje_aliado: { nombre: "Botar al invocar", n: 1, obj: [], continua: true, txt: n => `cuando el rival juega una criatura, bota ${n} carta de su mazo` },
+    barajar_aliado: { nombre: "Barajar una criatura", n: 0, obj: ["rival"], txt: () => "el rival baraja en su mazo una criatura suya" },
+    duelo: { nombre: "Retar a duelo", n: 0, obj: ["criatura_rival"], txt: () => "en su próximo turno debe atacarte; si no puede, se destruye" },
+    mano_extra: { nombre: "Más mano", n: 1, obj: [], continua: true, txt: n => `puedes tener ${n} carta más en la mano` },
+    oro_restringido: { nombre: "Recurso restringido", n: 2, obj: [], continua: true, txt: (n, o, x) => `cuenta como ${n} de ${x.juego.reglas.nombreRecurso}, solo para armas, permanentes y hechizos` },
+    doblar_oro: { nombre: "Doble este turno", n: 2, obj: [], txt: (n, o, x) => `genera ${n} de ${x.juego.reglas.nombreRecurso} este turno` },
     vale_por: { nombre: "Cuenta como varios", n: 2, obj: [], continua: true, txt: (n, o, x) => `cuenta como ${n} de ${x.juego.reglas.nombreRecurso}` },
     sumar_coste: { nombre: "Sumar su coste", n: 0, obj: ["criatura", "criatura_propia"], txt: (n, o) => `${OBJETIVOS[o]} gana fuerza igual a su coste` },
     vetar_talisman: { nombre: "Vetar un hechizo", n: 0, obj: ["rival"], txt: () => "nombra un hechizo: el rival no podrá usarlo en esta partida (una vez por partida)" },
@@ -162,7 +184,7 @@
   const POR = {
     "": "Una vez", criaturas_propias: "por cada criatura tuya", criaturas_rivales: "por cada criatura rival", criaturas: "por cada criatura en juego", copias: "por cada otra copia tuya en juego",
     reliquias: "por cada permanente tuyo", armas: "por cada arma tuya", recursos: "por cada recurso tuyo", recursos_rival: "por cada recurso rival", mano: "por cada carta de tu mano", mano_rival: "por cada carta de la mano rival", recursos_cementerio: "por cada recurso en tu cementerio",
-    max_fuerza: "por cada punto de fuerza de tu criatura más fuerte", fuerza: "por cada punto de fuerza de esta criatura", atacantes: "por cada criatura que te está atacando", dano_recibido: "por cada daño recibido desde tu último turno", atacantes_previos: "por cada criatura que te atacó en el último turno", armas_todas: "por cada arma en juego", sub: "por cada una de su clase en juego",
+    max_fuerza: "por cada punto de fuerza de tu criatura más fuerte", fuerza: "por cada punto de fuerza de esta criatura", golpe: "por cada daño que acaba de hacer", raza_elegida: "por cada criatura rival de la facción elegida", atacantes: "por cada criatura que te está atacando", dano_recibido: "por cada daño recibido desde tu último turno", atacantes_previos: "por cada criatura que te atacó en el último turno", armas_todas: "por cada arma en juego", sub: "por cada una de su clase en juego",
   };
   const ZONAS = { mazo: "mazo", cementerio: "cementerio", ambas: "mazo o cementerio" }, DESTINOS = { mano: "a la mano", mesa: "en juego", mazo: "barajada en el mazo", cementerio: "al cementerio", destierro: "al destierro" }, DURA = { 0: "Permanente", 1: "Este turno", 2: "Hasta el final del próximo turno" };
   const CLASES = { "": "carta", criatura: "criatura", hechizo: "hechizo", arma: "arma", reliquia: "permanente", recurso: "recurso", apoyo: "arma, permanente o hechizo", equipo: "arma o permanente", no_recurso: "carta que no sea recurso", habilidad: "habilidad", ataque: "ataque", cementerio: "cementerio", oros: "uso de recursos", mano: "mano", nivel: "nivel de fuerza" };
@@ -178,7 +200,7 @@
     "": "Siempre", faccion: "Si controlas criaturas de una facción", mesa: "Si controlas criaturas",
     vida_baja: "Si tu vida es baja", mano_vacia: "Si no tienes cartas en la mano", primera: "Si es la primera carta que juegas en la partida", menos_criaturas: "Si tienes menos criaturas que el rival", mas_recursos: "Si tienes más recursos que el rival", menos_mano: "Si el rival tiene menos cartas en la mano", mazo_bajo: "Si te quedan pocas cartas en el mazo", armada: "Si lleva un arma",
     copias: "Si tienes varias copias en juego", misma_raza: "Si todas tus criaturas son de la misma facción", mezcla: "Si no todas tus criaturas son de una facción", ataco: "Si atacó este turno", rival_recursos: "Si el rival tiene más recursos que tú", batalla: "Si hay un combate en curso", defiendo: "Si te están atacando", bloquea: "Si está bloqueando", contra: "Si bloquea a una que no puede ser bloqueada",
-    fui_atacado: "Si te atacaron el turno anterior", rival_sin_oro: "Si el rival no tiene recurso libre", otro_oro: "Si tienes otro recurso en juego", primera_vez: "Si no la has usado antes", sin_otra: "Si no tienes otra criatura de cierta facción", en_juego: "Si hay cierta carta en juego", hay_raza: "Si hay en juego una criatura de cierta facción", soy_faccion: "Si es de cierta facción", lleva: "Si lleva cierta arma", sub: "Si es de cierta clase", es_carta: "Si es cierta carta", hay_rival: "Si el rival tiene criaturas", cartas_rival: "Si el rival tiene cartas en juego", desarmados: "Si los atacantes no llevan armas", jugo_poco: "Si el rival jugó pocas cartas",
+    atacando: "Si está atacando", recien_llegado: "Si entró este turno", fue_primero: "Si fue tu primera criatura", fui_atacado: "Si te atacaron el turno anterior", rival_sin_oro: "Si el rival no tiene recurso libre", otro_oro: "Si tienes otro recurso en juego", primera_vez: "Si no la has usado antes", sin_otra: "Si no tienes otra criatura de cierta facción", en_juego: "Si hay cierta carta en juego", hay_raza: "Si hay en juego una criatura de cierta facción", soy_faccion: "Si es de cierta facción", lleva: "Si lleva cierta arma", sub: "Si es de cierta clase", es_carta: "Si es cierta carta", hay_rival: "Si el rival tiene criaturas", cartas_rival: "Si el rival tiene cartas en juego", desarmados: "Si los atacantes no llevan armas", jugo_poco: "Si el rival jugó pocas cartas",
   };
   const MOTIVOS = { volcan: "Volcán", luna: "Luna", ola: "Ola", barco: "Barco", bosque: "Bosque", ojo: "Ojo", serpiente: "Serpiente", llama: "Llama", cristal: "Cristal", torre: "Torre", engranaje: "Engranaje", espectro: "Espectro", espada: "Espada" };
 
@@ -210,9 +232,9 @@
     if (ef.regla) r.regla = Object.hasOwn(REGLAS_PALABRA, h.regla) && h.regla ? h.regla : "esquiva";
     if (h.por && Object.hasOwn(POR, h.por)) { r.por = h.por; if (typeof h.porFaccion === "string" && h.porFaccion) r.porFaccion = h.porFaccion.slice(0, 60); }
     if (h.dura) r.dura = ent(h.dura, 0, 2, 0); if (["ataque", "defensa", "batalla"].includes(h.en)) r.en = h.en; if (h.clase && Object.hasOwn(CLASES, h.clase)) r.clase = h.clase; if (h.aClase && Object.hasOwn(TIPOS, h.aClase)) r.aClase = h.aClase;
-    for (const k of ["armada", "salvo", "menos", "azar", "elige", "otras", "condena", "siNo", "libre", "solo", "firme", "deOtro", "distinta", "desarmada", "nueva", "copiada", "masFuerza", "igual", "oros", "conHab", "eco", "copiaFuerza", "porTurno", "todas", "elegida", "mayor", "cualquiera", "muda", "gemelos"]) if (h[k] === true) r[k] = true;
-    if (typeof h.con === "string" && h.con && Object.hasOwn(REGLAS_PALABRA, h.con)) r.con = h.con; for (const k of ["sub", "siCarta", "deFaccion", "toca"]) if (typeof h[k] === "string" && h[k]) r[k] = h[k].slice(0, 60); if (h.txt) r.txt = cad(h.txt, 200, "");
-    for (const k of ["robas", "usos", "rescate"]) if (h[k]) r[k] = ent(h[k], 1, 20, 1); if (Array.isArray(h.clases)) r.clases = h.clases.filter(k => typeof k === "string" && Object.hasOwn(CLASES, k)).slice(0, 5); if (Array.isArray(h.nombres)) r.nombres = h.nombres.slice(0, 6).map(n => cad(n, 40, ""));
+    for (const k of ["armada", "salvo", "menos", "azar", "elige", "otras", "condena", "siNo", "libre", "solo", "firme", "deOtro", "distinta", "desarmada", "nueva", "copiada", "masFuerza", "igual", "oros", "conHab", "eco", "copiaFuerza", "porTurno", "todas", "elegida", "mayor", "cualquiera", "atacaron", "siempre", "mismoNombre", "muda", "gemelos"]) if (h[k] === true) r[k] = true;
+    if (typeof h.con === "string" && h.con && Object.hasOwn(REGLAS_PALABRA, h.con)) r.con = h.con; for (const k of ["sub", "siCarta", "deFaccion", "toca", "aquien", "paraFaccion", "paga"]) if (typeof h[k] === "string" && h[k]) r[k] = h[k].slice(0, 60); if (h.txt) r.txt = cad(h.txt, 200, "");
+    for (const k of ["robas", "usos", "rescate", "destruye"]) if (h[k]) r[k] = ent(h[k], 1, 20, 1); if (Array.isArray(h.clases)) r.clases = h.clases.filter(k => typeof k === "string" && Object.hasOwn(CLASES, k)).slice(0, 5); if (Array.isArray(h.nombres)) r.nombres = h.nombres.slice(0, 6).map(n => cad(n, 40, ""));
     if (hondo < 2) { if (ef.ops) r.ops = lista(h.ops).slice(0, 4).map(o => normHabilidad(o, hondo + 1)); if (lista(h.luego).length) r.luego = lista(h.luego).slice(0, 3).map(o => normHabilidad(o, hondo + 1)); }
     if (hondo && h.coste) r.coste = ent(h.coste, 0, 20, 0); if (efecto === "oro_rival" && h.destino === "mano") r.destino = "mano";
     if (cuando === "replica") { if (h.sacrifica === true) r.sacrifica = true; if (h.pagaAliado) r.pagaAliado = 1; r.coste = ent(h.coste, 0, 20, 0); }
@@ -309,7 +331,7 @@
     for (const c of juego.cartas) {
       if (r.combate === "activa" && c.tipo === "criatura" && !c.ataques.length && !c.fosil && !c.poderes.length) add(false, c.nombre, "no tiene ataques");
       if (c.tipo === "trampa" && !c.habilidades.some(h => h.cuando.startsWith("rival_"))) add(false, c.nombre, "es una trampa que nada activa");
-      if (c.tipo === "hechizo" && !c.habilidades.some(h => h.cuando === "al_entrar" || h.cuando === "responder")) c.pendiente || c.pasos.length || add(false, c.nombre, "es un hechizo sin habilidad «Al jugarse»: no hace nada");
+      if (c.tipo === "hechizo" && !c.habilidades.some(h => h.cuando === "al_entrar" || h.cuando === "responder" || h.efecto === "valquiria")) c.pendiente || c.pasos.length || add(false, c.nombre, "es un hechizo sin habilidad «Al jugarse»: no hace nada");
       if (r.recurso === "automatico" && c.tipo !== "recurso" && c.coste > r.recursoMaximo) add(false, c.nombre, `cuesta ${c.coste} y el recurso llega como máximo a ${r.recursoMaximo}`);
       for (const h of c.habilidades) if (h.efecto === "invocar" && !juego.cartas.some(x => x.id === h.carta && x.tipo === "criatura")) add(false, c.nombre, "invoca una criatura que no existe");
     }
