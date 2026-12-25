@@ -24,8 +24,8 @@ En un teléfono hace falta servirla: el archivo suelto no encuentra los demás.
   completa; las demás se juegan sin ella y lo avisan.
 - **Pokémon**: las 1070 cartas de Base Set a Neo Destiny (once expansiones) con sus imágenes, 29 mazos
   temáticos oficiales y las reglas de la época: Energías por tipo, estados, monedas, debilidad,
-  resistencia, retirada, evolución por nombre y seis premios. Se ejecutan 1320 de 1405 ataques, 157
-  de 176 entrenadores y 114 de 157 poderes (Gym Heroes y Gym Challenge, completas); los demás muestran su texto con «aún no se ejecuta».
+  resistencia, retirada, evolución por nombre y seis premios. Se ejecutan todos: 1405
+  ataques, 176 entrenadores y 157 poderes. Lo que el motor no entendiera mostraría su texto con «aún no se ejecuta».
 - **Mazos**: «Crear mazo» arma uno por raza y edición, copia otro o parte vacío. «Probar mazo» lo
   juega contra la máquina sin salir del editor.
 - **Inicio**: elige un juego de base (estilo Mitos y Leyendas, Pokémon o Yu-Gi-Oh, con cartas
@@ -76,7 +76,8 @@ node herramientas/pokemon/generar.js cartas_pokemon        # escribe la web
 
 `traducir.js` convierte el texto inglés de los ataques en pasos y devuelve `null` si queda algo sin
 entender. Entrenadores, Energías especiales y poderes están a mano en `cartas.js`. Los ejecuta `pasos.js`, y lo propio de Gym
-(acertijos, cartas boca abajo, estadios con moneda), `gimnasio.js`.
+(acertijos, cartas boca abajo, estadios con moneda), `gimnasio.js`; lo de Neo y las cartas más raras de Base
+(Ditto, Buzzap, premios a la vista, decisiones de los dos jugadores), `neo.js`.
 
 Las reglas siguen la época de Wizards (1999-2002), contrastadas con una guía de aficionados
 (jklaczpokemon.com/pokemon-wotc-rules) y las respuestas a jueces (compendium.pokegym.net): preparación como en la guía oficial de Nintendo de 1999 (págs. 6-18), banca inicial boca abajo, hasta dos cartas por mano repetida del rival, retiradas sin límite,

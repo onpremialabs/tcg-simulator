@@ -9,7 +9,8 @@
   const TAPADA = { ...OCULTA, id: "?t", nombre: "Carta boca abajo", tipo: "criatura", vida: 40, poderes: [{ k: "voltear", nombre: "Voltear", texto: "", activo: true, siempre: true, pasos: [{ e: "voltear" }] }] };
   /* La carta tal como se comporta en la mesa: con el tipo copiado o convertida en otro Pokémon. */
   const carta = (P, i) => {
-    if (i.tapada) return TAPADA; let c = P.idx[i.c]; if (i.como) c = { ...P.idx[i.como], poderes: c.poderes }; return i.fac ? { ...c, faccion: i.fac } : c;
+    if (i.tapada) return TAPADA; let c = P.idx[i.c]; if (i.como) c = { ...P.idx[i.como], poderes: c.poderes }; else if (P.transforma && i.activa) c = G.neo.copia(P, i) || c;
+    const fac = i.fac && (i.facT === undefined || i.facT === P.E.turno && !(i.est && i.est.s)); return fac || i.deb || i.res || i.basico ? { ...c, ...(fac ? { faccion: i.fac } : {}), ...(i.deb ? { debil: i.deb } : {}), ...(i.res ? { resiste: i.res } : {}), ...(i.basico ? { evolucionaDe: "" } : {}) } : c;
   };
   const jug = (P, j) => P.E.js[j];
   const nombreJ = (P, j) => P.E.js[j].nombre;
@@ -128,14 +129,14 @@
   function muerteSubita(P) {
     const E = P.E, r = P.juego.reglas, l = [[], []]; E.subitas = (E.subitas || 0) + 1; ev(P, "subita", {}); log(P, "Los dos ganan a la vez: muerte súbita, a un solo premio.");
     E.js.forEach((J, j) => { const ve = i => { l[dueno(i, j)].push(i.c); for (const z of ["energias", "debajo", "armas"]) (i[z] || []).forEach(ve); }; for (const z of ["mazo", "mano", "mesa", "reliquias", "trampas", "premios", "cementerio", "apartada"]) (J[z] || []).forEach(ve); });
-    Object.assign(E, { ganador: null, empate: false, turno: 0, volteadas: false, fase: -1, pendiente: null, espera: [], guion: null, extra: false, sigue: false, pila: null });
+    Object.assign(E, { ganador: null, empate: false, turno: 0, volteadas: false, fase: -1, pendiente: null, espera: [], guion: null, extra: false, sigue: false, pila: null, premiosVista: false });
     E.js = E.js.map((J, j) => { barajar(E, l[j]); return { nombre: J.nombre, vida: r.puntosVida, mazo: l[j].map(c => nueva(P, c)), mano: [], mesa: [], reliquias: [], trampas: [], premios: [], cementerio: [], recurso: r.recursoInicial, recursoMax: r.recursoInicial, bajo: false, invocadas: 0, retiro: false, perdio: false, fatiga: 0, recursos: [], vales: [], jugadas: 0, turno: 0 }; });
     E.sorteo = true; if (alInicio(r)) return sortear(P, 1); E.primero = E.activo = azar(E) < .5 ? 0 : 1; repartir(P, 1);
   }
   const basica = (P, i) => carta(P, i).tipo === "criatura" && !carta(P, i).evolucionaDe && !carta(P, i).fosil;
   function preparar(juego, E) {
     const hs = [...juego.cartas, ...juego.palabras].flatMap(c => c.habilidades).filter(h => h.cuando === "continua");
-    return { juego, E, guiones: juego.cartas.some(c => c.pasos.length || c.poderes.length || c.ataques.some(a => a.pide)), poderes: juego.cartas.some(c => c.poderes.length), continua: hs.length > 0, otorga: hs.some(h => h.efecto === "otorgar"), encarece: hs.some(h => h.efecto === "coste"), idx: { "?": OCULTA, "?t": TAPADA, ...Object.fromEntries(juego.cartas.map(c => [c.id, c])) }, pal: Object.fromEntries(juego.palabras.map(p => [p.id, p])) };
+    return { juego, E, guiones: juego.cartas.some(c => c.pasos.length || c.poderes.length || c.ataques.some(a => a.pide)), poderes: juego.cartas.some(c => c.poderes.length), transforma: juego.cartas.some(c => c.poderes.some(p => p.k === "transform")), continua: hs.length > 0, otorga: hs.some(h => h.efecto === "otorgar"), encarece: hs.some(h => h.efecto === "coste"), idx: { "?": OCULTA, "?t": TAPADA, ...Object.fromEntries(juego.cartas.map(c => [c.id, c])) }, pal: Object.fromEntries(juego.palabras.map(p => [p.id, p])) };
   }
   function clonar(P) {
     const E = P.E, z = a => a.map(i => ({ ...i }));
@@ -164,6 +165,8 @@
   const dueno = (i, j) => i.de ?? j;
   const soltar = (P, j, i) => { for (const a of i.armas || []) jug(P, dueno(a, j)).cementerio.push(limpia(a)); };
   function sacar(P, j, i) { const m = jug(P, j).mesa; m.splice(m.indexOf(i), 1); soltar(P, j, i); const [yo, ...otras] = restos(i); jug(P, dueno(i, j)).cementerio.push(...otras); return yo; }
+  const premioVisto = (P, p) => !!P.E.premiosVista || !!p.visto;
+  function ponerEstadio(P, j, i) { for (const K of P.E.js) for (const o of K.reliquias.filter(o => carta(P, o).estadio)) quitar(P, o.uid); i.mareo = false; jug(P, j).reliquias.push(i); ev(P, "entra", { uid: i.uid, j }); }
   /* Quita de la mesa un arma o un permanente. */
   function quitar(P, uid) {
     const b = buscar(P, uid); if (!b) return; ev(P, "muere", { uid, j: b.j }); log(P, `${carta(P, b.i).nombre} sale del juego.`);
@@ -193,10 +196,11 @@
   }
   /* Muertes en cadena y fin de partida. */
   function comprobar(P) {
+    if (P.guiones) G.neo.sinHerramientas(P);
     if (P.guiones && P.poderes) for (const j of [0, 1]) for (const i of jug(P, j).mesa.slice()) if (vidaDe(P, j, i) === 10 && G.poder(P, i, "scram")) { log(P, `${carta(P, i).nombre} se escabulle.`); G.recoger(P, j, i, "mazo"); }
     for (let v = 0; v < 30; v++) {
       const m = [];
-      for (const j of [0, 1]) for (const i of jug(P, j).mesa) if (i.muere || (P.juego.reglas.choque === "posicion" ? i.dano > 0 : !P.juego.reglas.fuerzaCero) && vidaDe(P, j, i) <= 0) m.push([j, i, habs(P, i)]);
+      for (const j of [0, 1]) for (const i of jug(P, j).mesa) if (i.muere || (P.juego.reglas.choque === "posicion" ? i.dano > 0 : !P.juego.reglas.fuerzaCero) && vidaDe(P, j, i) <= 0 && (i.muere || !P.guiones || !G.neo.aguarda(P, j, i))) m.push([j, i, habs(P, i)]);
       if (!m.length) break;
       for (const [j, i] of m) { delete i.muere; const renace = P.guiones && P.poderes && G.poder(P, i, "rebirth"); jug(P, dueno(i, j))[renace ? "mano" : "cementerio"].push(sacar(P, j, i)); ev(P, "muere", { uid: i.uid, j });
         const K = jug(P, 1 - j); if (P.juego.reglas.vida === "premios" && K.premios.length && !carta(P, i).fosil) { const p = K.premios.pop(); K.mano.push(p); ev(P, "premio", { j: 1 - j, uid: p.uid }); } log(P, `${carta(P, i).nombre} muere${renace ? " y vuelve a la mano" : ""}.`); }
@@ -379,7 +383,7 @@
     const c = carta(P, i), en = i.energias || [], pr = en.filter(e => P.idx[e.c].faccion === c.faccion).length, r = P.juego.reglas;
     return i.mudo ? [] : c.ataques.map((a, k) => ({ a, k, puede: r.recurso === "unidas" ? en.length >= a.coste && pr >= a.propias : r.recurso === "ninguno" || a.coste <= jug(P, P.E.activo).recurso }));
   }
-  const G = G0.crear({ jug, carta, ev, log, azar, barajar, limpia, base, laActiva, vidaMax, vidaDe, robar, moler, entrar, clonar, maxMesa, portadores: (P, j, c) => portadores(P, j, c), restos, soltar, quitar, fase: P => fase(P),
+  const G = G0.crear({ jug, carta, ev, log, azar, barajar, limpia, base, laActiva, vidaMax, vidaDe, robar, moler, entrar, clonar, maxMesa, portadores: (P, j, c) => portadores(P, j, c), restos, soltar, quitar, ponerEstadio: (P, j, i) => ponerEstadio(P, j, i), premioVisto, fase: P => fase(P),
     evolucionar: (P, j, i, c) => evolucionar(P, j, c, i),
     /* Al acabar un guion: un ataque cierra el turno; lo demás devuelve la palabra. */
     alTerminar(P, g) {
@@ -388,7 +392,7 @@
     } });
   /* Pone la evolución c sobre b: hereda daño, energías y utensilios; los estados se van. */
   function evolucionar(P, j, i, b) {
-    const J = jug(P, j); J.mesa[J.mesa.indexOf(b)] = Object.assign(i, { energias: b.energias, debajo: [...(b.debajo || []), limpia(b)], dano: b.dano, activa: b.activa, agotada: b.agotada, mareo: b.mareo, nueva: true, ...(b.armas ? { armas: b.armas } : {}) }); i.barrera = tiene(P, i, "barrera"); ev(P, "evoluciona", { uid: i.uid, de: b.uid, j }); if (P.guiones) G.gym.alEvolucionar(P, b, i); return i;
+    const J = jug(P, j); J.mesa[J.mesa.indexOf(b)] = Object.assign(i, { energias: b.energias, debajo: [...(b.debajo || []), limpia(b)], dano: b.dano, activa: b.activa, agotada: b.agotada, mareo: b.mareo, nueva: true, ...(b.armas ? { armas: b.armas } : {}), ...(b.char ? { char: true } : {}) }); i.barrera = tiene(P, i, "barrera"); ev(P, "evoluciona", { uid: i.uid, de: b.uid, j }); if (P.guiones) G.gym.alEvolucionar(P, b, i); return i;
   }
   function atacarActiva(P, j, x, a) {
     const d = 1 - j, y = laActiva(P, d), E = P.E; x.agotada = true; if (P.juego.reglas.recurso !== "unidas" && P.juego.reglas.recurso !== "ninguno") jug(P, j).recurso -= a.coste;
@@ -457,7 +461,7 @@
   }
 
   /* --- Acciones --- */
-  const basesDe = (P, j, c) => jug(P, j).mesa.filter(i => (i.c === c.evolucionaDe || carta(P, i).nombre === P.idx[c.evolucionaDe].nombre) && !i.tapada && !i.como && (!i.nueva && P.E.turno > 2 || P.guiones && G.gym.libreDeEvolucionar(P, i)) && !(P.guiones && G.noEvoluciona(P)));
+  const basesDe = (P, j, c) => jug(P, j).mesa.filter(i => (i.c === c.evolucionaDe || carta(P, i).nombre === P.idx[c.evolucionaDe].nombre) && !i.tapada && !i.como && !(P.guiones && (G.neo.ditto(P, i) || (i.efs || []).some(e => e.r === "no_evoluciona"))) && (!i.nueva && P.E.turno > 2 || P.guiones && G.gym.libreDeEvolucionar(P, i)) && !(P.guiones && G.noEvoluciona(P)));
   const pagar = (P, c) => C.sinCoste(P.juego.reglas) ? 0 : c.coste;
   /* Coste real de jugar una carta: b es el portador si es un arma. */
   function costeDe(P, j, c, b) {
@@ -584,7 +588,7 @@
         if (J.mano.length <= P.juego.reglas.limiteMano) { E.pendiente = null; avanzar(P); }
         return "";
       }
-      if (p.t === "promover") { const i = jug(P, p.j).mesa.find(i => i.uid === a.uid); if (a.t !== "promover" || !i) return "Elige una criatura de tu banca"; i.activa = true; E.pendiente = null; log(P, `${nombreJ(P, p.j)} adelanta a ${carta(P, i).nombre}.`); if (p.sigue) avanzar(P); return ""; }
+      if (p.t === "promover") { const i = jug(P, p.j).mesa.find(i => i.uid === a.uid); if (a.t !== "promover" || !i) return "Elige una criatura de tu banca"; i.activa = true; E.pendiente = null; log(P, `${nombreJ(P, p.j)} adelanta a ${carta(P, i).nombre}.`); if (P.transforma) comprobar(P); if (p.sigue && E.ganador === null) avanzar(P); return ""; }
       if (p.t === "orden") {
         if (a.t !== "orden" || typeof a.primero !== "boolean") return "Elige si vas primero o segundo"; E.primero = E.activo = a.primero ? p.j : 1 - p.j; E.pendiente = null; ev(P, "orden", { j: E.primero }); log(P, `${nombreJ(P, p.j)} elige ir ${a.primero ? "primero" : "segundo"}: empieza ${nombreJ(P, E.primero)}.`); if (E.js[0].mesa.length) E.pendiente = { t: "voltear", j: 0 }; else repartir(P, E.reparto); return "";
       }
@@ -653,7 +657,7 @@
       const c = carta(P, i), nt = C.tributosDe(P.juego.reglas, c), tr = nt && !c.evolucionaDe ? Array.isArray(a.tributos) ? a.tributos : debiles(P, j, nt) : [];
       if (tr.length !== (c.evolucionaDe ? 0 : nt) || new Set(tr).size !== tr.length || tr.some(u => !J.mesa.some(x => x.uid === u))) return `Elige ${nt} ${nt === 1 ? "tributo" : "tributos"}`;
       J.mano.splice(J.mano.indexOf(i), 1);
-      if (c.tipo === "recurso" && P.juego.reglas.recurso === "unidas") { const b = J.mesa.find(x => x.uid === a.objetivo); const eraNormal = !J.bajo; J.bajo = true; if (P.guiones) { G.unir(P, j, b, i, true); G.gym.trasUnir(P, j, b, c, eraNormal); comprobar(P); } else { b.energias = [...(b.energias || []), { uid: i.uid, c: i.c }]; ev(P, "une", { uid: b.uid }); } log(P, `${J.nombre} une ${c.nombre} a ${carta(P, b).nombre}.`); return ""; }
+      if (c.tipo === "recurso" && P.juego.reglas.recurso === "unidas") { const b = J.mesa.find(x => x.uid === a.objetivo); const eraNormal = !J.bajo; J.bajo = true; if (P.guiones) { G.unir(P, j, b, i, true); G.gym.trasUnir(P, j, b, c, eraNormal); const l = G.neo.alUnir(P, j, b, i, true); if (l.length) { log(P, `${J.nombre} une ${c.nombre} a ${carta(P, b).nombre}.`); G.correrPasos(P, j, b, l, { tipo: "poder" }); return ""; } comprobar(P); } else { b.energias = [...(b.energias || []), { uid: i.uid, c: i.c }]; ev(P, "une", { uid: b.uid }); } log(P, `${J.nombre} une ${c.nombre} a ${carta(P, b).nombre}.`); return ""; }
       if (c.tipo === "recurso") { J.bajo = true; J.recursoMax = Math.min(P.juego.reglas.recursoMaximo, J.recursoMax + 1); J.recurso++; J.recursos.push(limpia(i)); ev(P, "recurso", { uid: i.uid, j }); log(P, `${J.nombre} baja ${c.nombre}.`); disparar(P, j, i, "al_entrar", a.objetivo); comprobar(P); return ""; }
       const b0 = c.tipo === "arma" && buscar(P, a.objetivo); gastar(P, j, c, costeDe(P, j, c, b0 && b0.j === j ? b0.i : null)); J.jugadas++; J.turno++;
       if (c.tipo === "trampa") { J.trampas.push(i); log(P, `${J.nombre} coloca una trampa.`); ev(P, "coloca", { uid: i.uid, j }); return ""; }
@@ -666,6 +670,7 @@
   function resolverCarta(P, j, i, a) {
     const J = jug(P, j), c = carta(P, i), tr = a.tributos || [];
     {
+      if (P.guiones && c.tipo !== "recurso" && (c.tipo !== "criatura" || c.fosil)) { const q = G.neo.mentes(P, 1 - j); if (q) { ev(P, "hechizo", { uid: i.uid, j }); G.correrPasos(P, j, null, [{ e: "mente", q, o: a.objetivo || 0 }], { tipo: "carta", carta: { uid: i.uid, c: i.c } }); return; } }
       if (P.guiones && G.gym.caotica(P, c)) { ev(P, "hechizo", { uid: i.uid, j }); G.correrPasos(P, j, null, [{ e: "caos", o: a.objetivo || 0 }], { tipo: "carta", carta: { uid: i.uid, c: i.c } }); return; }
       if (c.tipo === "arma") {
         const b = buscar(P, a.objetivo); if (!b || b.z !== "mesa") J.cementerio.push(limpia(i)); else { b.i.armas = [...(b.i.armas || []), { ...limpia(i), de: j }]; ev(P, "une", { uid: b.i.uid }); for (const h of propias(P, i)) if (h.cuando === "al_entrar") resolver(P, j, b.i, h); }
@@ -675,7 +680,7 @@
         J.invocadas++;
         if (c.evolucionaDe) evolucionar(P, j, i, J.mesa.find(x => x.uid === a.objetivo));
         else { for (const u of tr) { const b = J.mesa.find(x => x.uid === u); J.mesa.splice(J.mesa.indexOf(b), 1); J.cementerio.push(...restos(b)); ev(P, "muere", { uid: u, j }); } entrar(P, j, i); if (a.defensa && P.juego.reglas.choque === "posicion") i.defensa = true; }
-      } else if (c.tipo === "reliquia") { if (c.estadio) for (const K of P.E.js) for (const o of K.reliquias.filter(o => carta(P, o).estadio)) quitar(P, o.uid); i.mareo = false; J.reliquias.push(i); ev(P, "entra", { uid: i.uid, j }); } else ev(P, "hechizo", { uid: i.uid, j });
+      } else if (c.tipo === "reliquia") { if (c.estadio) ponerEstadio(P, j, i); else { i.mareo = false; J.reliquias.push(i); ev(P, "entra", { uid: i.uid, j }); } } else ev(P, "hechizo", { uid: i.uid, j });
       if (P.guiones && c.tipo === "hechizo") { G.correrPasos(P, j, null, G.gym.pasosDe(P, j, c), { tipo: "carta", carta: { uid: i.uid, c: i.c } }); return; }
       if (P.guiones && c.estadio === "estrecho") { G.correrPasos(P, j, null, [{ e: "estrecho" }], { tipo: "poder" }); return; }
       if (P.guiones && c.tipo === "criatura" && !c.evolucionaDe) G.gym.mina(P, i);
@@ -703,12 +708,12 @@
     const E = P.E, q = i => ({ uid: i.uid, c: "?" });
     const prep = E.pendiente && P.juego.reglas.bancaInicial && !E.turno && !E.volteadas;
     const p = E.pendiente, tapa = p && p.t === "elegir" && p.j !== j ? { ...p, ops: p.mesa ? p.ops : [], h: null } : p;
-    return { ...E, ...(prep && !alInicio(P.juego.reglas) && E.pendiente.t !== "voltear" ? { primero: 0, activo: 0 } : {}), pendiente: tapa, guion: null, espera: [], rng: 0, log: [], ev: [], js: E.js.map((J, k) => ({ ...J, mazo: J.mazo.length, premios: J.premios.length, mesa: prep && k !== j ? J.mesa.map(i => ({ ...q(i), activa: i.activa, modF: 0, temF: 0, dano: 0 })) : k !== j && J.mesa.some(i => i.tapada) ? J.mesa.map(i => i.tapada ? { ...i, c: "?" } : i) : J.mesa, ...(J.apartada ? { apartada: J.apartada.map(q) } : {}), mano: k === j || !prep && manoAbierta(P, k) ? J.mano : J.mano.map(q), trampas: k === j ? J.trampas : J.trampas.map(q) })) };
+    return { ...E, ...(prep && !alInicio(P.juego.reglas) && E.pendiente.t !== "voltear" ? { primero: 0, activo: 0 } : {}), pendiente: tapa, guion: null, espera: [], rng: 0, log: [], ev: [], js: E.js.map((J, k) => ({ ...J, mazo: J.mazo.length, premios: J.premios.length, ...(J.premios.some(p => premioVisto(P, p)) ? { vistos: J.premios.map(p => premioVisto(P, p) ? p.c : "") } : {}), mesa: prep && k !== j ? J.mesa.map(i => ({ ...q(i), activa: i.activa, modF: 0, temF: 0, dano: 0 })) : k !== j && J.mesa.some(i => i.tapada) ? J.mesa.map(i => i.tapada ? { ...i, c: "?" } : i) : J.mesa, ...(J.apartada ? { apartada: J.apartada.map(q) } : {}), mano: k === j || !prep && manoAbierta(P, k) ? J.mano : J.mano.map(q), trampas: k === j ? J.trampas : J.trampas.map(q) })) };
   }
   function deVista(juego, v) {
-    const P = preparar(juego, { ...v, js: v.js.map((J, k) => ({ ...J, mazo: Array.from({ length: J.mazo }, (_, i) => ({ uid: -1 - i - k * 1000, c: "?" })), premios: Array.from({ length: J.premios }, (_, i) => ({ uid: -5001 - i - k * 1000, c: "?" })) })) });
+    const P = preparar(juego, { ...v, js: v.js.map((J, k) => ({ ...J, mazo: Array.from({ length: J.mazo }, (_, i) => ({ uid: -1 - i - k * 1000, c: "?" })), premios: Array.from({ length: J.premios }, (_, i) => (J.vistos && J.vistos[i] ? { uid: -5001 - i - k * 1000, c: J.vistos[i], visto: true } : { uid: -5001 - i - k * 1000, c: "?" })) })) });
     return P;
   }
-  const api = { azar, manoAbierta, crear, vista, deVista, preparar, clonar, acciones, aplicar, decide, fase, fuerza, vidaDe, vidaMax, vidaJug, jugable, objetivosJugar, activables, atacantes, blancosDe, puedeBloquear, obligadas, costeDe, disponible, anulan, ataquesDe, laActiva, retirada: (P, j) => P.guiones ? G.retirada(P, j) : carta(P, laActiva(P, j)).retirada, estadio: P => G.estadio(P), basica, puedePosicion, puedeRetirar, tiene, carta, buscar, habs };
+  const api = { premioVisto, energiasDe: (P, i) => G.todas(P, i), azar, manoAbierta, crear, vista, deVista, preparar, clonar, acciones, aplicar, decide, fase, fuerza, vidaDe, vidaMax, vidaJug, jugable, objetivosJugar, activables, atacantes, blancosDe, puedeBloquear, obligadas, costeDe, disponible, anulan, ataquesDe, laActiva, retirada: (P, j) => P.guiones ? G.retirada(P, j) : carta(P, laActiva(P, j)).retirada, estadio: P => G.estadio(P), basica, puedePosicion, puedeRetirar, tiene, carta, buscar, habs };
   g.Motor = api; if (typeof module === "object") module.exports = api;
 })(globalThis);

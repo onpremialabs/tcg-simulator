@@ -34,7 +34,7 @@ test("galería: cada carta tiene su imagen", () => {
 });
 test("lo que no se ejecuta lo dice y no se puede usar", () => {
   for (const c of J.cartas) for (const a of c.ataques) { ok.ok(!(a.x && a.pasos.length), c.id); const t = Pasos.textoAtaque(J, a); ok.ok(!/undefined|\[object|NaN/.test(t), c.id + " " + t); }
-  const P = mesa("Gastly", "Chansey"); P.une(P.a, "Psychic Energy", 2); P.combate(); const l = M.ataquesDe(P, P.a); ok.equal(l[0].puede, true); ok.equal(l[1].puede, false); ok.ok(l[1].no);
+  const P = mesa("Gastly", "Chansey"); P.une(P.a, "Psychic Energy", 2); P.combate(); const a = porId[P.a.c].ataques[1]; a.x = "Texto que el motor no entiende."; const l = M.ataquesDe(P, P.a); delete a.x; ok.equal(l[0].puede, true); ok.equal(l[1].puede, false); ok.match(l[1].no, /aún no se ejecuta/);
 });
 test("mazo: cuatro por nombre entre expansiones y energía básica sin límite", () => {
   const l = J.cartas.filter(c => c.nombre === "Pikachu"); ok.ok(l.length > 1); const m = { cartas: { [l[0].id]: 3, [l[1].id]: 2, [base("Fire Energy")]: 55 } };

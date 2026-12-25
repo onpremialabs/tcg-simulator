@@ -23,12 +23,12 @@
     recoger_varios: () => "devuelves a tu mano los Pokémon que quieras con sus cartas (al menos uno se queda)", contadores: s => `pones ${s.n} de daño en cada Pokémon rival que ya tenga daño`, volcar: () => "pasas 10 de daño de cada Pokémon tuyo dañado al defensor",
     ayuda: () => "quitas contadores de daño a un Pokémon rival y robas una carta por cada uno", poner_arriba: s => `pones hasta ${s.n} cartas de tu mano encima de tu mazo`, falsa_caridad: () => "miras la carta superior del mazo rival: si es Entrenador se descarta; si no, va a su mano",
     reanimar: () => "un Pokémon básico de cualquier descarte va a la banca de su dueño con la mitad de su vida", amnesia: () => "eliges un ataque del defensor: no puede usarlo en el próximo turno rival",
-    copiar: s => `copia un ataque ${s.a === "rivales" ? "de un Pokémon rival" : "del defensor"} sin pagar su coste`, disfraz: () => "una vez por turno le unes una Evolución de tu mano y pasa a ser ese Pokémon, sin su Poder; también puedes descartarla. Se pierde si queda dormido, confundido o paralizado",
+    copiar: s => s.a === "debajo" ? "usa un ataque de su Pokémon básico o de su Evolución anterior sin pagar su coste" : s.a === "ultimo" ? "copia el ataque que usó el defensor en el último turno sin pagar su coste" : `copia un ataque ${s.a === "rivales" ? "de un Pokémon rival" : "del defensor"} sin pagar su coste`, disfraz: () => "una vez por turno le unes una Evolución de tu mano y pasa a ser ese Pokémon, sin su Poder; también puedes descartarla. Se pierde si queda dormido, confundido o paralizado",
   };
   const metros = l => `${Math.floor(l / 12)}'${l % 12}" (${(l * .0254).toFixed(1).replace(".", ",")} m)`;
 
   function crear(K) {
-    const { M, jug, carta, ev, log, barajar, limpia, laActiva, nom, ladoDe, enMesa, llevaEf, poder, estadio, elige, eligeMesa, eligeVarias, eligeEnergias, unidades, soltarEnergias, saca, casa, hueco, banca, frente, herir, golpear, cara, intocable, recoger, cumple, HACER, jugableCarta } = K;
+    const { M, jug, carta, ev, log, barajar, limpia, laActiva, nom, ladoDe, enMesa, llevaEf, poder, estadio, elige, eligeMesa, eligeVarias, eligeEnergias, unidades, soltarEnergias, saca, casa, hueco, banca, frente, herir, golpear, cara, intocable, recoger, cumple, HACER, jugableCarta, plato } = K;
     const opcion = (P, g, titulo, l, x = {}) => { const u = elige(P, g, { ops: l.map((txt, k) => ({ uid: -9101 - k, c: "?", txt })), titulo, ...x }); return u === null ? -1 : -9101 - u; };
     const algunas = (P, g, l, q, titulo, x) => eligeVarias(P, g, l, q, titulo, x).filter(Boolean);
     const lleva = (P, i, u) => (i.armas || []).find(a => P.idx[a.c].util === u), suyo = (P, i, n) => nom(P, i).includes(n);
@@ -53,6 +53,8 @@
       const l = carta(P, i).ataques.map((a, k) => ({ a, k })), suma = c => P.idx[c].ataques.forEach((a, k) => { const q = c + ":" + k; if (!l.some(x => x.k === q)) l.push({ a, k: q }); });
       if (llevaEf(i, "recuerdo").length) for (const b of i.debajo || []) if (b.c !== i.como) suma(b.c);
       if (P.poderes && poder(P, i, "psylink")) { const j = ladoDe(P, i); if (j >= 0) for (const o of jug(P, j).mesa) if (o !== i && !o.tapada && carta(P, o).faccion === "psiquico" && !carta(P, o).fosil) suma(o.como || o.c); }
+      if (P.poderes && poder(P, i, "mimic") && i.activa) { const y = laActiva(P, 1 - ladoDe(P, i)); if (y && !y.tapada) suma(carta(P, y).id); }
+      if (P.poderes && (i.debajo || []).length && P.E.js.some(J => J.mesa.some(o => poder(P, o, "prehistoric_memory")))) for (const b of i.debajo) if (b.c !== i.como) suma(b.c);
       return l;
     }
 
@@ -70,17 +72,17 @@
     const libreDeEvolucionar = (P, i) => i.libreEvo === P.E.turno;
     function alEvolucionar(P, b, i) { const j = ladoDe(P, i), J = jug(P, j); if (b.libreEvo) i.libreEvo = b.libreEvo; if (J.blaine && J.blaine.u === b.uid) J.blaine = { ...J.blaine, u: i.uid }; if (estadio(P) === "viridian" && /Giovanni/.test(P.idx[b.c].nombre) && i.dano > 0) { const n = Math.min(20, i.dano); i.dano -= n; ev(P, "cura", { uid: i.uid, n }); log(P, `Viridian City Gym cura ${n} a ${nom(P, i)}.`); } }
     /* Rocket's Minefield Gym: contadores de daño, no daño de ataque. */
-    function mina(P, i) { if (estadio(P) !== "minas" || i.activa) return; if (cara(P)) return; i.dano += 20; ev(P, "dano", { uid: i.uid, n: 20 }); log(P, `Una mina hace 20 a ${nom(P, i)}.`); }
+    function mina(P, i) { plato(P, i); if (estadio(P) !== "minas" || i.activa) return; if (cara(P)) return; i.dano += 20; ev(P, "dano", { uid: i.uid, n: 20 }); log(P, `Una mina hace 20 a ${nom(P, i)}.`); }
 
     /* --- Defensas que preguntan --- */
     function guarda(P, y) { const G = P.E.guion, k = ladoDe(P, y); if (G && P.poderes && k >= 0 && !y.activa && jug(P, k).mesa.some(o => o !== y && !o.activa && poder(P, o, "bench_guard"))) G.guarda = [...(G.guarda || []), y.uid]; }
     const repite = (P, g, s, c, z) => { g.pila.unshift({ e: "repetir", s, c, z }); };
     const puedeRepetir = (P, g) => { const x = enMesa(P, g.x); return g.tipo === "ataque" && !g.repetido && !!x && !!lleva(P, x, "esp"); };
-    const protegida = (P, g, i) => ladoDe(P, i) !== g.j && (g.tipo === "ataque" || g.tipo === "carta") && !!lleva(P, i, "proteccion");
+    const protegida = (P, g, i) => ladoDe(P, i) !== g.j && ((g.tipo === "ataque" || g.tipo === "carta") && !!lleva(P, i, "proteccion") || g.tipo !== "estadio" && P.poderes && /^Unown/.test(nom(P, i)) && ladoDe(P, i) >= 0 && jug(P, ladoDe(P, i)).mesa.some(o => poder(P, o, "keep")));
     /* Pasos que las cartas en juego añaden a un ataque. */
     function antesDe(P, j, x, y) { return y && lleva(P, y, "ninja") && banca(P, 1 - j).length ? [{ e: "ninja" }] : []; }
     function despuesDe(P, j, x) { return [...(estadio(P) === "vermilion" && suyo(P, x, "Lt. Surge") ? [{ e: "vermilion" }] : []), ...(lleva(P, x, "caridad") ? [{ e: "caridad" }] : [])]; }
-    function alCambiar(P, x) { const n = lleva(P, x, "ninja"); if (n) M.quitar(P, n.uid); for (const J of P.E.js) for (const i of J.mesa) if (llevaEf(i, "no_ataca_a").some(e => e.u === x.uid)) i.efs = i.efs.filter(e => e.r !== "no_ataca_a" || e.u !== x.uid); }
+    function alCambiar(P, x) { const n = lleva(P, x, "ninja"); if (n) M.quitar(P, n.uid); for (const J of P.E.js) for (const i of J.mesa) if ((i.efs || []).some(e => e.u === x.uid)) i.efs = i.efs.filter(e => e.u !== x.uid); }
     function entreTurnos(P) {
       for (const [j, J] of P.E.js.entries()) {
         if (J.apartada && J.apartadaHasta <= P.E.turno) { J.mano.push(...J.apartada); delete J.apartada; delete J.apartadaHasta; log(P, `${J.nombre} recupera su mano.`); }
@@ -136,11 +138,12 @@
       usar(P, g, s) {
         const c = P.idx[g.carta.c], d = g.dueno ?? g.j; if (c.tipo === "hechizo") { g.pila.unshift(...pasosDe(P, g.j, c)); return; }
         if (c.tipo === "arma") { const l = M.portadores(P, g.j, c), b = s.o ? enMesa(P, s.o) : eligeMesa(P, g, l.map(u => enMesa(P, u)), `Elige a quién unes ${c.nombre}`); if (!b) return; b.armas = [...(b.armas || []), { ...limpia(g.carta), de: d }]; g.carta = null; ev(P, "une", { uid: b.uid }); return; }
+        if (c.tipo === "reliquia") { M.ponerEstadio(P, g.j, limpia(g.carta)); g.carta = null; if (c.estadio === "estrecho") g.pila.unshift({ e: "estrecho" }); return; }
         const i = limpia(g.carta); if (d !== g.j) i.de = d; if (M.entrar(P, g.j, i)) { g.carta = null; mina(P, i); }
       },
       vermilion(P, g) { if (opcion(P, g, "Vermilion City Gym: con cara, 10 más de daño; con cruz, 10 a tu Pokémon", ["Lanzar la moneda", "No lanzarla"]) !== 0) return; if (cara(P)) g.mas10 = (g.mas10 || 0) + 10; else g.luego.push({ e: "danar", a: "yo", n: 10, sea: true }); },
       /* --- Cartas unidas --- */
-      ninja(P, g) { const R = 1 - g.j, i = eligeMesa(P, g, banca(P, R), "Te atacan. ¿Cambias tu activo?", { j: R, libre: true }); if (i) { frente(P, R, i); g.y = i.uid; } },
+      ninja(P, g) { const R = 1 - g.j, i = eligeMesa(P, g, banca(P, R), "Te atacan. ¿Cambias tu activo?", { j: R, libre: true }); if (i && frente(P, R, i)) g.y = i.uid; },
       caridad(P, g) {
         const x = enMesa(P, g.x), y = enMesa(P, g.y); if (!x || !y || g.fallo || !g.n) return; const Q = M.clonar(P), n = golpear(Q, enMesa(Q, g.x), enMesa(Q, g.y), g.n, { w: g.w !== false, r: g.r !== false, puro: !!g.puro, directo: true, mas: g.mas10 }); if (n < 10) return;
         const t = Math.min(39, Math.floor(n / 10)), k = opcion(P, g, `Charity: el ataque haría ${n}. ¿Cuánto daño haces?`, Array.from({ length: t + 1 }, (_, k) => String(n - k * 10))); g.menos = k * 10;
@@ -159,12 +162,12 @@
       reanimar(P, g) { const b = casa(P, { t: "basica" }), l = [g.j, 1 - g.j].filter(k => hueco(P, k)).flatMap(k => jug(P, k).cementerio.filter(b)), [i] = algunas(P, g, l, 1, "Elige un básico de cualquier descarte"); if (!i) return; const k = jug(P, g.j).cementerio.includes(i) ? g.j : 1 - g.j, c = limpia(saca(P, k, "cementerio", i.uid)); M.entrar(P, k, c); c.dano = Math.floor(P.idx[c.c].vida / 20) * 10; log(P, `${P.idx[c.c].nombre} vuelve a la banca de ${jug(P, k).nombre}.`); },
       amnesia(P, g) { const y = enMesa(P, g.y); if (!y || intocable(P, g, y)) return; const l = ataquesEn(P, y); if (!l.length) return; const q = l[opcion(P, g, "Elige qué ataque no podrá usar", l.map(x => x.a.nombre))]; if (!q) return; y.efs = [...(y.efs || []), { r: "sin_ataque", k: q.k, desde: P.E.turno + 1, hasta: P.E.turno + 1 }]; log(P, `${nom(P, y)} olvida ${q.a.nombre} por un turno.`); },
       copiar(P, g, s) {
-        const R = 1 - g.j, sirve = a => !a.x && !/"copiar"/.test(JSON.stringify(a.pasos)) && (!a.si || cumple(P, g, a.si)) && (!a.banca || hueco(P, g.j)), de = i => ataquesEn(P, i).map(x => x.a).filter(sirve); const y = s.a === "rivales" ? eligeMesa(P, g, jug(P, R).mesa.filter(i => de(i).length), "Elige de quién copias el ataque") : enMesa(P, g.y), l = y ? de(y) : [];
+        const R = 1 - g.j, sirve = a => !a.x && !/"copiar"/.test(JSON.stringify(a.pasos)) && (!a.si || cumple(P, g, a.si)) && (!a.banca || hueco(P, g.j)), de = i => ataquesEn(P, i).map(x => x.a).filter(sirve); const x = enMesa(P, g.x), u = x && (enMesa(P, g.y) || {}).ultimo, propio = s.a === "debajo" ? (x && x.debajo || []).flatMap(b => P.idx[b.c].ataques) : s.a === "ultimo" ? u && u.a && u.t === P.E.turno - 1 && !x.nueva ? [(P.idx[u.a.split(":")[0]] || { ataques: [] }).ataques[+u.a.split(":")[1]]].filter(Boolean) : [] : null; const y = propio ? null : s.a === "rivales" ? eligeMesa(P, g, jug(P, R).mesa.filter(i => de(i).length), "Elige de quién copias el ataque") : enMesa(P, g.y), l = propio ? propio.filter(sirve) : y ? de(y) : [];
         if (!l.length) { log(P, "No hay ningún ataque que copiar."); return; } const a = l[opcion(P, g, "Elige el ataque que copias", l.map(a => `${a.nombre}${a.cifra ? ": " + a.cifra : ""}`))]; if (!a) return;
         g.n = a.dano; g.a = { coste: a.coste, pide: a.pide || {} }; log(P, `Copia ${a.nombre}.`); g.pila.unshift(...a.pasos.filter(p => s.todo || p.e !== "pagar" || p.libre || p.por));
       },
       /* --- Poderes --- */
-      huir(P, g) { const y = enMesa(P, g.y), R = 1 - g.j; if (!y || !y.activa) return; const i = eligeMesa(P, g, banca(P, R), `Flee: ¿quién sustituye a ${nom(P, y)}?`, { j: R, libre: true }); if (!i) return; frente(P, R, i); y.efs = [...(y.efs || []), { r: "escudo", hasta: P.E.turno }]; g.y = 0; },
+      huir(P, g) { const y = enMesa(P, g.y), R = 1 - g.j; if (!y || !y.activa) return; const i = eligeMesa(P, g, banca(P, R), `Flee: ¿quién sustituye a ${nom(P, y)}?`, { j: R, libre: true }); if (!i || !frente(P, R, i)) return; y.efs = [...(y.efs || []), { r: "escudo", hasta: P.E.turno }]; g.y = 0; },
       guardia(P, g, s) { const y = enMesa(P, s.u), k = y ? ladoDe(P, y) : -1; if (k < 0) return; const o = eligeMesa(P, g, jug(P, k).mesa.filter(o => o !== y && !o.activa && poder(P, o, "bench_guard")), `Bench Guard: ¿quién recibe 10 del daño de ${nom(P, y)}?`, { j: k, libre: true }); if (o) { const q = Math.min(10, y.dano); y.dano -= q; ev(P, "cura", { uid: y.uid, n: q }); herir(P, o, q); } },
       disfraz(P, g) {
         const x = enMesa(P, g.x), J = jug(P, g.j); if (!x) return; if (x.como) { desdisfrazar(P, x); return; } const [c] = algunas(P, g, J.mano.filter(casa(P, { t: "evolucion" })), 1, "Elige en qué se convierte"); if (!c) return; x.debajo = [...(x.debajo || []), limpia(saca(P, g.j, "mano", c.uid))]; const antes = nom(P, x); x.como = c.c; x.disf = P.E.turno; ev(P, "une", { uid: x.uid }); log(P, `${antes} se convierte en ${P.idx[c.c].nombre}.`);
@@ -177,7 +180,7 @@
       giovanni: (P, j) => jug(P, j).mesa.some(q => suyo(P, q, "Giovanni") && !libreDeEvolucionar(P, q)), deseo: (P, j) => jug(P, j).premios.length > 0, recuperar: (P, j, i, s) => jug(P, j).mesa.some(q => suyo(P, q, s.con) && (q.energias || []).some(casa(P, { t: "energia_basica" }))),
       aroma: (P, j, i, s) => jug(P, j).mesa.some(q => suyo(P, q, s.con) && q.est && (q.energias || []).length), disfraz: (P, j, i) => !!i.como || i.disf !== P.E.turno && jug(P, j).mano.some(casa(P, { t: "evolucion" })),
     };
-    return { hacer, sirve, destapar, desdisfrazar, ataquesEn, pasosDe, impide, caotica, segunda, trasUnir, libreDeEvolucionar, alEvolucionar, mina, guarda, repite, puedeRepetir, protegida, antesDe, despuesDe, alCambiar, entreTurnos };
+    return { opcion, algunas, tomaPremio, hacer, sirve, destapar, desdisfrazar, ataquesEn, pasosDe, impide, caotica, segunda, trasUnir, libreDeEvolucionar, alEvolucionar, mina, guarda, repite, puedeRepetir, protegida, antesDe, despuesDe, alCambiar, entreTurnos };
   }
   const api = { ANTES, PASOS: [...ANTES, ...SOLOS], AJENAS, TEXTO, crear };
   g.Gimnasio = api; if (typeof module === "object") module.exports = api;
