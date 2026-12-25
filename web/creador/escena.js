@@ -16,10 +16,11 @@
   precision highp float; in vec2 uv; uniform vec3 col; uniform float alfa, modo, reloj; out vec4 o; ${SDF}
   void main(){ vec2 p=(uv-.5)*vec2(1.5,1.9); float d=caja(p,vec2(.5,.7),.09); float k=modo<.5?1.-smoothstep(-.12,.2,d):exp(-max(d,0.)*15.)*(.75+.25*sin(reloj*4.)); o=vec4(col,k*alfa); }`;
   const F_MESA = `#version 300 es
-  precision highp float; in vec3 w; uniform vec3 mesa, borde; uniform vec4 zona; uniform float reloj, lado; out vec4 o; ${SDF}
+  precision highp float; in vec3 w; uniform vec3 mesa, borde; uniform vec4 zona; uniform float reloj, lado; uniform vec4 zs[16]; uniform vec4 zc[16]; uniform int nz; out vec4 o; ${SDF}
   float h(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5); }
   float r(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
   void main(){ vec2 p=w.xy; float t=r(p*1.3)*.5+r(p*4.)*.3+r(p*60.)*.2; vec3 c=mesa*(.62+.5*t); c*=1.12-.05*dot(p,p)*.14;
+   if(nz>0){ for(int i=0;i<16;i++){ if(i>=nz) break; float d=caja(p-zs[i].xy,zs[i].zw,.1), viva=zc[i].a*(.85+.15*sin(reloj*2.5)); c=mix(c,zc[i].rgb,(1.-smoothstep(-.02,.01,d))*(.10+.10*viva)); c=mix(c,zc[i].rgb,(1.-smoothstep(.0,.028,abs(d+.015)))*(.45+.45*viva)); } o=vec4(c,1.); return; }
    float a=atan(p.y,p.x), l=length(p); float roseta=abs(l-1.25-.32*cos(a*8.+reloj*.05)); float lin=1.-smoothstep(.0,.028,roseta); lin+=1.-smoothstep(.0,.022,abs(l-2.05)); lin+=(1.-smoothstep(.0,.02,abs(l-.5)));
    for(float s=-1.;s<2.;s+=2.){ float d=abs(caja(p-vec2(0.,s*zona.y),vec2(zona.x,zona.z),.16)); float viva=lado==s?1.+.35*sin(reloj*2.5):.45; lin+=(1.-smoothstep(.0,.03,d))*viva*1.6; }
    o=vec4(mix(c,borde,clamp(lin*.24,0.,.75)),1.); }`;
@@ -99,7 +100,7 @@
       let vp = this.vp; if (this.sacude > .01 && !quieto.matches) { vp = this.vp.slice(); vp[12] += Math.sin(ahora * .09) * this.sacude * .25; vp[13] += Math.cos(ahora * .11) * this.sacude * .25; this.sacude *= Math.exp(-dt * 7); } else this.sacude = 0;
       gl.bindVertexArray(this.vaoQ);
       const M0 = { x: 0, y: 0, z: -.02, rx: 0, ry: 0, rz: 0, s: 1 };
-      if (this.op.vista !== "carta") { const { p, u } = this.pM; gl.useProgram(p); gl.uniformMatrix4fv(u.vp, false, vp); gl.uniformMatrix4fv(u.m, false, modelo(M0)); gl.uniform2f(u.t, 60, 40); gl.uniform3fv(u.mesa, rgb(this.tema.mesa)); gl.uniform3fv(u.borde, rgb(this.tema.borde)); gl.uniform4f(u.zona, this.mw * .98, 1.16, 1.0, 0); gl.uniform1f(u.reloj, rel); gl.uniform1f(u.lado, this.lado); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+      if (this.op.vista !== "carta") { const { p, u } = this.pM; gl.useProgram(p); gl.uniformMatrix4fv(u.vp, false, vp); gl.uniformMatrix4fv(u.m, false, modelo(M0)); gl.uniform2f(u.t, 60, 40); gl.uniform3fv(u.mesa, rgb(this.tema.mesa)); gl.uniform3fv(u.borde, rgb(this.tema.borde)); gl.uniform4f(u.zona, this.mw * .98, 1.16, 1.0, 0); gl.uniform1f(u.reloj, rel); gl.uniform1f(u.lado, this.lado); const Z = this.zonas || []; gl.uniform1i(u.nz, Z.length); if (Z.length) { gl.uniform4fv(u["zs[0]"], Z.flatMap(z => [z.x, z.y, z.w / 2, z.h / 2])); gl.uniform4fv(u["zc[0]"], Z.flatMap(z => [...rgb(z.color), z.viva ? 1 : 0])); } gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
       for (const [id, c] of this.cartas) { for (const z in c.d) c[z] += (c.d[z] - c[z]) * k; if (c.sale && c.alfa < .03) this.cartas.delete(id); }
       const l = [...this.cartas.values()].sort((a, b) => a.orden - b.orden || a.z - b.z);
       const plano = (o, col, alfa, modo, esc, dz) => { const { p, u } = this.pP; gl.useProgram(p); gl.uniformMatrix4fv(u.vp, false, vp); gl.uniformMatrix4fv(u.m, false, modelo(o, esc, dz)); gl.uniform2f(u.t, 1.5, 1.9); gl.uniform3fv(u.col, col); gl.uniform1f(u.alfa, alfa); gl.uniform1f(u.modo, modo); gl.uniform1f(u.reloj, rel); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };

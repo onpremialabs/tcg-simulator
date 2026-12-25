@@ -54,3 +54,5 @@ dialog{border:0;border-radius:18px;padding:22px;width:min(560px,calc(100vw - 28p
 .moneda p{margin:0;padding:8px 18px;border-radius:99px;background:#101a1c;color:#fff;font-size:20px;font-weight:700}
 
 .previa{display:grid;gap:8px}.previa ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:34vh;overflow:auto}.previa li{display:grid;grid-template-columns:34px 1fr;gap:2px 8px;align-items:center}.previa li small,.previa li select{grid-column:2}.previa li.duda>span{color:var(--mal);font-weight:700}
+#p-zonas{position:absolute;inset:0;pointer-events:none;overflow:hidden}#p-zonas span{position:absolute;padding:1px 4px;font-size:11px;line-height:14px;font-weight:700;white-space:nowrap;overflow:hidden;color:color-mix(in srgb,var(--z) 55%,#fff);opacity:.82;text-shadow:0 1px 2px #000}#p-zonas .va{opacity:1}@media(min-width:901px){#p-zonas span{font-size:13px;line-height:17px}}
+.lee{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:16px;align-items:start}.lee canvas{width:100%;height:auto}@media(max-width:560px){.lee{grid-template-columns:1fr;justify-items:center}.lee canvas{width:min(62vw,240px)}.lee .texto{width:100%}}

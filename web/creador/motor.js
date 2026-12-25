@@ -87,7 +87,7 @@
       if (r.recursoDelMazo) { const J = E.js[k], x = J.mazo.findIndex(i => P.idx[i.c].tipo === "recurso"); if (x >= 0) J.recursos.push(J.mazo.splice(x, 1)[0]); }
     }
     E.primero = E.activo = op.empieza ?? (azar(E) < .5 ? 0 : 1);
-    E.sorteo = op.empieza === undefined; if (E.sorteo && (alInicio(r) || op.moneda && !r.bancaInicial)) sortear(P, r.premios); else repartir(P, r.premios); return P;
+    E.sorteo = op.empieza === undefined; if (alInicio(r) && E.sorteo) sortear(P, r.premios); else repartir(P, r.premios); return P;
   }
   /* Moneda antes de repartir; si no, se lanza con todo ya boca abajo. En ambos casos quien la gana elige si va primero o segundo. */
   const alInicio = r => r.combate === "activa" && r.bancaInicial && r.monedaInicio;

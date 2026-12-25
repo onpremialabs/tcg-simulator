@@ -1,6 +1,8 @@
 "use strict";
 /* Interacción de una partida: traduce toques a acciones del motor y eventos a animación. */
 (function (g) {
+  /* Centro de la mesa con zonas: algo arriba, para dejar sitio a la mano. */
+  const MEDIO = .72;
   const M = g.Motor, C = g.Catalogo, esperar = ms => new Promise(f => setTimeout(f, ms * Partida.ritmo));
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const FOIL = { comun: 0, rara: .45, epica: 1 };
@@ -15,7 +17,7 @@
     constructor(raiz, op) {
       this.r = raiz; this.op = op; this.juego = op.juego;
       raiz.innerHTML = `<button class="lado" id="p-rival" type="button"></button>
-        <div class="tablero"><canvas id="p-lienzo" aria-label="Tablero de la partida"></canvas><div id="p-flota" aria-hidden="true"></div><div id="p-aviso" aria-hidden="true"></div></div>
+        <div class="tablero"><canvas id="p-lienzo" aria-label="Tablero de la partida"></canvas><div id="p-zonas" aria-hidden="true"></div><div id="p-flota" aria-hidden="true"></div><div id="p-aviso" aria-hidden="true"></div></div>
         <div id="p-mensaje" role="status"></div><div class="lado mio"><div id="p-yo"></div><div id="p-botones"></div></div>
         <div id="p-hoja" class="hoja" hidden></div><div id="p-elige" class="hoja" hidden></div><div id="p-cortina" hidden></div>`;
       this.$ = i => raiz.querySelector("#p-" + i);
@@ -23,7 +25,7 @@
       try { this.esc = new Escena(this.cv, { alMedir: () => this.P && this.sincronizar(), alRestaurar: () => this.P && this.sincronizar() }); this.esc.tema = this.juego.tema; this.esc.calma = !Partida.anima; }
       catch (e) { this.esc = null; this.cv.parentElement.classList.add("sinGL"); }
       this.$("rival").onclick = () => this.tocarRival();
-      raiz.onclick = e => { const b = e.target.closest("[data-p]"); if (b) this.boton(b.dataset.p, b.dataset); };
+      raiz.onclick = e => { if (performance.now() - (this.abierto || 0) < 350) return; const b = e.target.closest("[data-p]"); if (b) this.boton(b.dataset.p, b.dataset); };
       if (this.esc) this.punteros();
       if (op.enlace) { this.cola = Promise.resolve(); op.enlace.escuchar(m => this.cola = this.cola.then(() => this.fin ? 0 : op.modo === "anfitrion" ? this.pedida(m) : this.estado(m)).catch(e => console.error(e))); op.enlace.alCerrar = t => !this.fin && this.cortado(t); }
       if (op.modo === "invitado") { this.yo = 1; this.vez = 1; this.historial = []; this.ocupado = true; this.limpiar(); this.mensaje("Esperando al anfitrión"); } else this.nueva();
@@ -31,7 +33,7 @@
     cerrar() { this.fin = true; if (this.alVer) this.alVer(); this.vez = 0; if (this.esc) this.esc.cerrar(); this.r.innerHTML = ""; this.r.onclick = null; }
     nueva() {
       const m = this.op.modo, n = m === "dos" ? ["Jugador 1", "Jugador 2"] : m === "ver" ? ["IA 1", "IA 2"] : m === "anfitrion" ? ["Anfitrión", "Invitado"] : ["Tú", "La IA"];
-      this.vez = (this.vez || 0) + 1; this.rep = null; this.P = M.crear(this.juego, ...this.op.mazos, { nombres: n, empieza: this.op.empieza, moneda: true });
+      this.vez = (this.vez || 0) + 1; this.rep = null; this.P = M.crear(this.juego, ...this.op.mazos, { nombres: n, empieza: this.op.empieza });
       this.historial = []; this.yo = m === "dos" ? M.decide(this.P) : 0; this.limpiar(); this.ocupado = false;
       if (this.esc) { this.esc.cartas.clear(); this.esc.puntos = []; }
       this.$("hoja").hidden = this.$("cortina").hidden = true; const log = this.tomarLog(), ev = this.P.E.ev.splice(0).filter(x => x.t === "reparte"); this.difundir({ inicio: 1, log, ev });
@@ -45,8 +47,14 @@
     fase() { return M.fase(this.P).tipo; }
     /* Rejilla de cartas: para elegir una (libre: puede no elegir) o solo para mirarlas. */
     rejilla(titulo, cs, op) {
-      const e = this.$("elige"); e.hidden = false; e.innerHTML = `<div class="tit"><h2>${esc(titulo)}</h2>${op.boton ? `<button type="button" class="fuerte" data-p="${op.boton[0]}">${esc(op.boton[1])}</button>` : ""}</div><div class="rej">${cs.map(x => x.txt ? `<button type="button" class="opcion" data-p="elige" data-u="${x.uid}">${esc(x.txt)}</button>` : `<button type="button" data-p="${op.elige ? "elige" : "nada"}" data-u="${x.uid}" aria-label="${esc((this.P.idx[x.c] || {}).nombre || "Carta")}"><canvas></canvas></button>`).join("") || "<p>No hay cartas.</p>"}</div>`;
-      const con = cs.filter(x => !x.txt); e.querySelectorAll("canvas").forEach((cv, i) => { const c = this.P.idx[con[i].c]; if (!c) return; Arte.dibujar(cv, this.juego, c, { escala: .8 }); if (Arte.falta(this.juego, c)) Arte.pedir(this.juego, c).then(() => cv.isConnected && Arte.dibujar(cv, this.juego, c, { escala: .8 })); });
+      const e = this.$("elige"); e.hidden = false; e.innerHTML = `<div class="tit"><h2>${esc(titulo)}</h2>${op.boton ? `<button type="button" class="fuerte" data-p="${op.boton[0]}">${esc(op.boton[1])}</button>` : ""}</div><div class="rej">${cs.map(x => x.txt ? `<button type="button" class="opcion" data-p="elige" data-u="${x.uid}">${esc(x.txt)}</button>` : `<button type="button" data-p="${op.elige ? "elige" : op.ver ? "verCarta" : "nada"}" data-u="${x.uid}" aria-label="${esc((this.P.idx[x.c] || {}).nombre || "Carta")}"><canvas></canvas></button>`).join("") || "<p>No hay cartas.</p>"}</div>`;
+      this.visor = op.ver ? { titulo, cs, op } : null; const con = cs.filter(x => !x.txt); e.querySelectorAll("canvas").forEach((cv, i) => { const c = this.P.idx[con[i].c]; if (!c) return; Arte.dibujar(cv, this.juego, c, { escala: .8 }); if (Arte.falta(this.juego, c)) Arte.pedir(this.juego, c).then(() => cv.isConnected && Arte.dibujar(cv, this.juego, c, { escala: .8 })); });
+    }
+    /* Una carta boca arriba en grande, con su texto. Vuelve a la zona desde la que se abrió. */
+    leerCarta(id, volver) {
+      const c = this.P.idx[id], e = this.$("elige"); if (!c || c.id[0] === "?") return; const l = Arte.lineas(this.juego, c); e.hidden = false;
+      e.innerHTML = `<div class="tit"><h2>${esc(c.nombre)}</h2><button type="button" class="fuerte" data-p="${volver ? "volverZona" : "cierraTexto"}">${volver ? "Volver" : "Cerrar"}</button></div><div class="lee"><canvas role="img" aria-label="${esc(c.nombre)}"></canvas><div class="texto">${l.map(x => `<p>${esc(x.t)}</p>`).join("") || "<p>Sin habilidad.</p>"}${c.pendiente && this.juego.galeria ? "<p><small>Esta habilidad aún no se ejecuta en la partida.</small></p>" : ""}</div></div>`;
+      const cv = e.querySelector("canvas"), di = () => cv.isConnected && Arte.dibujar(cv, this.juego, c, { escala: 1.6 }); di(); if (Arte.falta(this.juego, c)) Arte.pedir(this.juego, c).then(di); e.scrollTop = 0;
     }
     /* Pone en pantalla la decisión que espera el motor. */
     plantear() {
@@ -74,7 +82,7 @@
     cortado(t) { this.ocupado = true; this.vez++; const c = this.$("cortina"); c.hidden = false; c.innerHTML = `<h2>Partida interrumpida</h2><p>${esc(t)}</p><button type="button" class="fuerte" data-p="salir">Salir</button>`; }
 
     /* --- Ciclo --- */
-    preparando() { const p = this.P.E.pendiente; return !this.P.E.turno && (!!this.juego.reglas.bancaInicial || !!p && /^(moneda|orden)$/.test(p.t)); }
+    preparando() { return !!this.juego.reglas.bancaInicial && !this.P.E.turno; }
     async seguir() {
       const vez = this.vez;
       while (!this.fin && vez === this.vez && this.P.E.ganador === null) {
@@ -161,10 +169,37 @@
     ladoDe(j) {
       const J = this.P.E.js[j], r = this.rep; if (!r) return J; const mano = (r.falsa[j] || J.mano).slice(0, r.mano[j]), premios = J.premios.slice(0, r.premios); return { ...J, mano, premios, mazo: { length: J.mazo.length + J.mano.length + J.premios.length - mano.length - premios.length } };
     }
-    lugarDe(uid) { const b = M.buscar(this.P, uid); if (b) return b.j; const c = this.esc.cartas.get("c" + uid); return c && c.y < 0 ? this.yo : 1 - this.yo; }
+    lugarDe(uid) { const b = M.buscar(this.P, uid); if (b) return b.j; const c = this.esc.cartas.get("c" + uid); return c && c.y < (this.esc.zonas ? MEDIO : 0) ? this.yo : 1 - this.yo; }
     flotar(p, txt, cls) { const [x, y] = this.esc.proyectar(...p), s = document.createElement("span"); s.className = cls; s.textContent = txt; s.style.cssText = `left:${x}px;top:${y}px`; this.$("flota").append(s); setTimeout(() => s.remove(), 1100); }
     aviso(t) { const a = this.$("aviso"); a.textContent = t; a.classList.remove("va"); void a.offsetWidth; a.classList.add("va"); }
     mensaje(t) { this.$("mensaje").textContent = t; }
+
+    /* --- Zonas con nombre: juegos de líneas (ataque, defensa y apoyo) --- */
+    conZonas() { return this.juego.reglas.combate === "bloqueo"; }
+    /* A la derecha, de abajo arriba para cada jugador: reserva de oro, Castillo y oro pagado. */
+    zonasDe(j) {
+      const sg = j === this.yo ? -1 : 1, hw = this.hw, con = this.juego.reglas.recurso === "cartas", col = Math.min(1.7, hw * .43), g = .06, w = 2 * hw - col - g, ap = w * .7 - g, xc = hw - col, rec = this.juego.reglas.nombreRecurso, z = (k, nombre, color, x0, an, a, b) => ({ k, j, nombre, color, x: x0 + an / 2, y: MEDIO + sg * (a + b) / 2, w: an, h: b - a });
+      const l = [z("ataque", "Línea de ataque", "#e0574a", -hw, w, .04, 1.1), z("defensa", "Línea de defensa", "#5aa9e6", -hw, w, 1.16, 2.52), z("apoyo", "Línea de apoyo", "#6cc48a", -hw, ap, 2.58, 3.66), z("cementerio", "Cementerio", "#a9a3b8", -hw + ap + g, w - ap - g, 2.58, 3.66)];
+      return con ? [...l, z("pagado", `${rec} pagado`, "#9c8350", xc, col, .04, 1.14), z("mazo", "Castillo", "#d8c7a0", xc, col, 1.2, 2.5), z("oro", `${rec} reserva`, "#f2c14e", xc, col, 2.56, 3.66)] : [...l, z("mazo", "Castillo", "#d8c7a0", xc, col, .04, 3.66)];
+    }
+    zona(j, k) { return (this.esc.zonas || []).find(z => z.j === j && z.k === k); }
+    /* Reparte n cartas a lo ancho de una zona, bajo su nombre. */
+    enZona(z, k, n, tope = 1) { const s = Math.min(tope, (z.h - .24) / 1.4), an = z.w - s - .1, p = n > 1 ? Math.min(s * 1.08, an / (n - 1)) : 0; return { x: z.x + (k - (n - 1) / 2) * p, y: z.y - .1, s }; }
+    /* Oros con carta propia, de la reserva y ya pagados. */
+    oros(j) { const J = this.P.E.js[j], n = Math.min(J.recursos.length, Math.max(0, J.recursoMax - J.recurso)), q = J.recursos.length - n; return [J.recursos.slice(0, q), J.recursos.slice(q)]; }
+    cuantas(z) { const J = this.P.E.js[z.j]; return { ataque: "", defensa: "", cementerio: J.cementerio.length, mazo: J.mazo.length, apoyo: "", oro: J.recurso, pagado: Math.max(0, J.recursoMax - J.recurso) }[z.k]; }
+    pintarZonas() {
+      const e = this.$("zonas"), Z = this.esc.zonas; if (!Z) { e.innerHTML = ""; return; }
+      e.innerHTML = Z.map(z => { const [a, b] = this.esc.proyectar(z.x - z.w / 2, z.y + z.h / 2, 0), [c] = this.esc.proyectar(z.x + z.w / 2, z.y + z.h / 2, 0); return `<span class="${z.viva ? "va" : ""}" style="left:${a.toFixed(1)}px;top:${b.toFixed(1)}px;width:${(c - a).toFixed(1)}px;--z:${z.color}">${esc(z.nombre)} <b>${this.cuantas(z)}</b></span>`; }).join("");
+    }
+    /* Tocar el Cementerio o los oros enseña sus cartas. */
+    tocarZona(px, py) {
+      if (!this.esc.zonas || this.zoom || this.objetivo || this.tributo || !this.$("elige").hidden) return false; const [x, y] = this.esc.aMesa(px, py), z = this.esc.zonas.find(z => Math.abs(x - z.x) < z.w / 2 && Math.abs(y - z.y) < z.h / 2); if (!z) return false; const J = this.P.E.js[z.j], q = z.j === this.yo && this.op.modo !== "ver" ? "" : ` de ${J.nombre}`;
+      if (z.k === "mazo") { this.mensaje(`Castillo${q}: quedan ${J.mazo.length} cartas`); return true; }
+      const l = z.k === "cementerio" ? [...J.cementerio].reverse() : z.k === "oro" ? this.oros(z.j)[0] : z.k === "pagado" ? this.oros(z.j)[1] : null; if (!l) return false; if (!l.length) this.mensaje(`${z.nombre}${q}: vacío`); else this.rejilla(z.nombre + q, l, { boton: ["cierraTexto", "Cerrar"], ver: [z.j, z.k] }), this.abierto = performance.now(); /* el mismo toque no debe pulsar la lista recién abierta */ return true;
+    }
+    /* Dónde está el mazo o el descarte de un jugador. */
+    sitio(j, k) { const z = this.zona(j, k); return z ? { x: z.x, y: z.y - .1, s: Math.min(.82, z.w * .8, (z.h - .24) / 1.4) } : { x: this.lado(j) * (this.hw - (k === "mazo" ? .45 : 1.22)), y: j === this.yo ? -2.78 : 2.78, s: k === "mazo" ? .68 : .6 }; }
 
     /* --- Disposición en la mesa --- */
     centro(z) { const s = Math.min(3.5, this.esc.mw * 1.28); return { x: 0, y: .1, z: 1.2, s: s * z, rx: this.esc.inc, ry: 0, rz: 0, alfa: 1, gris: 0 }; }
@@ -178,7 +213,7 @@
       const E = this.esc, T = { dorso: E.textura("dorso", cv => Arte.dorso(cv, this.juego)) };
       const sin = cara && Arte.falta(this.juego, c); if (sin && !(this.pedidas ||= new Set()).has(c.id)) { this.pedidas.add(c.id); Arte.pedir(this.juego, c).then(ok => ok && !this.fin && this.P && this.sincronizar()); }
       if (cara) T.tex = E.textura([sin ? "~" + c.id : c.id, x.fuerza, x.vida, +x.mudo, +x.barrera, grande ? "g" : x.mesa, x.coste, x.energias.join(""), x.estados.map(s => s.t).join("")].join("|"), cv => Arte[grande ? "dibujar" : "compacta"](cv, this.juego, c, x));
-      const mz = { x: this.lado(j) * (this.hw - .45), y: j === this.yo ? -2.78 : 2.78, z: .2, s: .62, ry: Math.PI };
+      const mz = { ...this.sitio(j, "mazo"), z: .2, ry: Math.PI };
       const fuera = b && b.z !== "mano" && !E.cartas.has("c" + i.uid) ? { x: 0, y: j === this.yo ? -2 : 2, z: 2, s: .4, alfa: 0 } : mz;
       return E.poner("c" + i.uid, { ...d, ...T, foil: cara ? FOIL[c.rareza] : 0, halo: d.halo || null, desde: fuera });
     }
@@ -186,21 +221,24 @@
       if (this.miTurno() && !this.P.E.pendiente && this.fase() === "combate") M.obligadas(this.P).forEach(i => this.ataque.add(i.uid));
       this.plantear(); this.pintar(); const E = this.esc, P = this.P; if (!E || !E.w) return;
       const mid = E.w / 2; this.yb = E.aMesa(mid, E.h)[1]; this.yt = E.aMesa(mid, 0)[1]; this.hw = Math.min(E.mw, 6.2);
+      E.zonas = this.conZonas() ? [...this.zonasDe(this.yo), ...this.zonasDe(1 - this.yo)] : null;
+      if (E.zonas) { const c = P.E.turno && P.E.ganador === null && this.fase() === "combate", d = P.E.pendiente && P.E.pendiente.t === "bloquear"; for (const z of E.zonas) z.viva = c ? d ? z.k === "defensa" && z.j !== P.E.activo : z.k === "ataque" && z.j === P.E.activo : P.E.turno && z.j === P.E.activo && /^(defensa|apoyo|oro)$/.test(z.k); this.pintarZonas(); }
       const vistos = new Set(), pend = P.E.pendiente, bloq = pend && pend.t === "bloquear", lucha = pend && !bloq && P.E.combate, pares = lucha ? lucha.pares : this.pares, borde = this.juego.tema.borde, mia = this.miTurno(); E.lado = P.E.ganador !== null ? 0 : M.decide(P) === this.yo ? -1 : 1;
       const tapado = this.juego.reglas.bancaInicial && !P.E.turno && !P.E.volteadas, cands = new Set(this.objetivo ? this.objetivo.lista : []), xAt = {};
       const orden = [P.E.activo, 1 - P.E.activo];
       for (const j of orden) {
         const J = this.ladoDe(j), sg = j === this.yo ? -1 : 1, gx = this.lado(j), fila = J.mesa, paso = Math.min(1.4, 2 * this.hw / Math.max(1, fila.length)), s0 = Math.min(1.27, paso * .93), R = this.juego.reglas;
-        const act = R.combate === "activa", banca = fila.filter(i => !i.activa), nb = banca.length, pb = Math.min(.98, (2 * this.hw - 1.25) / Math.max(1, nb)), trib = this.tributo ? this.tributo.sel : null;
+        const act = R.combate === "activa", ataca = i => (bloq && pend.atacantes || lucha && lucha.at || []).includes(i.uid) || this.ataque.has(i.uid) || !R.activarAgota && i.agotada, grupo = E.zonas && [fila.filter(i => !ataca(i)), fila.filter(ataca)], banca = fila.filter(i => !i.activa), nb = banca.length, pb = Math.min(.98, (2 * this.hw - 1.25) / Math.max(1, nb)), trib = this.tributo ? this.tributo.sel : null;
         fila.forEach((i, k) => {
           let x = (k - (fila.length - 1) / 2) * paso, y = sg * 1.16, z = .05, ord = 5, halo = null, rz = i.defensa ? Math.PI / 2 : 0, s = s0;
           if (act) { if (i.activa) { x = 0; y = sg * 1.08; s = 1.22; } else { const b = banca.indexOf(i); x = gx * (-this.hw + pb / 2 + .05 + b * pb); y = sg * 2.5; s = Math.min(.8, pb * .94); ord = 4; } }
+          else if (grupo) { const q = +ataca(i), l = this.enZona(this.zona(j, q ? "ataque" : "defensa"), grupo[q].indexOf(i), grupo[q].length); ({ x, y, s } = l); ord = 5 + grupo[q].indexOf(i) * .01; }
           else if (i.defensa) s = Math.min(s0, paso * .68);
           if (trib && trib.has(i.uid)) { z = .5; halo = "#ff6a48"; }
-          if ((bloq && pend.atacantes || lucha && lucha.at || []).includes(i.uid)) { y = sg * .96; z = .3; halo = "#ff6a48"; xAt[i.uid] = x; }
-          const at = Object.keys(pares).find(u => pares[u] === i.uid); if (at) { x = (xAt[at] ?? x) + .12; y = sg * .74; z = .5; ord = 8; halo = "#7fe0c8"; }
-          if (this.ataque.has(i.uid)) { y += -sg * .3; z = .4; halo = "#ff6a48"; }
-          if (i.agotada) rz -= .16;
+          if ((bloq && pend.atacantes || lucha && lucha.at || []).includes(i.uid)) { if (!grupo) y = sg * .96; z = .3; halo = "#ff6a48"; xAt[i.uid] = x; }
+          const at = Object.keys(pares).find(u => pares[u] === i.uid); if (at) { x = (xAt[at] ?? x) + .12; y = grupo ? MEDIO + sg * .42 : sg * .74; z = .5; ord = 8; halo = "#7fe0c8"; }
+          if (this.ataque.has(i.uid)) { if (!grupo) y += -sg * .3; z = .4; halo = "#ff6a48"; }
+          if (i.agotada && !(grupo && !R.activarAgota)) rz -= .16;
           if (cands.has(i.uid)) halo = "#ffffff"; else if (this.sel === i.uid) { halo = "#7fe0c8"; z = .5; }
           else if (!halo && mia && j === this.yo && !this.objetivo) {
             if (bloq ? pend.atacantes.some(u => M.puedeBloquear(P, u, i)) : pend && pend.t !== "guerra" ? pend.t === "promover" : !pend && this.fase() === "combate" ? M.atacantes(P).includes(i) : M.activables(P, i).length) halo = borde;
@@ -210,20 +248,21 @@
         });
         /* Zona de premios: boca abajo, a la izquierda de la activa. */
         if (act && R.vida === "premios") { const col = Math.min(4, Math.ceil(R.premios / 2)), an = Math.min(.5, (this.hw - .62) / col); for (let k = 0; k < J.premios.length; k++) { const id = `pre${j}-${k}`, p = J.premios[k], pc = p && M.premioVisto(P, p) && P.idx[p.c]; if (pc) Arte.falta(this.juego, pc) && Arte.pedir(this.juego, pc).then(ok => ok && !this.fin && this.P && this.sincronizar()); E.poner(id, { ...(pc ? { tex: E.textura([pc.id, pc.fuerza, pc.vida, 0, 0, true, Arte.falta(this.juego, pc)].join("|"), cv => Arte.compacta(cv, this.juego, pc, { fuerza: pc.fuerza, vida: pc.vida, mesa: true })) } : {}), desde: { x: gx * (this.hw - .45), y: sg * 2.78, z: .6, s: .68 }, x: gx * (-this.hw + an / 2 + (k % col) * an), y: sg * (1.36 - Math.floor(k / col) * .58), z: .03, s: Math.min(.6, an * 1.32), ry: pc ? 0 : Math.PI, alfa: 1, dorso: E.textura("dorso", cv => Arte.dorso(cv, this.juego)), orden: 2 + k * .01 }); vistos.add(id); } }
-        J.reliquias.forEach((i, k) => { const halo = cands.has(i.uid) ? "#ffffff" : mia && (j === this.yo || P.guiones) && !this.objetivo && M.activables(P, i).length ? borde : null; this.ponerCarta(i, j, { ...(act ? { x: gx * (this.hw - .55), y: sg * 1.08 } : {}), z: .05, s: act ? .9 : .68, rx: 0, ry: 0, rz: i.agotada ? -.16 : 0, alfa: 1, gris: i.agotada ? .45 : 0, halo, orden: 3, zona: "reliquia", ...(act ? {} : { x: -this.hw + .42 + (J.trampas.length + k) * Math.min(.72, (2 * this.hw - 2) / (J.reliquias.length + J.trampas.length)), y: sg * 2.78 }) }, true); vistos.add("c" + i.uid); });
-        J.trampas.forEach((i, k) => { this.ponerCarta(i, j, { x: -this.hw + .42 + k * Math.min(.72, (2 * this.hw - 2) / (J.reliquias.length + J.trampas.length)), y: sg * 2.78, z: .05, s: .68, rx: 0, ry: Math.PI, rz: 0, alfa: 1, gris: 0, orden: 3, zona: "trampa" }, false); vistos.add("c" + i.uid); });
-        const n = J.mano.length, mio = j === this.yo, y0 = mio ? this.yb + 1.02 : this.yt - .42, anc = Math.max(.6, Math.min(4.4, E.aMesa(E.w, mio ? E.h - 40 : 40)[0] - (mio ? .68 : .5))), pm = Math.min(mio ? .98 : .5, 2 * anc / Math.max(1, n - 1)), ver = mio || M.manoAbierta(P, j);
+        J.reliquias.forEach((i, k) => { const halo = cands.has(i.uid) ? "#ffffff" : mia && (j === this.yo || P.guiones) && !this.objetivo && M.activables(P, i).length ? borde : null; this.ponerCarta(i, j, { ...(act ? { x: gx * (this.hw - .55), y: sg * 1.08 } : {}), z: .05, s: act ? .9 : .68, rx: 0, ry: 0, rz: i.agotada ? -.16 : 0, alfa: 1, gris: i.agotada ? .45 : 0, halo, orden: 3, zona: "reliquia", ...(act ? {} : { x: -this.hw + .42 + (J.trampas.length + k) * Math.min(.72, (2 * this.hw - 2) / (J.reliquias.length + J.trampas.length)), y: sg * 2.78 }), ...(E.zonas ? this.enZona(this.zona(j, "apoyo"), J.trampas.length + k, J.trampas.length + J.reliquias.length) : {}) }, true); vistos.add("c" + i.uid); });
+        if (E.zonas && this.zona(j, "oro")) this.oros(j).forEach((l, q) => l.forEach((i, k) => { this.ponerCarta(i, j, { ...this.enZona(this.zona(j, q ? "pagado" : "oro"), k, l.length), z: .04 + k * .01, rx: 0, ry: 0, rz: 0, alfa: 1, gris: q ? .7 : 0, halo: null, orden: 2 + k * .01, zona: "oro" }, true); vistos.add("c" + i.uid); }));
+        J.trampas.forEach((i, k) => { this.ponerCarta(i, j, { x: -this.hw + .42 + k * Math.min(.72, (2 * this.hw - 2) / (J.reliquias.length + J.trampas.length)), y: sg * 2.78, z: .05, s: .68, rx: 0, ry: Math.PI, rz: 0, alfa: 1, gris: 0, orden: 3, zona: "trampa", ...(E.zonas ? this.enZona(this.zona(j, "apoyo"), k, J.trampas.length + J.reliquias.length) : {}) }, false); vistos.add("c" + i.uid); });
+        const n = J.mano.length, mio = j === this.yo, y0 = mio ? this.yb + 1.02 : this.yt - (E.zonas ? .2 : .42), anc = Math.max(.6, Math.min(4.4, E.aMesa(E.w, mio ? E.h - 40 : 40)[0] - (mio ? .68 : .5))), pm = Math.min(mio ? .98 : .5, 2 * anc / Math.max(1, n - 1)), ver = mio || M.manoAbierta(P, j);
         if (this.rep && this.rep.muestra === j) { const pw = (2 * this.hw - .1) / 4; J.mano.forEach((i, k) => { const f = Math.floor(k / 4), m = Math.min(4, n - f * 4); this.ponerCarta(i, j, { x: (k % 4 - (m - 1) / 2) * pw, y: 1.12 - f * 2.2, z: .9, s: Math.min(1.5, pw * 1.4), rx: 0, ry: 0, rz: 0, alfa: 1, gris: 0, halo: null, orden: 60 + k * .01, zona: "mano" }, true); vistos.add("c" + i.uid); }); }
         else J.mano.forEach((i, k) => {
           const u = k - (n - 1) / 2, desc = pend && mio && (pend.t === "descartar" || (pend.t === "inicial" || pend.t === "banca") && M.basica(P, i)), ok = mia && mio && (desc || pend && pend.t === "mulligan" || pend && pend.t === "responder" && M.anulan(P, j, pend.tipo).includes(i) || (!pend || pend.t === "guerra") && !M.jugable(P, i));
           this.ponerCarta(i, j, { x: u * pm, y: y0 - Math.abs(u) ** 2 * (mio ? .018 : -.01) + (ok ? .1 : 0), z: .3 + k * .01, s: mio ? 1.2 : .62, rx: mio ? E.inc : 0, ry: ver ? 0 : Math.PI, rz: (mio ? -u : u) * .035, alfa: 1, gris: mia && mio && !ok ? .28 : 0, halo: ok && !this.objetivo ? desc ? "#ff6a48" : borde : null, orden: (mio ? 20 : 1) + k * .01, zona: "mano" }, ver); vistos.add("c" + i.uid);
         });
-        const dorso = E.textura("dorso", cv => Arte.dorso(cv, this.juego)); for (let k = 0; k < 4; k++) { const id = `mazo${j}-${k}`; if (J.mazo.length > k * 8) { E.poner(id, { x: gx * (this.hw - .45) - k * .015, y: sg * 2.78 + k * .025, z: .02 + k * .05, s: .68, ry: Math.PI, alfa: 1, dorso, orden: 2 + k * .01 }); vistos.add(id); } }
-        const u = J.cementerio[J.cementerio.length - 1]; if (u) { const c = P.idx[u.c], id = "cem" + j; E.poner(id, { x: gx * (this.hw - 1.22), y: sg * 2.78, z: .02, s: .6, gris: .8, alfa: 1, tex: E.textura([c.id, c.fuerza, c.vida, 0, 0, true].join("|"), cv => Arte.compacta(cv, this.juego, c, { fuerza: c.fuerza, vida: c.vida, mesa: true })), dorso, orden: 2 }); vistos.add(id); }
+        const dorso = E.textura("dorso", cv => Arte.dorso(cv, this.juego)), mz = this.sitio(j, "mazo"); for (let k = 0; k < 4; k++) { const id = `mazo${j}-${k}`; if (J.mazo.length > k * 8) { E.poner(id, { x: mz.x - k * .015, y: mz.y + k * .025, z: .02 + k * .05, s: mz.s, ry: Math.PI, alfa: 1, dorso, orden: 2 + k * .01 }); vistos.add(id); } }
+        const u = J.cementerio[J.cementerio.length - 1]; if (u) { const c = P.idx[u.c], id = "cem" + j; E.poner(id, { ...this.sitio(j, "cementerio"), z: .02, gris: .8, alfa: 1, tex: E.textura([c.id, c.fuerza, c.vida, 0, 0, true].join("|"), cv => Arte.compacta(cv, this.juego, c, { fuerza: c.fuerza, vida: c.vida, mesa: true })), dorso, orden: 2 }); vistos.add(id); }
       }
       if (P.E.pila) { this.ponerCarta(P.E.pila.i, P.E.pila.j, { ...this.centro(.72), y: .5, orden: 70, zona: "vuelo" }, true, true); vistos.add("c" + P.E.pila.i.uid); }
       if (this.zoom) { const b = M.buscar(P, this.zoom); if (b) this.ponerCarta(b.i, b.j, { ...this.centro(1), orden: 90, zona: "zoom" }, true, true); else this.zoom = null; }
-      for (const [id, c] of E.cartas) if (!vistos.has(id)) { const cem = this.rep && c.zona === "mano" ? { x: this.lado(id[2] === String(this.yo) ? this.yo : 1 - this.yo) * (this.hw - .45), y: id[2] === String(this.yo) ? -2.78 : 2.78, s: .6, z: .3, ry: Math.PI } : c.zona ? { x: this.lado(c.y < 0 ? this.yo : 1 - this.yo) * (this.hw - 1.22), y: (c.y < 0 ? -1 : 1) * 2.78, s: .5, z: .3 } : {}; E.quitar(id, cem); }
+      for (const [id, c] of E.cartas) if (!vistos.has(id)) { const cem = this.rep && c.zona === "mano" ? { x: this.lado(id[2] === String(this.yo) ? this.yo : 1 - this.yo) * (this.hw - .45), y: id[2] === String(this.yo) ? -2.78 : 2.78, s: .6, z: .3, ry: Math.PI } : c.zona ? { ...this.sitio(c.y < (E.zonas ? MEDIO : 0) ? this.yo : 1 - this.yo, "cementerio"), s: .5, z: .3 } : {}; E.quitar(id, cem); }
     }
 
     /* --- Marcadores y botones --- */
@@ -233,14 +272,14 @@
       const rv = this.$("rival"); rv.innerHTML = lado(1 - y); rv.classList.toggle("diana", !!(this.objetivo && this.objetivo.lista.includes("rival"))); this.$("yo").innerHTML = lado(y);
       const b = (p, t, c = "", x = "") => `<button type="button" class="${c}" data-p="${p}" ${x}>${t}</button>`, mio = this.miTurno(); let msg = "", bs = "";
       if (E.ganador !== null) { msg = "Partida terminada"; bs = b("nueva", "Otra partida", "fuerte") + b("salir", "Salir"); }
-      else if (!mio) { msg = this.op.modo === "ver" ? `Turno ${E.turno}: ${E.js[E.activo].nombre}, ${M.fase(P).nombre}` : this.ocupado && M.decide(P) === y ? "" : `${E.js[M.decide(P)].nombre} ${{ inicial: "pone su activo boca abajo", banca: "pone su banca boca abajo", extras: "puede robar por el mulligan", orden: "elige si parte", moneda: "lanza la moneda" }[E.pendiente && E.pendiente.t] || "está pensando"}`; bs = b("hoja", "Menú"); }
+      else if (!mio) { msg = this.op.modo === "ver" ? `Turno ${E.turno}: ${E.js[E.activo].nombre}, ${M.fase(P).nombre}` : this.ocupado && M.decide(P) === y ? "" : `${E.js[M.decide(P)].nombre} ${{ inicial: "pone su activo boca abajo", banca: "pone su banca boca abajo", extras: "puede robar por el mulligan", orden: "elige si parte", moneda: "lanza la moneda" }[E.pendiente && E.pendiente.t] || "está pensando"}`; bs = (this.zoom ? b("texto", "Leer carta") : "") + b("hoja", "Menú"); }
       else if (this.tributo) { const f = this.tributo.n - this.tributo.sel.size; msg = f ? `Elige ${f} ${f === 1 ? "tributo" : "tributos"}` : "Confirma los tributos"; bs = (f ? "" : b("tributar", "Sacrificar e invocar", "fuerte")) + b("cancelar", "Cancelar"); }
       else if (this.objetivo) { msg = this.objetivo.texto; bs = (this.objetivo.lista.includes("rival") ? b("rival", `A ${esc(E.js[1 - y].nombre)}`, "fuerte") : "") + (this.objetivo.libre ? b("ninguna", "Ninguno") : "") + (this.objetivo.fijo ? b("hoja", "Menú") : b("cancelar", "Cancelar")); }
       else if (this.zoom) {
         const q = M.buscar(P, this.zoom), c = M.carta(P, q.i); msg = c.nombre + (c.pendiente && this.juego.galeria ? ". Su habilidad aún no se ejecuta" : "");
         if (q.j === y && q.z === "mano") { if (E.pendiente && E.pendiente.t === "descartar") bs = b("descartar", "Descartar", "fuerte"); else if (E.pendiente && E.pendiente.t === "extras") msg = c.nombre; else if (E.pendiente && E.pendiente.t === "banca") { if (M.basica(P, q.i)) bs = b("banca", "A la banca", "fuerte"); else msg = "A la banca solo van básicos"; } else if (E.pendiente && E.pendiente.t === "inicial") { if (M.basica(P, q.i)) bs = b("inicial", "Empezar con esta", "fuerte"); else msg = "Elige una criatura básica"; } else if (E.pendiente && (E.pendiente.t === "mulligan" || E.pendiente.t === "responder")) { if (E.pendiente.t === "responder" && M.anulan(P, y, E.pendiente.tipo).includes(q.i)) bs = b("responder", "Anular", "fuerte", `data-u="${q.i.uid}"`); } else { const no = M.jugable(P, q.i); if (no) msg = `${c.nombre}: ${no[0].toLowerCase() + no.slice(1)}`; else if (R.choque === "posicion" && c.tipo === "criatura") bs = b("jugar", "En ataque", "fuerte") + b("jugar", "En defensa", "fuerte", 'data-d="1"'); else bs = b("jugar", c.tipo === "trampa" ? "Colocar" : c.tipo === "recurso" ? R.recurso === "unidas" ? "Unir" : "Bajar" : c.evolucionaDe ? "Evolucionar" : C.sinCoste(R) ? "Jugar" : `Jugar por ${M.costeDe(P, y, c)}`, "fuerte"); } }
         else if (q.j === y || P.guiones && q.z === "reliquias") bs = M.activables(P, q.i).map(a => b("activar", a.nombre ? "Usar " + esc(a.nombre) : C.sinCoste(R) || !a.h.coste ? "Activar" : "Activar por " + a.h.coste, "fuerte", `data-k="${a.k}"`)).join("") + (M.puedePosicion(P, q.i) ? b("posicion", q.i.defensa ? "Pasar a ataque" : "Pasar a defensa", "fuerte") : "") + (!q.i.activa && q.z === "mesa" && M.puedeRetirar(P) ? b("retirar", P.guiones ? `Traer al frente (retirada ${M.retirada(P, y)})` : "Traer al frente", "fuerte") : "");
-        if (P.guiones && c.id !== "?") bs += b("texto", "En español"); bs += b("cancelar", "Cerrar");
+        if (c.id !== "?") bs += b("texto", "Leer carta"); bs += b("cancelar", "Cerrar");
       } else if (E.pendiente && E.pendiente.t === "bloquear") { const n = Object.keys(this.pares).length; msg = this.sel ? "Toca al atacante que quieres bloquear" : `Te atacan ${E.pendiente.atacantes.length}. Toca una carta tuya para bloquear`; bs = b("bloquear", n ? `Bloquear con ${n}` : "No bloquear", "fuerte") + b("hoja", "Menú"); }
       else if (E.pendiente && E.pendiente.t === "mulligan") { const n = E.js[y].mano.length; msg = "¿Te quedas con esta mano?"; bs = b("mantener", "Me la quedo", "fuerte") + (n > 1 ? b("cambiar", `Cambiar por ${n - 1}`) : ""); }
       else if (E.pendiente && E.pendiente.t === "responder") { msg = `${E.js[1 - y].nombre} juega ${P.idx[E.pendiente.c].nombre}. ¿Respondes?`; bs = M.anulan(P, y, E.pendiente.tipo).map(i => b("responder", `Anular con ${esc(P.idx[i.c].nombre)}`, "fuerte", `data-u="${i.uid}"`)).join("") + b("pasar", "Dejar pasar"); }
@@ -296,7 +335,8 @@
       if (p === "hoja") return this.hoja(); if (p === "anima") { Partida.anima = !Partida.anima; try { localStorage.setItem("taller-anima", Partida.anima ? "si" : "no"); } catch { } if (this.esc) this.esc.calma = !Partida.anima; return this.hoja(); } if (p === "cerrarHoja") { this.$("hoja").hidden = true; return; }
       if (p === "listo") { this.$("cortina").hidden = true; this.yo = M.decide(P); this.ocupado = false; if (this.esc) this.esc.cartas.clear(); this.sincronizar(); return this.seguir(); }
       if (p === "visto") { if (this.alVer) this.alVer(); return; }
-      if (p === "texto") { const c = M.carta(P, M.buscar(P, this.zoom).i), e = this.$("elige"); e.hidden = false; e.innerHTML = `<div class="tit"><h2>${esc(c.nombre)}</h2><button type="button" class="fuerte" data-p="cierraTexto">Cerrar</button></div><div class="texto">${Arte.lineas(this.juego, c).map(l => `<p>${esc(l.t)}</p>`).join("")}</div>`; return; }
+      if (p === "texto") { const b = this.zoom && M.buscar(P, this.zoom); return b ? this.leerCarta(M.carta(P, b.i).id) : undefined; }
+      if (p === "verCarta") { const x = this.visor && this.visor.cs.find(x => x.uid === +d.u); return x && this.leerCarta(x.c, true); } if (p === "volverZona") { const v = this.visor; return v && this.rejilla(v.titulo, v.cs, v.op); }
       if (p === "cierraTexto") { this.$("elige").hidden = true; return; }
       if (!this.miTurno()) return;
       if (p === "elige") return this.hacer({ t: "elegir", uid: +d.u }); if (p === "ninguna") return this.hacer({ t: "pasar" }); if (p === "mantener" || p === "cambiar") return this.hacer({ t: p }); if (p === "responder") return this.hacer({ t: "jugar", uid: +d.u });
@@ -318,7 +358,7 @@
     pedir(ac, lista) { this.zoom = null; this.objetivo = { ac, lista, texto: `${this.nombre(ac.uid)}: elige un objetivo` }; this.sincronizar(); }
     jugar(uid, def) { const b = M.buscar(this.P, uid), no = M.jugable(this.P, b.i); if (no) { this.zoom = null; this.sincronizar(); return this.mensaje(no); } const o = M.objetivosJugar(this.P, b.i), c = M.carta(this.P, b.i), ac = { t: "jugar", uid }; if (def) ac.defensa = true; if (o) return this.pedir(ac, o); const n = c.evolucionaDe ? 0 : C.tributosDe(this.juego.reglas, c), M0 = this.P.E.js[this.yo].mesa; if (n && M0.length > n) { this.zoom = null; this.tributo = { ac, n, sel: new Set() }; return this.sincronizar(); } return this.hacer(ac); }
     tocarRival() { if (this.miTurno() && this.objetivo && this.objetivo.lista.includes("rival")) this.hacer({ ...this.objetivo.ac, objetivo: "rival" }); }
-    ampliar(uid) { const b = M.buscar(this.P, uid); if (!b || ((b.z === "mano" || b.z === "trampas") && b.j !== this.yo)) return; this.sel = null; this.zoom = uid; this.sincronizar(); if (!this.miTurno()) this.mensaje("Toca para cerrar"); }
+    ampliar(uid) { const b = M.buscar(this.P, uid); if (!b || ((b.z === "mano" || b.z === "trampas") && b.j !== this.yo) || b.z === "mesa" && this.oculta(b.i, b.j)) return; this.sel = null; this.zoom = uid; this.sincronizar(); if (!this.miTurno()) this.mensaje("Toca para cerrar"); }
     tocar(uid) {
       if (!this.P) return;
       const P = this.P, b = uid && M.buscar(P, uid);
@@ -344,7 +384,7 @@
       const fin = () => { if (t) clearTimeout(t.largo); t = null; };
       cv.onpointerdown = e => { if (e.button) return; const [x, y] = pt(e), uid = uidDe(this.esc.tocar(x, y)); fin(); const q = t = { x, y, uid }; q.largo = setTimeout(() => { if (t === q && !q.mueve && uid && !this.zoom && this.P) { q.hecho = true; this.ampliar(uid); } }, 430); try { cv.setPointerCapture(e.pointerId); } catch { } };
       cv.onpointermove = e => { if (!t || t.hecho) return; const [x, y] = pt(e); if (!t.mueve && Math.hypot(x - t.x, y - t.y) > 9) { t.mueve = true; const b = t.uid && M.buscar(this.P, t.uid); t.arr = !this.zoom && !this.objetivo && !this.tributo && this.miTurno() && (!this.P.E.pendiente || this.P.E.pendiente.t === "guerra") && b && b.z === "mano" && b.j === this.yo; } if (t.arr) { const [a, b] = this.esc.aMesa(x, y, 1); this.esc.poner("c" + t.uid, { x: a, y: b, z: 1, s: 1.35, rz: 0, orden: 60 }); } };
-      cv.onpointerup = e => { const q = t; fin(); if (!q || q.hecho) return; const [, y] = pt(e); if (q.arr) { if (this.miTurno() && q.y - y > this.esc.h * .12) this.jugar(q.uid); else this.sincronizar(); } else if (!q.mueve) this.tocar(q.uid); };
+      cv.onpointerup = e => { const q = t; fin(); if (!q || q.hecho) return; const [x, y] = pt(e); if (q.arr) { if (this.miTurno() && q.y - y > this.esc.h * .12) this.jugar(q.uid); else this.sincronizar(); } else if (!q.mueve && !((!q.uid || this.P && !M.buscar(this.P, q.uid)) && this.P && this.tocarZona(x, y))) this.tocar(q.uid); };
       cv.onpointercancel = () => { const q = t; fin(); if (q && q.arr) this.sincronizar(); };
       cv.oncontextmenu = e => { e.preventDefault(); const uid = uidDe(this.esc.tocar(...pt(e))); if (uid) this.ampliar(uid); };
     }
