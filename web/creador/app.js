@@ -45,7 +45,7 @@
   const elegir = (r, t, o) => `<label class="c"><span>${t}</span><select id="${idc(r)}" data-c="${r}">${opciones(o, leer(r))}</select></label>`;
   const marca = (r, t) => `<label class="t"><input type="checkbox" id="${idc(r)}" data-c="${r}"${leer(r) ? " checked" : ""}> <span>${t}</span></label>`;
   const radio = (r, t, o) => `<fieldset class="op"><legend>${t}</legend>${Object.entries(o).map(([k, [n, d]]) => `<label><input type="radio" name="${idc(r)}" id="${idc(r)}-${k}" data-c="${r}" value="${k}"${leer(r) === k ? " checked" : ""}><b>${n}</b><small>${d}</small></label>`).join("")}</fieldset>`;
-  const filaReverso = () => `<div class="fila" style="align-items:center"><canvas data-dorso="1" style="width:72px;height:auto;border-radius:6px" role="img" aria-label="Reverso actual"></canvas>${bot("subirReverso", J.tema.reverso ? "Cambiar reverso" : "Subir reverso")}${J.tema.reverso ? bot("sinReverso", "Volver al original") : ""}</div>`;
+  const filaReverso = () => `<div class="fila" style="align-items:center"><canvas data-dorso="1" style="width:72px;height:auto;border-radius:6px" role="img" aria-label="Reverso actual"></canvas>${bot("subirReverso", J.tema.reverso ? "Cambiar reverso" : "Subir reverso")}${J.tema.reverso && J.tema.reverso !== "pk_reverso" ? bot("sinReverso", "Volver al original") : ""}</div>`;
   /* Mazos en un selector: primero los propios. */
   const esMio = m => m.mio || !!J.galeria && /^m_/.test(m.id);
   const opMazos = (l, v) => { const f = q => l.filter(([, m]) => esMio(m) === q).map(([k, m]) => `<option value="${esc(k)}"${String(k) === String(v) ? " selected" : ""}>${esc(m.nombre)}</option>`).join(""), a = f(true), b = f(false); return a && b ? `<optgroup label="Mis mazos">${a}</optgroup><optgroup label="Del juego">${b}</optgroup>` : a + b; };
@@ -382,7 +382,7 @@ const nivel = x => x.rareza === "epica" ? 3 : x.rareza === "rara" ? K.mito(J) ? 
     const a = $("dialogo").querySelector("#l-img"); a.onchange = () => $("dialogo").querySelector("#l-n").textContent = `${a.files.length} elegidas`;
   }
   /* Un juego de la galería guardado hace tiempo trae las reglas de entonces: se ponen las actuales una vez y se conserva todo lo demás. */
-  const REVISION = 6;
+  const REVISION = 7;
   /* Habilidades que se programaron después de guardar: solo en cartas que seguían pendientes y sin tocar. */
   function habilitar(j, n, hay) {
     let k = 0, fotos = 0; j.palabras.push(...n.palabras.filter(p => !j.palabras.some(x => x.id === p.id)));
@@ -394,7 +394,7 @@ const nivel = x => x.rareza === "epica" ? 3 : x.rareza === "rara" ? K.mito(J) ? 
   }
   function alDia(j) {
     if (!j.galeria || (j.revision || 0) >= REVISION) return j; const t = Plantillas.map(t => t.crear()).find(t => t.galeria && t.cartas[0].id === (j.cartas[0] || {}).id); j.revision = REVISION; if (!t) return j;
-    const n = C.normalizar(t), r = n.reglas, hay = new Map(j.cartas.map(c => [c.id, c])), eds = new Set(n.cartas.filter(c => hay.has(c.id)).map(c => c.edicion)), alta = habilitar(j, n, hay), mas = n.cartas.filter(c => !hay.has(c.id) && !eds.has(c.edicion));
+    const n = C.normalizar(t), r = n.reglas, hay = new Map(j.cartas.map(c => [c.id, c])), tapa = !j.tema.reverso && n.tema.reverso && (j.tema.reverso = n.tema.reverso, j.imagenes[n.tema.reverso] = n.imagenes[n.tema.reverso]), eds = new Set(n.cartas.filter(c => hay.has(c.id)).map(c => c.edicion)), alta = habilitar(j, n, hay), mas = n.cartas.filter(c => !hay.has(c.id) && !eds.has(c.edicion));
     /* Ediciones que no existían cuando se guardó: se suman sin tocar las cartas, los mazos ni las imágenes que ya había. */
     if (mas.length) {
       for (const c of n.cartas) if (hay.has(c.id) && c.edicion) hay.get(c.id).edicion = c.edicion;
@@ -429,7 +429,7 @@ const nivel = x => x.rareza === "epica" ? 3 : x.rareza === "rara" ? K.mito(J) ? 
     borrarCarta: () => { const id = sel; editando = false; estructura(j => j.cartas = j.cartas.filter(c => c.id !== id)); nota("Carta eliminada. Puedes deshacerlo."); },
     palabra: d => estructura(() => { const c = leer(d.r); c.palabras = c.palabras.includes(d.id) ? c.palabras.filter(x => x !== d.id) : [...c.palabras, d.id]; }),
     masHab: d => estructura(() => leer(d.r).push({ cuando: "al_entrar", efecto: "robar", n: 1 })), quitar: d => estructura(() => leer(d.r).splice(+d.i, 1)),
-    variar: d => { cambiar(() => leer(d.r).semilla = Math.floor(Math.random() * 9e5)); refrescar(d.r); }, subirReverso: () => subirImagen("Reverso cambiado", (j, k) => j.tema.reverso = k), sinReverso: () => estructura(j => delete j.tema.reverso), sinImagen: d => estructura(() => leer(d.r).imagen = ""), subir,
+    variar: d => { cambiar(() => leer(d.r).semilla = Math.floor(Math.random() * 9e5)); refrescar(d.r); }, subirReverso: () => subirImagen("Reverso cambiado", (j, k) => j.tema.reverso = k), sinReverso: () => estructura(j => { const o = J.galeria && Plantillas.map(t => t.crear()).find(t => t.galeria && t.cartas[0].id === J.cartas[0].id); if (o && o.tema.reverso) { j.tema.reverso = o.tema.reverso; j.imagenes[o.tema.reverso] = o.imagenes[o.tema.reverso]; } else delete j.tema.reverso; }), sinImagen: d => estructura(() => leer(d.r).imagen = ""), subir,
     fase: d => estructura(j => { const [f] = j.fases.splice(+d.i, 1); j.fases.splice(+d.i + +d.d, 0, f); }), masFase: d => estructura(j => { const f = { tipo: d.t, nombre: C.FASES[d.t].nombre }, k = j.fases.findIndex(x => x.tipo === "final"); j.fases.splice(k < 0 || d.t === "final" ? j.fases.length : k, 0, f); }),
     masPalabra: () => { estructura(j => j.palabras.push({ nombre: "Palabra nueva", regla: "", habilidades: [] })); const l = document.querySelectorAll("#vista details.hab"); const u = [...l].filter(x => x.querySelector('[data-r="palabras"]')).pop(); if (u) { u.open = true; u.querySelector("input").focus(); } },
     masFaccion: () => estructura(j => j.facciones.push({ nombre: "Facción nueva", color: "#4f7f8c" })),
