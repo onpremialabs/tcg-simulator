@@ -15,12 +15,12 @@ function mesa() {
 }
 const [YO, EL] = [0, 1], mazo = (P, j) => P.E.js[j].mazo.length;
 
-test("catálogo: 599 cartas de cuatro ediciones, con imagen, y mazos legales", () => {
-  ok.equal(J.cartas.length, 599); const n = {}; J.cartas.forEach(c => n[c.edicion] = (n[c.edicion] || 0) + 1);
-  ok.deepEqual(n, { "El Reto": 174, "Mundo Gótico": 174, "La Ira del Nahual": 126, Ragnarok: 125 });
-  ok.ok(J.cartas.every(c => /^\w+\/\w+$/.test(c.imagen))); for (const m of J.mazos) ok.deepEqual(C.validarMazo(J, m), [], m.nombre);
+test("catálogo: 1005 cartas de ocho ediciones y mazos legales", () => {
+  ok.equal(J.cartas.length, 1005); const n = {}; J.cartas.forEach(c => n[c.edicion] = (n[c.edicion] || 0) + 1);
+  ok.deepEqual(n, { "El Reto": 126, "El Reto: Extensión": 48, "Mundo Gótico": 126, "Mundo Gótico: Extensión": 48, "La Ira del Nahual": 126, Ragnarok: 125, "La Cofradía": 170, "Espíritu de Dragón": 236 });
+  ok.ok(J.cartas.every(c => /^\w+\/\w+$/.test(c.imagen) || !c.imagen && /^(co|es)/.test(c.id))); for (const m of J.mazos) ok.deepEqual(C.validarMazo(J, m), [], m.nombre);
   /* Lo que no se ejecuta lo dice; nunca a medias. */
-  ok.ok(J.cartas.every(c => !(c.pendiente && (c.habilidades.length || c.palabras.some(p => p !== "unica")))));
+  ok.ok(J.cartas.every(c => !(c.pendiente && (c.habilidades.length || c.palabras.some(p => !/^(unica|sin_limite)$/.test(p))))));
 });
 test("copias: hasta tres de cada carta, oros incluidos, y una de las únicas", () => {
   const n = id => C.copiasDe(J, J.cartas.find(c => c.id === id)); for (const id of ["el004", "el002", "ir109", "mu071"]) ok.equal(n(id), 3, id);
@@ -30,7 +30,7 @@ test("copias: hasta tres de cada carta, oros incluidos, y una de las únicas", (
 });
 test("galería: cada carta tiene su imagen en el archivo que indica", () => {
   const fs = require("fs"), dir = require("path").join(__dirname, "../galeria"); for (const f of fs.readdirSync(dir)) require("path").extname(f) === ".js" && !f.startsWith("pk_") && require(dir + "/" + f);
-  ok.deepEqual(J.cartas.filter(c => !/^data:image\/webp;base64,/.test(Galeria[c.imagen] || "")).map(c => c.id), []); ok.equal(Object.keys(Galeria).length, 599);
+  ok.deepEqual(J.cartas.filter(c => c.imagen && !/^data:image\/webp;base64,/.test(Galeria[c.imagen] || "")).map(c => c.id), []); ok.equal(Object.keys(Galeria).length, 599);
 });
 test("inicio: ocho cartas, oro inicial fuera del mazo y cambio de mano por una menos", () => {
   const P = M.crear(J, J.mazos[0], J.mazos[1], { semilla: 1, empieza: 0 }), K = P.E.js[0]; ok.deepEqual([K.mano.length, K.recursos.length, K.mazo.length], [8, 1, 41]);
@@ -87,4 +87,22 @@ test("mazo armado: para cada raza sale completo, legal y sin cartas pendientes",
 test("los ocho mazos se enfrentan entre sí sin jugadas ilegales ni cartas perdidas", () => {
   for (let a = 0; a < 8; a++) { const b = (a + 3) % 8, P = M.crear(J, J.mazos[a], J.mazos[b], { semilla: a }); let n = 0;
     while (P.E.ganador === null && n++ < 4000) { ok.equal(M.aplicar(P, IA.elegir(P)), ""); ok.equal(P.E.js.reduce((q, K) => q + K.mazo.length + K.mano.length + K.cementerio.length + K.recursos.length + K.reliquias.length + K.mesa.reduce((w, i) => w + 1 + (i.armas || []).length, 0), P.E.pila ? 1 : 0), 100); } ok.notEqual(P.E.ganador, null); }
+});
+
+test("ediciones nuevas: las reimpresiones iguales heredan habilidad e imagen y las demás no toman una ajena", () => {
+  const co = J.cartas.filter(c => c.edicion === "La Cofradía"), viejas = J.cartas.filter(c => /^(el|mu|ir|ra)/.test(c.id)), con = co.filter(c => c.imagen); ok.equal(con.length, 58);
+  for (const c of con) { const v = viejas.find(x => x.imagen === c.imagen); ok.equal(v.nombre, c.nombre); ok.deepEqual([c.coste, c.fuerza, c.tipo], [v.coste, v.fuerza, v.tipo], c.nombre); }
+  ok.ok(J.cartas.filter(c => c.edicion === "Espíritu de Dragón").every(c => !c.imagen && !c.ambiente)); for (const f of ["kami", "xian", "criaturas", "campeon"]) ok.ok(J.cartas.filter(c => c.faccion === f).length > 20, f);
+});
+test("Espíritu de Dragón: razas, armas y buscas condicionadas", () => {
+  const P = mesa(), a = P.pon(YO, "es019"), n = M.fuerza(P, 0, a); P.pon(YO, "es001"); ok.equal(M.fuerza(P, 0, a), n + 2); /* Bishamon: +1 por el otro Kami y +1 de Hotei */
+  const Q = mesa(), x = Q.pon(YO, "es008"), y = Q.pon(EL, "es008"), f = M.fuerza(Q, 0, x); Q.lanza("es218", x.uid); ok.equal(M.fuerza(Q, 0, x), f + 2); Q.lanza("es206", y.uid); ok.equal(M.fuerza(Q, 1, y), Math.max(0, f - 3));
+  const R = mesa(); ok.notEqual(M.jugable(R, R.pon(YO, "es153", "mano")), ""); R.pon(YO, "es040"); R.lanza("es153"); ok.equal(R.E.pendiente && R.E.pendiente.t, "elegir");
+});
+test("todas las habilidades nuevas se juegan sin errores contra la IA", () => {
+  for (const pre of ["co", "es"]) for (let s = 0; s < 12; s++) {
+    const l = J.cartas.filter(c => c.id.startsWith(pre) && (!c.pendiente || c.tipo === "recurso")), m = k => { const r = {}; let q = 0, i = s * 7 + k * 3; for (const c of l.filter(c => c.tipo === "recurso" && !c.habilidades.length).slice(0, 6)) { r[c.id] = 3; q += 3; } while (q < 50) { const c = l[i++ * 13 % l.length]; if (c.tipo !== "recurso" && !r[c.id]) { r[c.id] = 1; q++; } } return { id: "m" + k, nombre: "M" + k, cartas: r }; };
+    const P = M.crear(J, m(0), m(1), { semilla: s + 1, empieza: s % 2 }); let n = 0; while (P.E.ganador === null && n++ < 4000) ok.equal(M.aplicar(P, IA.elegir(P)), "");
+    ok.notEqual(P.E.ganador, null, pre + s);
+  }
 });

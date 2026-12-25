@@ -166,5 +166,10 @@ Muro de lanzas,Trampa,0,,,Guerrero,"Cuando tu oponente ataca, detiene el ataque.
   /* Empareja imágenes con cartas por el nombre del archivo. */
   const sinExt = s => llano(String(s).split(/[\\/]/).pop().replace(/\.[a-z0-9]{2,5}$/i, "")).replace(/[^a-z0-9]+/g, " ").trim();
   function emparejar(archivos, nombres) { const m = new Map(nombres.map((n, i) => [sinExt(n), i])), r = {}; for (const [id, l] of Object.entries(archivos)) { const k = l.map(sinExt).find(x => m.has(x)); if (k !== undefined) r[id] = m.get(k); } return r; }
-  const api = { emparejar, csv, xlsx, reglas, cartas, frase, codigo, REGLAS_EJEMPLO, CARTAS_EJEMPLO, claves: () => CLAVES.length }; g.Importar = api; if (typeof module === "object") module.exports = api;
+  /* Imágenes para las cartas de una edición: por nombre de archivo («Hotei.jpg») o por su número («12.jpg», «012 Hotei.png»). */
+  function porEdicion(cartas, nombres) {
+    const r = {}, num = c => { const m = /(\d+)$/.exec(c.id); return m ? +m[1] : 0; }, nom = new Map(cartas.map(c => [sinExt(c.nombre), c])), nu = new Map(cartas.map(c => [num(c), c]));
+    nombres.forEach((n, i) => { const k = sinExt(n), m = /^(\d+)( .*)?$/.exec(k), c = nom.get(k) || m && (nom.get((m[2] || "").trim()) || !m[2] && nu.get(+m[1])); if (c && !(c.id in r)) r[c.id] = i; }); return r;
+  }
+  const api = { emparejar, porEdicion, csv, xlsx, reglas, cartas, frase, codigo, REGLAS_EJEMPLO, CARTAS_EJEMPLO, claves: () => CLAVES.length }; g.Importar = api; if (typeof module === "object") module.exports = api;
 })(globalThis);

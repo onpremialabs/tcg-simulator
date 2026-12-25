@@ -4,7 +4,7 @@
   const C = typeof module === "object" ? require("./catalogo.js") : g.Catalogo, TAM = 6;
   const energia = c => c.tipo === "recurso" && !c.da && !c.especial && !c.pendiente && !c.habilidades.length;
   /* Las ediciones de Mitos y Leyendas usan la escala Real, Cortesana, Vasalla y Oro. */
-  const EDICIONES_MYL = new Set(["El Reto", "Mundo Gótico", "La Ira del Nahual", "Ragnarok"]), mito = juego => juego.reglas.recurso === "cartas" && juego.cartas.some(c => EDICIONES_MYL.has(c.edicion));
+  const EDICIONES_MYL = new Set(["El Reto", "Mundo Gótico", "La Ira del Nahual", "Ragnarok", "El Reto: Extensión", "Mundo Gótico: Extensión", "La Cofradía", "Espíritu de Dragón"]), mito = juego => juego.reglas.recurso === "cartas" && juego.cartas.some(c => EDICIONES_MYL.has(c.edicion));
   const deSobre = juego => mito(juego) ? juego.cartas : juego.cartas.filter(c => !energia(c));
   /* Números de las infrecuentes en cada expansión; el catálogo solo separa comunes, raras y holográficas. */
   const INFRECUENTES = {
@@ -41,7 +41,8 @@
     }
     /* Mitos y Leyendas: 6 Vasallas, 1 Oro sin habilidad, 3 Cortesanas y 1 Real al final. */
     if (mito(juego)) {
-      const oro = todas.filter(energia), vas = com.filter(c => !energia(c)), o = (...l) => l.find(x => x.length) || todas;
+      /* Las extensiones no traen Oros: el suyo es de la edición base. */
+      const base = edicion.split(":")[0], pr = todas.filter(energia), oro = pr.length ? pr : juego.cartas.filter(c => energia(c) && c.edicion === base), vas = com.filter(c => !energia(c)), o = (...l) => l.find(x => x.length) || todas;
       for (let i = 0; i < 6; i++) saca(o(vas)); saca(o(oro, vas)); for (let i = 0; i < 3; i++) saca(o(rar, vas)); saca(o(epi, rar)); return r.map(c => c.id);
     }
     for (let i = 0; i < TAM - 1; i++) saca(rar.length && azar() < .12 ? rar : base);

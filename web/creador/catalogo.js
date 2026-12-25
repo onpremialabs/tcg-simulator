@@ -149,7 +149,7 @@
     }
     const vistos = new Set();
     const unico = (v, p) => { let i = typeof v === "string" && /^[\w-]{1,60}$/.test(v) && !vistos.has(v) ? v : id(p); vistos.add(i); return i; };
-    const facciones = lista(j.facciones).slice(0, 12).map(f => ({ id: unico(f.id, "f"), nombre: cad(f.nombre, 30, "Facción"), color: color(f.color, "#777777") }));
+    const facciones = lista(j.facciones).slice(0, 24).map(f => ({ id: unico(f.id, "f"), nombre: cad(f.nombre, 30, "Facción"), color: color(f.color, "#777777") }));
     if (!facciones.length) facciones.push({ id: unico("neutral", "f"), nombre: "Neutral", color: "#6b7a80" });
     const palabras = lista(j.palabras).slice(0, 40).map(p => ({ id: unico(p.id, "p"), nombre: cad(p.nombre, 30, "Palabra"), regla: clave(p.regla, REGLAS_PALABRA, ""), habilidades: lista(p.habilidades).slice(0, 4).map(normHabilidad) }));
     const cartas = lista(j.cartas).slice(0, 1500).map(c => ({

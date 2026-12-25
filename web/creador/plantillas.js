@@ -5,19 +5,22 @@
   const palabras = n => Object.entries(n).map(([regla, nombre]) => ({ id: regla, nombre, regla, habilidades: [] }));
   const fases = (...a) => a.map(([tipo, nombre]) => ({ tipo, nombre }));
 
-  /* Mitos y Leyendas, Primera Era: cartas reales de El Reto a Ragnarok y reglas del manual oficial. */
+  /* Mitos y Leyendas, Primera Era: cartas reales de El Reto a Espíritu de Dragón y reglas del manual oficial. */
   const m = (oro, l) => { const r = {}; l.trim().split(/\s+/).forEach(x => { const [i, n] = x.split("*"); r[i] = +n || 3; }); let q = 50 - Object.values(r).reduce((a, b) => a + b, 0); for (let i = 0; q > 0; i++, q--) { const o = oro[i % oro.length]; r[o] = (r[o] || 0) + 1; } return r; };
+  /* Motivo de la ilustración generada, para las cartas que aún no llevan imagen. */
+  const MOT = { arma: ["espada"], recurso: ["cristal", "torre", "bosque"], reliquia: ["torre", "ojo", "engranaje", "cristal"], hechizo: ["llama", "ola", "cristal", "ojo", "luna"], kami: ["volcan", "ola", "luna", "bosque", "llama"], xian: ["bosque", "ola", "ojo", "volcan"], criaturas: ["serpiente", "espectro", "ojo", "bosque"], campeon: ["torre", "espada", "volcan", "barco"], criatura: ["luna", "bosque", "volcan", "espectro", "serpiente"] };
+  const motivo = (c, i) => { const l = MOT[c.t === "criatura" && MOT[c.r] ? c.r : c.t]; return l[i % l.length]; };
   function primera() {
     const datos = g.PrimeraEra || (typeof require === "function" ? require("./primera_era.js") : []);
     const oros = p => datos.filter(c => c.t === "recurso" && c.id.startsWith(p) && !c.x).map(c => c.id).slice(0, 6);
     return C.normalizar({
-      id: "primera_era", nombre: "Mitos y Leyendas", descripcion: "Primera Era, de El Reto a Ragnarok: 599 cartas. Tu mazo es tu castillo y pierdes cuando se vacía.",
+      id: "primera_era", nombre: "Mitos y Leyendas", descripcion: "De El Reto a Espíritu de Dragón: 1005 cartas en ocho ediciones. Tu mazo es tu castillo y pierdes cuando se vacía.",
       tema: { mesa: "#2b1c14", borde: "#e2b04a", dorso: "#3a1410" }, tipos: { criatura: "Aliado", hechizo: "Talismán", reliquia: "Tótem", recurso: "Oro" }, galeria: true,
       reglas: { vida: "mazo", tamanoMazo: 50, copias: 3, manoInicial: 8, limiteMano: 8, robo: 1, recurso: "cartas", nombreRecurso: "Oro", recursoInicial: 1, recursoMaximo: 20, combate: "bloqueo", choque: "comparacion", excedente: true, maxMesa: 10, limiteTurnos: 150, primeroRoba: true, primeroAtaca: true, guerra: true, mulligan: true, recursoDelMazo: true, recursoPrimero: true, fuerzaCero: true, activarAgota: false, recursoSinLimite: false },
       fases: fases(["enderezar", "Agrupación"], ["principal", "Vigilia"], ["combate", "Batalla Mitológica"], ["final", "Fase final"], ["robar", "Robar"]),
-      facciones: [["neutral", "Sin raza", "#8a7a62"], ["vampiro", "Vampiro", "#8f2338"], ["cazador", "Cazador", "#5f6f3a"], ["licantropo", "Licántropo", "#7a5230"], ["chaman", "Chamán", "#2f8f86"], ["guerrero", "Guerrero", "#c4622f"], ["bestia", "Bestia", "#3d8a4f"], ["dios", "Dios", "#c79a2c"], ["abominacion", "Abominación", "#5a4a8f"], ["barbaro", "Bárbaro", "#2f6fb0"], ["caballero", "Caballero", "#6d7f92"], ["dragon", "Dragón", "#b0302a"]].map(([id, nombre, color]) => ({ id, nombre, color })),
+      facciones: [["neutral", "Sin raza", "#8a7a62"], ["vampiro", "Vampiro", "#8f2338"], ["cazador", "Cazador", "#5f6f3a"], ["licantropo", "Licántropo", "#7a5230"], ["chaman", "Chamán", "#2f8f86"], ["guerrero", "Guerrero", "#c4622f"], ["bestia", "Bestia", "#3d8a4f"], ["dios", "Dios", "#c79a2c"], ["abominacion", "Abominación", "#5a4a8f"], ["barbaro", "Bárbaro", "#2f6fb0"], ["caballero", "Caballero", "#6d7f92"], ["dragon", "Dragón", "#b0302a"], ["kami", "Kami", "#c2447a"], ["xian", "Xian", "#3a8f8a"], ["criaturas", "Criatura", "#6b7f2f"], ["campeon", "Campeón", "#a8641f"]].map(([id, nombre, color]) => ({ id, nombre, color })),
       palabras: palabras({ esquiva: "Imbloqueable", prisa: "Ataque inmediato", solo_bloquea: "Solo bloquea", debe_atacar: "Debe atacar", vuelve: "Vuelve a la defensa", caza: "Bloquea imbloqueables", porta2: "Dos armas", quieta: "Inmóvil", unica: "Carta única", sin_limite: "Sin límite de copias" }),
-      cartas: datos.map((c, i) => ({ id: c.id, nombre: c.n, tipo: c.t, coste: c.c || 0, fuerza: c.f || 0, vida: 1, faccion: c.r || "neutral", rareza: c.z || "comun", palabras: c.p || [], habilidades: c.h || [], pendiente: c.x || "", ambiente: c.a || "", imagen: c.i, completa: true, edicion: c.e, enRival: c.enRival, motivo: c.t === "arma" ? "espada" : c.t === "recurso" ? "cristal" : "luna", semilla: i + 1 })),
+      cartas: datos.map((c, i) => ({ id: c.id, nombre: c.n, tipo: c.t, coste: c.c || 0, fuerza: c.f || 0, vida: 1, faccion: c.r || "neutral", rareza: c.z || "comun", palabras: c.p || [], habilidades: c.h || [], pendiente: c.x || "", ambiente: c.a || "", imagen: c.i, completa: true, edicion: c.e, enRival: c.enRival, motivo: motivo(c, i), semilla: i + 1 })),
       mazos: [
         ["reto", "Leyendas de El Reto", "el", "el014 el099*2 el027*2 el138 el120 el098 el157*2 el142 el147 el083 el046 el031*2 el168*2 el114*2"],
         ["vampiros", "Vampiros (Mundo Gótico)", "mu", "mu072 mu150 mu154 mu161*2 mu149 mu084 mu071 mu078*2 mu073 mu146 mu019 mu030*1 mu128*2"],
@@ -45,7 +48,7 @@
     });
   }
   const api = [
-    { id: "primera", nombre: "Mitos y Leyendas", estilo: "Primera Era", texto: "599 cartas reales, de El Reto a Ragnarok, con las reglas del manual.", crear: primera },
+    { id: "primera", nombre: "Mitos y Leyendas", estilo: "Ocho ediciones", texto: "1005 cartas, de El Reto a Espíritu de Dragón, con las reglas del manual.", crear: primera },
     { id: "pokemon", nombre: "Pokémon", estilo: "Base Set a Neo Destiny", texto: "1070 cartas reales de las once primeras expansiones, con sus mazos temáticos.", crear: pokemon },
   ];
   /* Puntos de partida para crear un juego subiendo reglas y cartas: solo reglas, sin cartas ni mazos. */

@@ -23,7 +23,7 @@ test("mazo con lo de los sobres: respeta lo que se tiene y acaba siendo legal", 
 });
 test("sobre de Mitos y Leyendas: 6 Vasallas, 1 Oro sin habilidad, 3 Cortesanas y 1 Real", () => {
   const j = PL.find(t => t.id === "primera").crear(), de = Object.fromEntries(j.cartas.map(c => [c.id, c])); assert.equal(K.tamano(j), 11);
-  for (const e of [...K.ediciones(j), ""]) for (let n = 0; n < 200; n++) { const l = K.abrirSobre(j, Math.random, e), z = l.map(i => K.rareza(de[i])); assert.deepEqual(z, [...Array(6).fill("Vasalla"), "Oro", ...Array(3).fill("Cortesana"), "Real"]); assert.equal(new Set(l).size, 11); assert.equal(new Set(l.map(i => de[i].edicion)).size, 1); assert.ok(!de[l[6]].pendiente && !de[l[6]].habilidades.length); }
+  for (const e of [...K.ediciones(j), ""]) for (let n = 0; n < 200; n++) { const l = K.abrirSobre(j, Math.random, e), z = l.map(i => K.rareza(de[i])); assert.deepEqual(z, [...Array(6).fill("Vasalla"), "Oro", ...Array(3).fill("Cortesana"), "Real"]); assert.equal(new Set(l).size, 11); assert.equal(new Set(l.filter((_, k) => k !== 6).map(i => de[i].edicion)).size, 1); if (e) assert.equal(de[l[6]].edicion, e.split(":")[0]); assert.ok(!de[l[6]].pendiente && !de[l[6]].habilidades.length); }
 });
 test("colección ordenada por número, de la primera a la última, y completa", () => {
   for (const id of ["pokemon", "primera"]) { const j = PL.find(t => t.id === id).crear(); assert.equal(K.album(j).length, j.cartas.length); for (const e of K.ediciones(j)) { const n = K.album(j, e).map(K.numero); assert.equal(n.length, j.cartas.filter(c => c.edicion === e).length); assert.ok(n.every((x, i) => x > (i ? n[i - 1] : 0)), e); } }
