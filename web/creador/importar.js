@@ -52,9 +52,11 @@
   ];
   const idde = (n, p) => (p + "_" + llano(n).replace(/[^a-z0-9]+/g, "_")).slice(0, 50);
   const reglaDe = t => elige(t || "", { esquiva: /esquiv|imbloque|evasi|volar|sigilo|ataque directo/, guardian: /guardian|provoca|taunt/, barrera: /barrera|escudo|blinda/, drenar: /dren|vincul|chupa/, letal: /letal|toque mortal|veneno/, arrollar: /arroll|perfor|pisote|trample/, inmune: /inmun|intoca|indemne/, prisa: /prisa|furia|celerid|veloz|haste/ }) || "";
+  /* Juego vacío con las reglas de una base: las cartas y sus razas las trae el listado. */
+  const nuevo = id => { const j = PL.bases.find(p => p.id === id).crear(); j.id = C.id("j"); j.facciones = [{ id: "f_neutral", nombre: "Neutral", color: COLORES[11] }]; return j; };
   /* Manifiesto del motor Python: juegos/<id>/juego.json */
   function manifiesto(o) {
-    const j = PL.find(p => p.id === "mitos").crear(); j.id = C.id("j"); j.nombre = o.nombre || "Juego importado"; j.descripcion = o.descripcion || ""; const r = j.reglas, inf = [];
+    const j = nuevo("mitos"); j.nombre = o.nombre || "Juego importado"; j.descripcion = o.descripcion || ""; const r = j.reglas, inf = [];
     for (const [a, b] of [["tamano_mazo", "tamanoMazo"], ["copias_maximas", "copias"], ["mano_inicial", "manoInicial"], ["limite_mano", "limiteMano"], ["limite_turnos", "limiteTurnos"]]) if (Number.isInteger(o[a])) { const [x, y] = C.LIMITES[b]; r[b] = Math.min(y, Math.max(x, o[a])); if (r[b] !== o[a]) inf.push(`${a}: se ajustó a ${r[b]}`); }
     if (o.recurso) r.nombreRecurso = o.recurso; if (Array.isArray(o.palabras_clave)) j.palabras = o.palabras_clave.map(n => ({ id: idde(n, "p"), nombre: String(n)[0].toUpperCase() + String(n).slice(1), regla: reglaDe(n), habilidades: [] })); const no = j.palabras.filter(p => !p.regla).map(p => p.nombre); if (no.length) inf.push("Palabras sin regla equivalente aquí: " + no.join(", ")); if (o.arbol) inf.push("El árbol de habilidades del perfil no existe en la web."); return { juego: j, informe: inf };
   }
@@ -64,7 +66,7 @@
     if (t.startsWith("{")) { let o; try { o = JSON.parse(t); } catch { throw new Error("Las reglas parecen JSON, pero no se pueden leer."); } if (o.reglas && Array.isArray(o.cartas)) return { juego: C.normalizar(o), informe: [] }; if (o.nombre) return manifiesto(o); throw new Error("Ese JSON no es un juego."); }
     const l = t.split(/\r?\n/).map(x => x.replace(/^[\s*•#>-]+/, "").replace(/\*\*/g, "")).filter(x => x.trim()), par = l.map(x => x.match(/^([^:=]{2,40})[:=]\s*(.+)$/)), b = par.find(m => m && /^(base|estilo|parecido a|basado en)$/.test(llano(m[1]))), informe = []; let id = idBase || "blanco";
     if (b) { const x = base(b[2]); if (x) id = x; else informe.push(`Base: no reconozco «${b[2]}»`); }
-    const j = PL.find(p => p.id === id).crear(); j.id = C.id("j"); let ok = 0;
+    const j = nuevo(id); let ok = 0;
     l.forEach((x, i) => { const m = par[i]; if (m === b && m) return; const f = m && CLAVES.find(([r]) => r.test(llano(m[1]))); if (!f) return informe.push(`No entendí: «${x.slice(0, 90)}»`); const e = f[1](m[2].trim(), j); if (e) informe.push(`${m[1].trim()}: ${e}`); if (!e || /ajust|sin regla/.test(e)) ok++; });
     return { juego: C.normalizar(j), informe, leidas: ok };
   }
@@ -144,10 +146,23 @@ Invocaciones por turno: 1
 Tributos: sí
 Fases: Robo, Principal 1 (principal), Batalla, Principal 2 (principal), Final, Espera (enderezar)
 Facciones: Dragón, Guerrero, Hechicero`;
-  const CARTAS_EJEMPLO = `nombre,tipo,nivel,ataque,defensa,raza,habilidad,copias
-Dragón de ceniza,Monstruo,4,1800,1200,Dragón,,3
-Maga del faro,Monstruo,3,1200,1500,Hechicero,"Cuando entra en juego, roba una carta.",3
-Tormenta,Magia,0,,,Hechicero,Destruye un monstruo objetivo.,2`;
+  const CARTAS_EJEMPLO = `nombre,tipo,nivel,ataque,defensa,raza,habilidad
+Dragón de ceniza,Monstruo,4,1800,1200,Dragón,
+Cría de brasa,Monstruo,3,1300,1000,Dragón,
+Sierpe del risco,Monstruo,4,1600,1700,Dragón,
+Dragón del trueno,Monstruo,6,2400,1900,Dragón,
+Vigía del puente,Monstruo,3,900,2000,Guerrero,
+Lancera gris,Monstruo,4,1700,1100,Guerrero,
+Espadachín errante,Monstruo,4,1900,700,Guerrero,
+Capitán de la torre,Monstruo,5,2200,1600,Guerrero,
+Maga del faro,Monstruo,3,1200,1500,Hechicero,"Cuando entra en juego, roba una carta."
+Vidente de sal,Monstruo,4,1500,1400,Hechicero,
+Aprendiz de niebla,Monstruo,2,1000,1200,Hechicero,
+Archimaga del eclipse,Monstruo,7,2600,2100,Hechicero,
+Tormenta,Magia,0,,,Hechicero,Destruye un monstruo objetivo.
+Mapa antiguo,Magia,0,,,Guerrero,Roba 2 cartas.
+Lluvia de brasas,Magia,0,,,Dragón,Inflige 500 puntos de daño al rival.
+Muro de lanzas,Trampa,0,,,Guerrero,"Cuando tu oponente ataca, detiene el ataque."`;
   /* Empareja imágenes con cartas por el nombre del archivo. */
   const sinExt = s => llano(String(s).split(/[\\/]/).pop().replace(/\.[a-z0-9]{2,5}$/i, "")).replace(/[^a-z0-9]+/g, " ").trim();
   function emparejar(archivos, nombres) { const m = new Map(nombres.map((n, i) => [sinExt(n), i])), r = {}; for (const [id, l] of Object.entries(archivos)) { const k = l.map(sinExt).find(x => m.has(x)); if (k !== undefined) r[id] = m.get(k); } return r; }

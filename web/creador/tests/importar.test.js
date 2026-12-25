@@ -8,10 +8,10 @@ test("reglas en texto parten de un estilo y avisan de lo que no entienden", () =
 });
 test("8.000 puntos y palabras clave con nombre propio", () => { const { juego: j } = I.reglas("vida: 8.000\npalabras clave: Furia, Muralla = guardián"); ok.equal(j.reglas.puntosVida, 8000); ok.deepEqual(j.palabras.map(p => p.regla), ["prisa", "guardian"]); });
 test("ejemplos incluidos: reglas y cartas se leen sin avisos y se juegan", () => {
-  const r = I.reglas(I.REGLAS_EJEMPLO); ok.deepEqual(r.informe, []); const x = I.cartas(r.juego, I.csv(I.CARTAS_EJEMPLO), "agregar"); ok.equal(x.pend, 0); const c = x.juego.cartas.find(c => c.nombre === "Maga del faro"); ok.deepEqual([c.fuerza, c.vida, c.habilidades[0].efecto], [1200, 1500, "robar"]); ok.equal(x.juego.cartas.find(c => c.nombre === "Tormenta").habilidades[0].efecto, "destruir"); juega({ ...x.juego, mazos: x.juego.mazos.slice(0, 2) });
+  const r = I.reglas(I.REGLAS_EJEMPLO); ok.deepEqual(r.informe, []); const x = I.cartas(r.juego, I.csv(I.CARTAS_EJEMPLO), "reemplazar"); ok.equal(x.pend, 0); const c = x.juego.cartas.find(c => c.nombre === "Maga del faro"); ok.deepEqual([c.fuerza, c.vida, c.habilidades[0].efecto], [1200, 1500, "robar"]); ok.equal(x.juego.cartas.find(c => c.nombre === "Tormenta").habilidades[0].efecto, "destruir"); juega(x.juego);
 });
 test("CSV: comillas, separadores y actualización de una carta existente", () => {
-  ok.deepEqual(I.csv('a;b\n"x;""y""";2'), [["a", "b"], ['x;"y"', "2"]]); const r = I.reglas("estilo: yugioh").juego, n = r.cartas.length, x = I.cartas(r, I.csv("nombre\tatk\tdef\nWyverno rojo\t2100\t900"), "agregar"); ok.equal(x.juego.cartas.length, n); ok.equal(x.act, 1); ok.equal(x.juego.cartas.find(c => c.nombre === "Wyverno rojo").fuerza, 2100);
+  ok.deepEqual(I.csv('a;b\n"x;""y""";2'), [["a", "b"], ['x;"y"', "2"]]); const r = require("./juegos.js").find(p => p.id === "arcano").crear(), n = r.cartas.length, x = I.cartas(r, I.csv("nombre\tatk\tdef\nWyverno rojo\t2100\t900"), "agregar"); ok.equal(x.juego.cartas.length, n); ok.equal(x.act, 1); ok.equal(x.juego.cartas.find(c => c.nombre === "Wyverno rojo").fuerza, 2100);
 });
 test("estilo Pokémon desde lista: ataques, evolución y energías creadas", () => {
   const x = I.cartas(I.reglas("estilo: pokemon\nmazo: 30").juego, I.csv("nombre,tipo,ps,elemento,ataques,evoluciona de,debilidad\nLumi,Básico,60,Luz,Destello 1 20; Rayo 2 40,,Sombra\nLumirex,Fase 1,110,Luz,Alba 3 90,Lumi,Sombra\nUmbro,Básico,70,Sombra,Garra 1 20,,Luz\nNocto,Básico,60,Sombra,Eco 1 20,,Luz\nAura,Básico,60,Luz,Pulso 1 20,,Sombra\nFosco,Básico,60,Sombra,Bruma 1 20,,Luz"), "reemplazar"), j = x.juego, l = j.cartas.find(c => c.nombre === "Lumirex"); ok.equal(l.evolucionaDe, j.cartas.find(c => c.nombre === "Lumi").id); ok.equal(l.ataques[0].dano, 90); ok.equal(j.cartas.filter(c => c.tipo === "recurso").length, 2);
@@ -24,3 +24,7 @@ test("Excel real de las cartas VK: se lee entero, se juega e informa lo pendient
 });
 test("frases condicionales no se ejecutan a medias", () => { for (const t of ["Roba una carta por cada Dragón que controles.", "Si controlas 4 Héroes, roba 2 cartas.", "Puedes robar 2 cartas."]) ok.equal(I.frase(t, "hechizo"), null, t); ok.equal(I.frase("Paga 2 Oros - Destruye un Aliado objetivo.", "criatura").coste, 2); });
 test("lista sin títulos da un error claro", () => ok.throws(() => I.cartas(I.reglas("").juego, I.csv("Lobo,3,2"), "agregar"), /títulos/));
+test("solo quedan dos juegos y las bases traen reglas, no cartas", () => {
+  const PL = require("../plantillas.js"); ok.deepEqual(PL.map(p => p.nombre), ["Mitos y Leyendas", "Pokémon"]);
+  for (const b of PL.bases) { const j = I.reglas("", b.id).juego; ok.equal(j.cartas.length + j.mazos.length, 0, b.id); const x = I.cartas(j, I.csv("nombre,tipo,coste,fuerza,vida\n" + Array.from({ length: 24 }, (_, i) => `Bicho ${i},criatura,${1 + i % 3},${2 + i % 3},${30 + i}`).join("\n")), "reemplazar"); ok.deepEqual(C.revisar(x.juego).filter(p => p.grave), [], b.id); juega(x.juego); }
+});

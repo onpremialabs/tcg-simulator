@@ -1,5 +1,5 @@
 "use strict";
-const test = require("node:test"), assert = require("node:assert"), { Enlace } = require("../enlace.js"), M = require("../motor.js"), IA = require("../ia.js"), PL = require("../plantillas.js");
+const test = require("node:test"), assert = require("node:assert"), { Enlace } = require("../enlace.js"), M = require("../motor.js"), IA = require("../ia.js"), PL = require("./juegos.js");
 
 function par(perdida) {
   let s = 7; const azar = () => (s = (s * 16807) % 2147483647) / 2147483647; let a, b;

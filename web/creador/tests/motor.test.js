@@ -1,6 +1,6 @@
 "use strict";
 const test = require("node:test"), ok = require("node:assert/strict");
-const C = require("../catalogo.js"), M = require("../motor.js"), IA = require("../ia.js"), PL = require("../plantillas.js");
+const C = require("../catalogo.js"), M = require("../motor.js"), IA = require("../ia.js"), PL = require("./juegos.js");
 
 const h = (cuando, efecto, n, objetivo, x) => ({ cuando, efecto, n, objetivo, ...x });
 /* Juego mínimo: `cartas` se añaden a una vainilla; la mesa se arma a mano. */

@@ -1,5 +1,5 @@
 "use strict";
-const test = require("node:test"), assert = require("node:assert"), K = require("../coleccion.js"), PL = require("../plantillas.js"), C = require("../catalogo.js");
+const test = require("node:test"), assert = require("node:assert"), K = require("../coleccion.js"), PL = require("./juegos.js"), C = require("../catalogo.js");
 test("sobre: tamaño del juego, cartas reales y una rara asegurada al final", () => {
   for (const t of PL) { const j = t.crear(), hay = j.cartas.some(c => c.tipo !== "recurso" && c.rareza !== "comun"); for (let n = 0; n < 200; n++) { const s = K.abrirSobre(j).map(i => j.cartas.find(c => c.id === i)); assert.equal(s.length, K.tamano(j)); assert.ok(s.every(Boolean)); if (hay) assert.notEqual(s.at(-1).rareza, "comun", t.id); } }
   assert.deepEqual(K.abrirSobre(C.normalizar({ cartas: [], reglas: {} })), []);

@@ -33,8 +33,8 @@ En un teléfono hace falta servirla: el archivo suelto no encuentra los demás.
 - **Mazos**: «Crear mazo» lee una lista en texto (`4 Nombre`, con edición y número opcionales), arma uno
   por raza y edición, copia otro o parte vacío. Quedan guardados en el navegador; «Copiar lista» los saca en texto. «Probar mazo» lo
   juega contra la máquina sin salir del editor.
-- **Inicio**: elige un juego de base (estilo Mitos y Leyendas, Pokémon o Yu-Gi-Oh, con cartas
-  propias) y juega al instante. La guía «Cómo se juega» se redacta sola desde las reglas.
+- **Inicio**: elige Mitos y Leyendas o Pokémon, o crea otro juego subiendo sus reglas y su listado
+  de cartas. Los que creas aparecen ahí mismo. La guía «Cómo se juega» se redacta sola desde las reglas.
 - **Jugar**: contra la IA, dos personas en un dispositivo, otra persona en línea o IA contra IA.
   El laboratorio simula 200 partidas y muestra qué mazo o carta pesa demasiado.
 - **Sobres**: se rasgan y se ven carta a carta, sin límite, por edición. Los de Pokémon traen 11: 7 comunes (2 Energías básicas si la expansión las tiene), 3 infrecuentes y 1 rara, holográfica en uno de cada tres; los de Mitos y Leyendas, 6 Vasallas, 1 Oro, 3 Cortesanas y 1 Real. `efectos.js` pone partículas, destello y sonido. El envoltorio es original y admite imagen propia. Con lo que sale se arma un mazo.

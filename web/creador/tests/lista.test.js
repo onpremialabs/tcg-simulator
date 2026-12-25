@@ -1,7 +1,7 @@
 "use strict";
 /* Mazos en texto plano y moneda inicial. */
 const test = require("node:test"), ok = require("node:assert/strict");
-const PL = require("../plantillas.js"), C = require("../catalogo.js"), M = require("../motor.js"), IA = require("../ia.js"), L = require("../lista.js");
+const PL = require("./juegos.js"), C = require("../catalogo.js"), M = require("../motor.js"), IA = require("../ia.js"), L = require("../lista.js");
 const c = (id, nombre, edicion, x = {}) => ({ id, nombre, edicion, tipo: "criatura", coste: 1, fuerza: 1, vida: 1, ...x });
 const base = PL.find(p => p.id === "mitos").crear(), J = C.normalizar({ ...base, mazos: [], cartas: [c("a1_1", "Zorro Azul", "Alba"), c("a1_2", "Búho Sabio", "Alba"), c("a1_3", "Zorro Azul", "Alba", { vida: 5 }), c("b2_1", "Zorro Azul", "Bosque Negro", { vida: 3 }), c("b2_7", "Búho Sabio", "Bosque Negro"), c("b2_8", "Prueba #1", "Bosque Negro"), c("b2_9", "Prueba #2", "Bosque Negro"), c("b2_10", "Zorro", "Bosque Negro")] });
 const lee = t => L.leer(J, t), uno = t => { const r = lee(t); ok.equal(r.lineas.length, 1, t + " " + JSON.stringify(r)); return [r.lineas[0].n, r.lineas[0].id]; };
