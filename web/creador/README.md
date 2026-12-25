@@ -22,7 +22,7 @@ En un teléfono hace falta servirla: el archivo suelto no encuentra los demás.
   con su Extensión), La Ira del Nahual, Ragnarok, La Cofradía y Espíritu de Dragón. Las 1005 tienen su imagen; «Subir imágenes» permite cambiarlas por nombre o número. Con las reglas del manual de Primera Era (oro inicial, cambio de
   mano, Guerra de Talismanes, robo al final). 670 de las 821 cartas con texto ejecutan su habilidad
   completa; las demás se juegan sin ella y lo avisan.
-- **Pokémon**: las 1070 cartas de Base Set a Neo Destiny (once expansiones) con sus imágenes, las 53 promos (todavía sin imagen y con algunos efectos sin ejecutar), 29 mazos
+- **Pokémon**: las 1070 cartas de Base Set a Neo Destiny (once expansiones) con sus imágenes, las 53 promos (con algunos efectos sin ejecutar), 29 mazos
   temáticos oficiales y las reglas de la época: Energías por tipo, estados, monedas, debilidad,
   resistencia, retirada, evolución por nombre y seis premios. Se ejecutan todos: 1405
   ataques, 176 entrenadores y 157 poderes. Lo que el motor no entendiera mostraría su texto con «aún no se ejecuta».

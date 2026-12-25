@@ -21,9 +21,7 @@ from PIL import Image
 
 DATOS = "https://raw.githubusercontent.com/PokemonTCG/pokemon-tcg-data/master/cards/en/"
 MAZOS = DATOS.replace("/cards/", "/decks/")
-EXPANSIONES = ["base1", "base2", "base3", "base4", "base5", "gym1", "gym2", "neo1", "neo2", "neo3", "neo4"]
-# De las promos solo se baja el listado: sus imágenes van a mano en `basep/<numero>.webp`.
-SOLO_LISTADO = ["basep"]
+EXPANSIONES = ["base1", "base2", "base3", "base4", "base5", "gym1", "gym2", "neo1", "neo2", "neo3", "neo4", "basep"]
 ANCHO, CALIDAD = 330, 70
 
 
@@ -71,9 +69,6 @@ def main() -> None:
             if getattr(e, "code", 0) != 404:  # algunas expansiones no tienen mazos en la fuente
                 raise
         print(exp, len(cartas))
-    for exp in SOLO_LISTADO:
-        (base / exp).mkdir(parents=True, exist_ok=True)
-        (base / f"{exp}.json").write_bytes(pedir(f"{DATOS}{exp}.json"))
     with ThreadPoolExecutor(6) as grupo:
         fallos = [f for f in grupo.map(imagen, tareas) if f]
     print(f"{len(tareas) - len(fallos)} de {len(tareas)} imágenes")

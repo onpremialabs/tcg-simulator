@@ -51,8 +51,7 @@ for (const [s, ed] of SETS) { const f = path.join(origen, "mazos", s + ".json");
 const TANDA = 24, grupos = {}, suelta = {}; let peso = 0;
 for (const [i, c] of cartas.entries()) {
   const ms = mazos.filter(m => m.cartas[c.id]), s = todas[i].s, a = ms.length > 2 ? "pk_comun" : ms.length ? ms[0].id : `pk_${s}_${Math.floor((suelta[s] = (suelta[s] ?? -1) + 1) / TANDA) + 1}`;
-  const f = path.join(origen, s, todas[i].number + ".webp"); if (s === "basep" && !fs.existsSync(f)) continue; /* Las promos esperan las imágenes del dueño. */
-  c.i = `${a}/${c.id}`; (grupos[a] ||= {})[c.i] = "data:image/webp;base64," + fs.readFileSync(f).toString("base64");
+  const f = path.join(origen, s, todas[i].number + ".webp"); c.i = `${a}/${c.id}`; (grupos[a] ||= {})[c.i] = "data:image/webp;base64," + fs.readFileSync(f).toString("base64");
 }
 for (const f of fs.readdirSync(path.join(web, "galeria"))) if (f.startsWith("pk_") && !grupos[f.replace(/\.js$/, "")]) console.log("sobra galeria/" + f);
 for (const [a, o] of Object.entries(grupos)) { const s = `(globalThis.Galeria ||= {}),Object.assign(Galeria,${JSON.stringify(o)});\n`; peso += s.length; fs.writeFileSync(path.join(web, "galeria", a + ".js"), s); }
