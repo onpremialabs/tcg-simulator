@@ -52,8 +52,10 @@
   /* Mazos para la máquina: los del juego, otros que mezclan ediciones y, al final, los de quien juega. */
   const mezclas = () => { if (!J.galeria || eds().length < 2) return []; const n = {}; for (const c of J.cartas) if (c.tipo === "criatura" && !c.pendiente) n[c.faccion] = (n[c.faccion] || 0) + 1; return J.facciones.slice(1).filter(f => n[f.id] >= 12).map(f => ["x_" + f.id, f.nombre]); };
   const deMezcla = v => { const f = J.facciones.find(f => "x_" + f.id === v), m = f && C.completarMazo(J, { id: "x", nombre: f.nombre, cartas: {} }, [f.id]); return m && !C.validarMazo(J, m).length ? m : null; };
-  function opRivales(i, v) {
-    const buenos = J.mazos.map((m, q) => [q, m]).filter(([q, m]) => q !== i && !C.validarMazo(J, m).length), gr = (t, l) => l.length ? `<optgroup label="${t}">${l.map(([k, n]) => `<option value="${esc(k)}"${String(k) === String(v) ? " selected" : ""}>${esc(n)}</option>`).join("")}</optgroup>` : "", de = q => buenos.filter(([, m]) => esMio(m) === q).map(([k, m]) => [k, m.nombre]);
+  /* La edición de un mazo: la que dice su nombre y, si no, la de la mayoría de sus cartas. */
+  const edMazo = m => { const d = (/\(([^()]+)\)$/.exec(m.nombre) || [])[1]; if (eds().includes(d)) return d; const n = {}; for (const c of J.cartas) if (m.cartas[c.id]) n[c.edicion] = (n[c.edicion] || 0) + m.cartas[c.id]; return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || ""; };
+  function opRivales(i, v, ed = "") {
+    const buenos = J.mazos.map((m, q) => [q, m]).filter(([q, m]) => q !== i && !C.validarMazo(J, m).length && (!ed || esMio(m) || edMazo(m) === ed)), gr = (t, l) => l.length ? `<optgroup label="${t}">${l.map(([k, n]) => `<option value="${esc(k)}"${String(k) === String(v) ? " selected" : ""}>${esc(n)}</option>`).join("")}</optgroup>` : "", de = q => buenos.filter(([, m]) => esMio(m) === q).map(([k, m]) => [k, m.nombre]);
     return gr("Mazos de la máquina", [...de(false), ["azar", "Sorpresa: uno al azar"]]) + gr("Mezclan varias ediciones", mezclas()) + gr("Mis mazos", [...de(true), [i, "El mismo que uso yo"]]);
   }
   /* El mazo que se está armando. Los del juego no se tocan: al cambiarlos se guarda una copia propia. */
@@ -349,7 +351,7 @@ const nivel = x => x.rareza === "epica" ? 3 : x.rareza === "rara" ? K.mito(J) ? 
     if (window.claude?.use) { const d = await Promise.race([window.claude.use("downloads"), new Promise(f => setTimeout(f, 6000, null))]); if (!d) return nota("Aquí no se puede descargar. Usa «Copiar JSON»."); try { await d.save({ filename: n, data: b }); nota("Archivo exportado"); } catch { nota("No se guardó el archivo."); } return; }
     const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = n; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
-  function dialogo(h, f) { const d = $("dialogo"); d.innerHTML = `<form method="dialog">${h}</form>`; d.onclose = () => { d.onclose = null; }; d.querySelector("form").onsubmit = e => { e.preventDefault(); if (e.submitter?.value === "no" || f(d) !== false) d.close(); }; d.showModal(); d.scrollTop = 0; }
+  function dialogo(h, f) { const d = $("dialogo"); d.innerHTML = `<form method="dialog">${h}</form>`; d.onclose = () => { d.onclose = null; }; d.querySelector("form").onsubmit = e => { e.preventDefault(); if (e.submitter?.value === "no" || f(d, e.submitter?.value) !== false) d.close(); }; d.showModal(); d.scrollTop = 0; }
   const confirmar = (t, b, f) => dialogo(`<h2>${esc(t)}</h2><div class="fila"><button class="fuerte" value="si">${b}</button><button value="no">Cancelar</button></div>`, () => { f(); });
   function importar() {
     dialogo(`<h2>Importar juego</h2><p>Se abre como un proyecto nuevo. El actual queda guardado.</p><label class="c"><span>Archivo JSON</span><input type="file" id="imp-a" accept=".json,application/json"></label><label class="c"><span>O pega el contenido</span><textarea id="imp-t" rows="4"></textarea></label><p id="imp-e" class="malo" role="alert"></p><div class="fila"><button class="fuerte" value="si">Importar</button><button value="no">Cancelar</button></div>`, d => {
@@ -382,7 +384,7 @@ const nivel = x => x.rareza === "epica" ? 3 : x.rareza === "rara" ? K.mito(J) ? 
     const a = $("dialogo").querySelector("#l-img"); a.onchange = () => $("dialogo").querySelector("#l-n").textContent = `${a.files.length} elegidas`;
   }
   /* Un juego de la galería guardado hace tiempo trae las reglas de entonces: se ponen las actuales una vez y se conserva todo lo demás. */
-  const REVISION = 8;
+  const REVISION = 9;
   /* Habilidades que se programaron después de guardar: solo en cartas que seguían pendientes y sin tocar. */
   function habilitar(j, n, hay) {
     let k = 0, fotos = 0; j.palabras.push(...n.palabras.filter(p => !j.palabras.some(x => x.id === p.id)));
@@ -394,7 +396,7 @@ const nivel = x => x.rareza === "epica" ? 3 : x.rareza === "rara" ? K.mito(J) ? 
   }
   function alDia(j) {
     if (!j.galeria || (j.revision || 0) >= REVISION) return j; const t = Plantillas.map(t => t.crear()).find(t => t.galeria && t.cartas[0].id === (j.cartas[0] || {}).id); j.revision = REVISION; if (!t) return j;
-    const n = C.normalizar(t), r = n.reglas, hay = new Map(j.cartas.map(c => [c.id, c])), tapa = !j.tema.reverso && n.tema.reverso && (j.tema.reverso = n.tema.reverso, j.imagenes[n.tema.reverso] = n.imagenes[n.tema.reverso]), eds = new Set(n.cartas.filter(c => hay.has(c.id)).map(c => c.edicion)), alta = habilitar(j, n, hay), mas = n.cartas.filter(c => !hay.has(c.id) && !eds.has(c.edicion));
+    const n = C.normalizar(t), r = n.reglas, hay = new Map(j.cartas.map(c => [c.id, c])), tapa = !j.tema.reverso && n.tema.reverso && (j.tema.reverso = n.tema.reverso, j.imagenes[n.tema.reverso] = n.imagenes[n.tema.reverso]), nuevos = n.mazos.filter(m => m.id.startsWith("ed_") && !j.mazos.some(x => x.id === m.id)), suma = j.mazos.push(...nuevos), eds = new Set(n.cartas.filter(c => hay.has(c.id)).map(c => c.edicion)), alta = habilitar(j, n, hay), mas = n.cartas.filter(c => !hay.has(c.id) && !eds.has(c.edicion));
     /* Ediciones que no existían cuando se guardó: se suman sin tocar las cartas, los mazos ni las imágenes que ya había. */
     if (mas.length) {
       for (const c of n.cartas) if (hay.has(c.id) && c.edicion) hay.get(c.id).edicion = c.edicion;
@@ -411,10 +413,22 @@ const nivel = x => x.rareza === "epica" ? 3 : x.rareza === "rara" ? K.mito(J) ? 
   const A = {
     /* Antes de jugar se elige con qué mazo y contra cuál. */
     yaJugar: () => {
-      const listos = J.mazos.map((m, i) => [i, m]).filter(([, m]) => !C.validarMazo(J, m).length); if (!listos.length) { vista = "jugar"; return pintar(); }
-      let a = (listos.find(([, m]) => m.id === mazoSel) || listos.find(([, m]) => esMio(m)) || listos[0])[0];
-      dialogo(`<h2>Elige tu mazo</h2><label class="c"><span>Juegas con</span><select id="y-mio">${opMazos(listos, a)}</select></label><label class="c"><span>La máquina juega con</span><select id="y-rival">${opRivales(a, rival || "azar")}</select></label><div class="fila"><button class="fuerte" value="si">Jugar</button><button value="no">Cancelar</button></div>`, d => { mazoSel = J.mazos[+d.querySelector("#y-mio").value].id; rival = d.querySelector("#y-rival").value; A.probar(); });
-      const d = $("dialogo"), mio = d.querySelector("#y-mio"); mio.onchange = () => { const r = d.querySelector("#y-rival"), v = r.value === String(a) ? mio.value : r.value; a = +mio.value; r.innerHTML = opRivales(a, v); };
+      let ed = "";
+      const van = () => J.mazos.map((m, i) => [i, m]).filter(([, m]) => esMio(m) ? Object.values(m.cartas).some(n => n) : !C.validarMazo(J, m).length && (!ed || edMazo(m) === ed));
+      /* Los mazos propios incompletos se ofrecen igual: se completan al jugar. */
+      const ops = v => opMazos(van().map(([i, m]) => [i, C.validarMazo(J, m).length ? { ...m, nombre: `${m.nombre} (${Object.values(m.cartas).reduce((a, b) => a + b, 0)} de ${J.reglas.tamanoMazo}, se completa)`, mio: true } : m]), v);
+      if (!van().length) { vista = "jugar"; return pintar(); }
+      let a = (van().find(([, m]) => m.id === mazoSel) || van().find(([, m]) => esMio(m)) || van()[0])[0];
+      dialogo(`<h2>Elige tu mazo</h2>${eds().length > 1 ? `<label class="c"><span>Mazos de la edición</span>${selEd("y-ed", "", "Todas las ediciones")}</label>` : ""}<label class="c"><span>Juegas con</span><select id="y-mio">${ops(a)}</select></label><label class="c"><span>La máquina juega con</span><select id="y-rival">${opRivales(a, rival || "azar")}</select></label><div class="fila"><button class="fuerte" value="si">Jugar</button><button value="nuevo">Crear mazo nuevo</button><button value="no">Cancelar</button></div>`, (d, boton) => {
+        if (boton === "nuevo") { d.close(); vista = "mazos"; pintar(); A.masMazo(); return false; }
+        const i = +d.querySelector("#y-mio").value, v = d.querySelector("#y-rival").value; mazoSel = J.mazos[i].id;
+        if (C.validarMazo(J, J.mazos[i]).length) { A.completar(); if (C.validarMazo(J, J.mazos.find(m => m.id === mazoSel)).length) { vista = "mazos"; pintar(); nota("No se pudo completar: revisa los avisos del mazo."); return; } }
+        /* «Sorpresa» respeta la edición elegida. */
+        const l = [...d.querySelectorAll("#y-rival option")].map(o => o.value).filter(x => x !== "azar" && !/^x_/.test(x) && !esMio(J.mazos[+x])); rival = v === "azar" && ed && l.length ? l[Math.floor(Math.random() * l.length)] : v; A.probar(); rival = v;
+      });
+      const d = $("dialogo"), mio = d.querySelector("#y-mio"), re = d.querySelector("#y-rival"), sel = d.querySelector("#y-ed");
+      mio.onchange = () => { const v = re.value === String(a) ? mio.value : re.value; a = +mio.value; re.innerHTML = opRivales(a, v, ed); };
+      if (sel) sel.onchange = () => { ed = sel.value; const v = re.value; mio.innerHTML = ops(a); if (mio.value === "" && van().length) mio.selectedIndex = 0; a = +mio.value; re.innerHTML = opRivales(a, v, ed); };
     },
     enLinea: () => { prep.modo = "linea"; vista = "jugar"; pintar(); },
     guia: () => dialogo(`<h2>Cómo se juega</h2>${K.guia(J).map(s => `<h3>${esc(s.t)}</h3>${(s.p || []).map(p => `<p>${esc(p)}</p>`).join("")}${s.l ? `<dl class="gl">${s.l.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl>` : ""}`).join("")}<div class="fila"><button class="fuerte" value="si">Jugar ahora</button><button value="no">Cerrar</button></div>`, () => { setTimeout(() => A.yaJugar()); }),

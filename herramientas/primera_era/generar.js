@@ -52,7 +52,7 @@ for (const [slug, pre, , ed] of EDICIONES) {
   console.log(ed, n);
 }
 for (const id of Object.keys(H)) if (!cartas.some(c => c.id === id)) throw new Error("no existe " + id);
-globalThis.PrimeraEra = cartas; const mazos = require(path.join(web, "plantillas.js")).find(t => t.id === "primera").crear().mazos, TANDA = 24, grupos = {}, suelta = {};
+globalThis.PrimeraEra = cartas; const mazos = require(path.join(web, "plantillas.js")).find(t => t.id === "primera").crear().mazos.filter(m => !m.id.startsWith("ed_")), TANDA = 24, grupos = {}, suelta = {};
 for (const c of cartas) if (foto[c.id]) {
   const m = mazos.find(m => m.cartas[c.id]), s = slugs[c.id]; const a = m ? m.id : `${s}_${Math.floor((suelta[s] = (suelta[s] ?? -1) + 1) / TANDA) + 1}`;
   c.i = `${a}/${c.id}`; (grupos[a] ||= {})[c.i] = "data:image/webp;base64," + fs.readFileSync(foto[c.id]).toString("base64");
