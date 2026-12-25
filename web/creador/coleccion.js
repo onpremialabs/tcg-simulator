@@ -39,6 +39,8 @@
       for (let i = 0; i < 7; i++) saca(en.length && i < 2 ? en : cor); for (let i = 0; i < 3; i++) saca(inf);
       const holo = epi.length && (!rar.length || azar() < 1 / 3); saca(holo ? epi : rar.length ? rar : todas); return r.map(c => c.id);
     }
+    /* Las promos no tienen rarezas: 11 cartas distintas al azar. */
+    if (clasico(juego) && edicion === "Promos") { for (let i = 0; i < 11; i++) saca(todas); return r.map(c => c.id); }
     /* Mitos y Leyendas: 6 Vasallas, 1 Oro sin habilidad, 3 Cortesanas y 1 Real al final. */
     if (mito(juego)) {
       /* Las extensiones no traen Oros: el suyo es de la edición base. */

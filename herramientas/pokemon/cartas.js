@@ -158,4 +158,11 @@ Object.assign(ATAQUES, {
   "Dark Raichu|Surprise Thunder": at(mo(mo([{ e: "danar", a: "banca_rival", n: 20 }], [{ e: "danar", a: "banca_rival", n: 10 }]))), "Bayleef|Sweet Scent": at(mo([{ e: "curar_a", n: 20 }], [{ e: "curar_a", a: "rival", n: 20 }])), "Dark Octillery|Tentacle Wrap": at(mo([est("paralizado")], [rv("retiro_caro", { n: 1, dura: 1 })])),
   "Stantler|Terrorize": at([{ e: "si", c: { k: "basica", a: "rival" }, si: [{ e: "amnesia" }] }]), "Crobat|Triggered Poison": at([rv("veneno_unir", { dura: 1 })]), "Dark Donphan|Tusk Toss": at([{ e: "si", c: { k: "banca", a: "rival" }, si: mo([{ e: "devolver", a: "rival", d: "mano" }], [{ e: "atrapar", quien: "rival" }]) }]), "Kingdra|Twister": at([{ e: "monedas", n: 2, cada: [{ e: "quitar", n: 1 }], casos: { c0: [{ e: "fallar" }] } }]),
 });
+/* --- Promos Wizards Black Star: lo que el motor ya sabe hacer. --- */
+Object.assign(ATAQUES, {
+  "Mewtwo|Energy Absorption": at([une("basura", EN, { q: 2 })]), "Mew|Psywave": at([{ e: "mas", n: 10, por: { k: "energia", a: "rival" } }]),
+  "Meowth|Cat Punch": at(mo([{ e: "base", n: 20 }], [{ e: "danar_a", n: 20, z: "banca" }])), "Dark Persian|Tempt": at(mo([{ e: "atrapar" }])), "Rapidash|Jump Over": at(mo([{ e: "danar_a", n: 20, z: "banca" }])),
+  "Moltres|Hyper Flame": at(mo([{ e: "pagar", n: 1, f: "fuego" }], [{ e: "pagar", todo: true }])), "Magmar|Burning Fire": at([{ e: "llamas" }, { e: "mas", n: 10, por: PG }]), "_____'s Pikachu|Birthday Surprise": at([puedes("¿Es tu cumpleaños?", mo([{ e: "mas", n: 50 }]))]),
+});
+PODERES["Solar Power"] = act([{ e: "limpiar", a: "activo" }, { e: "limpiar", a: "rival" }]);
 module.exports = { ATAQUES, ENTRENADORES, EXTRA, UTILES, ESTADIOS, ENERGIAS, PODERES };

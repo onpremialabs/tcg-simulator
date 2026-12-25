@@ -22,15 +22,15 @@ function mesa(a, b) {
 const conCara = (cara, f) => { for (let s = 1; s < 60; s++) { const r = f(s); if (r.ev.find(e => e.t === "moneda")?.c === cara || r.ev.some(e => e.t === "moneda" && !!e.c === cara)) return r.P; } ok.fail("la moneda nunca salió así"); };
 const vida = (P, j, i) => M.vidaDe(P, j, i);
 
-test("catálogo: 1070 cartas de once expansiones y mazos legales de 60", () => {
-  ok.equal(J.cartas.length, 1070); const n = {}; J.cartas.forEach(c => n[c.edicion] = (n[c.edicion] || 0) + 1);
-  ok.equal(Object.keys(n).length, 11); ok.equal(n["Base Set"], 102); ok.ok(n["Neo Destiny"] > 100); ok.equal(J.mazos.length, 29);
+test("catálogo: 1070 cartas de once expansiones, 53 promos y mazos legales de 60", () => {
+  ok.equal(J.cartas.length, 1123); const n = {}; J.cartas.forEach(c => n[c.edicion] = (n[c.edicion] || 0) + 1);
+  ok.equal(Object.keys(n).length, 12); ok.equal(n.Promos, 53); ok.equal(n["Base Set"], 102); ok.ok(n["Neo Destiny"] > 100); ok.equal(J.mazos.length, 29);
   for (const m of J.mazos) ok.deepEqual(C.validarMazo(J, m), [], m.nombre);
   ok.deepEqual(C.normalizar(J), C.normalizar(C.normalizar(J)));
 });
-test("galería: cada carta tiene su imagen", () => {
+test("galería: cada carta tiene su imagen (las promos, cuando las aporte el dueño)", () => {
   const fs = require("fs"), dir = require("path").join(__dirname, "../galeria"); for (const f of fs.readdirSync(dir)) if (/^pk_.*\.js$/.test(f)) require(dir + "/" + f);
-  ok.deepEqual(J.cartas.filter(c => !/^data:image\/webp;base64,/.test(Galeria[c.imagen] || "")).map(c => c.id), []);
+  ok.deepEqual(J.cartas.filter(c => c.edicion !== "Promos" && !/^data:image\/webp;base64,/.test(Galeria[c.imagen] || "")).map(c => c.id), []);
 });
 test("lo que no se ejecuta lo dice y no se puede usar", () => {
   for (const c of J.cartas) for (const a of c.ataques) { ok.ok(!(a.x && a.pasos.length), c.id); const t = Pasos.textoAtaque(J, a); ok.ok(!/undefined|\[object|NaN/.test(t), c.id + " " + t); }

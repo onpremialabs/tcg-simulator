@@ -7,7 +7,7 @@
    Escribe web/creador/pokemon.js y web/creador/galeria/pk_*.js. */
 const fs = require("fs"), path = require("path"), { traducir, TIPO } = require("./traducir.js"), M = require("./cartas.js"), ALTURA = require("./alturas.js");
 const origen = process.argv[2] || "descarga", web = path.join(__dirname, "../../web/creador");
-const SETS = [["base1", "Base Set"], ["base2", "Jungle"], ["base3", "Fossil"], ["base4", "Base Set 2"], ["base5", "Team Rocket"], ["gym1", "Gym Heroes"], ["gym2", "Gym Challenge"], ["neo1", "Neo Genesis"], ["neo2", "Neo Discovery"], ["neo3", "Neo Revelation"], ["neo4", "Neo Destiny"]];
+const SETS = [["base1", "Base Set"], ["base2", "Jungle"], ["base3", "Fossil"], ["base4", "Base Set 2"], ["base5", "Team Rocket"], ["gym1", "Gym Heroes"], ["gym2", "Gym Challenge"], ["neo1", "Neo Genesis"], ["neo2", "Neo Discovery"], ["neo3", "Neo Revelation"], ["neo4", "Neo Destiny"], ["basep", "Promos"]];
 const lee = f => JSON.parse(fs.readFileSync(path.join(origen, f))), idDe = x => x.replace("-", "_"), llano = s => s.replace(/\s+/g, " ").trim();
 const todas = SETS.flatMap(([s, ed]) => lee(s + ".json").map(c => ({ ...c, s, ed }))), cuenta = { ataques: 0, si: 0, tr: 0, trSi: 0, po: 0, poSi: 0 }, usados = new Set();
 const RAREZA = r => /Holo|Secret|Shining/.test(r) ? "epica" : /Rare/.test(r) ? "rara" : "comun";
@@ -51,7 +51,8 @@ for (const [s, ed] of SETS) { const f = path.join(origen, "mazos", s + ".json");
 const TANDA = 24, grupos = {}, suelta = {}; let peso = 0;
 for (const [i, c] of cartas.entries()) {
   const ms = mazos.filter(m => m.cartas[c.id]), s = todas[i].s, a = ms.length > 2 ? "pk_comun" : ms.length ? ms[0].id : `pk_${s}_${Math.floor((suelta[s] = (suelta[s] ?? -1) + 1) / TANDA) + 1}`;
-  c.i = `${a}/${c.id}`; (grupos[a] ||= {})[c.i] = "data:image/webp;base64," + fs.readFileSync(path.join(origen, s, todas[i].number + ".webp")).toString("base64");
+  const f = path.join(origen, s, todas[i].number + ".webp"); if (s === "basep" && !fs.existsSync(f)) continue; /* Las promos esperan las imágenes del dueño. */
+  c.i = `${a}/${c.id}`; (grupos[a] ||= {})[c.i] = "data:image/webp;base64," + fs.readFileSync(f).toString("base64");
 }
 for (const f of fs.readdirSync(path.join(web, "galeria"))) if (f.startsWith("pk_") && !grupos[f.replace(/\.js$/, "")]) console.log("sobra galeria/" + f);
 for (const [a, o] of Object.entries(grupos)) { const s = `(globalThis.Galeria ||= {}),Object.assign(Galeria,${JSON.stringify(o)});\n`; peso += s.length; fs.writeFileSync(path.join(web, "galeria", a + ".js"), s); }
