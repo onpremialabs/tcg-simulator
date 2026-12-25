@@ -21,3 +21,7 @@ test("mazo con lo de los sobres: respeta lo que se tiene y acaba siendo legal", 
     for (let n = 1; n <= 60; n++) { K.sumar(c, K.abrirSobre(j, azar, ed)); if (n % 10 && n > 1) continue; const m = { id: "q", nombre: "q", cartas: K.armarMazo(j, c) }; for (const [k, v] of Object.entries(m.cartas)) { const x = j.cartas.find(y => y.id === k); if (x.tipo !== "recurso" || x.da) assert.ok(v <= c.cartas[k], x.nombre); } const e = C.validarMazo(j, m).filter(x => !/^tiene/.test(x) && n > 9); assert.deepEqual(e, [], t.id); listo = !C.validarMazo(j, m).length; }
     assert.ok(listo, t.id); }
 });
+test("sobre de Mitos y Leyendas: 6 Vasallas, 1 Oro sin habilidad, 3 Cortesanas y 1 Real", () => {
+  const j = PL.find(t => t.id === "primera").crear(), de = Object.fromEntries(j.cartas.map(c => [c.id, c])); assert.equal(K.tamano(j), 11);
+  for (const e of [...K.ediciones(j), ""]) for (let n = 0; n < 200; n++) { const l = K.abrirSobre(j, Math.random, e), z = l.map(i => K.rareza(de[i])); assert.deepEqual(z, [...Array(6).fill("Vasalla"), "Oro", ...Array(3).fill("Cortesana"), "Real"]); assert.equal(new Set(l).size, 11); assert.equal(new Set(l.map(i => de[i].edicion)).size, 1); assert.ok(!de[l[6]].pendiente && !de[l[6]].habilidades.length); }
+});
