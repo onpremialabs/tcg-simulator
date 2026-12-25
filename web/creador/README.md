@@ -82,8 +82,8 @@ Las reglas siguen la época de Wizards (1999-2002), contrastadas con una guía d
 confusión con debilidad propia y muerte súbita. La guía de Nintendo cubre el juego básico, no Neo: las
 cartas extra por mano repetida y la muerte súbita salen de las otras dos fuentes.
 
-La moneda se lanza antes de repartir y quien gana elige si va primero, como en el juego en línea actual; la guía la
-lanza al final, y así se juega quitando «Moneda al principio» en Reglas.
+Se roban 8 cartas (la guía dice 7), se apartan 6 premios y se ponen activo y banca boca abajo; luego se lanza la moneda
+y quien gana elige si va primero. Las dos cosas se cambian en Reglas: cartas iniciales y «Moneda al principio».
 
 Diferencias con la mesa: el premio se toma solo (están boca abajo); si el atacante puede elegir estado, se aplica el más fuerte; los bebés no evolucionan a su básico; las
 promocionales no están. Nombres e ilustraciones son de Nintendo, Creatures, GAME FREAK y The Pokémon

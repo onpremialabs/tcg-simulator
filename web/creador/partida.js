@@ -245,7 +245,7 @@
       else if (E.pendiente && E.pendiente.t === "guerra") { msg = `Guerra de ${this.juego.tipos ? "Talismanes" : "hechizos"}: juega uno o pasa`; bs = b("pasar", "Pasar", "fuerte") + b("hoja", "Menú"); }
       else if (E.pendiente && E.pendiente.t === "elegir") { msg = "Elige una carta"; bs = b("hoja", "Menú"); }
       else if (E.pendiente && E.pendiente.t === "extras") { const n = E.js[y].extras; msg = `El rival repitió la mano. Puedes robar hasta ${n}`; bs = [...new Set([n, n - 1, 0])].map(k => b("extras", k ? `Robar ${k}` : "No robar", k === n ? "fuerte" : "", `data-n="${k}"`)).join("") + b("hoja", "Menú"); }
-      else if (E.pendiente && E.pendiente.t === "moneda") { msg = this.juego.reglas.monedaInicio ? "Lanza la moneda: quien gana elige si parte" : "Todo listo y boca abajo. ¿Quién parte?"; bs = b("lanzar", "Lanzar moneda", "fuerte") + b("hoja", "Menú"); }
+      else if (E.pendiente && E.pendiente.t === "moneda") { msg = this.juego.reglas.monedaInicio ? "Lanza la moneda: quien gana elige si parte" : "Lanza la moneda: quien gana decide si parte"; bs = b("lanzar", "Lanzar moneda", "fuerte") + b("hoja", "Menú"); }
       else if (E.pendiente && E.pendiente.t === "orden") { msg = "Ganaste la moneda. ¿Quieres partir?"; bs = b("primero", "Ir primero", "fuerte") + b("segundo", "Ir segundo") + b("hoja", "Menú"); }
       else if (E.pendiente && E.pendiente.t === "banca") { msg = "Toca los básicos que quieras dejar en la banca"; bs = b("pasar", "Listo", "fuerte") + b("hoja", "Menú"); }
       else if (E.pendiente && E.pendiente.t === "inicial") { msg = this.juego.reglas.bancaInicial ? "Elige tu Pokémon activo" : "Elige tu primera criatura activa"; bs = b("hoja", "Menú"); }

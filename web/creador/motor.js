@@ -81,9 +81,9 @@
       if (r.recursoDelMazo) { const J = E.js[k], x = J.mazo.findIndex(i => P.idx[i.c].tipo === "recurso"); if (x >= 0) J.recursos.push(J.mazo.splice(x, 1)[0]); }
     }
     E.primero = E.activo = op.empieza ?? (azar(E) < .5 ? 0 : 1);
-    if (alInicio(r) && op.empieza === undefined) sortear(P, r.premios); else repartir(P, r.premios); return P;
+    E.sorteo = op.empieza === undefined; if (alInicio(r) && E.sorteo) sortear(P, r.premios); else repartir(P, r.premios); return P;
   }
-  /* Moneda antes de repartir: quien la gana elige si va primero o segundo. */
+  /* Moneda antes de repartir; si no, se lanza con todo ya boca abajo. En ambos casos quien la gana elige si va primero o segundo. */
   const alInicio = r => r.combate === "activa" && r.bancaInicial && r.monedaInicio;
   const sortear = (P, premios) => { Object.assign(P.E, { primero: 0, activo: 0, reparto: premios, pendiente: { t: "moneda", j: 0 } }); };
   function repartir(P, premios) {
@@ -113,7 +113,7 @@
   /* Arranque paso a paso: moneda (antes de repartir o con todo ya boca abajo, según la regla), volteo y, recién entonces, primer turno con su robo. */
   const ARRANQUE = {
     lanzar(P) {
-      const E = P.E; if (alInicio(P.juego.reglas)) { const j = azar(E) < .5 ? 0 : 1; ev(P, "sorteo", { j, elige: true }); log(P, `La moneda sale ${j ? "cruz" : "cara"}: elige ${E.js[j].nombre}.`); E.pendiente = { t: "orden", j }; return; }
+      const E = P.E; if (E.sorteo) { const j = azar(E) < .5 ? 0 : 1; ev(P, "sorteo", { j, elige: true }); log(P, `La moneda sale ${j ? "cruz" : "cara"}: elige ${E.js[j].nombre}.`); E.pendiente = { t: "orden", j }; return; }
       ev(P, "sorteo", { j: E.primero }); log(P, `La moneda sale ${E.primero ? "cruz" : "cara"}: empieza ${E.js[E.primero].nombre}.`); E.pendiente = { t: "voltear", j: 0 };
     },
     voltear(P) { const E = P.E; E.volteadas = true; ev(P, "voltea", {}); E.js.forEach((J, k) => log(P, `${J.nombre} empieza con ${carta(P, laActiva(P, k)).nombre}${J.mesa.length > 1 ? " y en la banca " + J.mesa.filter(i => !i.activa).map(i => carta(P, i).nombre).join(", ") : ""}.`)); E.pendiente = { t: "empezar", j: 0 }; },
@@ -125,7 +125,7 @@
     E.js.forEach((J, j) => { const ve = i => { l[dueno(i, j)].push(i.c); for (const z of ["energias", "debajo", "armas"]) (i[z] || []).forEach(ve); }; for (const z of ["mazo", "mano", "mesa", "reliquias", "trampas", "premios", "cementerio"]) J[z].forEach(ve); });
     Object.assign(E, { ganador: null, empate: false, turno: 0, volteadas: false, fase: -1, pendiente: null, espera: [], guion: null, extra: false, sigue: false, pila: null });
     E.js = E.js.map((J, j) => { barajar(E, l[j]); return { nombre: J.nombre, vida: r.puntosVida, mazo: l[j].map(c => nueva(P, c)), mano: [], mesa: [], reliquias: [], trampas: [], premios: [], cementerio: [], recurso: r.recursoInicial, recursoMax: r.recursoInicial, bajo: false, invocadas: 0, retiro: false, perdio: false, fatiga: 0, recursos: [], vales: [], jugadas: 0, turno: 0 }; });
-    if (alInicio(r)) return sortear(P, 1); E.primero = E.activo = azar(E) < .5 ? 0 : 1; repartir(P, 1);
+    E.sorteo = true; if (alInicio(r)) return sortear(P, 1); E.primero = E.activo = azar(E) < .5 ? 0 : 1; repartir(P, 1);
   }
   const basica = (P, i) => carta(P, i).tipo === "criatura" && !carta(P, i).evolucionaDe && !carta(P, i).fosil;
   function preparar(juego, E) {
@@ -579,7 +579,7 @@
       }
       if (p.t === "promover") { const i = jug(P, p.j).mesa.find(i => i.uid === a.uid); if (a.t !== "promover" || !i) return "Elige una criatura de tu banca"; i.activa = true; E.pendiente = null; log(P, `${nombreJ(P, p.j)} adelanta a ${carta(P, i).nombre}.`); if (p.sigue) avanzar(P); return ""; }
       if (p.t === "orden") {
-        if (a.t !== "orden" || typeof a.primero !== "boolean") return "Elige si vas primero o segundo"; E.primero = E.activo = a.primero ? p.j : 1 - p.j; E.pendiente = null; ev(P, "orden", { j: E.primero }); log(P, `${nombreJ(P, p.j)} elige ir ${a.primero ? "primero" : "segundo"}: empieza ${nombreJ(P, E.primero)}.`); repartir(P, E.reparto); return "";
+        if (a.t !== "orden" || typeof a.primero !== "boolean") return "Elige si vas primero o segundo"; E.primero = E.activo = a.primero ? p.j : 1 - p.j; E.pendiente = null; ev(P, "orden", { j: E.primero }); log(P, `${nombreJ(P, p.j)} elige ir ${a.primero ? "primero" : "segundo"}: empieza ${nombreJ(P, E.primero)}.`); if (E.js[0].mesa.length) E.pendiente = { t: "voltear", j: 0 }; else repartir(P, E.reparto); return "";
       }
       if (PASO[p.t]) { if (a.t !== PASO[p.t]) return "Falta lanzar la moneda"; ARRANQUE[a.t](P); return ""; }
       if (p.t === "inicial") {
