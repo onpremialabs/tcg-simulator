@@ -409,7 +409,13 @@ const nivel = x => x.rareza === "epica" ? 3 : x.rareza === "rara" ? K.mito(J) ? 
   { let x0 = null; document.addEventListener("pointerdown", e => x0 = e.target.closest?.("button.paquete") ? e.clientX : null); document.addEventListener("pointermove", e => { if (x0 !== null && Math.abs(e.clientX - x0) > 60) { x0 = null; A.rasgar(); } }); }
   /* --- Acciones --- */
   const A = {
-    yaJugar: () => { prep.modo = "ia"; prep.empieza = "azar"; if (impide().length) { vista = "jugar"; return pintar(); } A.jugar(); },
+    /* Antes de jugar se elige con qué mazo y contra cuál. */
+    yaJugar: () => {
+      const listos = J.mazos.map((m, i) => [i, m]).filter(([, m]) => !C.validarMazo(J, m).length); if (!listos.length) { vista = "jugar"; return pintar(); }
+      let a = (listos.find(([, m]) => m.id === mazoSel) || listos.find(([, m]) => esMio(m)) || listos[0])[0];
+      dialogo(`<h2>Elige tu mazo</h2><label class="c"><span>Juegas con</span><select id="y-mio">${opMazos(listos, a)}</select></label><label class="c"><span>La máquina juega con</span><select id="y-rival">${opRivales(a, rival || "azar")}</select></label><div class="fila"><button class="fuerte" value="si">Jugar</button><button value="no">Cancelar</button></div>`, d => { mazoSel = J.mazos[+d.querySelector("#y-mio").value].id; rival = d.querySelector("#y-rival").value; A.probar(); });
+      const d = $("dialogo"), mio = d.querySelector("#y-mio"); mio.onchange = () => { const r = d.querySelector("#y-rival"), v = r.value === String(a) ? mio.value : r.value; a = +mio.value; r.innerHTML = opRivales(a, v); };
+    },
     enLinea: () => { prep.modo = "linea"; vista = "jugar"; pintar(); },
     guia: () => dialogo(`<h2>Cómo se juega</h2>${K.guia(J).map(s => `<h3>${esc(s.t)}</h3>${(s.p || []).map(p => `<p>${esc(p)}</p>`).join("")}${s.l ? `<dl class="gl">${s.l.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl>` : ""}`).join("")}<div class="fila"><button class="fuerte" value="si">Jugar ahora</button><button value="no">Cerrar</button></div>`, () => { setTimeout(() => A.yaJugar()); }),
     base: async d => { const id = "base_" + d.id; if (J.id === id) return $("vista").scrollTo({ top: 0, behavior: "smooth" }); let p = null; try { p = await tx("readonly", s => s.get(id)); } catch { } await abrir(p ? p.juego : { ...Plantillas.find(t => t.id === d.id).crear(), id }); $("vista").scrollTop = 0; },
