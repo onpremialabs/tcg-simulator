@@ -43,7 +43,7 @@ test("mazo: cuatro por nombre entre expansiones y energía básica sin límite",
 test("crear mazo por tipo: siempre legal y con Pokémon del tipo", () => {
   for (const f of J.facciones.map(f => f.id)) { const m = C.completarMazo(J, { id: "q", nombre: "q", cartas: {} }, [f]); ok.deepEqual(C.validarMazo(J, m), [], f); ok.ok(Object.keys(m.cartas).filter(k => porId[k].tipo === "criatura" && porId[k].faccion === f).length >= 2, f); }
 });
-test("sobres: cada expansión da los suyos", () => { for (const e of K.ediciones(J)) { const s = K.abrirSobre(J, Math.random, e); ok.equal(s.length, K.TAM); ok.ok(s.every(i => porId[i].edicion === e)); } });
+test("sobres: cada expansión da los suyos", () => { for (const e of K.ediciones(J)) { const s = K.abrirSobre(J, Math.random, e); ok.equal(s.length, K.tamano(J)); ok.ok(s.every(i => porId[i].edicion === e)); } });
 
 test("los ataques piden Energía de su tipo", () => {
   const P = mesa("Pikachu", "Chansey"); P.une(P.a, "Fire Energy", 2); P.combate(); ok.deepEqual(M.ataquesDe(P, P.a).map(a => a.puede), [true, false]);

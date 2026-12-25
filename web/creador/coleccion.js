@@ -2,12 +2,37 @@
 /* Sobres, colección y guía. Sirven para cualquier juego: salen de sus cartas y sus reglas. */
 (function (g) {
   const C = typeof module === "object" ? require("./catalogo.js") : g.Catalogo, TAM = 6;
-  const deSobre = juego => juego.cartas.filter(c => c.tipo !== "recurso");
-  /* Seis cartas distintas mientras alcancen; la última es rara o épica si el juego tiene alguna. */
+  const energia = c => c.tipo === "recurso" && !c.da && !c.especial, deSobre = juego => juego.cartas.filter(c => c.tipo !== "recurso" || c.da || c.especial);
+  /* Números de las infrecuentes en cada expansión; el catálogo solo separa comunes, raras y holográficas. */
+  const INFRECUENTES = {
+    base1: "23-42,80-90,96",
+    base2: "33-48",
+    base3: "31-45,58",
+    base4: "33-64,109-117,124",
+    base5: "32-48,73-77,81-82",
+    gym1: "35-60,105-120",
+    gym2: "31-59,111-123",
+    neo1: "26-52,91-98",
+    neo2: "37-52,72-74",
+    neo3: "28-40,60-63",
+    neo4: "31-60,97-103",
+  };
+  const infre = {}; const infrecuente = c => { const m = /^([a-z]+\d)_(\d+)$/.exec(c.id); if (!m || !INFRECUENTES[m[1]] || c.rareza !== "comun") return false; infre[m[1]] ||= INFRECUENTES[m[1]].split(",").map(x => x.split("-").map(Number)); return infre[m[1]].some(([a, b = a]) => +m[2] >= a && +m[2] <= b); };
+  const rareza = c => energia(c) ? "Energía" : c.rareza === "epica" ? "Rara holográfica" : c.rareza === "rara" ? "Rara" : infrecuente(c) ? "Infrecuente" : "Común";
+  const clasico = juego => juego.reglas.recurso === "unidas" && juego.cartas.some(infrecuente);
+  /* Cuántas cartas trae: 11 en los sobres clásicos, 6 en los demás juegos. */
+  const tamano = juego => clasico(juego) ? 11 : TAM;
   function abrirSobre(juego, azar = Math.random, edicion = "") {
+    if (clasico(juego) && !edicion) { const l = ediciones(juego); edicion = l[Math.floor(azar() * l.length)]; }
     const todas = deSobre(juego).filter(c => !edicion || c.edicion === edicion); if (!todas.length) return [];
     const r = [], saca = l => { const libres = l.filter(c => !r.includes(c)), q = libres.length ? libres : l; r.push(q[Math.floor(azar() * q.length)]); }, de = k => todas.filter(c => c.rareza === k);
     const com = de("comun"), rar = de("rara"), epi = de("epica"), base = com.length ? com : todas;
+    /* Clásico: 7 comunes (2 son Energías básicas si la expansión las trae), 3 infrecuentes y 1 rara, holográfica en uno de cada tres. La rara sale al final. */
+    if (clasico(juego) && com.some(infrecuente)) {
+      const en = juego.cartas.filter(c => energia(c) && c.edicion === edicion), inf = com.filter(infrecuente), cor = com.filter(c => !infrecuente(c));
+      for (let i = 0; i < 7; i++) saca(en.length && i < 2 ? en : cor); for (let i = 0; i < 3; i++) saca(inf);
+      const holo = epi.length && (!rar.length || azar() < 1 / 3); saca(holo ? epi : rar.length ? rar : todas); return r.map(c => c.id);
+    }
     for (let i = 0; i < TAM - 1; i++) saca(rar.length && azar() < .12 ? rar : base);
     const alta = epi.length && (!rar.length || azar() < .25) ? epi : rar; saca(alta.length ? alta : todas); return r.map(c => c.id);
   }
@@ -20,11 +45,11 @@
   /* Un mazo solo con lo que salió en los sobres, sin pasar de las copias que se tienen. Los recursos no salen en sobres: son libres. */
   function armarMazo(juego, col) {
     const r = juego.reglas, m = {}, porId = Object.fromEntries(juego.cartas.map(c => [c.id, c])), mias = deSobre(juego).filter(c => col.cartas[c.id]), nombres = new Set(mias.map(c => c.nombre)), cri = c => c.tipo === "criatura";
-    const total = () => Object.values(m).reduce((a, b) => a + b, 0), pon = (c, tope) => { while (total() < tope && (m[c.id] || 0) < (c.tipo === "recurso" ? Infinity : col.cartas[c.id]) && C.caben(juego, { cartas: m }, c) > 0) m[c.id] = (m[c.id] || 0) + 1; };
+    const total = () => Object.values(m).reduce((a, b) => a + b, 0), pon = (c, tope) => { while (total() < tope && (m[c.id] || 0) < (energia(c) || c.tipo === "recurso" && r.recurso === "cartas" ? Infinity : col.cartas[c.id]) && C.caben(juego, { cartas: m }, c) > 0) m[c.id] = (m[c.id] || 0) + 1; };
     const peso = {}, neutra = juego.facciones[0].id; for (const c of mias) if (cri(c) && c.faccion !== neutra) peso[c.faccion] = (peso[c.faccion] || 0) + Math.min(col.cartas[c.id], r.copias); const fs = Object.keys(peso).sort((a, b) => peso[b] - peso[a]).slice(0, 2);
     const linea = c => { for (let b = c, k = 0; b && b.evolucionaDe && k < 4; k++) { b = porId[b.evolucionaDe]; if (!b || !nombres.has(b.nombre)) return false; } return true; };
     const nota = c => (fs[0] === c.faccion ? 4 : fs[1] === c.faccion ? 3 : c.faccion === neutra || !cri(c) ? 2 : 0) + (c.pendiente ? -2 : 0) + (cri(c) && !c.evolucionaDe ? 1.5 : 0) - Math.abs(c.coste - 2.5) * .2;
-    const rec = juego.cartas.filter(c => c.tipo === "recurso" && !c.da && !c.especial), hay = (r.recurso === "cartas" || r.recurso === "unidas") && rec.length, tope = r.tamanoMazo - (hay ? Math.round(r.tamanoMazo * (r.recurso === "unidas" ? .4 : .32)) : 0);
+    const rec = juego.cartas.filter(energia), hay = (r.recurso === "cartas" || r.recurso === "unidas") && rec.length, tope = r.tamanoMazo - (hay ? Math.round(r.tamanoMazo * (r.recurso === "unidas" ? .4 : .32)) : 0);
     for (const c of mias.filter(linea).sort((a, b) => nota(b) - nota(a))) pon(c, tope);
     if (hay) { const suyos = rec.filter(c => fs.includes(c.faccion)), l = suyos.length ? suyos : rec, unicos = l.filter((c, i) => l.findIndex(x => x.nombre === c.nombre) === i), quiero = r.recurso === "unidas" ? r.tamanoMazo : Math.min(r.tamanoMazo, total() + r.tamanoMazo - tope); for (let v = 0; v < r.tamanoMazo && total() < quiero; v++) for (const c of unicos) pon(c, Math.min(quiero, total() + 1)); }
     return m;
@@ -48,5 +73,5 @@
     const ps = juego.palabras.filter(p => juego.cartas.some(c => c.palabras.includes(p.id))); if (ps.length) s.push({ t: "Palabras clave", l: ps.map(p => [p.nombre, p.regla ? C.REGLAS_PALABRA[p.regla] + "." : p.habilidades.map(h => C.textoHabilidad(juego, h)).join(" ")]) });
     return s;
   }
-  g.Coleccion = { TAM, abrirSobre, armarMazo, ediciones, leer, sumar, progreso, guia, deSobre }; if (typeof module === "object") module.exports = g.Coleccion;
+  g.Coleccion = { TAM, tamano, rareza, infrecuente, abrirSobre, armarMazo, ediciones, leer, sumar, progreso, guia, deSobre }; if (typeof module === "object") module.exports = g.Coleccion;
 })(globalThis);

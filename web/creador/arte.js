@@ -142,5 +142,21 @@
     for (let i = 0; i < 12; i++) { x.rotate(Math.PI / 6); x.beginPath(); x.moveTo(0, -46); x.quadraticCurveTo(44, -92, 0, -138); x.quadraticCurveTo(-44, -92, 0, -46); x.stroke(); } x.restore(); disco(x, W / 2, H / 2, 38, b);
     x.fillStyle = a; x.textAlign = "center"; x.font = `600 46px ${T}`; x.fillText([...juego.nombre.trim()][0] || "T", W / 2, H / 2 + 15);
   }
-  g.Arte = { W, H, lineas, dibujar, compacta, dorso, cargar, falta, pedir, pedirMazos, mez, hex };
+  /* Envoltorio original de cada edición: color, emblema y rayos salen de su nombre. Con imagen propia, se usa esa. */
+  function sobre(cv, juego, edicion, n) {
+    const A = 500, B = 840, x = cv.getContext("2d"); cv.width = A; cv.height = B; let h = 7; for (const c of edicion || juego.nombre) h = (h * 31 + c.charCodeAt(0)) >>> 0; const az = () => ((h = (h * 48271 + 11) % 2147483647) / 2147483647), t0 = Math.floor(az() * 360), t1 = (t0 + 40 + az() * 80) % 360, puntas = 5 + Math.floor(az() * 7), giro = az() * 3;
+    const im = imgs.get(((juego.tema.sobres || []).find(s => s.e === edicion) || {}).k);
+    if (im) { const e = Math.max(A / im.width, B / im.height); x.drawImage(im, (A - im.width * e) / 2, (B - im.height * e) / 2, im.width * e, im.height * e); }
+    else {
+      const f = x.createLinearGradient(0, 0, A, B); f.addColorStop(0, `hsl(${t0} 72% 26%)`); f.addColorStop(.5, `hsl(${t1} 74% 45%)`); f.addColorStop(1, `hsl(${t0} 78% 17%)`); x.fillStyle = f; x.fillRect(0, 0, A, B);
+      x.save(); x.translate(A / 2, B * .47); x.globalAlpha = .17; x.fillStyle = "#fff"; for (let i = 0; i < 22; i++) { x.rotate(Math.PI / 11); x.beginPath(); x.moveTo(0, 0); x.lineTo(-32, -700); x.lineTo(32, -700); x.fill(); } x.globalAlpha = 1; x.rotate(giro);
+      for (const [r, r2, col] of [[178, 104, `hsl(${t0} 80% 14%)`], [158, 90, `hsl(${(t1 + 30) % 360} 92% 64%)`], [96, 50, `hsl(${t0} 78% 22%)`]]) { x.fillStyle = col; x.beginPath(); for (let i = 0; i < puntas * 2; i++) { const a = i * Math.PI / puntas, q = i % 2 ? r2 : r; x.lineTo(Math.cos(a) * q, Math.sin(a) * q); } x.closePath(); x.fill(); } disco(x, 0, 0, 27, "#fff"); x.restore();
+      x.textAlign = "center"; x.fillStyle = "#fff"; x.shadowColor = "#000a"; x.shadowBlur = 12; let tam = 68; do x.font = `600 ${tam}px ${T}`; while (x.measureText(edicion || juego.nombre).width > A - 70 && --tam > 24); x.fillText(edicion || juego.nombre, A / 2, 178); x.font = `700 32px ${F}`; x.fillText(`${n} cartas`, A / 2, B - 112); x.shadowBlur = 0;
+    }
+    /* Brillo del plástico y sellos dentados. */
+    const b = x.createLinearGradient(0, 0, A, 0); for (const [p, a] of [[0, .3], [.1, .02], [.24, .26], [.34, .02], [.78, 0], [.9, .18], [1, .02]]) b.addColorStop(p, `rgba(255,255,255,${a})`); x.fillStyle = b; x.fillRect(0, 0, A, B);
+    for (const y of [0, B - 58]) { x.fillStyle = "#ffffff38"; x.fillRect(0, y, A, 58); x.fillStyle = "#0003"; for (let i = 0; i < A; i += 12) x.fillRect(i, y, 5, 58); }
+    x.globalCompositeOperation = "destination-out"; for (let i = 0; i < A; i += 20) for (const [y, d] of [[0, 10], [B, -10]]) { x.beginPath(); x.moveTo(i, y); x.lineTo(i + 10, y + d); x.lineTo(i + 20, y); x.fill(); } x.globalCompositeOperation = "source-over";
+  }
+  g.Arte = { W, H, lineas, dibujar, compacta, dorso, sobre, cargar, falta, pedir, pedirMazos, mez, hex };
 })(globalThis);

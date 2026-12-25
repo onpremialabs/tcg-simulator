@@ -26,7 +26,7 @@ En un teléfono hace falta servirla: el archivo suelto no encuentra los demás.
   temáticos oficiales y las reglas de la época: Energías por tipo, estados, monedas, debilidad,
   resistencia, retirada, evolución por nombre y seis premios. Se ejecutan todos: 1405
   ataques, 176 entrenadores y 157 poderes. Lo que el motor no entendiera mostraría su texto con «aún no se ejecuta».
-- **Sobres**: se abren sin límite, de a uno o de a diez, por edición; con lo que sale se arma un mazo.
+- **Sobres**: se rasgan y se ven carta a carta, sin límite, por edición. Los de Pokémon traen 11: 7 comunes (2 Energías básicas si la expansión las tiene), 3 infrecuentes y 1 rara, holográfica en uno de cada tres. El envoltorio es original y admite imagen propia. Con lo que sale se arma un mazo.
 - **Reverso**: en «Jugar» o en «Juego» se puede subir una imagen propia para el dorso de las cartas.
 - **Zonas**: los juegos de líneas muestran ataque, defensa, apoyo, Cementerio, Castillo, oro en reserva (bajo el
   Castillo) y oro pagado (encima). Toda carta boca arriba se abre en grande con su habilidad.
@@ -37,7 +37,7 @@ En un teléfono hace falta servirla: el archivo suelto no encuentra los demás.
   propias) y juega al instante. La guía «Cómo se juega» se redacta sola desde las reglas.
 - **Jugar**: contra la IA, dos personas en un dispositivo, otra persona en línea o IA contra IA.
   El laboratorio simula 200 partidas y muestra qué mazo o carta pesa demasiado.
-- **Sobres**: seis cartas del juego abierto, una rara o épica asegurada. Se gana uno por victoria
+- **Sobres**: se rasgan y se ven carta a carta, sin límite, por edición. Los de Pokémon traen 11: 7 comunes (2 Energías básicas si la expansión las tiene), 3 infrecuentes y 1 rara, holográfica en uno de cada tres. El envoltorio es original y admite imagen propia. Con lo que sale se arma un mazo.
   y uno por día. La colección es de este navegador y no limita los mazos.
 
 ## Subir reglas y cartas
