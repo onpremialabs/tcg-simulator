@@ -382,11 +382,14 @@ const nivel = x => x.rareza === "epica" ? 3 : x.rareza === "rara" ? K.mito(J) ? 
     const a = $("dialogo").querySelector("#l-img"); a.onchange = () => $("dialogo").querySelector("#l-n").textContent = `${a.files.length} elegidas`;
   }
   /* Un juego de la galería guardado hace tiempo trae las reglas de entonces: se ponen las actuales una vez y se conserva todo lo demás. */
-  const REVISION = 4;
+  const REVISION = 5;
   /* Habilidades que se programaron después de guardar: solo en cartas que seguían pendientes y sin tocar. */
   function habilitar(j, n, hay) {
-    let k = 0; j.palabras.push(...n.palabras.filter(p => !j.palabras.some(x => x.id === p.id)));
-    for (const c of n.cartas) { const v = hay.get(c.id); if (!v) continue; if (c.sub && !v.sub) v.sub = c.sub; if (!v.pendiente || c.pendiente || v.habilidades.length || v.palabras.length) continue; for (const q of ["habilidades", "palabras", "pendiente", "enRival"]) if (c[q] === undefined) delete v[q]; else v[q] = c[q]; k++; }
+    let k = 0, fotos = 0; j.palabras.push(...n.palabras.filter(p => !j.palabras.some(x => x.id === p.id)));
+    for (const c of n.cartas) { const v = hay.get(c.id); if (!v) continue; if (c.sub && !v.sub) v.sub = c.sub;
+      /* Ilustraciones nuevas: solo donde no hay una imagen propia. */
+      if (c.imagen && c.imagen !== v.imagen && (!v.imagen || v.imagen.includes("/"))) { v.imagen = c.imagen; v.completa = c.completa; v.ambiente = c.ambiente; fotos++; } if (!v.pendiente || c.pendiente || v.habilidades.length || v.palabras.length) continue; for (const q of ["habilidades", "palabras", "pendiente", "enRival"]) if (c[q] === undefined) delete v[q]; else v[q] = c[q]; k++; }
+    if (fotos) setTimeout(() => { nota(`${fotos} cartas tienen ahora su ilustración.`); luego(); }, 1500);
     return k;
   }
   function alDia(j) {

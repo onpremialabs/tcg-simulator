@@ -2,12 +2,12 @@
 /* Une el listado oficial, las imágenes y la traducción de habilidades en archivos que la web carga tal cual.
 
      python herramientas/primera_era/descargar.py descarga
-     node herramientas/primera_era/generar.js descarga
+     node herramientas/primera_era/generar.js descarga [carpeta_con_imágenes_propias]
 
    Escribe web/creador/primera_era.js y web/creador/galeria/*.js: un archivo por mazo inicial
    y el resto en tandas, para que una partida baje solo lo que usa. */
 const fs = require("fs"), path = require("path"), H = require("./habilidades.js");
-const origen = process.argv[2] || "descarga", web = path.join(__dirname, "../../web/creador");
+const origen = process.argv[2] || "descarga", propias = process.argv[3] || "", web = path.join(__dirname, "../../web/creador");
 const EDICIONES = [["el_reto", "el", 57, "El Reto"], ["mundo_gotico", "mu", 58, "Mundo Gótico"], ["ira_del_nahual", "ir", 59, "La Ira del Nahual"], ["ragnarok", "ra", 60, "Ragnarok"], ["cofradia", "co", 61, "La Cofradía"], ["espiritu_del_dragon", "es", 0, "Espíritu de Dragón"]];
 /* El Reto y Mundo Gótico: de la 127 en adelante es su extensión. */
 const edicion = (pre, n, ed) => (pre === "el" || pre === "mu") && n > 126 ? ed + ": Extensión" : ed;
@@ -45,7 +45,8 @@ for (const [slug, pre, , ed] of EDICIONES) {
     /* El límite de una copia vale aunque la habilidad aún no se ejecute. */
     if (/carta [uú]nica|\([uú]nica\)/i.test(hab) !== (x.p || []).includes("unica")) { if (t) throw new Error("revisa carta única en " + id); x.p = ["unica"]; }
     if (/más de 3 copias/i.test(hab) && !t) x.p = ["sin_limite"];
-    cartas.push(x); slugs[id] = slug; if (igual) calco[id] = igual.id; else if (!ultima) foto[id] = path.join(origen, slug, c.edid + ".webp");
+    cartas.push(x); slugs[id] = slug; /* Imágenes que aporta quien juega: <carpeta>/<edición>/<número>.webp; mandan sobre la de la reimpresión. */
+    const suya = propias && path.join(propias, slug, c.edid + ".webp"); if (suya && fs.existsSync(suya)) foto[id] = suya; else if (igual) calco[id] = igual.id; else if (!ultima) foto[id] = path.join(origen, slug, c.edid + ".webp");
     previas[llano(c.name)] ||= { id, c, n: x.n };
   }
   console.log(ed, n);

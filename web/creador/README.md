@@ -19,8 +19,8 @@ En un teléfono hace falta servirla: el archivo suelto no encuentra los demás.
 ## Jugar
 
 - **Mitos y Leyendas** (juego inicial): 1005 cartas en ocho ediciones: El Reto, Mundo Gótico (cada una
-  con su Extensión), La Ira del Nahual, Ragnarok, La Cofradía y Espíritu de Dragón. Las 112 cartas nuevas de La Cofradía y las
-  236 de Espíritu de Dragón llevan ilustración generada; «Subir imágenes» les pone las propias, por nombre o número. Con las reglas del manual de Primera Era (oro inicial, cambio de
+  con su Extensión), La Ira del Nahual, Ragnarok, La Cofradía y Espíritu de Dragón. La Cofradía tiene todas sus imágenes y
+  Espíritu de Dragón, 53; las otras 183 llevan ilustración generada y «Subir imágenes» les pone las propias, por nombre o número. Con las reglas del manual de Primera Era (oro inicial, cambio de
   mano, Guerra de Talismanes, robo al final). 670 de las 821 cartas con texto ejecutan su habilidad
   completa; las demás se juegan sin ella y lo avisan.
 - **Pokémon**: las 1070 cartas de Base Set a Neo Destiny (once expansiones) con sus imágenes, 29 mazos

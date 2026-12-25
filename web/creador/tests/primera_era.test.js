@@ -30,7 +30,7 @@ test("copias: hasta tres de cada carta, oros incluidos, y una de las únicas", (
 });
 test("galería: cada carta tiene su imagen en el archivo que indica", () => {
   const fs = require("fs"), dir = require("path").join(__dirname, "../galeria"); for (const f of fs.readdirSync(dir)) require("path").extname(f) === ".js" && !f.startsWith("pk_") && require(dir + "/" + f);
-  ok.deepEqual(J.cartas.filter(c => c.imagen && !/^data:image\/webp;base64,/.test(Galeria[c.imagen] || "")).map(c => c.id), []); ok.equal(Object.keys(Galeria).length, 599);
+  ok.deepEqual(J.cartas.filter(c => c.imagen && !/^data:image\/webp;base64,/.test(Galeria[c.imagen] || "")).map(c => c.id), []); ok.equal(Object.keys(Galeria).length, 822);
 });
 test("inicio: ocho cartas, oro inicial fuera del mazo y cambio de mano por una menos", () => {
   const P = M.crear(J, J.mazos[0], J.mazos[1], { semilla: 1, empieza: 0 }), K = P.E.js[0]; ok.deepEqual([K.mano.length, K.recursos.length, K.mazo.length], [8, 1, 41]);
@@ -89,10 +89,10 @@ test("los ocho mazos se enfrentan entre sí sin jugadas ilegales ni cartas perdi
     while (P.E.ganador === null && n++ < 4000) { ok.equal(M.aplicar(P, IA.elegir(P)), ""); ok.equal(P.E.js.reduce((q, K) => q + K.mazo.length + K.mano.length + K.cementerio.length + K.recursos.length + K.reliquias.length + K.mesa.reduce((w, i) => w + 1 + (i.armas || []).length, 0), P.E.pila ? 1 : 0), 100); } ok.notEqual(P.E.ganador, null); }
 });
 
-test("ediciones nuevas: las reimpresiones iguales heredan habilidad e imagen y las demás no toman una ajena", () => {
-  const co = J.cartas.filter(c => c.edicion === "La Cofradía"), viejas = J.cartas.filter(c => /^(el|mu|ir|ra)/.test(c.id)), con = co.filter(c => c.imagen); ok.equal(con.length, 58);
-  for (const c of con) { const v = viejas.find(x => x.imagen === c.imagen); ok.equal(v.nombre, c.nombre); ok.deepEqual([c.coste, c.fuerza, c.tipo], [v.coste, v.fuerza, v.tipo], c.nombre); }
-  ok.ok(J.cartas.filter(c => c.edicion === "Espíritu de Dragón").every(c => !c.imagen && !c.ambiente)); for (const f of ["kami", "xian", "criaturas", "campeon"]) ok.ok(J.cartas.filter(c => c.faccion === f).length > 20, f);
+test("ediciones nuevas: La Cofradía con todas sus imágenes y Espíritu de Dragón con las aportadas", () => {
+  const de = e => J.cartas.filter(c => c.edicion === e), co = de("La Cofradía"), es = de("Espíritu de Dragón");
+  ok.ok(co.every(c => c.imagen === `${c.imagen.split("/")[0]}/${c.id}` && /^cofradia_\d+\//.test(c.imagen))); ok.equal(es.filter(c => c.imagen).length, 53);
+  for (const f of ["kami", "xian", "criaturas", "campeon"]) ok.ok(J.cartas.filter(c => c.faccion === f).length > 20, f);
 });
 test("Espíritu de Dragón: razas, armas y buscas condicionadas", () => {
   const P = mesa(), a = P.pon(YO, "es019"), n = M.fuerza(P, 0, a); P.pon(YO, "es001"); ok.equal(M.fuerza(P, 0, a), n + 2); /* Bishamon: +1 por el otro Kami y +1 de Hotei */
