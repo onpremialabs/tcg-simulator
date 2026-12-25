@@ -90,6 +90,8 @@
     if (E.pendiente && E.pendiente.t === "bloquear") return bloqueos(P);
     const pt = E.pendiente && E.pendiente.t;
     if (pt === "mulligan") { const J = E.js[j], n = J.mano.filter(i => M.carta(P, i).tipo === "recurso").length; return { t: J.mano.length > 6 && (n < 2 || n > 5) ? "cambiar" : "mantener" }; }
+    /* En los preparativos no hay nada que calcular: decide al azar, sin mirar lo que sacó el otro. */
+    if (pt === "sorteo" || pt === "cortar" || pt === "oroInicial") { const l = M.acciones(P); return pt === "sorteo" && !E.pendiente.mano ? l[0] : l[Math.floor(Math.random() * l.length)]; }
     if (pt === "moneda" || pt === "voltear" || pt === "empezar") return M.acciones(P)[0];
     if (pt === "orden") return { t: "orden", primero: !!P.juego.reglas.primeroAtaca };
     if (pt === "extras") return { t: "robar", n: E.js[j].extras };

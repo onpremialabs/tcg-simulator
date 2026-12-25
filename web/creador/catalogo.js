@@ -25,7 +25,7 @@
     vuelve: "Después de atacar vuelve a la defensa y puede bloquear", caza: "Puede bloquear a las que no pueden ser bloqueadas",
     sin_dano: "No daña al jugador", porta2: "Puede llevar un arma más", unica: "Solo una copia por mazo", quieta: "No puede atacar ni bloquear", sin_limite: "Puedes llevar todas las copias que quieras",
     bloquea2: "Puede bloquear a una criatura más", bloquea2p: "Puede bloquear a una criatura más pagando 1", bloquea_todos: "Puede bloquear a varias criaturas hasta agotar su fuerza", debe_ser_bloqueada: "Si ataca, debe ser bloqueada",
-    porta_todas: "Puede llevar cualquier cantidad de armas", inmortal: "No la destruyen hechizos, armas ni permanentes", iniciativa: "Si ataca, tienes la primera acción de combate", inmune_hechizos: "Los hechizos no la afectan", firme: "No puede ser anulada", fiel: "No cambia de controlador", intocable: "Las habilidades de criaturas rivales no pueden destruirla",
+    porta_todas: "Puede llevar cualquier cantidad de armas", oro_inicial: "Puede ser el Oro con el que empiezas", inmortal: "No la destruyen hechizos, armas ni permanentes", iniciativa: "Si ataca, tienes la primera acción de combate", inmune_hechizos: "Los hechizos no la afectan", firme: "No puede ser anulada", fiel: "No cambia de controlador", intocable: "Las habilidades de criaturas rivales no pueden destruirla",
     ilesa: "No recibe daño en combate", absorbe: "Al bloquear recibe todo el daño del atacante", arrastra: "Si ataca, también atacan todas las que puedan", duro: "En combate solo la destruye el doble de su fuerza", guia_bloqueo: "Si el rival bloquea, tú eliges quién la bloquea", regresa: "Después de atacar vuelve a la mano", venganza: "Si una carta rival la destruye, esa carta también se destruye", escudero: "Recibe el daño que iba a su dueño",
   };
   const DISPARADORES = {
@@ -309,11 +309,13 @@
   const copiasDe = (juego, c) => c.tipo === "recurso" && juego.reglas.recursoSinLimite && !c.da || conRegla(juego, c, "sin_limite") ? Infinity : conRegla(juego, c, "unica") ? 1 : juego.reglas.copias;
   /* Cuántas más de esta carta caben en el mazo, contando las que se llaman igual si la regla lo pide. */
   const caben = (juego, m, c) => copiasDe(juego, c) - (juego.reglas.copiasPorNombre ? juego.cartas.reduce((a, x) => a + (x.nombre === c.nombre ? m.cartas[x.id] || 0 : 0), 0) : m.cartas[c.id] || 0);
+  const oroDeInicio = c => c.tipo === "recurso" && (!c.habilidades.length || c.palabras.includes("oro_inicial"));
   function validarMazo(juego, m) {
     const e = [], total = Object.values(m.cartas).reduce((a, b) => a + b, 0);
     if (total !== juego.reglas.tamanoMazo) e.push(`tiene ${total} cartas y el juego pide ${juego.reglas.tamanoMazo}`);
     for (const [k, n] of Object.entries(m.cartas)) { const c = juego.cartas.find(x => x.id === k); if (c && n > copiasDe(juego, c)) e.push(`lleva ${n} copias de «${c.nombre}» y ${copiasDe(juego, c) === 1 && juego.reglas.copias > 1 ? "es carta única" : "el máximo es " + copiasDe(juego, c)}`); }
     if (juego.reglas.copiasPorNombre) { const por = {}; for (const [k, n] of Object.entries(m.cartas)) { const c = juego.cartas.find(x => x.id === k); if (c && copiasDe(juego, c) !== Infinity) (por[c.nombre] ||= { n: 0, v: 0, t: copiasDe(juego, c) }).n += n, por[c.nombre].v++; } for (const [k, x] of Object.entries(por)) if (x.v > 1 && x.n > x.t) e.push(`lleva ${x.n} cartas llamadas «${k}» y el máximo es ${x.t}`); }
+    if (juego.reglas.recursoDelMazo && juego.reglas.mulligan && juego.cartas.some(oroDeInicio) && !juego.cartas.some(c => m.cartas[c.id] && oroDeInicio(c))) e.push(`no lleva ningún ${juego.reglas.nombreRecurso} inicial o sin habilidad para empezar`);
     if (juego.reglas.combate === "activa" && !juego.cartas.some(c => m.cartas[c.id] && c.tipo === "criatura" && !c.evolucionaDe && !c.fosil)) e.push("no lleva ninguna criatura básica con la que empezar");
     return e;
   }
@@ -369,6 +371,7 @@
     const lista = f => juego.cartas.filter(c => f(c) && (todo || !c.pendiente && !ajena(c) && !c.enRival)).sort((a, b) => vale(b) - vale(a));
     const llena = (f, hasta, max = r.copias) => { for (const c of lista(f)) while (total() < r.tamanoMazo && cuantas(f) < hasta && (m.cartas[c.id] || 0) < Math.min(max, copiasDe(juego, c))) m.cartas[c.id] = (m.cartas[c.id] || 0) + 1; };
     const n = p => Math.round(r.tamanoMazo * p), t = x => c => c.tipo === x;
+    if (r.recursoDelMazo) llena(oroDeInicio, 1, 1);
     if (r.recurso === "cartas") llena(t("recurso"), n(.32));
     const cri = t("criatura"); llena(c => cri(c) && c.coste <= 2, n(.2)); llena(c => cri(c) && c.coste >= 5, n(.06), 2); llena(cri, n(.5));
     llena(t("arma"), n(.04), 1); llena(t("reliquia"), n(.04), 1); llena(t("hechizo"), n(.2), 2); llena(cri, r.tamanoMazo); llena(c => c.tipo !== "recurso", r.tamanoMazo);
