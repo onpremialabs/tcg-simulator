@@ -11,7 +11,7 @@ En un teléfono hace falta servirla: el archivo suelto no encuentra los demás.
 ## Qué se puede cambiar
 
 - **Cartas**: tipo, coste, fuerza, vida, facción, rareza, palabras clave, hasta cuatro
-  habilidades (cuándo, efecto, objetivo, condición) e ilustración generada o subida.
+  habilidades (cuándo, efecto, objetivo, condición) e imagen propia.
 - **Reglas**: puntos de vida o mazo como vida, recurso automático o por cartas, ataque
   directo, con bloqueo o activa y banca, premios, tributos, trampas, daño o comparación de fuerzas, y fases del turno reordenables.
 - **Mazos**: a mano o completados automáticamente, con curva de coste.
