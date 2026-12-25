@@ -26,7 +26,7 @@
     sin_dano: "No daña al jugador", porta2: "Puede llevar un arma más", unica: "Solo una copia por mazo", quieta: "No puede atacar ni bloquear", sin_limite: "Puedes llevar todas las copias que quieras",
     bloquea2: "Puede bloquear a una criatura más", bloquea2p: "Puede bloquear a una criatura más pagando 1", bloquea_todos: "Puede bloquear a varias criaturas hasta agotar su fuerza", debe_ser_bloqueada: "Si ataca, debe ser bloqueada",
     porta_todas: "Puede llevar cualquier cantidad de armas", inmune_hechizos: "Los hechizos no la afectan", firme: "No puede ser anulada", fiel: "No cambia de controlador", intocable: "Las habilidades de criaturas rivales no pueden destruirla",
-    ilesa: "No recibe daño en combate", absorbe: "Al bloquear recibe todo el daño del atacante", escudero: "Recibe el daño que iba a su dueño",
+    ilesa: "No recibe daño en combate", absorbe: "Al bloquear recibe todo el daño del atacante", arrastra: "Si ataca, también atacan todas las que puedan", duro: "En combate solo la destruye el doble de su fuerza", guia_bloqueo: "Si el rival bloquea, tú eliges quién la bloquea", regresa: "Después de atacar vuelve a la mano", venganza: "Si una carta rival la destruye, esa carta también se destruye", escudero: "Recibe el daño que iba a su dueño",
   };
   const DISPARADORES = {
     al_entrar: "Al jugarse", al_atacar: "Al atacar", al_morir: "Al morir",
@@ -105,7 +105,15 @@
     ordenar: { nombre: "Ordenar el mazo", n: 1, obj: ["propio", "rival"], txt: (n, o) => `miras las ${n} cartas superiores del mazo ${o === "rival" ? "rival" : "propio"} y las ordenas` },
     barajar_mazo: { nombre: "Barajar el mazo", n: 0, obj: ["propio", "rival"], txt: (n, o) => `se baraja ${o === "rival" ? "el mazo rival" : "tu mazo"}` },
     rebarajar: { nombre: "Barajar el cementerio en el mazo", n: 0, obj: [], txt: () => "barajas tu cementerio en tu mazo" },
-    destapar: { nombre: "Destapar la primera carta", n: 0, obj: [], txt: () => "destapas la primera carta de tu mazo: si es una criatura entra en juego; si no, va al cementerio" },
+    destapar: { nombre: "Destapar la primera carta", n: 0, obj: ["propio", "ambos"], txt: (n, o) => `${o === "ambos" ? "cada jugador destapa la primera carta de su mazo" : "destapas la primera carta de tu mazo"}: si es una criatura entra en juego; si no, va al cementerio` },
+    botar_fuerza: { nombre: "Botar para ganar fuerza", n: 1, obj: ["propio"], txt: n => `bota hasta ${n} cartas de tu mazo y gana 1 de fuerza por cada una` },
+    revivir: { nombre: "Recuperar las muertas del turno", n: 0, obj: [], txt: () => "las criaturas destruidas este turno vuelven al juego" },
+    considera: { nombre: "Contar como de una facción", n: 0, obj: ["todas_propias"], continua: true, txt: () => "todas tus criaturas cuentan como de esa facción" },
+    trueque: { nombre: "Intercambiar criaturas", n: 0, obj: ["criatura_propia"], txt: () => "cambias una criatura tuya por una rival" },
+    vetar_copias: { nombre: "Vetar más copias", n: 0, obj: ["criatura_rival"], txt: () => "el rival no puede jugar más copias de una criatura suya en juego" },
+    destapar_guardia: { nombre: "Permitir bloquearla", n: 0, obj: ["criatura", "criatura_rival", "criatura_propia"], txt: (n, o) => `${OBJETIVOS[o]} imbloqueable puede ser bloqueada este turno` },
+    descubrir: { nombre: "Mano descubierta", n: 0, obj: ["rival"], txt: () => "el rival juega con la mano descubierta el resto de la partida" },
+    secar: { nombre: "Gastar el recurso rival", n: 0, obj: ["rival"], txt: (n, o, x) => `el rival se queda sin ${x.juego.reglas.nombreRecurso} disponible este turno` },
     cambiar: { nombre: "Cambiar cartas de la mano", n: 1, obj: [], txt: (n, o, x) => `barajas en tu mazo ${n > 1 ? "hasta " : ""}${n} ${CLASES[x.hab.clase || ""]}${n > 1 ? "s" : ""} de tu mano y robas ${x.hab.robas || "la misma cantidad"}` },
     inari: { nombre: "Descartar para ganar su coste", n: 0, obj: [], txt: () => "descartas una carta y gana tanta fuerza como su coste por el turno" },
     poner: { nombre: "Poner en juego gratis", n: 0, obj: [], txt: (n, o, x) => `puedes poner en juego gratis una ${CLASES[x.hab.clase || ""]} de tu mano` },
@@ -150,7 +158,7 @@
     "": "Siempre", faccion: "Si controlas criaturas de una facción", mesa: "Si controlas criaturas",
     vida_baja: "Si tu vida es baja", mano_vacia: "Si no tienes cartas en la mano", primera: "Si es la primera carta que juegas en la partida", menos_criaturas: "Si tienes menos criaturas que el rival", mas_recursos: "Si tienes más recursos que el rival", menos_mano: "Si el rival tiene menos cartas en la mano", mazo_bajo: "Si te quedan pocas cartas en el mazo", armada: "Si lleva un arma",
     copias: "Si tienes varias copias en juego", misma_raza: "Si todas tus criaturas son de la misma facción", mezcla: "Si no todas tus criaturas son de una facción", ataco: "Si atacó este turno", rival_recursos: "Si el rival tiene más recursos que tú", batalla: "Si hay un combate en curso", defiendo: "Si te están atacando", bloquea: "Si está bloqueando", contra: "Si bloquea a una que no puede ser bloqueada",
-    lleva: "Si lleva cierta arma", sub: "Si es de cierta clase", es_carta: "Si es cierta carta", hay_rival: "Si el rival tiene criaturas", cartas_rival: "Si el rival tiene cartas en juego", desarmados: "Si los atacantes no llevan armas", jugo_poco: "Si el rival jugó pocas cartas",
+    en_juego: "Si hay cierta carta en juego", hay_raza: "Si hay en juego una criatura de cierta facción", soy_faccion: "Si es de cierta facción", lleva: "Si lleva cierta arma", sub: "Si es de cierta clase", es_carta: "Si es cierta carta", hay_rival: "Si el rival tiene criaturas", cartas_rival: "Si el rival tiene cartas en juego", desarmados: "Si los atacantes no llevan armas", jugo_poco: "Si el rival jugó pocas cartas",
   };
   const MOTIVOS = { volcan: "Volcán", luna: "Luna", ola: "Ola", barco: "Barco", bosque: "Bosque", ojo: "Ojo", serpiente: "Serpiente", llama: "Llama", cristal: "Cristal", torre: "Torre", engranaje: "Engranaje", espectro: "Espectro", espada: "Espada" };
 
@@ -182,7 +190,7 @@
     if (ef.regla) r.regla = Object.hasOwn(REGLAS_PALABRA, h.regla) && h.regla ? h.regla : "esquiva";
     if (h.por && Object.hasOwn(POR, h.por)) { r.por = h.por; if (typeof h.porFaccion === "string" && h.porFaccion) r.porFaccion = h.porFaccion.slice(0, 60); }
     if (h.dura) r.dura = ent(h.dura, 0, 2, 0); if (["ataque", "defensa", "batalla"].includes(h.en)) r.en = h.en; if (h.clase && Object.hasOwn(CLASES, h.clase)) r.clase = h.clase; if (h.aClase && Object.hasOwn(TIPOS, h.aClase)) r.aClase = h.aClase;
-    for (const k of ["armada", "salvo", "menos", "azar", "elige", "otras", "condena", "siNo", "libre", "solo", "firme", "deOtro", "distinta", "desarmada", "nueva", "copiada", "masFuerza", "igual", "oros", "conHab", "eco", "copiaFuerza", "muda", "gemelos"]) if (h[k] === true) r[k] = true;
+    for (const k of ["armada", "salvo", "menos", "azar", "elige", "otras", "condena", "siNo", "libre", "solo", "firme", "deOtro", "distinta", "desarmada", "nueva", "copiada", "masFuerza", "igual", "oros", "conHab", "eco", "copiaFuerza", "porTurno", "muda", "gemelos"]) if (h[k] === true) r[k] = true;
     if (typeof h.con === "string" && h.con && Object.hasOwn(REGLAS_PALABRA, h.con)) r.con = h.con; for (const k of ["sub", "siCarta", "deFaccion", "toca"]) if (typeof h[k] === "string" && h[k]) r[k] = h[k].slice(0, 60); if (h.txt) r.txt = cad(h.txt, 200, "");
     for (const k of ["robas", "usos", "rescate"]) if (h[k]) r[k] = ent(h[k], 1, 20, 1); if (Array.isArray(h.clases)) r.clases = h.clases.filter(k => typeof k === "string" && Object.hasOwn(CLASES, k)).slice(0, 5); if (Array.isArray(h.nombres)) r.nombres = h.nombres.slice(0, 6).map(n => cad(n, 40, ""));
     if (hondo < 2) { if (ef.ops) r.ops = lista(h.ops).slice(0, 4).map(o => normHabilidad(o, hondo + 1)); if (lista(h.luego).length) r.luego = lista(h.luego).slice(0, 3).map(o => normHabilidad(o, hondo + 1)); }

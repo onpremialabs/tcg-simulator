@@ -36,6 +36,17 @@ module.exports = {
   el152: [h(E, "buscar", 1, R, { zona: "mazo", destino: "cementerio", faccion: dr })], el153: [tirar(1, "ambos", E, { clase: "hechizo" })], el154: [pot(A, 1, TP, { ...T1, en: "ataque", faccion: cb })], el157: [recupera(M, "mano", { carta: "YO" })],
   el159: [h(E, "sin_robo", 0, R)], el162: ["unica", anula()], el164: [da(E, "sin_dano", CR, { ...T1, en: "ataque" })], el168: [h(E, "barajar", 0, CR)], el171: [deb(BB, 1, "causante", T1)],
 
+  /* El Reto: cartas con reglas propias. */
+  el011: [h(X, "prestar", 0, "", { coste: 0, copiaFuerza: true, porTurno: true, dura: 1 })], el017: [h(E, "botar_fuerza", 5, P)], el022: [h(E, "recurso_fijo", 5, "")], el024: ["arrastra"],
+  el036: [h(K, "acalla", 0, "", { nombres: ["Medusa", "Sirenas"] })], el042: [h(E, "revivir", 0, "")], el043: ["solo_bloquea", "duro"], el063: [h(K, "abarata", 99, "", { si: "en_juego", siCarta: "Amazonas" })],
+  el069: [grupo(2)], el071: [pot(K, 3, YO, { si: "hay_raza", siFaccion: dr })], el082: [h(E, "ver_mano", 0, R, { azar: true })], el095: ["debe_ser_bloqueada"],
+  el101: [h(E, "ordenar", 6, P)], el102: [h(K, "considera", 0, TP, { faccion: cb })], el103: [deb(E, 1, CR, T1), deb(E, 1, CR, { ...T1, distinta: true })], el106: [pot(E, 1, CP, { en: "batalla" })],
+  el121: [h(E, "trueque", 0, CP)], el130: ["guia_bloqueo"], el132: ["regresa"], el137: [pot(E, 1, YO), da(K, "esquiva", YO, { si: "copias", siN: 2 })],
+  el139: [pot(K, 1, YO, { si: "soy_faccion", siFaccion: cb })], el140: [h(E, "vetar_copias", 0, CR)], el141: ["venganza"], el146: [h(E, "destapar_guardia", 0, C, { con: "esquiva" })],
+  el148: [h(M, "oro_rival", 0, "", { destino: "mano" })], el156: [h(E, "nombrar", 0, R)], el161: [h(E, "destapar", 0, "ambos")], el163: [h(E, "ordenar", 3, R)],
+  el169: [h(E, "ver_mano", 0, R, { deOtro: true })], el170: [h(E, "descubrir", 0, R)], el172: [h(E, "igualar", 0, T, T1)], el173: [h(E, "secar", 0, R), veda(R, "oros", T1)],
+  el174: [da(K, "solo_bloquea", YO, { si: "menos_mano", siNo: true })],
+
   mu001: [mata(E, CR, { en: "ataque" })], mu002: [mata(E, CR, { en: "defensa" })], mu003: [da(E, "solo_bloquea", CR, T2)], mu004: [mata(E, T, { faccion: va })], mu006: [mata(E, C, { faccion: va })], mu007: [tirar(1, "ambos", E, { azar: true })],
   mu010: [da(E, "debe_atacar", TR, T2)], mu012: ["unica", oro(1, { por: "recursos" })], mu013: [da(E, "sin_dano", CR, { ...T1, faccion: va, en: "ataque" })], mu014: [pot(E, 1, T, { ...T1, faccion: li })], mu015: [da(E, "sin_dano", T, { ...T1, faccion: va })],
   mu017: [mata(E, T)], mu018: [h(E, "doblar", 0, CP), h(E, "condenar", 0, CP)], mu019: [moler(3)], mu020: [da(E, "vuelve", TP, T1)], mu022: [sinOro(2)], mu023: [mata(E, C), da(E, "solo_bloquea", TR, T2)], mu024: [sinOro(1, P, Q), robar(1)],
