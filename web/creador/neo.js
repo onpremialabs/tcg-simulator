@@ -5,7 +5,7 @@
 (function (g) {
   const ANTES = ["puedes", "llamas", "mas_fin", "arrancar_antes"];
   const SOLOS = ["cada_uno", "uno", "arcade", "voltear_premio", "reto", "involucionar", "digger", "expall", "huevo", "premios_vista", "ver_premios", "rehacer_premios", "ver_premio", "ordenar", "reordenar", "campos", "personalidad", "trampilla", "mente", "buzzap", "convertir", "brote", "mirada", "aullido", "repartir",
-    "estadio_basura", "sumergir", "veloz", "relevo_energia", "marcar", "cambia_tipo", "corriente", "llamar", "bomba", "pasar_rival", "canto", "toque", "arrancar", "incinera", "reflejo", "fulminar", "provocar", "besar", "reciclar", "fijar"];
+    "estadio_basura", "sumergir", "veloz", "relevo_energia", "marcar", "cambia_tipo", "corriente", "llamar", "bomba", "pasar_rival", "canto", "toque", "arrancar", "incinera", "reflejo", "fulminar", "provocar", "besar", "reciclar", "fijar", "cuantas", "control_energia", "quemar", "pintar", "pararrayos", "rayo_marcado", "escapa", "purificar"];
   const nEn = (n, u, v) => `${n} ${n === 1 ? u : v}`, sitio = s => s.z === "basura" ? "su descarte" : s.arriba ? `las ${s.arriba} primeras cartas de su mazo` : "su mazo";
   const QUE = { basica: "Pokémon básico", pokemon: "Pokémon", herramienta: "herramienta", energia_basica: "Energía básica", poke_energia: "Pokémon o Energía básica" };
   const TEXTO = {
@@ -25,9 +25,13 @@
     fulminar: () => "el defensor queda KO", provocar: s => s.a === "yo" ? "el rival pone en tu banca los básicos de tu mano que quiera" : "pones en la banca rival los básicos de su mano que quieras", besar: () => "una Energía especial de un Pokémon rival se baraja en su mazo", reciclar: () => "barajas en tu mazo las Energías Agua de tu descarte",
     fijar: s => `${s.n} de daño a un Pokémon rival sin debilidad ni resistencia; si tiene Poder, lo pierde hasta el final del próximo turno rival`,
   };
+  Object.assign(TEXTO, {
+    cuantas: s => `${s.a === "rival" ? "el rival roba" : "robas"} hasta 5 cartas`, control_energia: () => "pasas una Energía básica de un Pokémon rival a otro", quemar: () => "el defensor queda quemado: tras cada turno, una cruz le hace 20 de daño",
+    pintar: () => "eliges el tipo que pasa a tener el defensor", pararrayos: () => "pones una marca de pararrayos en un Pokémon rival", rayo_marcado: () => "20 de daño a cada Pokémon rival marcado en la banca", escapa: () => "con cara, se baraja en el mazo", purificar: () => "descarta una de sus Energías",
+  });
   const EFECTO = { resiste: () => "no cae por ataques: queda con 10 HP", pilar: () => "evita el daño de los ataques a tu banca mientras siga activo", espejo: () => "evita con una cara cada daño de un ataque y hace 20 al atacante", secrecion: () => "envenena al activo rival y hace 10 a cada Pokémon de su banca si un ataque lo daña",
     lazo: () => "deja KO al Pokémon que lo deje KO", amarrado: () => "no puede retirarse ni cambiarse por ningún efecto", no_evoluciona: () => "no puede evolucionar jugando cartas", persecucion: () => "recibe 10 de daño si intenta retirarse", veneno_unir: () => "queda envenenado si le unen una Energía", retiro_caro: n => `paga ${n} más para retirarse`, caras_seguras: () => "convierte en cara toda cruz de ese ataque" };
-  const COND = { oscuro: () => "el defensor es Oscuridad o lleva «Dark» en el nombre", bebe: () => "el defensor es un Pokémon bebé", sigo: () => "este Pokémon sigue en pie", banca_libre: () => "hay sitio en tu banca", cancion: () => "el defensor está dormido y recibió Night Eyes en tu turno anterior" };
+  const COND = { evolucionado: () => "algún Pokémon evolucionó este turno", vara: () => "el defensor tiene la marca de pararrayos", oscuro: () => "el defensor es Oscuridad o lleva «Dark» en el nombre", bebe: () => "el defensor es un Pokémon bebé", sigo: () => "este Pokémon sigue en pie", banca_libre: () => "hay sitio en tu banca", cancion: () => "el defensor está dormido y recibió Night Eyes en tu turno anterior" };
   const POR = { tipos_basicas: () => "por cada tipo de Energía básica que lleve" };
 
   function crear(K) {
@@ -72,7 +76,7 @@
     /* Lo que ocurre al unir una Energía y necesita monedas o decisiones. */
     function alUnir(P, j, i, e, deMano) {
       if (!P.poderes || M.vidaDe(P, j, i) <= 0) return []; const l = [];
-      if (poder(P, i, "energy_evolution")) l.push({ e: "moneda", si: [{ e: "brote", u: i.uid, en: e.uid }] }); if (deMano && poder(P, i, "lightning_burst") && da(P, i, e, "rayo") && banca(P, 1 - j).length) l.push({ e: "atrapar", quien: "rival" }); return l;
+      if (deMano && poder(P, i, "pure_body") && da(P, i, e, "agua")) l.push({ e: "purificar", u: i.uid }); if (poder(P, i, "energy_evolution")) l.push({ e: "moneda", si: [{ e: "brote", u: i.uid, en: e.uid }] }); if (deMano && poder(P, i, "lightning_burst") && da(P, i, e, "rayo") && banca(P, 1 - j).length) l.push({ e: "atrapar", quien: "rival" }); return l;
     }
     function plato(P, i) { if (!P.poderes || i.activa || i.tapada) return; for (const J of P.E.js) for (const o of J.mesa) if (o.activa && poder(P, o, "hot_plate")) { log(P, `Hot Plate quema a ${nom(P, i)}.`); herir(P, i, 10); } }
     /* Magcargo pasa a la banca y le deja una Energía Fuego a quien lo releva. */
@@ -94,7 +98,7 @@
 
     function cumple(P, g, c) {
       const x = enMesa(P, g.x), y = enMesa(P, g.y);
-      return { oscuro: () => !!y && (carta(P, y).faccion === "oscuridad" || /Dark/.test(nom(P, y))), bebe: () => !!y && !!carta(P, y).bebe, banca_libre: () => hueco(P, g.j), sigo: () => !!x && M.vidaDe(P, g.j, x) > 0, cancion: () => !!y && !!y.est && y.est.s === "dormido" && !!g.previo && g.previo.n === "Night Eyes" && g.previo.t === P.E.turno - 2 }[c.k]?.() || false;
+      return { evolucionado: () => P.E.evo === P.E.turno, vara: () => !!y && !!y.vara, oscuro: () => !!y && (carta(P, y).faccion === "oscuridad" || /Dark/.test(nom(P, y))), bebe: () => !!y && !!carta(P, y).bebe, banca_libre: () => hueco(P, g.j), sigo: () => !!x && M.vidaDe(P, g.j, x) > 0, cancion: () => !!y && !!y.est && y.est.s === "dormido" && !!g.previo && g.previo.n === "Night Eyes" && g.previo.t === P.E.turno - 2 }[c.k]?.() || false;
     }
     const veces = (P, g, p) => { const x = enMesa(P, g.x); return p.k === "tipos_basicas" && x ? new Set((x.energias || []).filter(casa(P, { t: "energia_basica" })).map(e => P.idx[e.c].faccion)).size : 0; };
     const claseDe = (P, i) => { const c = P.idx[i.c]; return c.tipo === "recurso" ? 0 : casa(P, { t: "pokemon" })(i) ? 2 : 1; };
@@ -110,7 +114,7 @@
       puedes(P, g, s) { g.pila.unshift(...((pide(P, g, s.txt, s.a === "rival" ? 1 - g.j : g.j) ? s.si : s.no) || [])); }, mas_fin(P, g, s) { g.mas10 = (g.mas10 || 0) + s.n; },
       cada_uno(P, g, s) { g.pila.unshift({ ...s, e: "uno", a: "rival" }, { ...s, e: "uno", a: "yo" }); },
       uno(P, g, s) {
-        const k = s.a === "rival" ? 1 - g.j : g.j, J = jug(P, k), bas = s.z === "basura"; if (bas && polen(P, g)) { log(P, "Allergic Pollen protege los descartes."); return; } const l = (bas ? J.cementerio : s.arriba ? J.mazo.slice(-s.arriba) : J.mazo).filter(casa(P, s.f)); let q = Math.min(s.q || 1, Math.max(1, l.length)); if (s.d === "banca") q = Math.min(q, huecos(P, k)); if (q <= 0) return;
+        const k = s.a === "rival" ? 1 - g.j : g.j, J = jug(P, k), bas = s.z === "basura"; if (bas && s.d === "mano" && estadio(P) === "torre") { log(P, "Pokémon Tower deja las cartas en el descarte."); return; } if (bas && polen(P, g)) { log(P, "Allergic Pollen protege los descartes."); return; } const l = (bas ? J.cementerio : s.arriba ? J.mazo.slice(-s.arriba) : J.mazo).filter(casa(P, s.f)); let q = Math.min(s.q || 1, Math.max(1, l.length)); if (s.d === "banca") q = Math.min(q, huecos(P, k)); if (q <= 0) return;
         const v = s.exacto ? !l.length || !pide(P, g, `¿Barajas ${nEn(Math.min(s.q, l.length), "carta", "cartas")} de tu descarte en tu mazo?`, k) ? [] : l.length <= s.q ? l : algunas(P, g, l, s.q, "Elige qué vuelve al mazo", { j: k }) : algunas(P, g, l, q, `Elige ${bas ? "de tu descarte" : "de tu mazo"}`, { libre: true, j: k });
         for (const i of v) { const c = limpia(saca(P, k, bas ? "cementerio" : "mazo", i.uid)); if (s.d === "banca") aBanca(P, k, c); else { J[s.d].push(c); if (s.d === "mano") ev(P, "robo", { j: k, uid: c.uid }); log(P, `${J.nombre} ${s.d === "mano" ? "toma" : "devuelve al mazo"} ${P.idx[c.c].nombre}.`); } } if (!bas || s.d === "mazo" && v.length) barajar(P.E, J.mazo);
       },
@@ -125,6 +129,7 @@
       },
       reto_2(P, g) { const js = [g.j, 1 - g.j], v = js.map(k => { const l = jug(P, k).mazo.filter(casa(P, { t: "basica" })), q = Math.min(huecos(P, k), Math.max(1, l.length)); return q > 0 ? algunas(P, g, l, q, "Básicos que van boca abajo a tu banca", { libre: true, j: k }) : []; }); js.forEach((k, n) => { for (const i of v[n]) aBanca(P, k, saca(P, k, "mazo", i.uid)); barajar(P.E, jug(P, k).mazo); }); },
       involucionar(P, g, s) {
+        if (s.a === "cualquiera") { const l = P.E.js.flatMap(J => J.mesa).filter(i => (i.debajo || []).length && !intocable(P, g, i)), o = eligeMesa(P, g, l, "Elige qué Pokémon pierde su Evolución"); if (o) involucionar(P, o, o.debajo.filter(b => b.c !== o.como).length - 1, "mano"); return; }
         const k = s.a === "rival" ? 1 - g.j : g.j, i = eligeMesa(P, g, jug(P, k).mesa.filter(i => (i.debajo || []).length && !intocable(P, g, i)), "Elige qué Pokémon pierde su Evolución", { mal: k === g.j }); if (!i) return; const l = i.debajo.filter(b => b.c !== i.como), n = l.length - 1;
         if (s.a === "rival") { if (cara(P)) involucionar(P, i, n, "mazo"); return; } const q = s.d === "mano" || n < 1 ? n : opcion(P, g, "¿Hasta qué fase vuelve?", l.map(b => P.idx[b.c].nombre)); if (q >= 0) involucionar(P, i, q, s.d === "mano" ? "mano" : "cementerio");
       },
@@ -145,6 +150,18 @@
         const J = jug(P, g.j), R = 1 - g.j, [i] = algunas(P, g, J.mano.filter(casa(P, { t: "evolucion" })), 1, "Elige la Evolución que pones boca abajo"); if (!i) return; const T = ["Light", "Dark", "Ninguna de las dos"], n = P.idx[i.c].nombre, u = opcion(P, g, "¿Qué lleva en el nombre la carta boca abajo?", T, { j: R, azar: true }), bien = u === (/Light/.test(n) ? 0 : /Dark/.test(n) ? 1 : 2);
         for (const j of [0, 1]) ev(P, "ver", { j, titulo: bien ? "Acertó. La carta era" : `No era «${T[u]}». La carta era`, cs: [i.c] }); log(P, `${jug(P, R).nombre} dice «${T[u]}» y ${bien ? "acierta" : "falla"}: era ${n}.`); const w = bien ? R : g.j; roba(P, w, 3); log(P, `${jug(P, w).nombre} roba 3 cartas.`);
       },
+      /* --- Promos --- */
+      cuantas(P, g, s) { const k = s.a === "rival" ? 1 - g.j : g.j, n = opcion(P, g, "¿Cuántas cartas robas?", ["Ninguna", "1", "2", "3", "4", "5"], { j: k }); if (n > 0) { roba(P, k, n); log(P, `${jug(P, k).nombre} roba ${n}.`); } },
+      control_energia(P, g) {
+        const R = 1 - g.j, m = jug(P, R).mesa, b = casa(P, { t: "energia_basica" }); if (m.length < 2) return; const i = eligeMesa(P, g, m.filter(i => (i.energias || []).some(b) && !intocable(P, g, i)), "Elige de quién sale la Energía", { mal: true }); if (!i) return;
+        const [e] = algunas(P, g, i.energias.filter(b), 1, "Elige la Energía"), d = e && eligeMesa(P, g, m.filter(o => o !== i && !intocable(P, g, o) && !llevaEf(o, "sin_energia").length), "Elige quién la recibe", { mal: true }); if (!d) return; i.energias = i.energias.filter(o => o !== e); unir(P, R, d, e); log(P, `${P.idx[e.c].nombre} pasa a ${nom(P, d)}.`);
+      },
+      quemar(P, g) { const y = enMesa(P, g.y); if (y && !intocable(P, g, y) && M.vidaDe(P, 1 - g.j, y) > 0) { y.quema = true; log(P, `${nom(P, y)} queda quemado.`); } },
+      pintar(P, g) { const y = enMesa(P, g.y); if (!y || intocable(P, g, y)) return; const f = eligeTipo(P, g, "Elige el tipo del defensor"); if (f) { y.fac = f; delete y.facT; log(P, `${nom(P, y)} cambia de tipo.`); } },
+      pararrayos(P, g) { const i = eligeMesa(P, g, jug(P, 1 - g.j).mesa.filter(i => !i.vara && !intocable(P, g, i)), "Elige quién recibe la marca"); if (i) { i.vara = true; log(P, `${nom(P, i)} queda marcado con Lightning Rod.`); } },
+      rayo_marcado(P, g) { const x = enMesa(P, g.x); if (x) for (const i of banca(P, 1 - g.j).filter(i => i.vara && !intocable(P, g, i))) golpear(P, x, i, 20); },
+      escapa(P, g) { const R = 1 - g.j, y = enMesa(P, g.y); if (!y || !poder(P, y, "bolt") || M.vidaDe(P, R, y) <= 0 || !cara(P)) return; log(P, `${nom(P, y)} escapa con Bolt.`); recoger(P, R, y, "mazo"); },
+      purificar(P, g, s) { const i = enMesa(P, s.u); if (!i || !(i.energias || []).length) return; const [e] = algunas(P, g, i.energias, 1, "Pure Body: elige la Energía que descartas", { mal: true }); if (e) soltarEnergias(P, g.j, i, [e]); },
       /* --- Poderes --- */
       mente(P, g, s) {
         const R = 1 - g.j, c = P.idx[g.carta.c]; if (pide(P, g, `Mind Games: ¿lanzas para anular ${c.nombre}?`, R) && cara(P)) { jug(P, g.j).mazo.push(limpia(g.carta)); g.carta = null; g.pila = []; log(P, `${c.nombre} no hace nada y vuelve encima del mazo.`); return; }

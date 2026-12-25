@@ -10,8 +10,7 @@ const ataque = (n, a, rival = CH, l) => { const P = mesa([n, a], rival).paga(a);
 const poder = (P, i, n) => { const p = M.activables(P, i).find(x => x.nombre === n); ok.ok(p, n); P.haz({ t: "activar", uid: i.uid, k: p.k }); }, puede = (P, i) => M.activables(P, i).length > 0;
 const base = (n, a) => porId[de(n, a)].ataques.find(x => x.nombre === a).dano;
 
-test("no queda ninguna carta, ataque ni poder sin ejecutar", () => { /* Las promos tienen efectos pendientes de reglas nuevas: se marcan, no se aproximan. */
-  for (const c of J.cartas.filter(c => c.edicion !== "Promos")) { ok.equal(c.pendiente, "", c.nombre); for (const a of c.ataques) ok.ok(!a.x, c.nombre + " " + a.nombre); for (const p of c.poderes) ok.ok(p.k, c.nombre + " " + p.nombre); } });
+test("no queda ninguna carta, ataque ni poder sin ejecutar", () => { for (const c of J.cartas) { ok.equal(c.pendiente, "", c.nombre); for (const a of c.ataques) ok.ok(!a.x, c.nombre + " " + a.nombre); for (const p of c.poderes) ok.ok(p.k, c.nombre + " " + p.nombre); } });
 
 /* --- Entrenadores --- */
 test("Arcade Game: las que se repiten van a la mano", () => { for (const rep of [true, false]) { const P = mesa(CH, CH), Z = P.E.js[0].mazo; Z.length = 0; for (const n of rep ? ["Bill", "Bill", "Bill"] : ["Bill", "Switch", "Potion"]) P.pon(0, n, "mazo"); P.lanza("Arcade Game"); ok.equal(P.mano(0).length, rep ? 3 : 0); ok.equal(Z.length, rep ? 0 : 3); } });

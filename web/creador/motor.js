@@ -410,7 +410,7 @@
   const L = L0.crear({ jug, carta, habs, permanentes, tiene, contar, fuerza, cumple, log, ev, encolar, entrar, disparar, limpia, quitar, destruir, moler, robar, barajar, buscar, comprobar, resolver, tirar, veces, descartarN, efimero, puedeBloquear });
   /* Pone la evolución c sobre b: hereda daño, energías y utensilios; los estados se van. */
   function evolucionar(P, j, i, b) {
-    const J = jug(P, j); J.mesa[J.mesa.indexOf(b)] = Object.assign(i, { energias: b.energias, debajo: [...(b.debajo || []), limpia(b)], dano: b.dano, activa: b.activa, agotada: b.agotada, mareo: b.mareo, nueva: true, ...(b.armas ? { armas: b.armas } : {}), ...(b.char ? { char: true } : {}) }); i.barrera = tiene(P, i, "barrera"); ev(P, "evoluciona", { uid: i.uid, de: b.uid, j }); if (P.guiones) G.gym.alEvolucionar(P, b, i); return i;
+    P.E.evo = P.E.turno; const J = jug(P, j); J.mesa[J.mesa.indexOf(b)] = Object.assign(i, { energias: b.energias, debajo: [...(b.debajo || []), limpia(b)], dano: b.dano, activa: b.activa, agotada: b.agotada, mareo: b.mareo, nueva: true, ...(b.armas ? { armas: b.armas } : {}), ...(b.char ? { char: true } : {}) }); i.barrera = tiene(P, i, "barrera"); ev(P, "evoluciona", { uid: i.uid, de: b.uid, j }); if (P.guiones) G.gym.alEvolucionar(P, b, i); return i;
   }
   function atacarActiva(P, j, x, a) {
     const d = 1 - j, y = laActiva(P, d), E = P.E; x.agotada = true; if (P.juego.reglas.recurso !== "unidas" && P.juego.reglas.recurso !== "ninguno") jug(P, j).recurso -= a.coste;

@@ -384,11 +384,14 @@ const nivel = x => x.rareza === "epica" ? 3 : x.rareza === "rara" ? K.mito(J) ? 
     const a = $("dialogo").querySelector("#l-img"); a.onchange = () => $("dialogo").querySelector("#l-n").textContent = `${a.files.length} elegidas`;
   }
   /* Un juego de la galería guardado hace tiempo trae las reglas de entonces: se ponen las actuales una vez y se conserva todo lo demás. */
-  const REVISION = 11;
+  const REVISION = 12;
   /* Habilidades que se programaron después de guardar: solo en cartas que seguían pendientes y sin tocar. */
+  const sinEjecutar = c => !!c.pendiente || (c.ataques || []).some(a => a.x) || (c.poderes || []).some(p => !p.k);
   function habilitar(j, n, hay) {
     let k = 0, fotos = 0; j.palabras.push(...n.palabras.filter(p => !j.palabras.some(x => x.id === p.id)));
     for (const c of n.cartas) { const v = hay.get(c.id); if (!v) continue; if (c.sub && !v.sub) v.sub = c.sub;
+      /* Pokémon: la carta que antes no ejecutaba algo toma las reglas nuevas y conserva su imagen. */
+      if (/^(base|gym|neo)/.test(c.id) && sinEjecutar(v) && !sinEjecutar(c)) { const suyo = { imagen: v.imagen, edicion: v.edicion }; for (const q in v) if (!(q in c)) delete v[q]; Object.assign(v, c, suyo.imagen ? suyo : { edicion: suyo.edicion }); k++; continue; }
       /* Ilustraciones nuevas: solo donde no hay una imagen propia. */
       if (c.imagen && c.imagen !== v.imagen && (!v.imagen || v.imagen.includes("/"))) { v.imagen = c.imagen; v.completa = c.completa; v.ambiente = c.ambiente; fotos++; } if (!v.pendiente || c.pendiente || v.habilidades.length || v.palabras.length) continue; for (const q of ["habilidades", "palabras", "pendiente", "enRival"]) if (c[q] === undefined) delete v[q]; else v[q] = c[q]; k++; }
     if (fotos) setTimeout(() => { nota(`${fotos} cartas tienen ahora su ilustración.`); luego(); }, 1500);

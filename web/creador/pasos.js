@@ -140,7 +140,7 @@
       ev(P, "estado", { uid: i.uid }); log(P, `${nom(P, i)} queda ${ESTADOS[s].toLowerCase()}.`);
     }
     function recibio(P, i, { l = [], q = 0 }) { const r = i.recibio && i.recibio.t === P.E.turno ? i.recibio : { l: [], q: 0 }; i.recibio = { t: P.E.turno, l: [...r.l, ...l], q: r.q + q }; }
-    const aBanca = i => { delete i.est; delete i.deb; delete i.res; i.efs = (i.efs || []).filter(e => e.r === "sin_ataque" && e.hasta >= 1e9 || e.queda); if (!i.efs.length) delete i.efs; i.activa = false; };
+    const aBanca = i => { delete i.est; delete i.deb; delete i.res; delete i.quema; i.efs = (i.efs || []).filter(e => e.r === "sin_ataque" && e.hasta >= 1e9 || e.queda); if (!i.efs.length) delete i.efs; i.activa = false; };
     function frente(P, j, i) { const x = laActiva(P, j); if (x === i) return true; if (x && N.sujeta(P, x)) { log(P, `${nom(P, x)} no puede dejar su lugar.`); return false; } const magma = !!x && P.poderes && !!poder(P, x, "magma_pool"); if (x) { aBanca(x); Y.alCambiar(P, x); } if (i.efs) i.efs = i.efs.filter(e => !e.enBanca); i.activa = true; if (x) N.relevo(P, x, i, magma); ev(P, "cambia", { uid: i.uid }); log(P, `${nom(P, i)} pasa al frente.`); if (P.E.activo === j && P.poderes) for (const o of jug(P, 1 - j).mesa) if (poder(P, o, "spikes")) herir(P, i, 10); return true; }
     function herir(P, i, n) { if (n <= 0 || !Y.destapar(P, i)) return 0; if (llevaEf(i, "imagenes").length) i.efs = i.efs.filter(e => e.r !== "imagenes"); i.dano += n; ev(P, "dano", { uid: i.uid, n }); return n; }
     const cara = (P, quien) => { const c = azar(P.E) < .5; ev(P, "moneda", { c }); log(P, `Moneda: ${c ? "cara" : "cruz"}.`); return c; };
@@ -160,7 +160,7 @@
         for (const e of llevaEf(y, "herida")) n += e.n; for (const e of llevaEf(y, "reduce")) n -= e.n; n -= 10 * (y.energias || []).filter(e => N.espec(P, e).especial === "metal").length; if (es === "incoloros_flojos" && cx.faccion === "incoloro") n -= 30;
         if (P.poderes) {
           const k = ladoDe(P, y), l = (h, f) => cx.faccion === f && ladoDe(P, x) !== k && jug(P, k).mesa.filter(o => poder(P, o, h)).length === 1; if (l("unown_d", "oscuridad") || l("unown_m", "metal") || l("unown_n", "incoloro")) n -= 30;
-          if (poder(P, y, "shell_armor")) n -= 10; if (poder(P, y, "kabuto_armor")) n = Math.floor(n / 20) * 10; if (P.E.js.some(J => J.mesa.some(o => o.activa && poder(P, o, "relaxing_scent") && ladoDe(P, o) >= 0))) n = Math.ceil(n / 20) * 10;
+          if (ladoDe(P, x) !== ladoDe(P, y) && cx.evolucionaDe && poder(P, y, "neutral_shield")) n = 0; if (aurora(P, y)) n = 0; if (poder(P, y, "shell_armor")) n -= 10; if (poder(P, y, "kabuto_armor")) n = Math.floor(n / 20) * 10; if (P.E.js.some(J => J.mesa.some(o => o.activa && poder(P, o, "relaxing_scent") && ladoDe(P, o) >= 0))) n = Math.ceil(n / 20) * 10;
           if (poder(P, y, "invisible_wall") && n >= 30) n = 0; if (poder(P, y, "hard_shell") && n > 10 && n <= 40) n = 10; if (poder(P, y, "strange_barrier") && !cx.evolucionaDe && n >= 20) n = 10;
           
         }
@@ -176,7 +176,10 @@
       if (n > 0) { herir(P, y, n); y.golpe = { n, t: P.E.turno, ...(y.activa ? { activo: true } : {}) }; Y.guarda(P, y); if (P.poderes && ladoDe(P, x) !== ladoDe(P, y) && poder(P, y, "strikes_back")) herir(P, x, 10); } return n;
     }
     const poderCrudo = (P, i, k) => (carta(P, i).poderes || []).some(p => p.k === k);
-    const intocable = (P, g, i) => N.legendario(P, g, i) || ladoDe(P, i) !== g.j && g.tipo === "ataque" && (llevaEf(i, "escudo").length || llevaEf(i, "sin_efectos").length || !!poder(P, i, "crystal_body"));
+    /* Aurora Veil cubre la banca de Articuno; Neutral Shield protege a Mew de los evolucionados. */
+    const aurora = (P, i) => { if (!P.poderes || i.activa) return false; const j = ladoDe(P, i), a = j >= 0 && laActiva(P, j); return !!a && !!poder(P, a, "aurora_veil"); };
+    const neutral = (P, g, i) => { const x = enMesa(P, g.x); return !!P.poderes && ladoDe(P, i) !== g.j && !!x && !!carta(P, x).evolucionaDe && !!poder(P, i, "neutral_shield"); };
+    const intocable = (P, g, i) => N.legendario(P, g, i) || g.tipo === "ataque" && (aurora(P, i) || neutral(P, g, i)) || ladoDe(P, i) !== g.j && g.tipo === "ataque" && (llevaEf(i, "escudo").length || llevaEf(i, "sin_efectos").length || !!poder(P, i, "crystal_body"));
     /* Lo que responde quien recibe un golpe. */
     function respuesta(P, g, x, y, n) {
       if (n <= 0) return; for (const e of llevaEf(y, "contra")) herir(P, x, e.n || n * (e.m || 1)); for (const e of llevaEf(y, "contra_ataque")) golpear(P, y, x, e.n, { directo: true }); for (const e of llevaEf(y, "contra_moneda")) if (cara(P)) herir(P, x, e.n || n * (e.m || 1));
@@ -206,7 +209,7 @@
     }
     const casa = (P, f = {}) => i => {
       const c = P.idx[i.c], poke = c.tipo === "criatura" && !c.fosil, en = c.tipo === "recurso";
-      const t = { basica: poke && !c.evolucionaDe, evolucion: poke && !!c.evolucionaDe, pokemon: poke, entrenador: !poke && !en, energia: en, energia_basica: en && !c.da, poke_energia: poke || en && !c.da, herramienta: c.tipo === "arma" && !GY.AJENAS.has(c.util) }[f.t] ?? true;
+      const t = { basica: poke && !c.evolucionaDe, evolucion: poke && !!c.evolucionaDe, pokemon: poke, bebe: poke && !!c.bebe, entrenador: !poke && !en, energia: en, energia_basica: en && !c.da, poke_energia: poke || en && !c.da, herramienta: c.tipo === "arma" && !GY.AJENAS.has(c.util) }[f.t] ?? true;
       return t && (!f.f || c.faccion === f.f) && (!f.con || c.nombre.includes(f.con)) && (!f.l || f.l.includes(c.nombre)) && (!f.de || !!c.evolucionaDe && P.idx[c.evolucionaDe].nombre === f.de) && (!f.no || c.nombre !== f.no) && (!f.linea || N.deLinea(P, c, f.linea));
     };
     const hueco = (P, j) => jug(P, j).mesa.length < M.maxMesa(P);
@@ -252,7 +255,7 @@
         const i = enMesa(P, s.a === "yo" ? g.x : s.a === "activo" ? (laActiva(P, g.j) || {}).uid : g.y); if (!i || intocable(P, g, i) || ladoDe(P, i) !== g.j && M.vidaDe(P, ladoDe(P, i), i) <= 0) return;
         if (s.elige) { const v = i.est || {}, k = s.s.find(q => q === "paralizado") || s.s[0]; return estado(P, i, k === "veneno" && v.v ? s.s[0] : k); } for (const q of s.s) estado(P, i, q, s.v);
       },
-      limpiar(P, g, s) { const i = s.a === "activo" ? laActiva(P, g.j) : enMesa(P, s.a === "rival" ? g.y : g.x); if (!i || !i.est || N.legendario(P, g, i)) return; if (!s.s) delete i.est; else if (s.s.includes(i.est.s)) { i.est = { ...i.est }; delete i.est.s; if (!i.est.v) delete i.est; } },
+      limpiar(P, g, s) { const i = s.a === "activo" ? laActiva(P, g.j) : enMesa(P, s.a === "rival" ? g.y : g.x); if (!i || N.legendario(P, g, i)) return; if (!s.s) delete i.quema; if (!i.est) return; if (!s.s) delete i.est; else if (s.s.includes(i.est.s)) { i.est = { ...i.est }; delete i.est.s; if (!i.est.v) delete i.est; } },
       danar(P, g, s) {
         const x = enMesa(P, g.x), q = s.n * veces(P, g, s.por); if (s.a === "yo" || s.a === "activo") { const i = s.a === "yo" ? x : laActiva(P, g.j); if (i) herir(P, i, q); return; }
         const l = { banca_rival: () => banca(P, 1 - g.j), banca_propia: () => banca(P, g.j), bancas: () => [...banca(P, 1 - g.j), ...banca(P, g.j)], rivales: () => [...jug(P, 1 - g.j).mesa], todos: () => P.E.js.flatMap(J => J.mesa), rival: () => [enMesa(P, g.y)].filter(Boolean) }[s.a]();
@@ -285,7 +288,7 @@
         const x = enMesa(P, g.x), l = s.yo ? [] : banca(P, g.j); if (s.yo) { if (x && !x.activa) frente(P, g.j, x); return; } const i = eligeMesa(P, g, l, "Elige quién pasa al frente", { libre: !!s.libre, ...(s.a === "rival" ? { j: 1 - g.j } : {}) }); if (i) frente(P, g.j, i);
       },
       buscar(P, g, s) {
-        const rival = s.z === "basura_rival", k = rival ? 1 - g.j : g.j, J = jug(P, k), z = s.z ? "cementerio" : "mazo", des = s.d === "banca_rival" ? 1 - g.j : g.j; if (s.z && N.polen(P, g)) { log(P, "Allergic Pollen protege los descartes."); return; } let q = (s.q || 1) * veces(P, g, s.por); if (s.d.startsWith("banca")) q = Math.min(q, M.maxMesa(P) - jug(P, des).mesa.length); if (q <= 0) return;
+        const rival = s.z === "basura_rival", k = rival ? 1 - g.j : g.j, J = jug(P, k), z = s.z ? "cementerio" : "mazo", des = s.d === "banca_rival" ? 1 - g.j : g.j; if (s.z && s.d === "mano" && estadio(P) === "torre") { log(P, "Pokémon Tower deja la carta en el descarte."); return; } if (s.z && N.polen(P, g)) { log(P, "Allergic Pollen protege los descartes."); return; } let q = (s.q || 1) * veces(P, g, s.por); if (s.d.startsWith("banca")) q = Math.min(q, M.maxMesa(P) - jug(P, des).mesa.length); if (q <= 0) return;
         const zona = s.arriba ? J.mazo.slice(-s.arriba) : J[z], l = eligeVarias(P, g, zona.filter(casa(P, s.f)), Math.min(q, Math.max(1, zona.filter(casa(P, s.f)).length)), z === "mazo" ? "Elige del mazo" : "Elige del descarte", { libre: z === "mazo" || !!s.libre, mal: s.d === "banca_rival" });
         for (const i of l) { const c = limpia(saca(P, k, z, i.uid)); if (s.d.startsWith("banca")) { M.entrar(P, des, c); if (s.basico) c.basico = true; if (s.dano) c.dano = Math.floor(P.idx[c.c].vida / 20) * 10; if (s.dano10) c.dano = 10; } else if (s.d === "mano") { jug(P, g.j).mano.push(c); ev(P, "robo", { j: g.j, uid: c.uid }); } else J.mazo.push(c); log(P, `${jug(P, g.j).nombre} toma ${P.idx[c.c].nombre}.`); }
         if (s.descarta) { const m = new Set(zona.map(i => i.uid)); for (const i of J.mazo.filter(i => m.has(i.uid))) J.cementerio.push(saca(P, k, "mazo", i.uid)); } else if (z === "mazo" || s.d === "mazo") barajar(P.E, J.mazo);
@@ -348,6 +351,7 @@
     function golpe(P, g) {
       const x = enMesa(P, g.x), y = enMesa(P, g.y); if (!x || !y || g.fallo || !g.n) return;
       g.h = golpear(P, x, y, g.n, { w: g.w !== false, r: g.r !== false, puro: !!g.puro, directo: true, mas: g.mas10, menos: g.menos }); if (g.h > 0 && jug(P, g.j).koga === P.E.turno && /Koga/.test(nom(P, x))) estado(P, y, "veneno"); respuesta(P, g, x, y, g.h);
+      if (g.h > 0 && P.poderes && poder(P, y, "bolt") && M.vidaDe(P, 1 - g.j, y) > 0) g.luego.unshift({ e: "escapa" });
       if (g.h > 0 && P.poderes && poder(P, y, "flee") && M.vidaDe(P, 1 - g.j, y) > 0 && banca(P, 1 - g.j).length) g.luego.unshift({ e: "huir" });
     }
     function correr(P) {
@@ -413,6 +417,7 @@
       const E = P.E; Y.entreTurnos(P);
       for (const [j, J] of E.js.entries()) for (const i of J.mesa) {
         if (i.est) { const e = i.est = { ...i.est }; if (e.v) { herir(P, i, e.v); log(P, `${nom(P, i)} sufre ${e.v} por el veneno.`); } if (e.s === "dormido" && [cara(P), ...(P.poderes && E.js.some((_, k) => algun(P, k, "deep_sleep")) ? [cara(P)] : [])].every(Boolean)) { delete e.s; log(P, `${nom(P, i)} despierta.`); } else if (e.s === "paralizado" && j === E.activo && e.t < E.turno) delete e.s; if (!e.s && !e.v) delete i.est; }
+        if (i.quema && !cara(P)) { herir(P, i, 20); log(P, `La quemadura daña a ${nom(P, i)}.`); }
         if (i.char && !cara(P)) { herir(P, i, 20); log(P, `La marca Char quema a ${nom(P, i)}.`); }
         for (const e of (i.energias || []).slice()) { const c = N.espec(P, e); if (c.especial === "oscuridad" && carta(P, i).faccion !== "oscuridad" && !/Dark/.test(nom(P, i))) herir(P, i, 10); if (c.fugaz && j === E.activo) soltarEnergias(P, j, i, [e]); }
         for (const a of (i.armas || []).slice()) { const u = P.idx[a.c].util, n = u === "baya20" ? 20 : u === "baya40" ? 40 : 0; if (n && i.dano >= n) { i.dano -= n; ev(P, "cura", { uid: i.uid, n }); M.quitar(P, a.uid); } else if (u === "baya_estados" && i.est) { delete i.est; M.quitar(P, a.uid); } }
@@ -420,7 +425,8 @@
     }
     const vidaExtra = (P, i) => (poder(P, i, "gaseous_form") ? 10 * cuenta(P, i, "psiquico") : 0) + (estadio(P) === "oscuros_vida" && /Dark/.test(nom(P, i)) ? 20 : 0) + llevaEf(i, "crecido").reduce((a, e) => Math.max(a, e.n - carta(P, i).vida), 0);
     const noEvoluciona = P => P.poderes && P.E.js.some((_, k) => algun(P, k, "prehistoric_power"));
-    function puedeRetirar(P, j) { const x = laActiva(P, j); return !!x && !(x.est && (x.est.s === "dormido" || x.est.s === "paralizado")) && !N.vigente(P, x, "no_retira") && !N.vigente(P, x, "amarrado") && todas(P, x).length >= retirada(P, j); }
+    const guardia = (P, j) => { const y = P.poderes && laActiva(P, 1 - j); return !!y && !!poder(P, y, "guard"); };
+    function puedeRetirar(P, j) { const x = laActiva(P, j); return !!x && !(x.est && (x.est.s === "dormido" || x.est.s === "paralizado")) && !N.vigente(P, x, "no_retira") && !N.vigente(P, x, "amarrado") && !guardia(P, j) && todas(P, x).length >= retirada(P, j); }
     const retirar = (P, j, i) => correrPasos(P, j, laActiva(P, j), [{ e: "retirar", u: i.uid }], { tipo: "retirar" });
     const recibe = (P, i, c) => c.tipo === "recurso" && llevaEf(i, "sin_energia").length ? false : !c.soloEn || c.soloEn.some(n => nom(P, i).includes(n));
     /* Una carta de Entrenador que se queda unida: a quién puede unirse. Las de Gym no ocupan el lugar de la herramienta. */

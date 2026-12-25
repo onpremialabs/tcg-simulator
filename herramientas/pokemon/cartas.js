@@ -160,9 +160,22 @@ Object.assign(ATAQUES, {
 });
 /* --- Promos Wizards Black Star: lo que el motor ya sabe hacer. --- */
 Object.assign(ATAQUES, {
-  "Mewtwo|Energy Absorption": at([une("basura", EN, { q: 2 })]), "Mew|Psywave": at([{ e: "mas", n: 10, por: { k: "energia", a: "rival" } }]),
+  "Mewtwo|Energy Absorption": at([une("basura", EN, { q: 2 })]), "Mew|Devolution Beam": at([{ e: "involucionar", a: "cualquiera" }]), "Mew|Psywave": at([{ e: "mas", n: 10, por: { k: "energia", a: "rival" } }]),
   "Meowth|Cat Punch": at(mo([{ e: "base", n: 20 }], [{ e: "danar_a", n: 20, z: "banca" }])), "Dark Persian|Tempt": at(mo([{ e: "atrapar" }])), "Rapidash|Jump Over": at(mo([{ e: "danar_a", n: 20, z: "banca" }])),
   "Moltres|Hyper Flame": at(mo([{ e: "pagar", n: 1, f: "fuego" }], [{ e: "pagar", todo: true }])), "Magmar|Burning Fire": at([{ e: "llamas" }, { e: "mas", n: 10, por: PG }]), "_____'s Pikachu|Birthday Surprise": at([puedes("¿Es tu cumpleaños?", mo([{ e: "mas", n: 50 }]))]),
 });
+Object.assign(ATAQUES, {
+  "Electabuzz|Light Screen": at([ef("mitad", { dura: 1 })]), "Mewtwo|Energy Control": at(mo([{ e: "control_energia" }])), "Cool Porygon|Texture Magic": at([puedes("¿Cambias la resistencia de este Pokémon?", [{ e: "cambia_tipo", q: "resiste" }]), puedes("¿Cambias la debilidad del defensor?", [{ e: "cambia_tipo", q: "debil" }])]),
+  "Team Rocket's Meowth|Miraculous Comeback": at([{ e: "monedas", por: { k: "mesa", a: "todos" } }, { e: "mas", n: 10, por: M1 }, { e: "danar", a: "yo", n: 10, por: { k: "cruces" } }]), "Togepi|Mini-Metronome": at(mo([{ e: "copiar" }])), "Smeargle|Paint": at(mo([{ e: "pintar" }])),
+  "Entei|Protective Flame": at([ef("pilar", { dura: 1 })]), "Pichu|Let's Play!": at([busca({ t: "bebe" }, 1, { d: "banca" })], { banca: true }), "Misdreavus|Pain Split": at([{ e: "danar", a: "rival", n: 10, por: { k: "cont", a: "yo" } }]), "Rapidash|Super Singe": at(mo([{ e: "quemar" }])),
+  "Electabuzz|Lightning Rod": at([{ e: "pararrayos" }]), "Electabuzz|Lightning Bolt": at([{ e: "si", c: { k: "vara" }, si: [{ e: "base", n: 20 }] }, { e: "rayo_marcado" }]),
+});
+Object.assign(PODERES, {
+  "Special Delivery": act([roba(1), { e: "poner_arriba", n: 1 }]), "Chain Reaction": act([{ e: "evolucionar" }], { si: { k: "evolucionado" } }), "[Join]": act([busca(PK)], { si: unown("JOIN") }),
+  Bolt: pas("bolt", "Cuando un ataque rival lo daña y no cae, una cara lo baraja en tu mazo con todas sus cartas."), "Neutral Shield": pas("neutral_shield", "Los ataques de Pokémon evolucionados no le hacen daño ni efectos."),
+  "Aurora Veil": pas("aurora_veil", "Mientras sea tu activo, los ataques no afectan a tu banca."), Guard: pas("guard", "Mientras sea tu activo, el defensor no puede retirarse."), "Pure Body": pas("pure_body", "Al unirle una Energía Agua de tu mano, descarta una de sus Energías."),
+});
+ENTRENADORES["Computer Error"] = [{ e: "cuantas", a: "yo" }, { e: "cuantas", a: "rival" }, { e: "fin_turno" }];
+ESTADIOS["Pokémon Tower"] = ["torre", "Las cartas de los descartes no pueden volver a la mano."];
 PODERES["Solar Power"] = act([{ e: "limpiar", a: "activo" }, { e: "limpiar", a: "rival" }]);
 module.exports = { ATAQUES, ENTRENADORES, EXTRA, UTILES, ESTADIOS, ENERGIAS, PODERES };
