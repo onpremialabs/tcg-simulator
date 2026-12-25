@@ -30,7 +30,7 @@ test("copias: hasta tres de cada carta, oros incluidos, y una de las únicas", (
 });
 test("galería: cada carta tiene su imagen en el archivo que indica", () => {
   const fs = require("fs"), dir = require("path").join(__dirname, "../galeria"); for (const f of fs.readdirSync(dir)) require("path").extname(f) === ".js" && !f.startsWith("pk_") && require(dir + "/" + f);
-  ok.deepEqual(J.cartas.filter(c => c.imagen && !/^data:image\/webp;base64,/.test(Galeria[c.imagen] || "")).map(c => c.id), []); ok.equal(Object.keys(Galeria).length, 822);
+  ok.deepEqual(J.cartas.filter(c => c.imagen && !/^data:image\/webp;base64,/.test(Galeria[c.imagen] || "")).map(c => c.id), []); ok.equal(Object.keys(Galeria).length, 1005);
 });
 test("inicio: ocho cartas, oro inicial fuera del mazo y cambio de mano por una menos", () => {
   const P = M.crear(J, J.mazos[0], J.mazos[1], { semilla: 1, empieza: 0 }), K = P.E.js[0]; ok.deepEqual([K.mano.length, K.recursos.length, K.mazo.length], [8, 1, 41]);
@@ -89,9 +89,9 @@ test("los ocho mazos se enfrentan entre sí sin jugadas ilegales ni cartas perdi
     while (P.E.ganador === null && n++ < 4000) { ok.equal(M.aplicar(P, IA.elegir(P)), ""); ok.equal(P.E.js.reduce((q, K) => q + K.mazo.length + K.mano.length + K.cementerio.length + K.recursos.length + K.reliquias.length + K.mesa.reduce((w, i) => w + 1 + (i.armas || []).length, 0), P.E.pila ? 1 : 0), 100); } ok.notEqual(P.E.ganador, null); }
 });
 
-test("ediciones nuevas: La Cofradía con todas sus imágenes y Espíritu de Dragón con las aportadas", () => {
+test("ediciones nuevas: La Cofradía y Espíritu de Dragón con todas sus imágenes", () => {
   const de = e => J.cartas.filter(c => c.edicion === e), co = de("La Cofradía"), es = de("Espíritu de Dragón");
-  ok.ok(co.every(c => c.imagen === `${c.imagen.split("/")[0]}/${c.id}` && /^cofradia_\d+\//.test(c.imagen))); ok.equal(es.filter(c => c.imagen).length, 53);
+  ok.ok(co.every(c => c.imagen === `${c.imagen.split("/")[0]}/${c.id}` && /^cofradia_\d+\//.test(c.imagen))); ok.ok(es.every(c => /^espiritu_del_dragon_\d+\//.test(c.imagen)));
   for (const f of ["kami", "xian", "criaturas", "campeon"]) ok.ok(J.cartas.filter(c => c.faccion === f).length > 20, f);
 });
 test("Espíritu de Dragón: razas, armas y buscas condicionadas", () => {
