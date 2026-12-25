@@ -101,7 +101,7 @@ test("Espíritu de Dragón: razas, armas y buscas condicionadas", () => {
 });
 test("todas las habilidades nuevas se juegan sin errores contra la IA", () => {
   for (const pre of ["co", "es"]) for (let s = 0; s < 12; s++) {
-    const l = J.cartas.filter(c => c.id.startsWith(pre) && (!c.pendiente || c.tipo === "recurso")), m = k => { const r = {}; let q = 0, i = s * 7 + k * 3; for (const c of l.filter(c => c.tipo === "recurso" && !c.habilidades.length).slice(0, 6)) { r[c.id] = 3; q += 3; } while (q < 50) { const c = l[i++ * 13 % l.length]; if (c.tipo !== "recurso" && !r[c.id]) { r[c.id] = 1; q++; } } return { id: "m" + k, nombre: "M" + k, cartas: r }; };
+    const l = J.cartas.filter(c => c.id.startsWith(pre) && (!c.pendiente || c.tipo === "recurso")), m = k => { const r = {}; let q = 0, i = s * 7 + k * 3; for (const c of l.filter(c => c.tipo === "recurso" && !c.habilidades.length).slice(0, 6)) { r[c.id] = 3; q += 3; } while (q < 50) { const c = l[(i++ * 13 + Math.floor(i / l.length)) % l.length]; if (c.tipo !== "recurso" && !r[c.id]) { r[c.id] = 1; q++; } } return { id: "m" + k, nombre: "M" + k, cartas: r }; };
     const P = M.crear(J, m(0), m(1), { semilla: s + 1, empieza: s % 2 }); let n = 0; while (P.E.ganador === null && n++ < 4000) ok.equal(M.aplicar(P, IA.elegir(P)), "");
     ok.notEqual(P.E.ganador, null, pre + s);
   }

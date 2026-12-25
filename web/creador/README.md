@@ -21,7 +21,7 @@ En un teléfono hace falta servirla: el archivo suelto no encuentra los demás.
 - **Mitos y Leyendas** (juego inicial): 1005 cartas en ocho ediciones: El Reto, Mundo Gótico (cada una
   con su Extensión), La Ira del Nahual, Ragnarok, La Cofradía y Espíritu de Dragón. Las 112 cartas nuevas de La Cofradía y las
   236 de Espíritu de Dragón llevan ilustración generada; «Subir imágenes» les pone las propias, por nombre o número. Con las reglas del manual de Primera Era (oro inicial, cambio de
-  mano, Guerra de Talismanes, robo al final). 482 de las 821 cartas con texto ejecutan su habilidad
+  mano, Guerra de Talismanes, robo al final). 670 de las 821 cartas con texto ejecutan su habilidad
   completa; las demás se juegan sin ella y lo avisan.
 - **Pokémon**: las 1070 cartas de Base Set a Neo Destiny (once expansiones) con sus imágenes, 29 mazos
   temáticos oficiales y las reglas de la época: Energías por tipo, estados, monedas, debilidad,
@@ -62,7 +62,7 @@ El formato es propio (`taller-tcg/1`) y todavía no es intercambiable con `juego
 ## Añadir un efecto
 
 1. En `catalogo.js`, una entrada en `EFECTOS` (nombre, objetivos admitidos y texto).
-2. En `motor.js`, su `case` en `resolver`.
+2. En `motor.js`, su `case` en `resolver` (o en `leyendas.js` si es una regla de Mitos y Leyendas).
 3. Una prueba en `tests/motor.test.js`.
 
 El editor, el texto de la carta y la IA lo recogen solos.

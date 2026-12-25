@@ -31,12 +31,12 @@ const cartas = [], foto = {}, slugs = {}; let ejecuta = 0, texto = 0; fs.mkdirSy
 for (const [slug, pre, , ed] of EDICIONES) {
   const d = JSON.parse(fs.readFileSync(path.join(origen, slug + ".json"))), razas = Object.fromEntries(d.races.map(r => [r.id, llano(r.name)])), n = d.cards.length;
   for (const c of d.cards) {
-    const id = pre + c.edid, raza = (razas[c.race] || "").split(" / ")[0], ultima = pre === "co" || pre === "es", hab = ultima ? tildar((c.ability || "").trim()) : (c.ability || "").trim(), n0 = ultima ? OTRO[c.name] || c.name.trim() : c.name;
+    const id = pre + c.edid, [raza, sub] = (razas[c.race] || "").split(" / "), ultima = pre === "co" || pre === "es", hab = ultima ? tildar((c.ability || "").trim()) : (c.ability || "").trim(), n0 = ultima ? OTRO[c.name] || c.name.trim() : c.name;
     /* Reimpresión con el mismo texto y números: misma traducción e imagen. */
     const vieja = pre === "co" && previas[llano(n0)], igual = vieja && [["ability"], ["cost"], ["damage"], ["type"]].every(([k]) => texo(vieja.c[k]) === texo(c[k])) ? vieja : null, t = H[id] || igual && H[igual.id];
     const f = pre === "el" ? POR_NOMBRE[c.name] : RAZAS.includes(raza) ? raza : undefined;
     const x = { id, n: vieja ? vieja.n : nombre(n0), t: TIPO[c.type], e: edicion(pre, +c.edid, ed) }; if (!x.t) throw new Error("tipo desconocido en " + id);
-    if (+c.cost) x.c = +c.cost; if (+c.damage) x.f = +c.damage; if (f) x.r = f; if (RAREZA[c.rarity]) x.z = RAREZA[c.rarity]; if (c.flavour && !ultima) x.a = c.flavour.slice(0, 160);
+    if (+c.cost) x.c = +c.cost; if (+c.damage) x.f = +c.damage; if (f) x.r = f; if (sub) x.s = sub; if (RAREZA[c.rarity]) x.z = RAREZA[c.rarity]; if (c.flavour && !ultima) x.a = c.flavour.slice(0, 160);
     if (hab) texto++;
     if (t) {
       ejecuta++; const p = t.filter(q => typeof q === "string"), hs = t.filter(q => q.cuando).map(q => q.carta === "YO" ? { ...q, carta: id } : q);

@@ -50,7 +50,7 @@
     const Q = probar(P, a); if (!Q) return -Infinity; const v = evaluar(asentar(Q), fin); if (!P.guiones || Q.E.rng === P.E.rng) return v;
     let s = 0; const N = 5; for (let k = 1; k <= N; k++) { const R = M.clonar(P); R.E.rng = (P.E.rng + k * 0x9E3779B1) | 0; const T = probar(R, a); s += T ? evaluar(asentar(T), fin) : v; } return s / N;
   }
-  const tasar = (P, o) => { if (o.uid === "rival") return 9; const c = P.idx[o.c]; return c.coste * 1.2 + c.fuerza + (c.tipo === "recurso" ? 2 : 0); };
+  const tasar = (P, o) => { if (o.uid === "rival") return 9; const c = P.idx[o.c]; return !c ? 0 : c.coste * 1.2 + c.fuerza + (c.tipo === "recurso" ? 2 : 0); };
   /* Adivinanzas y piedra, papel o tijera: responde a la suerte, sin mirar la respuesta. */
   const aSuerte = P => { const l = M.acciones(P); return l[(Math.imul(P.E.rng ^ P.E.log.length * 977 ^ P.E.turno, 0x9E3779B1) >>> 8) % l.length]; };
   function asentar(Q) {
@@ -66,10 +66,10 @@
     return Q;
   }
   function bloqueos(P) {
-    const p = P.E.pendiente, pares = {}; let mejor = evaluar(asentar(probar(P, { t: "bloquear", pares })), p.j);
-    const libres = () => P.E.js[p.j].mesa.filter(i => !Object.values(pares).includes(i.uid));
+    const p = P.E.pendiente, pares = M.forzados(P); let mejor = evaluar(asentar(probar(P, { t: "bloquear", pares })), p.j);
+    const libres = () => P.E.js[p.j].mesa.filter(i => M.cabe(P, pares, i));
     for (const u of p.atacantes) {
-      let q = null;
+      let q = null; if (pares[u]) continue;
       for (const b of libres()) { const Q = M.puedeBloquear(P, u, b) && probar(P, { t: "bloquear", pares: { ...pares, [u]: b.uid } }); if (Q) { const v = evaluar(asentar(Q), p.j); if (v > mejor + .01) { mejor = v; q = b.uid; } } }
       if (q) pares[u] = q;
     }

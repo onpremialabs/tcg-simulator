@@ -6,6 +6,7 @@ Scripts clásicos sin compilación en `web/creador/` (abren también con `file:/
 |---|---|
 | `catalogo.js` | Vocabulario (efectos, objetivos, disparadores, reglas de palabra clave), normalización y validación |
 | `motor.js` | Reglas puras sobre un estado serializable, con azar sembrado |
+| `leyendas.js` | Reglas de Mitos y Leyendas que usa el motor: respuestas, vedas, elecciones, bloqueo múltiple, Oros con habilidad |
 | `ia.js` | Elección de jugada por evaluación a un paso |
 | `plantillas.js` | Juegos de partida: Mitos del Sur, Duelo Rápido, en blanco |
 | `arte.js` | Pintado de la carta en canvas 2D (textura para WebGL) |
