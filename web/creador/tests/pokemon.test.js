@@ -107,6 +107,12 @@ test("moneda al principio: quien gana elige y recién entonces se reparte", () =
     const m = P.E.js.map(K => K.mazo.length); haz(); ok.equal(P.E.pendiente.t, "empezar"); haz(); ok.equal(P.E.activo, e); ok.equal(P.E.js[e].mazo.length, m[e] - 1); ok.equal(P.E.js[1 - e].mazo.length, m[1 - e]);
   } ok.ok(caras[0] > 20 && caras[1] > 20);
 });
+test("el reparto se cuenta: manos sin básicos enseñadas y nada de la mano que se queda", () => {
+  let con = 0; for (let s = 1; s < 120; s++) {
+    const P = M.crear(J, J.mazos[3], J.mazos[5], { semilla: s, empieza: 0 }), e = P.E.ev.find(x => x.t === "reparte"); ok.deepEqual(e.manos, [7, 7]); ok.deepEqual(e.repite.map(l => l.length), P.E.js.map(K => K.cambios)); con += e.repite.flat().length;
+    for (const m of e.repite.flat()) { ok.equal(m.length, 7); ok.ok(m.every(c => porId[c].tipo !== "criatura" || porId[c].evolucionaDe)); } ok.deepEqual(Object.keys(e).sort(), ["manos", "repite", "t"]);
+  } ok.ok(con > 5);
+});
 test("repetir la mano: el rival puede robar hasta dos por cada vez de más", () => {
   let visto = 0; for (let s = 1; s < 200 && visto < 5; s++) { const P = M.crear(J, J.mazos[3], J.mazos[5], { semilla: s, empieza: s % 2 }), [a, b] = P.E.js.map(K => K.cambios); if (a === b) { ok.ok(!P.E.js.some(K => K.extras)); continue; }
     const j = a > b ? 1 : 0, n = 2 * Math.abs(a - b); visto++; while (P.E.pendiente.j !== j) M.aplicar(P, M.acciones(P)[0]); ok.equal(P.E.pendiente.t, "extras"); ok.equal(M.acciones(P).length, n + 1); const m = P.E.js[j].mano.length; ok.equal(M.aplicar(P, { t: "robar", n: n + 1 }) !== "", true); ok.equal(M.aplicar(P, { t: "robar", n: 1 }), ""); ok.equal(P.E.js[j].mano.length, m + 1); } ok.equal(visto, 5);

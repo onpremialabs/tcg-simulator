@@ -90,10 +90,13 @@
     const E = P.E, juego = P.juego, r = juego.reglas;
     E.js.forEach((J, j) => J.mano.push(...J.mazo.splice(-(r.manoInicial + (j === E.primero ? 0 : r.extraSegundo)))));
     if (r.combate === "activa") {
-      for (const J of E.js) {
+      const manos = E.js.map(J => J.mano.length), repite = [[], []];
+      for (const [j, J] of E.js.entries()) {
         const total = J.mano.length; J.cambios = 0; if (![...J.mano, ...J.mazo].some(i => basica(P, i))) throw new Error("Un mazo no lleva criaturas básicas.");
-        while (!J.mano.some(i => basica(P, i))) { J.cambios++; J.mazo.push(...J.mano.splice(0)); barajar(E, J.mazo); J.mano.push(...J.mazo.splice(-total)); }
+        while (!J.mano.some(i => basica(P, i))) { J.cambios++; repite[j].push(J.mano.map(i => i.c)); J.mazo.push(...J.mano.splice(0)); barajar(E, J.mazo); J.mano.push(...J.mazo.splice(-total)); }
       }
+      /* Para mostrar el reparto. Las manos sin básicos se enseñan, como en la mesa. */
+      ev(P, "reparte", { manos, repite });
       /* Si los dos repiten a la vez no hay compensación: solo cuentan las veces de más. */
       if (r.extraMulligan) for (const [j, J] of E.js.entries()) { const n = J.cambios - E.js[1 - j].cambios; if (J.cambios) log(P, `${J.nombre} no tenía ${C.nombreTipo(juego, "criatura")} básico y repitió la mano ${J.cambios === 1 ? "una vez" : J.cambios + " veces"}.`); if (n > 0) E.js[1 - j].extras = Math.min(n * r.extraMulligan, 20); }
     }

@@ -93,7 +93,7 @@
       return null;
     }
     cuadro(ahora) {
-      const gl = this.gl, dt = Math.max(0, Math.min(.05, (ahora - this.ant) / 1000)), rel = quieto.matches ? 0 : (ahora - this.t0) / 1000; this.ant = ahora; const k = quieto.matches ? 1 : 1 - Math.exp(-dt * 9);
+      const gl = this.gl, dt = Math.max(0, Math.min(.05, (ahora - this.ant) / 1000)), rel = quieto.matches ? 0 : (ahora - this.t0) / 1000; this.ant = ahora; const k = (this.calma ?? quieto.matches) ? 1 : 1 - Math.exp(-dt * 9);
       this.op.antes && this.op.antes(rel);
       gl.viewport(0, 0, this.cv.width, this.cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       let vp = this.vp; if (this.sacude > .01 && !quieto.matches) { vp = this.vp.slice(); vp[12] += Math.sin(ahora * .09) * this.sacude * .25; vp[13] += Math.cos(ahora * .11) * this.sacude * .25; this.sacude *= Math.exp(-dt * 7); } else this.sacude = 0;

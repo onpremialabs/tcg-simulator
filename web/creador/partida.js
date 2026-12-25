@@ -8,6 +8,8 @@
   const dueno = (i, j) => i.de ?? j;
   class Partida {
     static ritmo = 1;
+    /* Se puede apagar en el menú de la partida. */
+    static anima = (() => { try { return localStorage.getItem("taller-anima") !== "no"; } catch { return true; } })();
     /* op: {juego, mazos:[a,b], modo:"ia"|"dos"|"ver"|"anfitrion"|"invitado", empieza, salir, enlace}
        En línea manda el navegador anfitrión; el invitado pide jugadas y recibe solo lo que puede ver. */
     constructor(raiz, op) {
@@ -18,7 +20,7 @@
         <div id="p-hoja" class="hoja" hidden></div><div id="p-elige" class="hoja" hidden></div><div id="p-cortina" hidden></div>`;
       this.$ = i => raiz.querySelector("#p-" + i);
       this.cv = this.$("lienzo");
-      try { this.esc = new Escena(this.cv, { alMedir: () => this.P && this.sincronizar(), alRestaurar: () => this.P && this.sincronizar() }); this.esc.tema = this.juego.tema; }
+      try { this.esc = new Escena(this.cv, { alMedir: () => this.P && this.sincronizar(), alRestaurar: () => this.P && this.sincronizar() }); this.esc.tema = this.juego.tema; this.esc.calma = !Partida.anima; }
       catch (e) { this.esc = null; this.cv.parentElement.classList.add("sinGL"); }
       this.$("rival").onclick = () => this.tocarRival();
       raiz.onclick = e => { const b = e.target.closest("[data-p]"); if (b) this.boton(b.dataset.p, b.dataset); };
@@ -29,10 +31,11 @@
     cerrar() { this.fin = true; if (this.alVer) this.alVer(); this.vez = 0; if (this.esc) this.esc.cerrar(); this.r.innerHTML = ""; this.r.onclick = null; }
     nueva() {
       const m = this.op.modo, n = m === "dos" ? ["Jugador 1", "Jugador 2"] : m === "ver" ? ["IA 1", "IA 2"] : m === "anfitrion" ? ["Anfitrión", "Invitado"] : ["Tú", "La IA"];
-      this.vez = (this.vez || 0) + 1; this.P = M.crear(this.juego, ...this.op.mazos, { nombres: n, empieza: this.op.empieza });
+      this.vez = (this.vez || 0) + 1; this.rep = null; this.P = M.crear(this.juego, ...this.op.mazos, { nombres: n, empieza: this.op.empieza });
       this.historial = []; this.yo = m === "dos" ? M.decide(this.P) : 0; this.limpiar(); this.ocupado = false;
       if (this.esc) { this.esc.cartas.clear(); this.esc.puntos = []; }
-      this.$("hoja").hidden = this.$("cortina").hidden = true; const log = this.tomarLog(); this.P.E.ev.length = 0; this.difundir({ inicio: 1, log });
+      this.$("hoja").hidden = this.$("cortina").hidden = true; const log = this.tomarLog(), ev = this.P.E.ev.splice(0).filter(x => x.t === "reparte"); this.difundir({ inicio: 1, log, ev });
+      if (ev.length && this.esc) { const vez = this.vez, vivo = () => !this.fin && vez === this.vez; this.ocupado = this.animando = true; this.mostrarJugada(null, null, 0, ev, vivo).then(() => { if (!vivo()) return; this.ocupado = this.animando = false; this.seguir(); }); return; }
       this.sincronizar(); this.aviso(this.preparando() ? this.P.E.pendiente.t === "moneda" ? "¿Quién parte?" : "Preparación" : this.P.E.activo === this.yo && m !== "ver" ? "Empiezas tú" : `Empieza ${this.P.E.js[this.P.E.activo].nombre}`); this.seguir();
     }
     limpiar() { this.sel = null; this.tributo = null; this.zoom = null; this.objetivo = null; this.ataque = new Set(); this.pares = {}; this.$("elige").hidden = true; }
@@ -64,7 +67,8 @@
     async estado(m) {
       if (m.t !== "estado" || !m.E) return; const N = M.deVista(this.juego, m.E);
       if (m.inicio || !this.P) { this.P = N; this.historial = []; this.limpiar(); if (this.esc) { this.esc.cartas.clear(); } this.$("cortina").hidden = true; this.anotar(m.log || []); this.aviso(this.preparando() ? N.E.pendiente.t === "moneda" ? "¿Quién parte?" : "Preparación" : M.decide(N) === 1 ? "Empiezas tú" : "Empieza el anfitrión"); }
-      else if (!m.error) { this.ocupado = true; if (this.esc) await this.mostrarJugada(m.a, m.c, m.j, m.ev || []); this.P = N; this.anotar(m.log || []); }
+      else if (!m.error) { this.ocupado = true; if ((m.ev || []).some(x => x.t === "reparte")) this.P = N; if (this.esc) await this.mostrarJugada(m.a, m.c, m.j, m.ev || []); this.P = N; this.anotar(m.log || []); }
+      if (m.inicio && (m.ev || []).length && this.esc) { this.ocupado = true; await this.mostrarJugada(null, null, 0, m.ev); }
       if (this.fin) return; this.limpiar(); this.ocupado = false; this.sincronizar(); if (m.error) this.mensaje(m.error); if (this.P.E.ganador !== null) this.final();
     }
     cortado(t) { this.ocupado = true; this.vez++; const c = this.$("cortina"); c.hidden = false; c.innerHTML = `<h2>Partida interrumpida</h2><p>${esc(t)}</p><button type="button" class="fuerte" data-p="salir">Salir</button>`; }
@@ -81,7 +85,7 @@
           if (this.op.modo === "dos" && d !== this.yo) { this.ocupado = true; this.limpiar(); this.cortina(d); }
           else this.sincronizar(); return;
         }
-        this.ocupado = true; this.pintar(); await esperar(this.op.modo === "ver" ? 260 : 420); if (this.fin || vez !== this.vez) return;
+        this.ocupado = true; this.pintar(); await esperar(this.op.modo === "ver" ? 260 : this.preparando() ? 750 : 420); if (this.fin || vez !== this.vez) return;
         await this.ejecutar(g.IA.elegir(this.P)); if (vez !== this.vez) return; this.ocupado = false;
       }
       if (!this.fin && vez === this.vez) this.final();
@@ -102,7 +106,8 @@
     }
     async mostrarJugada(a, c, j, ev, vivo = () => !this.fin) {
       if (c && a && a.t === "jugar") { const ver = j === this.yo || (c.c !== "?" && this.P.idx[c.c].tipo !== "trampa"); this.ponerCarta(c, j, { ...this.centro(ver ? 1 : .5), ry: ver ? 0 : Math.PI, orden: 80, zona: "vuelo" }, ver, true); await esperar(j === this.yo ? 380 : 850); }
-      for (const x of ev) { if (!vivo()) return; await this.animar(x); }
+      const rep = this.rep = ev.some(x => x.t === "reparte") ? { mano: [0, 0], premios: 0, falsa: [null, null], muestra: null } : null;
+      try { for (const x of ev) { if (!vivo()) return; await this.animar(x); } } finally { if (this.rep === rep) this.rep = null; }
     }
     pos(uid, j) { const c = this.esc.cartas.get("c" + uid); return c ? [c.x, c.y, c.z + .15] : j === undefined ? null : [0, j === this.yo ? this.yb + 1 : this.yt - .3, .4]; }
     async animar(x) {
@@ -118,17 +123,43 @@
       else if (x.t === "responde") { this.ponerCarta({ uid: x.uid, c: x.c }, x.j, { ...this.centro(.9), orden: 86, zona: "vuelo" }, true, true); this.aviso("¡Respuesta!"); await esperar(1000); }
       else if (x.t === "ver") { if (x.j !== this.yo || this.op.modo === "ver") return; this.rejilla(x.titulo, x.cs.map((c, i) => ({ uid: i, c })), { boton: ["visto", "Seguir"] }); await new Promise(f => this.alVer = f); this.alVer = null; this.$("elige").hidden = true; }
       else if (x.t === "muere") { const p = this.pos(x.uid); if (p) { E.chispas(...p, "#e8e0d0", 30, .8); const c = E.cartas.get("c" + x.uid); if (c) c.d.gris = 1; await esperar(140); } }
-      else if (x.t === "moneda") { this.aviso(x.c ? "Cara" : "Cruz"); await esperar(620); }
+      else if (x.t === "moneda") await this.lanzarMoneda(!!x.c, 850, 450);
+      else if (x.t === "reparte") await this.repartir(x);
       else if (x.t === "estado") { const i = M.buscar(this.P, x.uid), p = this.pos(x.uid), e = i && i.i.est; if (p && e) this.flotar(p, e.s ? g.Pasos.ESTADOS[e.s] : "Envenenado", "dano"); await esperar(220); }
       else if (x.t === "cambia") { this.sincronizar(); await esperar(260); }
       else if (x.t === "sorteo") {
-        this.mensaje(""); this.$("botones").innerHTML = ""; const m = document.createElement("div"), quien = this.op.modo === "dos" || this.op.modo === "ver" ? `${x.elige ? "elige" : "empieza"} ${this.P.E.js[x.j].nombre}` : x.j === this.yo ? x.elige ? "eliges tú" : "empiezas tú" : (x.elige ? "elige " : "empieza ") + (this.op.modo === "ia" ? "la IA" : "el rival");
-        m.className = "moneda" + (x.j ? " cruz" : ""); m.innerHTML = "<div><b>Cara</b><b>Cruz</b></div><p>Se lanza la moneda</p>"; this.$("flota").append(m); await esperar(1700); m.lastChild.textContent = `${x.j ? "Cruz" : "Cara"}: ${quien}`; await esperar(1700); m.remove();
+        this.mensaje(""); this.$("botones").innerHTML = ""; const quien = this.op.modo === "dos" || this.op.modo === "ver" ? `${x.elige ? "elige" : "empieza"} ${this.P.E.js[x.j].nombre}` : x.j === this.yo ? x.elige ? "eliges tú" : "empiezas tú" : (x.elige ? "elige " : "empieza ") + (this.op.modo === "ia" ? "la IA" : "el rival");
+        await this.lanzarMoneda(!x.j, 1900, 1600, quien);
       }
       else if (x.t === "orden") { this.sincronizar(); this.aviso(this.op.modo === "dos" || this.op.modo === "ver" ? `Empieza ${this.P.E.js[x.j].nombre}` : x.j === this.yo ? "Empiezas tú" : this.op.modo === "ia" ? "Empieza la IA" : "Empieza el rival"); await esperar(1300); }
       else if (x.t === "voltea") { if (this.op.modo === "invitado") return; this.sincronizar(); await esperar(1500); }
       else if (x.t === "subita") { this.sincronizar(); this.aviso("Muerte súbita"); await esperar(1200); }
       else if (x.t === "turno") { this.sincronizar(); if (this.op.modo !== "dos" && this.op.modo !== "ver") this.aviso(x.j === this.yo ? "Tu turno" : this.op.modo === "ia" ? "Turno de la IA" : "Turno del rival"); else this.aviso("Turno de " + this.P.E.js[x.j].nombre); await esperar(350); }
+    }
+    /* Moneda en 3D que sube, gira y cae por la cara que decidió el motor. Va por JS: así no la apaga el ajuste del sistema. */
+    async lanzarMoneda(cara, ms, ver, quien) {
+      const m = document.createElement("div"), d = document.createElement("div"), t = document.createElement("p"), fin = 360 * (ms > 1200 ? 7 : 4) + (cara ? 0 : 180); m.className = "moneda" + (quien ? " grande" : "");
+      d.innerHTML = [-4, -2, 0, 2, 4].map(z => `<i style="transform:translateZ(${z}px)"></i>`).join("") + '<b>Cara</b><b class="cruz">Cruz</b>'; d.style.transform = `rotateX(${fin}deg)`; t.textContent = quien ? "Se lanza la moneda" : "Moneda"; m.append(d, t); this.$("flota").append(m);
+      if (Partida.anima && d.animate) d.animate([{ transform: "translateY(150px) scale(.7) rotateX(0deg)", easing: "cubic-bezier(.15,.6,.4,1)" }, { transform: `translateY(-150px) scale(1.25) rotateX(${fin * .55}deg)`, offset: .45, easing: "cubic-bezier(.6,0,.85,.5)" }, { transform: `translateY(0) scale(1) rotateX(${fin}deg)`, offset: .88 }, { transform: `translateY(-16px) scale(1) rotateX(${fin}deg)`, offset: .94 }, { transform: `translateY(0) scale(1) rotateX(${fin}deg)` }], { duration: ms * Partida.ritmo });
+      await esperar(Partida.anima ? ms : 200); t.textContent = (cara ? "Cara" : "Cruz") + (quien ? ": " + quien : ""); await esperar(ver); m.remove();
+    }
+    /* Reparto a la vista: robo carta a carta, manos sin básicos que se enseñan y se repiten, y premios. */
+    async repartir(x) {
+      const rep = this.rep, vez = this.vez, sigue = () => !this.fin && vez === this.vez && this.rep === rep, R = this.juego.reglas; if (!rep || !this.esc) return; const paso = Partida.anima ? 1 : .25, di = t => this.mensaje(t);
+      const robar = async js => { const n = Math.max(...js.map(j => x.manos[j])); for (let k = 1; k <= n && sigue(); k++) { js.forEach(j => rep.mano[j] = Math.min(k, x.manos[j])); this.sincronizar(); di(`Robando ${x.manos[js[0]]} cartas del mazo`); await esperar(190 * paso); } await esperar(500 * paso); };
+      const carga = r => [0, 1].forEach(j => { const l = x.repite[j][r]; rep.falsa[j] = l ? l.map((c, k) => ({ uid: `m${j}-${r}-${k}`, c })) : null; });
+      this.sincronizar(); this.aviso(`Se roban ${x.manos[0]} cartas`); carga(0); await robar([0, 1]);
+      for (let r = 0; sigue(); r++) {
+        const malos = [0, 1].filter(j => r < x.repite[j].length); if (!malos.length) break;
+        for (const j of malos) { if (!sigue()) return; const n = this.P.E.js[j].nombre; rep.muestra = j; this.sincronizar(); this.aviso("Mulligan"); di(n === "Tú" ? "No tienes ningún básico: muestras la mano y repites" : `${n} no tiene ningún básico: muestra la mano y repite`); await esperar(2300); rep.muestra = null; rep.mano[j] = 0; this.sincronizar(); di("La mano vuelve al mazo y se baraja"); await esperar(700); }
+        carga(r + 1); await robar(malos);
+      }
+      if (R.vida === "premios" && sigue()) { const n = Math.max(...this.P.E.js.map(J => J.premios.length)); this.aviso(n === 1 ? "Un premio boca abajo" : `${n} premios boca abajo`); for (let k = 1; k <= n && sigue(); k++) { rep.premios = k; this.sincronizar(); di("Poniendo los premios boca abajo"); await esperar(240 * paso); } await esperar(500 * paso); }
+      if (sigue()) { this.rep = null; this.sincronizar(); }
+    }
+    /* Lo que se ve de un jugador: durante el reparto, solo las cartas que ya salieron del mazo. */
+    ladoDe(j) {
+      const J = this.P.E.js[j], r = this.rep; if (!r) return J; const mano = (r.falsa[j] || J.mano).slice(0, r.mano[j]), premios = J.premios.slice(0, r.premios); return { ...J, mano, premios, mazo: { length: J.mazo.length + J.mano.length + J.premios.length - mano.length - premios.length } };
     }
     lugarDe(uid) { const b = M.buscar(this.P, uid); if (b) return b.j; const c = this.esc.cartas.get("c" + uid); return c && c.y < 0 ? this.yo : 1 - this.yo; }
     flotar(p, txt, cls) { const [x, y] = this.esc.proyectar(...p), s = document.createElement("span"); s.className = cls; s.textContent = txt; s.style.cssText = `left:${x}px;top:${y}px`; this.$("flota").append(s); setTimeout(() => s.remove(), 1100); }
@@ -157,7 +188,7 @@
       const tapado = this.juego.reglas.bancaInicial && !P.E.turno && !P.E.volteadas, cands = new Set(this.objetivo ? this.objetivo.lista : []), xAt = {};
       const orden = [P.E.activo, 1 - P.E.activo];
       for (const j of orden) {
-        const J = P.E.js[j], sg = j === this.yo ? -1 : 1, gx = this.lado(j), fila = J.mesa, paso = Math.min(1.4, 2 * this.hw / Math.max(1, fila.length)), s0 = Math.min(1.27, paso * .93), R = this.juego.reglas;
+        const J = this.ladoDe(j), sg = j === this.yo ? -1 : 1, gx = this.lado(j), fila = J.mesa, paso = Math.min(1.4, 2 * this.hw / Math.max(1, fila.length)), s0 = Math.min(1.27, paso * .93), R = this.juego.reglas;
         const act = R.combate === "activa", banca = fila.filter(i => !i.activa), nb = banca.length, pb = Math.min(.98, (2 * this.hw - 1.25) / Math.max(1, nb)), trib = this.tributo ? this.tributo.sel : null;
         fila.forEach((i, k) => {
           let x = (k - (fila.length - 1) / 2) * paso, y = sg * 1.16, z = .05, ord = 5, halo = null, rz = i.defensa ? Math.PI / 2 : 0, s = s0;
@@ -176,11 +207,12 @@
           (i.armas || []).forEach((a, q) => { this.ponerCarta(a, dueno(a, j), { x: x + s * (.27 - q * .3), y: y - s * .42, z: z + .06, s: s * .46, rx: 0, ry: 0, rz: rz + .08, alfa: 1, gris: 0, halo: cands.has(a.uid) ? "#ffffff" : null, orden: ord + .5, zona: "arma" }, true); vistos.add("c" + a.uid); });
         });
         /* Zona de premios: boca abajo, a la izquierda de la activa. */
-        if (act && R.vida === "premios") { const col = Math.min(4, Math.ceil(R.premios / 2)), an = Math.min(.5, (this.hw - .62) / col); for (let k = 0; k < J.premios.length; k++) { const id = `pre${j}-${k}`; E.poner(id, { x: gx * (-this.hw + an / 2 + (k % col) * an), y: sg * (1.36 - Math.floor(k / col) * .58), z: .03, s: Math.min(.6, an * 1.32), ry: Math.PI, alfa: 1, dorso: E.textura("dorso", cv => Arte.dorso(cv, this.juego)), orden: 2 + k * .01 }); vistos.add(id); } }
+        if (act && R.vida === "premios") { const col = Math.min(4, Math.ceil(R.premios / 2)), an = Math.min(.5, (this.hw - .62) / col); for (let k = 0; k < J.premios.length; k++) { const id = `pre${j}-${k}`; E.poner(id, { desde: { x: gx * (this.hw - .45), y: sg * 2.78, z: .6, s: .68 }, x: gx * (-this.hw + an / 2 + (k % col) * an), y: sg * (1.36 - Math.floor(k / col) * .58), z: .03, s: Math.min(.6, an * 1.32), ry: Math.PI, alfa: 1, dorso: E.textura("dorso", cv => Arte.dorso(cv, this.juego)), orden: 2 + k * .01 }); vistos.add(id); } }
         J.reliquias.forEach((i, k) => { const halo = cands.has(i.uid) ? "#ffffff" : mia && (j === this.yo || P.guiones) && !this.objetivo && M.activables(P, i).length ? borde : null; this.ponerCarta(i, j, { ...(act ? { x: gx * (this.hw - .55), y: sg * 1.08 } : {}), z: .05, s: act ? .9 : .68, rx: 0, ry: 0, rz: i.agotada ? -.16 : 0, alfa: 1, gris: i.agotada ? .45 : 0, halo, orden: 3, zona: "reliquia", ...(act ? {} : { x: -this.hw + .42 + (J.trampas.length + k) * Math.min(.72, (2 * this.hw - 2) / (J.reliquias.length + J.trampas.length)), y: sg * 2.78 }) }, true); vistos.add("c" + i.uid); });
         J.trampas.forEach((i, k) => { this.ponerCarta(i, j, { x: -this.hw + .42 + k * Math.min(.72, (2 * this.hw - 2) / (J.reliquias.length + J.trampas.length)), y: sg * 2.78, z: .05, s: .68, rx: 0, ry: Math.PI, rz: 0, alfa: 1, gris: 0, orden: 3, zona: "trampa" }, false); vistos.add("c" + i.uid); });
         const n = J.mano.length, mio = j === this.yo, y0 = mio ? this.yb + 1.02 : this.yt - .42, anc = Math.max(.6, Math.min(4.4, E.aMesa(E.w, mio ? E.h - 40 : 40)[0] - (mio ? .68 : .5))), pm = Math.min(mio ? .98 : .5, 2 * anc / Math.max(1, n - 1)), ver = mio || M.manoAbierta(P, j);
-        J.mano.forEach((i, k) => {
+        if (this.rep && this.rep.muestra === j) { const pw = (2 * this.hw - .1) / 4; J.mano.forEach((i, k) => { const f = Math.floor(k / 4), m = Math.min(4, n - f * 4); this.ponerCarta(i, j, { x: (k % 4 - (m - 1) / 2) * pw, y: 1.12 - f * 2.2, z: .9, s: Math.min(1.5, pw * 1.4), rx: 0, ry: 0, rz: 0, alfa: 1, gris: 0, halo: null, orden: 60 + k * .01, zona: "mano" }, true); vistos.add("c" + i.uid); }); }
+        else J.mano.forEach((i, k) => {
           const u = k - (n - 1) / 2, desc = pend && mio && (pend.t === "descartar" || (pend.t === "inicial" || pend.t === "banca") && M.basica(P, i)), ok = mia && mio && (desc || pend && pend.t === "mulligan" || pend && pend.t === "responder" && M.anulan(P, j, pend.tipo).includes(i) || (!pend || pend.t === "guerra") && !M.jugable(P, i));
           this.ponerCarta(i, j, { x: u * pm, y: y0 - Math.abs(u) ** 2 * (mio ? .018 : -.01) + (ok ? .1 : 0), z: .3 + k * .01, s: mio ? 1.2 : .62, rx: mio ? E.inc : 0, ry: ver ? 0 : Math.PI, rz: (mio ? -u : u) * .035, alfa: 1, gris: mia && mio && !ok ? .28 : 0, halo: ok && !this.objetivo ? desc ? "#ff6a48" : borde : null, orden: (mio ? 20 : 1) + k * .01, zona: "mano" }, ver); vistos.add("c" + i.uid);
         });
@@ -189,17 +221,17 @@
       }
       if (P.E.pila) { this.ponerCarta(P.E.pila.i, P.E.pila.j, { ...this.centro(.72), y: .5, orden: 70, zona: "vuelo" }, true, true); vistos.add("c" + P.E.pila.i.uid); }
       if (this.zoom) { const b = M.buscar(P, this.zoom); if (b) this.ponerCarta(b.i, b.j, { ...this.centro(1), orden: 90, zona: "zoom" }, true, true); else this.zoom = null; }
-      for (const [id, c] of E.cartas) if (!vistos.has(id)) { const cem = c.zona ? { x: this.lado(c.y < 0 ? this.yo : 1 - this.yo) * (this.hw - 1.22), y: (c.y < 0 ? -1 : 1) * 2.78, s: .5, z: .3 } : {}; E.quitar(id, cem); }
+      for (const [id, c] of E.cartas) if (!vistos.has(id)) { const cem = this.rep && c.zona === "mano" ? { x: this.lado(id[2] === String(this.yo) ? this.yo : 1 - this.yo) * (this.hw - .45), y: id[2] === String(this.yo) ? -2.78 : 2.78, s: .6, z: .3, ry: Math.PI } : c.zona ? { x: this.lado(c.y < 0 ? this.yo : 1 - this.yo) * (this.hw - 1.22), y: (c.y < 0 ? -1 : 1) * 2.78, s: .5, z: .3 } : {}; E.quitar(id, cem); }
     }
 
     /* --- Marcadores y botones --- */
     pintar() {
       const P = this.P; if (!P) return; const E = P.E, R = this.juego.reglas, y = this.yo, mazo = R.vida === "mazo", pre = R.vida === "premios";
-      const lado = j => { const J = E.js[j]; return `<b>${esc(J.nombre)}</b><span class="vida"><i>${mazo ? "Mazo" : pre ? "Premios por tomar" : "Vida"}</i> ${pre ? J.premios.length : Math.max(0, M.vidaJug(P, j))}</span>${C.sinCoste(R) ? "" : `<span><i>${esc(R.nombreRecurso)}</i> ${J.recurso}${(v => v ? "+" + v : "")((J.vales || []).reduce((a, v) => a + v.n, 0))}/${J.recursoMax}</span>`}${j === y ? "" : `<span><i>Mano</i> ${J.mano.length}</span>`}${mazo ? "" : `<span><i>Mazo</i> ${J.mazo.length}</span>`}`; };
+      const lado = j => { const J = this.ladoDe(j); return `<b>${esc(J.nombre)}</b><span class="vida"><i>${mazo ? "Mazo" : pre ? "Premios por tomar" : "Vida"}</i> ${pre ? J.premios.length : Math.max(0, M.vidaJug(P, j))}</span>${C.sinCoste(R) ? "" : `<span><i>${esc(R.nombreRecurso)}</i> ${J.recurso}${(v => v ? "+" + v : "")((J.vales || []).reduce((a, v) => a + v.n, 0))}/${J.recursoMax}</span>`}${j === y ? "" : `<span><i>Mano</i> ${J.mano.length}</span>`}${mazo ? "" : `<span><i>Mazo</i> ${J.mazo.length}</span>`}`; };
       const rv = this.$("rival"); rv.innerHTML = lado(1 - y); rv.classList.toggle("diana", !!(this.objetivo && this.objetivo.lista.includes("rival"))); this.$("yo").innerHTML = lado(y);
       const b = (p, t, c = "", x = "") => `<button type="button" class="${c}" data-p="${p}" ${x}>${t}</button>`, mio = this.miTurno(); let msg = "", bs = "";
       if (E.ganador !== null) { msg = "Partida terminada"; bs = b("nueva", "Otra partida", "fuerte") + b("salir", "Salir"); }
-      else if (!mio) { msg = this.op.modo === "ver" ? `Turno ${E.turno}: ${E.js[E.activo].nombre}, ${M.fase(P).nombre}` : this.ocupado && M.decide(P) === y ? "" : `${E.js[M.decide(P)].nombre} está pensando`; bs = b("hoja", "Menú"); }
+      else if (!mio) { msg = this.op.modo === "ver" ? `Turno ${E.turno}: ${E.js[E.activo].nombre}, ${M.fase(P).nombre}` : this.ocupado && M.decide(P) === y ? "" : `${E.js[M.decide(P)].nombre} ${{ inicial: "pone su activo boca abajo", banca: "pone su banca boca abajo", extras: "puede robar por el mulligan", orden: "elige si parte", moneda: "lanza la moneda" }[E.pendiente && E.pendiente.t] || "está pensando"}`; bs = b("hoja", "Menú"); }
       else if (this.tributo) { const f = this.tributo.n - this.tributo.sel.size; msg = f ? `Elige ${f} ${f === 1 ? "tributo" : "tributos"}` : "Confirma los tributos"; bs = (f ? "" : b("tributar", "Sacrificar e invocar", "fuerte")) + b("cancelar", "Cancelar"); }
       else if (this.objetivo) { msg = this.objetivo.texto; bs = (this.objetivo.lista.includes("rival") ? b("rival", `A ${esc(E.js[1 - y].nombre)}`, "fuerte") : "") + (this.objetivo.libre ? b("ninguna", "Ninguno") : "") + (this.objetivo.fijo ? b("hoja", "Menú") : b("cancelar", "Cancelar")); }
       else if (this.zoom) {
@@ -247,7 +279,7 @@
       h.innerHTML = `<div class="tit"><h2>Partida</h2>${this.esc ? `<button type="button" data-p="cerrarHoja">Cerrar</button>` : ""}</div>
         ${this.esc ? "" : "<p>Este navegador no ofrece WebGL2, así que la partida se juega con esta lista.</p>"}
         <p><b>Mesa rival:</b> ${mesa(1 - this.yo)}<br><b>Tu mesa:</b> ${mesa(this.yo)}</p><h3>Jugadas</h3><div class="lista">${js || "<p>Ahora no te toca decidir.</p>"}</div>
-        <h3>Historial</h3><ol class="log">${this.historial.slice(-40).reverse().map(l => `<li>${esc(l)}</li>`).join("")}</ol><div class="fila">${this.op.enlace ? "" : `<button type="button" data-p="nueva">Reiniciar</button>`}<button type="button" data-p="salir">Salir de la partida</button></div>`;
+        <h3>Historial</h3><ol class="log">${this.historial.slice(-40).reverse().map(l => `<li>${esc(l)}</li>`).join("")}</ol><div class="fila"><button type="button" data-p="anima">Animaciones: ${Partida.anima ? "sí" : "no"}</button>${this.op.enlace ? "" : `<button type="button" data-p="nueva">Reiniciar</button>`}<button type="button" data-p="salir">Salir de la partida</button></div>`;
     }
     cortina(d) { const c = this.$("cortina"); c.hidden = false; this.$("hoja").hidden = !!this.esc; this.sincronizar(); if (this.esc) for (const k of this.P.E.js[this.yo].mano) { const x = this.esc.cartas.get("c" + k.uid); if (x) x.ry = x.d.ry = Math.PI; } c.innerHTML = `<h2>Pasa el dispositivo a ${esc(this.P.E.js[d].nombre)}</h2><p>${this.P.E.pendiente ? this.preparando() ? this.P.E.pendiente.t === "orden" ? "Ganó la moneda y elige si parte." : this.P.E.pendiente.t === "moneda" ? "Lanza la moneda." : "Le toca preparar su mesa." : "Le toca decidir sus bloqueos." : "Es su turno."}</p><button type="button" class="fuerte" data-p="listo">Ya lo tengo</button>`; }
     final() { const E = this.P.E; this.limpiar(); this.sincronizar(); const c = this.$("cortina"); c.hidden = false; const t = E.ganador < 0 ? "Empate" : this.op.modo === "ia" ? E.ganador === 0 ? "Ganaste" : "Ganó la IA" : this.op.enlace ? E.ganador === this.yo ? "Ganaste" : "Perdiste" : `Ganó ${E.js[E.ganador].nombre}`;
@@ -257,7 +289,7 @@
     boton(p, d) {
       const P = this.P;
       if (p === "salir") return this.op.salir(); if (p === "nueva") { if (this.op.modo === "invitado") { this.op.enlace.enviar({ t: "otra" }); return this.mensaje("Pidiendo otra partida"); } return this.nueva(); }
-      if (p === "hoja") return this.hoja(); if (p === "cerrarHoja") { this.$("hoja").hidden = true; return; }
+      if (p === "hoja") return this.hoja(); if (p === "anima") { Partida.anima = !Partida.anima; try { localStorage.setItem("taller-anima", Partida.anima ? "si" : "no"); } catch { } if (this.esc) this.esc.calma = !Partida.anima; return this.hoja(); } if (p === "cerrarHoja") { this.$("hoja").hidden = true; return; }
       if (p === "listo") { this.$("cortina").hidden = true; this.yo = M.decide(P); this.ocupado = false; if (this.esc) this.esc.cartas.clear(); this.sincronizar(); return this.seguir(); }
       if (p === "visto") { if (this.alVer) this.alVer(); return; }
       if (p === "texto") { const c = M.carta(P, M.buscar(P, this.zoom).i), e = this.$("elige"); e.hidden = false; e.innerHTML = `<div class="tit"><h2>${esc(c.nombre)}</h2><button type="button" class="fuerte" data-p="cierraTexto">Cerrar</button></div><div class="texto">${Arte.lineas(this.juego, c).map(l => `<p>${esc(l.t)}</p>`).join("")}</div>`; return; }
