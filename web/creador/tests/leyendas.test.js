@@ -88,8 +88,8 @@ test("fin de turno: Ogro crece si no ataca y Tang Lang castiga el turno sin ataq
   const P = mesa(), o = P.pon(YO, "Ogro"), f = P.f(o), n = P.mazo(EL); P.lanza("es166"); P.turno(); ok.equal(P.f(o), f + 2); ok.equal(P.mazo(EL), n - 4);
   const Q = mesa(), x = Q.pon(YO, "Ogro"); x.modF = 1; const g = Q.f(x), m = Q.mazo(EL); Q.E.turno = 3; Q.lanza("es166"); const t = Q.E.turno; Q.ataca(x); Q.paz(); if (Q.E.turno === t) Q.turno(); ok.equal(Q.f(x), g); ok.equal(Q.mazo(EL), m - g);
 });
-test("robo: Tótem de Guanaco da una extra y Pa Kua Tai Chi lo impide", () => {
-  const n = (...l) => { const P = mesa(); l.forEach(c => P.pon(YO, c, "reliquias")); const a = P.mazo(YO); P.turno(); return a - P.mazo(YO); }; const base = n(); ok.equal(n("co047"), base + 1); ok.equal(n("es194"), 0);
+test("robo: Tótem de la Fecundidad da una extra y Pa Kua Tai Chi lo impide", () => {
+  const n = (...l) => { const P = mesa(); l.forEach(c => P.pon(YO, c, "reliquias")); const a = P.mazo(YO); P.turno(); return a - P.mazo(YO); }; const base = n(); ok.equal(n("co045"), base + 1); ok.equal(n("es194"), 0);
 });
 test("próxima carta: Tradición Viva la hace gratis e inanulable y Pao Chuan Fa anula el siguiente talismán rival", () => {
   const P = mesa(); P.pon(EL, "es130", "mano"); const c = J.cartas.find(c => c.tipo === "criatura" && c.coste >= 4 && !c.pendiente && !c.habilidades.length); P.lanza("es163"); while (P.E.pendiente) P.no(); const o = P.E.js[0].recurso; P.lanza(c.id); ok.ok(!P.E.pendiente || P.E.pendiente.t !== "responder"); ok.equal(P.E.js[0].recurso, o);
@@ -100,9 +100,9 @@ test("sin cementerio y destierro: Tammo exilia los talismanes y Eclipse de Drag�
   const P = mesa(); P.pon(YO, "Tammo"); const t = P.lanza("es158"); ok.ok(!P.en(t, YO, "cementerio")); ok.ok(P.E.js[0].destierro.some(i => i.uid === t.uid));
   const Q = mesa(); Q.lanza("Eclipse de Dragón"); Q.pon(EL, conF(2), "cementerio"); Q.turno(); Q.E.js[1].jugadas = 3; Q.E.js[1].recurso = 9; Q.pon(EL, "es101", "cementerio"); Q.E.js[1].mazo = Q.E.js[1].mazo.filter(i => i.c !== "es101"); const k = Q.E.js[1].cementerio.length; Q.lanza("es101"); while (Q.E.pendiente) Q.haz(M.acciones(Q)[0]); ok.equal(Q.E.js[1].cementerio.length, k);
 });
-test("Lei Kung entra como otro Xian y el Tótem del Olvido iguala las razas", () => {
+test("Lei Kung entra como otro Xian y el Tótem de Perro iguala las razas", () => {
   const P = mesa(), x = P.pon(YO, "Yu Huang"), l = P.lanza("Lei Kung"); if (P.E.pendiente) P.toca(x); ok.equal(M.carta(P, M.buscar(P, l.uid).i).nombre, "Yu Huang");
-  const Q = mesa(), a = Q.pon(YO, conF(2)); Q.pon(EL, "es069"); Q.pon(YO, "es069"); Q.lanza("Tótem del Olvido"); Q.di("Campe"); ok.equal(M.carta(Q, a).faccion, "campeon"); ok.equal(Q.f(a), 3);
+  const Q = mesa(), a = Q.pon(YO, conF(2)); Q.pon(EL, "es069"); Q.pon(YO, "es069"); Q.lanza("Tótem de Perro"); Q.di("Campe"); ok.equal(M.carta(Q, a).faccion, "campeon"); ok.equal(Q.f(a), 3);
 });
 test("textos: ninguna habilidad deja huecos y no queda ninguna pendiente", () => {
   for (const c of J.cartas) for (const h of c.habilidades) ok.doesNotMatch(C.textoHabilidad(J, h), /undefined|NaN|\bnull\b/, c.id); ok.equal(J.cartas.filter(c => c.pendiente && /^(co|es)/.test(c.id)).length, 0);
