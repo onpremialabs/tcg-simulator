@@ -48,3 +48,9 @@ test("Mundo Gótico: Tótem de Magma solo potencia a tus vampiros; Calixto y Cac
   const J = C.normalizar(require("../plantillas.js").find(t => t.id === "primera").crear()), n = id => { const c = J.cartas.find(c => c.id === id); return [c.fuerza, c.coste]; };
   ok.deepEqual([n("mu164"), n("mu165")], [[0, 2], [1, 1]]);
 });
+
+test("Gnomos Burlones: su X es destruir un Aliado, sin uno no entran", () => {
+  const P = mesa(), g = P.pon(YO, "el020", "mano"); ok.match(M.jugable(P, g), /Aliado en juego/);
+  const v = P.pon(EL, conF(1)); ok.equal(M.jugable(P, g), ""); ok.equal(M.aplicar(P, { t: "jugar", uid: g.uid, objetivo: v.uid }), "");
+  ok.ok(P.E.js[0].mesa.some(i => i.uid === g.uid)); ok.ok(P.E.js[1].cementerio.some(i => i.uid === v.uid));
+});

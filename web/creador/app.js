@@ -384,7 +384,7 @@ const nivel = x => x.rareza === "epica" ? 3 : x.rareza === "rara" ? K.mito(J) ? 
     const a = $("dialogo").querySelector("#l-img"); a.onchange = () => $("dialogo").querySelector("#l-n").textContent = `${a.files.length} elegidas`;
   }
   /* Un juego de la galería guardado hace tiempo trae las reglas de entonces: se ponen las actuales una vez y se conserva todo lo demás. */
-  const REVISION = 23;
+  const REVISION = 24;
   /* Habilidades que se programaron después de guardar: solo en cartas que seguían pendientes y sin tocar. */
   const sinEjecutar = c => !!c.pendiente || (c.ataques || []).some(a => a.x) || (c.poderes || []).some(p => !p.k);
   const CRUZADAS = { co045: "coste", co047: "robo", co048: "otorgar", co049: "raza", co080: "buscar", co082: "potenciar", co096: "recurso", es075: "silenciar", es079: "barajar_mazo" };
@@ -404,6 +404,8 @@ const nivel = x => x.rareza === "epica" ? 3 : x.rareza === "rara" ? K.mito(J) ? 
       /* Mundo Gótico: Calixto y Cachorro traían los números cambiados, y el Tótem de Magma potenciaba también al rival. */
       const antes = { mu164: [1, 1], mu165: [0, 2] }[c.id]; if (antes && v.fuerza === antes[0] && v.coste === antes[1]) { v.fuerza = c.fuerza; v.coste = c.coste; k++; }
       if (c.id === "mu128" && v.habilidades.length === 1 && v.habilidades[0].objetivo === "todas") { v.habilidades = c.habilidades; k++; }
+      /* Gnomos Burlones: su coste X es destruir un Aliado. */
+      if (c.id === "el020" && v.habilidades.length === 1 && v.habilidades[0].efecto === "destruir" && !v.habilidades[0].exige) { v.habilidades = c.habilidades; k++; }
       /* Ilustraciones nuevas: solo donde no hay una imagen propia. */
       if (c.imagen && c.imagen !== v.imagen && (!v.imagen || v.imagen.includes("/"))) { v.imagen = c.imagen; v.completa = c.completa; v.ambiente = c.ambiente; fotos++; } if (!v.pendiente || c.pendiente || v.habilidades.length || v.palabras.some(p => p !== "unica" && p !== "sin_limite")) continue; for (const q of ["habilidades", "palabras", "pendiente", "enRival"]) if (c[q] === undefined) delete v[q]; else v[q] = c[q]; k++; }
     if (fotos) setTimeout(() => { nota(`${fotos} cartas tienen ahora su ilustración.`); luego(); }, 1500);

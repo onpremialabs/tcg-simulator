@@ -25,7 +25,7 @@ const dosKatanas = [h(K, "porta", 2, "", { siCarta: "es211" }), da(K, "esquiva",
 /* "YO" en carta se sustituye por el id de la propia carta. */
 module.exports = {
   el001: [busca(E, "mano")], el005: [busca(X, "mesa", { clase: "recurso", ...S0 })], el006: [deb(E, 9999, CR, T1)], el007: [pot(A, 1, YO, T1)], el009: [pot(M, 1, CP)], el012: [pot(E, 1, TP, T1)],
-  el014: [por("copias")], el015: [h(E, "ver_mano", 0, R)], el018: [moler(4, P, Q)], el020: [mata(E, C)], el027: [recupera(M, "mano", { carta: "YO" })], el028: [da(E, "no_bloquea", TR, T1)], el031: [pot(E, 3, CP, T1)],
+  el014: [por("copias")], el015: [h(E, "ver_mano", 0, R)], el018: [moler(4, P, Q)], el020: [mata(E, C, { exige: true })], el027: [recupera(M, "mano", { carta: "YO" })], el028: [da(E, "no_bloquea", TR, T1)], el031: [pot(E, 3, CP, T1)],
   el034: [oro(1, S0, X)], el037: [da(X, "quieta", CR, { ...T1, coste: 0, pagaMazo: 2 })], el040: [pot(E, 1, CP, { en: "batalla" })], el046: [mata(E, C), busca(E, "mano", { clase: "recurso" }, 2)], el048: [deb(IT, 1, YO)], el049: [evade(cb, true)],
   el053: [robar(1)], el054: [mata(E, CP)], el055: ["esquiva"], el058: [busca(E, "mano", { carta: "YO" })], el061: [robar(1)], el065: [tirar(2)], el067: [recupera(X, "mesa", { clase: "criatura", ...S0 })], el074: [da(E, "quieta", CR, T2)],
   el076: [da(X, "solo_bloquea", CR, { ...T2, coste: 3 })], el078: [tirar(1)], el080: [da(E, "solo_bloquea", TR, T2)], el083: [robar(1)], el085: [mata(E, TR, { piso: 4 })], el087: [sinOro(1)], el089: [h(E, "ver_mazo", 3, P)],
