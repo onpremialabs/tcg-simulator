@@ -56,8 +56,12 @@
     if (c.ambiente && p.length < 2) p.push({ t: c.ambiente, i: 1 });
     return p;
   }
+  /* La ilustración real todavía no llega: solo un hueco oscuro, nunca una carta inventada. */
+  const enCamino = (juego, c, im) => !!(juego.galeria && c.imagen && !im);
+  const espera = x => { x.fillStyle = "#171b1e"; caja(x, 0, 0, W, H, 24); x.fill(); };
   function dibujar(cv, juego, c, x0 = {}) {
     const e0 = x0.escala || 1; cv.width = W * e0; cv.height = H * e0; const x = cv.getContext("2d"); x.scale(e0, e0); const fa = juego.facciones.find(f => f.id === c.faccion) || juego.facciones[0], col = fa.color, im = c.imagen && imgs.get(c.imagen);
+    if (enCamino(juego, c, im)) return espera(x);
     if (im && c.completa) {
       const e = Math.max(W / im.width, H / im.height); x.save(); caja(x, 0, 0, W, H, 24); x.clip(); x.drawImage(im, (W - im.width * e) / 2, (H - im.height * e) / 2, im.width * e, im.height * e); x.restore();
       if (x0.fuerza !== undefined && x0.fuerza !== c.fuerza && c.tipo === "criatura") { x.textAlign = "center"; pildora(x, juego.galeria ? 42 : 46, juego.galeria ? 48 : 456, 34, 5, x0.fuerza > c.fuerza ? "#1f7d45" : "#a3252c", "#fbf6e9", x0.fuerza, "#fff", `700 46px ${F}`, .45); } return;
@@ -87,6 +91,7 @@
   /* Versión para mano y mesa: ilustración a toda carta y números legibles en un teléfono. */
   function compacta(cv, juego, c, x0) {
     cv.width = W; cv.height = H; const x = cv.getContext("2d"), col = (juego.facciones.find(f => f.id === c.faccion) || juego.facciones[0]).color, im = c.imagen && imgs.get(c.imagen), osc = mez(col, "#0c1216", .68), cri = c.tipo === "criatura", R0 = juego.reglas;
+    if (enCamino(juego, c, im)) return espera(x);
     if (im && c.completa && juego.galeria) {
       x.save(); caja(x, 0, 0, W, H, 20); x.clip(); x.drawImage(im, 0, 0, W, H); if (x0.mudo) { x.fillStyle = "#20242acc"; x.fillRect(0, 200, W, 90); } x.restore(); x.textAlign = "center";
       const N = (a, r, f, v, tc) => pildora(x, a, r + 14, r, 7, f, "#fbf6e9", String(v), tc, `800 ${r * 1.55}px "Alegreya Sans","Gill Sans",sans-serif`, .5);
