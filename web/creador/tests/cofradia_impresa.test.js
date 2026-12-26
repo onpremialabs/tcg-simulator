@@ -36,3 +36,9 @@ test("Espíritu de Dragón: Liu Bei devuelve al mazo las 3 cartas de arriba del 
   const P = mesa(), c = [1, 2, 3, 4, 5].map(f => P.pon(YO, conF(f), "cementerio")), n = P.mazo(YO); P.lanza("es079"); ok.equal(P.mazo(YO) - n, 3);
   ok.deepEqual(P.E.js[0].cementerio.map(i => i.uid), c.slice(0, 2).map(i => i.uid));
 });
+
+test("El Reto: Hefesto suma 1 en batalla y Hércules 3 siempre, como imprimen las cartas", () => {
+  const P = mesa(), a = P.pon(YO, conF(1)); P.lanza("el106", a); if (P.E.pendiente) P.toca(a); ok.equal(P.f(a), 4);
+  const h = id => C.normalizar(require("../plantillas.js").find(t => t.id === "primera").crear()).cartas.find(c => c.id === id).habilidades[0];
+  ok.deepEqual([h("el040").n, h("el040").en, h("el106").n, h("el106").en], [1, "batalla", 3, undefined]);
+});

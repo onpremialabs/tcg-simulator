@@ -87,9 +87,9 @@ test("Jinas y Afrodita ordenan el mazo", () => {
   for (const [c, j, n] of [["el101", 0, 6], ["el163", 1, 3]]) { const P = mesa(); P.lanza(c); let k = 0; while (P.E.pendiente && P.E.pendiente.t === "elegir") { P.haz({ t: "elegir", uid: P.E.pendiente.ops[0].uid }); k++; } ok.equal(k, n - 1, c); ok.ok(j >= 0); }
 });
 
-test("Arpía debilita a dos distintas y Hércules premia al que lucha", () => {
+test("Arpía debilita a dos distintas y Hefesto premia al que lucha", () => {
   const P = mesa(), a = P.pon(EL, conF(3)), b = P.pon(EL, conF(2)); P.lanza("el103", a); if (P.E.pendiente) P.haz(M.acciones(P)[0]); ok.equal(P.f(a) + P.f(b), 3); P.turno(); ok.equal(P.f(a) + P.f(b), 5);
-  const Q = mesa(), x = Q.pon(YO, conF(1)), y = Q.pon(EL, conF(1)); const her = Q.pon(YO, "el106", "mano"); Q.ataca(x); Q.bloquea([x, y]); while (Q.E.pendiente && Q.E.pendiente.j !== 0) Q.no(); Q.haz({ t: "jugar", uid: her.uid, objetivo: x.uid }); if (Q.E.pendiente && Q.E.pendiente.t === "elegir") Q.toca(x); Q.paz(); ok.equal(Q.f(x), 2); ok.ok(Q.en(y, EL, "cementerio"));
+  const Q = mesa(), x = Q.pon(YO, conF(1)), y = Q.pon(EL, conF(1)); const her = Q.pon(YO, "el040", "mano"); Q.ataca(x); Q.bloquea([x, y]); while (Q.E.pendiente && Q.E.pendiente.j !== 0) Q.no(); Q.haz({ t: "jugar", uid: her.uid, objetivo: x.uid }); if (Q.E.pendiente && Q.E.pendiente.t === "elegir") Q.toca(x); Q.paz(); ok.equal(Q.f(x), 2); ok.ok(Q.en(y, EL, "cementerio"));
 });
 
 test("Hades cambia una criatura propia por una rival", () => {

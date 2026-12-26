@@ -133,7 +133,7 @@ test("Frey sube el límite de mano, Gyallarhorn trae dos Oros al caer y Vola cob
 });
 
 test("Zapatos de Hierro dan la primera acción; Holmgang obliga a atacar", () => {
-  let P = mesa(); const a = P.pon(YO, conF(1)), b = P.pon(EL, conF(1)); P.arma(a, "ra059"); P.pon(YO, "el106", "mano"); P.pon(EL, "el106", "mano"); listo(P); P.ataca(a); P.bloquea([a, b]); ok.equal(P.E.pendiente.j, 0);
+  let P = mesa(); const a = P.pon(YO, conF(1)), b = P.pon(EL, conF(1)); P.arma(a, "ra059"); P.pon(YO, "el040", "mano"); P.pon(EL, "el040", "mano"); listo(P); P.ataca(a); P.bloquea([a, b]); ok.equal(P.E.pendiente.j, 0);
   P = mesa(); const x = P.pon(EL, conF(2)); P.lanza("ra080", x); sig(P); P.turno(); listo(P); P.batalla(); ok.notEqual(M.aplicar(M.clonar(P), { t: "pasar" }), "");
 });
 
