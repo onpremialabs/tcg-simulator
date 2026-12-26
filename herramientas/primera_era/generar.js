@@ -8,6 +8,8 @@
    y el resto en tandas, para que una partida baje solo lo que usa. */
 const fs = require("fs"), path = require("path"), H = require("./habilidades.js");
 const origen = process.argv[2] || "descarga", propias = process.argv[3] || "", web = path.join(__dirname, "../../web/creador");
+/* [fuerza, coste] que imprime la carta cuando el listado trae otros. */
+const IMPRESOS = { mu164: [0, 2], mu165: [1, 1] };
 const EDICIONES = [["el_reto", "el", 57, "El Reto"], ["mundo_gotico", "mu", 58, "Mundo Gótico"], ["ira_del_nahual", "ir", 59, "La Ira del Nahual"], ["ragnarok", "ra", 60, "Ragnarok"], ["cofradia", "co", 61, "La Cofradía"], ["espiritu_del_dragon", "es", 0, "Espíritu de Dragón"]];
 /* El Reto y Mundo Gótico: de la 127 en adelante es su extensión. */
 const edicion = (pre, n, ed) => (pre === "el" || pre === "mu") && n > 126 ? ed + ": Extensión" : ed;
@@ -36,7 +38,7 @@ for (const [slug, pre, , ed] of EDICIONES) {
     const vieja = pre === "co" && previas[llano(n0)], igual = vieja && [["ability"], ["cost"], ["damage"], ["type"]].every(([k]) => texo(vieja.c[k]) === texo(c[k])) ? vieja : null, t = H[id] || igual && H[igual.id];
     const f = pre === "el" ? POR_NOMBRE[c.name] : RAZAS.includes(raza) ? raza : undefined;
     const x = { id, n: vieja ? vieja.n : nombre(n0), t: TIPO[c.type], e: edicion(pre, +c.edid, ed) }; if (!x.t) throw new Error("tipo desconocido en " + id);
-    if (+c.cost) x.c = +c.cost; if (+c.damage) x.f = +c.damage; if (f) x.r = f; if (sub) x.s = sub; if (RAREZA[c.rarity]) x.z = RAREZA[c.rarity]; if (c.flavour && !ultima) x.a = c.flavour.slice(0, 160);
+    const [fuerza, coste] = IMPRESOS[id] || [+c.damage, +c.cost]; if (coste) x.c = coste; if (fuerza) x.f = fuerza; if (f) x.r = f; if (sub) x.s = sub; if (RAREZA[c.rarity]) x.z = RAREZA[c.rarity]; if (c.flavour && !ultima) x.a = c.flavour.slice(0, 160);
     if (hab) texto++;
     if (t) {
       ejecuta++; const p = t.filter(q => typeof q === "string"), hs = t.filter(q => q.cuando).map(q => q.carta === "YO" ? { ...q, carta: id } : q);

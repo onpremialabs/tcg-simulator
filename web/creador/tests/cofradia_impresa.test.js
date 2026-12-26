@@ -42,3 +42,9 @@ test("El Reto: Hefesto suma 1 en batalla y Hércules 3 siempre, como imprimen la
   const h = id => C.normalizar(require("../plantillas.js").find(t => t.id === "primera").crear()).cartas.find(c => c.id === id).habilidades[0];
   ok.deepEqual([h("el040").n, h("el040").en, h("el106").n, h("el106").en], [1, "batalla", 3, undefined]);
 });
+
+test("Mundo Gótico: Tótem de Magma solo potencia a tus vampiros; Calixto y Cachorro con sus números", () => {
+  const P = mesa(), mio = P.pon(YO, "mu072"), suyo = P.pon(EL, "mu072"), a = P.f(mio); P.pon(YO, "mu128", "reliquias"); ok.deepEqual([P.f(mio), P.f(suyo)], [a + 1, a]);
+  const J = C.normalizar(require("../plantillas.js").find(t => t.id === "primera").crear()), n = id => { const c = J.cartas.find(c => c.id === id); return [c.fuerza, c.coste]; };
+  ok.deepEqual([n("mu164"), n("mu165")], [[0, 2], [1, 1]]);
+});
