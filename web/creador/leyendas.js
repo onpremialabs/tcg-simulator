@@ -289,7 +289,7 @@
         case "autodestruir": if (fuente) quitar(P, fuente.uid); break;
         case "devorar": if (fuente) { let k = 0; for (const i of J.mesa) if (i !== fuente) { destruir(P, i); if (i.muere) k++; } if (k) { fuente.modF += k; ev(P, "mejora", { uid: fuente.uid, n: k }); } } break;
         case "copiar_talisman": pide(P, j, "copiar_talisman", {}, 1, fuente); break;
-        case "reciclar": if (!vetado(P, j, "cementerio")) { let q = 0; for (; q < n && J.cementerio.length; q++) { barajar(E, J.cementerio); J.mazo.push(limpia(J.cementerio.pop())); } if (q) { barajar(E, J.mazo); log(P, `${J.nombre} baraja ${q} de su cementerio.`); } } break;
+        case "reciclar": if (!vetado(P, j, "cementerio")) { let q = 0; for (; q < n && J.cementerio.length; q++) { if (!h.arriba) barajar(E, J.cementerio); J.mazo.push(limpia(J.cementerio.pop())); } if (q) { barajar(E, J.mazo); log(P, `${J.nombre} baraja ${q} de su cementerio.`); } } break;
         case "usurpar": if (fuente) blancos.forEach(([q, i]) => { const c = carta(P, i); fuente.como = c.id; aMazo(P, q, i); E.vetadas = [...(E.vetadas || []), { j: q, n: c.nombre, mientras: fuente.uid }]; log(P, `${J.nombre}: ahora es ${c.nombre}.`); disparar(P, j, fuente, "al_entrar"); }); break;
         case "armar_gratis": pide(P, j, "armar_gratis", {}, 1, fuente, true); break;
         case "contar_raza": pide(P, j, "raza", { efecto: "contar_raza" }, 1, fuente); break;

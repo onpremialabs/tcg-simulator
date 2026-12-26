@@ -384,10 +384,10 @@ const nivel = x => x.rareza === "epica" ? 3 : x.rareza === "rara" ? K.mito(J) ? 
     const a = $("dialogo").querySelector("#l-img"); a.onchange = () => $("dialogo").querySelector("#l-n").textContent = `${a.files.length} elegidas`;
   }
   /* Un juego de la galería guardado hace tiempo trae las reglas de entonces: se ponen las actuales una vez y se conserva todo lo demás. */
-  const REVISION = 20;
+  const REVISION = 21;
   /* Habilidades que se programaron después de guardar: solo en cartas que seguían pendientes y sin tocar. */
   const sinEjecutar = c => !!c.pendiente || (c.ataques || []).some(a => a.x) || (c.poderes || []).some(p => !p.k);
-  const CRUZADAS = { co045: "coste", co047: "robo", co048: "otorgar", co049: "raza", co080: "buscar", co082: "potenciar", co096: "recurso" };
+  const CRUZADAS = { co045: "coste", co047: "robo", co048: "otorgar", co049: "raza", co080: "buscar", co082: "potenciar", co096: "recurso", es075: "silenciar", es079: "barajar_mazo" };
   function habilitar(j, n, hay) {
     let k = 0, fotos = 0; j.palabras.push(...n.palabras.filter(p => !j.palabras.some(x => x.id === p.id)));
     for (const c of n.cartas) { const v = hay.get(c.id); if (!v) continue; if (c.sub && !v.sub) v.sub = c.sub;

@@ -707,6 +707,8 @@
         if (q.hab) { if (anulada || muda) { log(P, `La habilidad de ${carta(P, q.i).nombre} queda cancelada.`); const b = buscar(P, q.i.uid); if (muda && b && b.z !== "mano") callar(P, b, muda); } resolverHab(P, q.j, q.i.uid, q.hab, anulada || !!muda); }
         else if (anulada) { if (carta(P, q.i).tipo === "hechizo") L.finHechizo(P, q.j, q.i); else jug(P, q.j).cementerio.push(limpia(q.i)); log(P, `${carta(P, q.i).nombre} queda anulada.`); }
         else resolverCarta(P, q.j, q.i, q.a, muda);
+        /* Shiro Amakusa: además de cancelar, devuelve al Aliado a su mazo. */
+        const b2 = muda && muda.baraja && !anulada && buscar(P, q.i.uid); if (b2 && b2.z === "mesa") { const K = jug(P, dueno(b2.i, b2.j)); K.mazo.push(sacar(P, b2.j, b2.i)); barajar(E, K.mazo); ev(P, "vuelve", { uid: q.i.uid }); log(P, `${carta(P, q.i).nombre} se baraja en su mazo.`); }
         comprobar(P);
         return seguirGuerra(P);
       }

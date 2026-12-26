@@ -3,7 +3,7 @@
 const test = require("node:test"), ok = require("node:assert/strict");
 const C = require("../catalogo.js"), M = require("../motor.js"), PL = require("../plantillas.js");
 const J = PL.find(t => t.id === "primera").crear(), [YO, EL] = [0, 1];
-const id = n => { const c = J.cartas.find(c => c.nombre === n && /^co/.test(c.id) && !c.pendiente) || J.cartas.find(c => c.nombre === n); ok.ok(c, n); return c.id; };
+const id = n => { const c = J.cartas.find(c => c.nombre === n && /^(co|es)/.test(c.id) && !c.pendiente) || J.cartas.find(c => c.nombre === n); ok.ok(c, n); return c.id; };
 const liso = J.cartas.filter(c => c.tipo === "criatura" && !c.habilidades.length && !c.palabras.length && !c.pendiente), conF = f => { const c = liso.find(c => c.fuerza === f); ok.ok(c, "fuerza " + f); return c.id; };
 
 /* Vigilia del jugador 0: mesas vacías, 9 de Oro y manos vacías. Las cartas se nombran por su id o su nombre. */
@@ -30,4 +30,9 @@ test("cada carta corregida hace lo que dice impreso", () => {
 test("Melusina crece con cada Aliado y Mesalina descarta pagando 2 una vez por turno", () => {
   const P = mesa(), m = P.pon(YO, "co080"), f = P.f(m); P.lanza(conF(1)); ok.equal(P.f(m), f + 1);
   const Q = mesa(), x = Q.pon(YO, "co082"); Q.pon(EL, conF(1), "mano"); Q.pon(EL, conF(1), "mano"); Q.E.js[0].recurso = 9; const n = Q.E.js[1].mano.length; Q.usa(x); ok.equal(Q.E.js[1].mano.length, n - 1); ok.equal(Q.E.js[0].recurso, 7); ok.equal(M.activables(Q, x).length, 0);
+});
+
+test("Espíritu de Dragón: Liu Bei devuelve al mazo las 3 cartas de arriba del cementerio", () => {
+  const P = mesa(), c = [1, 2, 3, 4, 5].map(f => P.pon(YO, conF(f), "cementerio")), n = P.mazo(YO); P.lanza("es079"); ok.equal(P.mazo(YO) - n, 3);
+  ok.deepEqual(P.E.js[0].cementerio.map(i => i.uid), c.slice(0, 2).map(i => i.uid));
 });
