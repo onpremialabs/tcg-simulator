@@ -220,6 +220,15 @@
     jug(P, dueno(b.i, b.j)).cementerio.push(limpia(b.i));
   }
   function quitarRecurso(P, j, n, deCriatura) { if (L.orosASalvo(P, j)) return; const J = jug(P, j), idos = []; let k = Math.min(n, J.recursoMax); for (let x = 0; x < k; x++) { let q = J.recursos.length - 1; if (deCriatura) while (q >= 0 && L.intocable(P, J.recursos[q])) q--; if (q < 0 && J.recursos.length) { k = x; break; } const c = q < 0 ? null : J.recursos.splice(q, 1)[0]; if (c) { idos.push(c); J.cementerio.push(limpia(c)); J.recursoMax -= c.extra || 0; } } J.recursoMax = Math.max(0, J.recursoMax - k); J.recurso = Math.max(0, Math.min(J.recurso, J.recursoMax)); if (k) log(P, `${J.nombre} pierde ${k} de ${P.juego.reglas.nombreRecurso}.`); for (const c of idos) disparar(P, j, c, "al_morir"); }
+  /* Oros en reserva y pagados. Cada carta recuerda su estado: al gastar pasan los que llevan más tiempo en la
+     reserva, y uno recién puesto entra siempre a la reserva. Vuelven cuando el total gastado baja. */
+  function orosDe(P, j) {
+    const J = jug(P, j), vale = i => 1 + (i.extra || 0), gastado = Math.max(0, J.recursoMax - J.recurso);
+    let n = J.recursos.reduce((a, i) => a + (i.pagado ? vale(i) : 0), 0);
+    for (const i of J.recursos) if (i.pagado && n - vale(i) >= gastado) { delete i.pagado; n -= vale(i); }
+    for (const i of J.recursos.filter(i => !i.pagado && vale(i) > 0).sort((a, b) => vale(a) - vale(b))) if (n < gastado) { i.pagado = true; n += vale(i); }
+    return [J.recursos.filter(i => !i.pagado), J.recursos.filter(i => i.pagado)];
+  }
   /* Lo que un recurso vale de más, hasta el máximo del juego. */
   function contarDoble(P, J, o) { if (!o.extra) return; if (o.extra > 0) o.extra = Math.max(0, Math.min(o.extra, P.juego.reglas.recursoMaximo - J.recursoMax)); else valeOro(P, J, o); J.recursoMax += o.extra; J.recurso = Math.max(0, J.recurso + o.extra); }
   /* El Oro restringido no suma al general: deja su parte apartada para lo que admite. */
@@ -865,6 +874,6 @@
     const P = preparar(juego, { ...v, js: v.js.map((J, k) => ({ ...J, mazo: Array.from({ length: J.mazo }, (_, i) => ({ uid: -1 - i - k * 1000, c: "?" })), premios: Array.from({ length: J.premios }, (_, i) => (J.vistos && J.vistos[i] ? { uid: -5001 - i - k * 1000, c: J.vistos[i], visto: true } : { uid: -5001 - i - k * 1000, c: "?" })) })) });
     return P;
   }
-  const api = { premioVisto, energiasDe: (P, i) => G.todas(P, i), azar, manoAbierta, crear, vista, deVista, preparar, clonar, acciones, aplicar, decide, fase, fuerza, vidaDe, vidaMax, vidaJug, jugable, objetivosJugar, activables, atacantes, blancosDe, puedeBloquear, obligadas, costeDe, disponible, anulan, rescate, cabe: (P, pares, i) => L.cabe(P, pares, i), forzados: P => L.forzados(P), ataqueIlegal: (P, l) => L.ataqueIlegal(P, l), ataquesDe, laActiva, retirada: (P, j) => P.guiones ? G.retirada(P, j) : carta(P, laActiva(P, j)).retirada, estadio: P => G.estadio(P), basica, puedePosicion, puedeRetirar, tiene, carta, buscar, habs };
+  const api = { premioVisto, orosDe, energiasDe: (P, i) => G.todas(P, i), azar, manoAbierta, crear, vista, deVista, preparar, clonar, acciones, aplicar, decide, fase, fuerza, vidaDe, vidaMax, vidaJug, jugable, objetivosJugar, activables, atacantes, blancosDe, puedeBloquear, obligadas, costeDe, disponible, anulan, rescate, cabe: (P, pares, i) => L.cabe(P, pares, i), forzados: P => L.forzados(P), ataqueIlegal: (P, l) => L.ataqueIlegal(P, l), ataquesDe, laActiva, retirada: (P, j) => P.guiones ? G.retirada(P, j) : carta(P, laActiva(P, j)).retirada, estadio: P => G.estadio(P), basica, puedePosicion, puedeRetirar, tiene, carta, buscar, habs };
   g.Motor = api; if (typeof module === "object") module.exports = api;
 })(globalThis);

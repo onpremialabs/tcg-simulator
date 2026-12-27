@@ -189,7 +189,7 @@
     /* Reparte n cartas a lo ancho de una zona, bajo su nombre. */
     enZona(z, k, n, tope = 1) { const s = Math.min(tope, (z.h - .24) / 1.4), an = z.w - s - .1, p = n > 1 ? Math.min(s * 1.08, an / (n - 1)) : 0; return { x: z.x + (k - (n - 1) / 2) * p, y: z.y - .1, s }; }
     /* Oros con carta propia, de la reserva y ya pagados. */
-    oros(j) { const J = this.P.E.js[j], n = Math.min(J.recursos.length, Math.max(0, J.recursoMax - J.recurso)), q = J.recursos.length - n; return [J.recursos.slice(0, q), J.recursos.slice(q)]; }
+    oros(j) { return M.orosDe(this.P, j); }
     cuantas(z) { const J = this.P.E.js[z.j]; return { ataque: "", defensa: "", cementerio: J.cementerio.length, mazo: J.mazo.length, apoyo: "", oro: J.recurso, pagado: Math.max(0, J.recursoMax - J.recurso) }[z.k]; }
     pintarZonas() {
       const e = this.$("zonas"), Z = this.esc.zonas; if (!Z) { e.innerHTML = ""; return; }
