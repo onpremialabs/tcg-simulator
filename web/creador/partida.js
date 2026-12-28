@@ -47,7 +47,7 @@
     fase() { return M.fase(this.P).tipo; }
     /* Rejilla de cartas: para elegir una (libre: puede no elegir) o solo para mirarlas. */
     rejilla(titulo, cs, op) {
-      const e = this.$("elige"); e.hidden = false; e.innerHTML = `<div class="tit"><h2>${esc(titulo)}</h2>${op.boton ? `<button type="button" class="fuerte" data-p="${op.boton[0]}">${esc(op.boton[1])}</button>` : ""}</div><div class="rej">${cs.map(x => x.txt ? `<button type="button" class="opcion" data-p="elige" data-u="${x.uid}">${esc(x.txt)}</button>` : `<button type="button" data-p="${op.elige ? "elige" : op.ver ? "verCarta" : "nada"}" data-u="${x.uid}" aria-label="${esc((this.P.idx[x.c] || {}).nombre || "Carta")}"><canvas></canvas></button>`).join("") || "<p>No hay cartas.</p>"}</div>`;
+      const e = this.$("elige"); e.hidden = false; e.innerHTML = `<div class="tit"><h2>${esc(titulo)}</h2>${op.boton ? `<button type="button" class="fuerte" data-p="${op.boton[0]}">${esc(op.boton[1])}</button>` : ""}</div><div class="rej">${cs.map(x => x.txt ? `<button type="button" class="opcion" data-p="elige" data-u="${x.uid}">${esc(x.txt)}</button>` : `<button type="button" data-p="${op.elige ? "elige" : op.ver ? "verCarta" : "nada"}" data-u="${x.uid}" aria-label="${esc((this.P.idx[x.c] || {}).nombre || "Carta")}"><canvas></canvas>${x.nota ? `<small>${esc(x.nota)}</small>` : ""}</button>`).join("") || "<p>No hay cartas.</p>"}</div>`;
       this.visor = op.ver ? { titulo, cs, op } : null; const con = cs.filter(x => !x.txt); e.querySelectorAll("canvas").forEach((cv, i) => { const c = this.P.idx[con[i].c]; if (!c) return; Arte.dibujar(cv, this.juego, c, { escala: .8 }); if (Arte.falta(this.juego, c)) Arte.pedir(this.juego, c).then(() => cv.isConnected && Arte.dibujar(cv, this.juego, c, { escala: .8 })); });
     }
     verOros() { this.rejilla(`Elige tu ${this.juego.reglas.nombreRecurso} inicial`, this.P.E.pendiente.ops, { elige: true }); }
@@ -190,7 +190,7 @@
     enZona(z, k, n, tope = 1) { const s = Math.min(tope, (z.h - .24) / 1.4), an = z.w - s - .1, p = n > 1 ? Math.min(s * 1.08, an / (n - 1)) : 0; return { x: z.x + (k - (n - 1) / 2) * p, y: z.y - .1, s }; }
     /* Oros con carta propia, de la reserva y ya pagados. */
     oros(j) { return M.orosDe(this.P, j); }
-    cuantas(z) { const J = this.P.E.js[z.j]; return { ataque: "", defensa: "", cementerio: J.cementerio.length, mazo: J.mazo.length, apoyo: "", oro: J.recurso, pagado: Math.max(0, J.recursoMax - J.recurso) }[z.k]; }
+    cuantas(z) { const J = this.P.E.js[z.j], cartas = this.juego.reglas.recurso === "cartas" && (z.k === "oro" || z.k === "pagado") ? this.oros(z.j)[+(z.k === "pagado")].length : 0; return { ataque: "", defensa: "", cementerio: J.cementerio.length, mazo: J.mazo.length, apoyo: "", oro: cartas, pagado: cartas }[z.k]; }
     pintarZonas() {
       const e = this.$("zonas"), Z = this.esc.zonas; if (!Z) { e.innerHTML = ""; return; }
       e.innerHTML = Z.map(z => { const [a, b] = this.esc.proyectar(z.x - z.w / 2, z.y + z.h / 2, 0), [c] = this.esc.proyectar(z.x + z.w / 2, z.y + z.h / 2, 0); return `<span class="${z.viva ? "va" : ""}" style="left:${a.toFixed(1)}px;top:${b.toFixed(1)}px;width:${(c - a).toFixed(1)}px;--z:${z.color}">${esc(z.nombre)} <b>${this.cuantas(z)}</b></span>`; }).join("");
