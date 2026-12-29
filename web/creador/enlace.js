@@ -1,7 +1,8 @@
 "use strict";
-/* Conexión entre dos navegadores. Dos transportes con la misma cara:
-   - sala: la del visor de claude.ai (código corto);
-   - directo: WebRTC, copiando un código de ida y otro de vuelta (sin servidor propio).
+/* Conexión entre dos dispositivos con una sala de código corto. Dos transportes con la misma cara:
+   - la sala del visor de claude.ai;
+   - por internet, a través de un servidor público de mensajes (MQTT sobre WebSocket). Lo que pasa por él va
+     cifrado con una clave que sale del código de la sala: el servidor no ve ni el código ni el contenido.
    Encima, entrega fiable y en orden de mensajes JSON de cualquier tamaño. */
 (function (g) {
   const TROZO = 2800, MAX = 6000, espera = ms => new Promise(f => setTimeout(f, ms));
@@ -45,7 +46,7 @@
   const LETRAS = "abcdefghjkmnpqrstuvwxyz23456789", codigo = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), x => LETRAS[x % LETRAS.length]).join("");
   /* Resuelve cuando hay dos. alListo(codigo) avisa en cuanto la sala existe. */
   async function sala(room, cod, anfitrion, alListo, senal) {
-    const s = await room.join("taller-" + cod.toLowerCase().trim()); alListo && alListo(cod);
+    const s = await room.join("taller-" + cod.toLowerCase().trim()); if (senal?.aborted) { s.leave().catch(() => { }); throw new Error("Cancelado"); } alListo && alListo(cod);
     return new Promise((si, no) => {
       let otro = null, en = null, reloj; const yo = () => (s.peers().find(p => p.sameTab) || {}).peer, emitir = m => s.emit("m", m).catch(e => { if (e && e.code === "not_permitted") falla("Tu acceso a esta página no permite jugar. Pide permiso de colaborador."); });
       const falla = t => { clearInterval(reloj); s.leave().catch(() => { }); en ? en.cerrar(t, true) : no(new Error(t)); };
@@ -62,16 +63,66 @@
     });
   }
 
-  /* --- WebRTC con códigos copiados --- */
-  const hayDirecto = () => typeof RTCPeerConnection === "function";
-  const nuevoPC = () => new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
-  const reunir = pc => new Promise(f => { if (pc.iceGatheringState === "complete") return f(); pc.addEventListener("icegatheringstatechange", () => pc.iceGatheringState === "complete" && f()); setTimeout(f, 4000); });
-  const canal = (pc, dc) => new Promise((si, no) => {
-    const abierto = () => { const en = new Enlace(m => dc.readyState === "open" && dc.send(JSON.stringify(m)), 0); dc.onmessage = e => { try { en.recibir(JSON.parse(e.data)); } catch { } }; dc.onclose = () => en.cerrar("La otra persona se desconectó.", true); en.alFin = () => pc.close(); si(en); };
-    dc.readyState === "open" ? abierto() : dc.onopen = abierto; pc.addEventListener("connectionstatechange", () => pc.connectionState === "failed" && no(new Error("No se pudo conectar. Suele pasar entre redes móviles; prueben con la misma wifi.")));
-  });
-  async function invitar() { const pc = nuevoPC(), dc = pc.createDataChannel("juego"), fin = canal(pc, dc); fin.catch(() => { }); await pc.setLocalDescription(await pc.createOffer()); await reunir(pc); return { codigo: await empacar({ o: pc.localDescription.sdp }), cerrar: () => pc.close(), async aceptar(c) { let r; try { r = await abrir(c.trim()); } catch { } if (!r || !r.r) throw new Error("Ese no es un código de respuesta."); await pc.setRemoteDescription({ type: "answer", sdp: r.r }); return fin; } }; }
-  async function responder(c) { let r; try { r = await abrir(c.trim()); } catch { } if (!r || !r.o) throw new Error("Ese no es un código de invitación."); const pc = nuevoPC(), fin = new Promise((si, no) => { pc.ondatachannel = e => canal(pc, e.channel).then(si, no); }); await pc.setRemoteDescription({ type: "offer", sdp: r.o }); await pc.setLocalDescription(await pc.createAnswer()); await reunir(pc); return { codigo: await empacar({ r: pc.localDescription.sdp }), conectado: fin, cerrar: () => pc.close() }; }
+  /* --- Salas por internet --- */
+  /* La primera letra del código dice en qué servidor está la sala. */
+  const SERVIDORES = { a: "wss://broker.emqx.io:8084/mqtt", b: "wss://broker.hivemq.com:8884/mqtt" };
+  const txt = s => new TextEncoder().encode(s), junta = (...l) => { const r = new Uint8Array(l.reduce((n, a) => n + a.length, 0)); let k = 0; for (const a of l) { r.set(a, k); k += a.length; } return r; };
+  const campo = b => junta(Uint8Array.of(b.length >> 8, b.length & 255), b);
+  function paquete(tipo, ...partes) { const c = junta(...partes), largo = []; let n = c.length; do { largo.push(n % 128 | (n > 127 ? 128 : 0)); n = Math.floor(n / 128); } while (n); return junta(Uint8Array.of(tipo, ...largo), c); }
+  /* Separa los paquetes completos de lo recibido; devuelve lo que sobra. */
+  function leer(b, f) {
+    for (;;) {
+      let n = 0, k = 1, x = 128;
+      for (let m = 1; x & 128; m *= 128) { if (k >= b.length || k > 4) return b; x = b[k++]; n += (x & 127) * m; }
+      if (b.length < k + n) return b; f(b[0], b.subarray(k, k + n)); b = b.subarray(k + n);
+    }
+  }
+  async function claves(nombre) {
+    const base = await crypto.subtle.importKey("raw", txt(nombre), "PBKDF2", false, ["deriveBits"]), bits = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: txt("tcg-simulator"), iterations: 100000 }, base, 384));
+    return { tema: "tcgsim/" + Array.from(bits.subarray(0, 16), x => x.toString(16).padStart(2, "0")).join(""), llave: await crypto.subtle.importKey("raw", bits.subarray(16), "AES-GCM", false, ["encrypt", "decrypt"]) };
+  }
+  const cifrar = async (llave, o) => { const iv = crypto.getRandomValues(new Uint8Array(12)); return junta(iv, new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, llave, txt(JSON.stringify(o))))); };
+  const descifrar = async (llave, b) => JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.subarray(0, 12) }, llave, b.subarray(12))));
 
-  g.Red = { Enlace, sala, codigo, invitar, responder, hayDirecto, empacar, abrir }; if (typeof module === "object") module.exports = g.Red;
+  /* La misma cara que la sala de claude.ai: join(nombre) → { peers, emit, on, onPeers, leave }. */
+  function internet({ servidores = SERVIDORES, Socket = g.WebSocket, limite = 8000 } = {}) {
+    return { async join(nombre) {
+      const url = servidores[nombre.split("-").pop()[0]]; if (!url) throw new Error("Ese código no es de una sala. Revísalo.");
+      const { tema, llave } = await claves(nombre), yo = codigo() + codigo(), adios = await cifrar(llave, { de: yo, fin: 1 }), ws = new Socket(url, "mqtt"); ws.binaryType = "arraybuffer";
+      let alDato = null, alError = null, alSalir = null, resto = new Uint8Array(0), ping = 0, orden = Promise.resolve(), ida = Promise.resolve(), fuera = false;
+      const manda = b => { if (ws.readyState === 1) ws.send(b); };
+      await new Promise((si, no) => {
+        const falla = () => { clearTimeout(reloj); const e = new Error("No se pudo conectar con el servidor de salas. Revisa tu internet."); e.sinServidor = true; try { ws.close(); } catch { } no(e); }, reloj = setTimeout(falla, limite);
+        ws.onerror = falla; ws.onclose = falla;
+        /* Si la conexión se corta, el servidor avisa por nosotros con el mensaje de despedida. */
+        ws.onopen = () => manda(paquete(0x10, campo(txt("MQTT")), Uint8Array.of(4, 0x06, 0, 60), campo(txt("tcg" + yo)), campo(txt(tema)), campo(adios)));
+        ws.onmessage = e => { resto = leer(junta(resto, new Uint8Array(e.data)), (cab, c) => {
+          if (cab >> 4 === 2) { if (c[1]) return falla(); manda(paquete(0x82, Uint8Array.of(0, 1), campo(txt(tema)), Uint8Array.of(0))); }
+          else if (cab >> 4 === 9) { clearTimeout(reloj); ws.onerror = null; ws.onclose = () => { clearInterval(ping); if (!fuera && alError) alError({ code: "sin_conexion" }); }; ping = setInterval(() => manda(paquete(0xc0)), 25000); si(); }
+          else if (cab >> 4 === 3) { const d = c.slice(2 + (c[0] << 8 | c[1])); orden = orden.then(async () => { let o; try { o = await descifrar(llave, d); } catch { return; } if (o.de === yo) return; if (o.fin) return alSalir && alSalir({ left: [{ peer: o.de }] }); if (alDato) alDato({ sameTab: false, kind: "viewer", peer: o.de, data: o.m }); }); }
+        }).slice(); };
+      });
+      const publica = d => manda(paquete(0x30, campo(txt(tema)), d));
+      return {
+        peers: () => [{ sameTab: true, peer: yo }],
+        emit: (_, m) => ida = ida.then(async () => publica(await cifrar(llave, { de: yo, m }))),
+        on: (_, f, err) => { alDato = f; alError = err; }, onPeers: f => alSalir = f,
+        leave: async () => { if (fuera) return; fuera = true; clearInterval(ping); await ida; publica(adios); manda(paquete(0xe0)); ws.close(); },
+      };
+    } };
+  }
+  const limpio = c => String(c).toLowerCase().replace(/[^a-z0-9]/g, "");
+  /* El código se muestra en dos grupos de cuatro. */
+  const bonito = c => c.slice(0, 4).toUpperCase() + "-" + c.slice(4).toUpperCase();
+  async function crearSala(alListo, senal, op = {}) {
+    const red = internet(op); let fallo;
+    for (const letra of Object.keys(op.servidores || SERVIDORES)) {
+      try { return await sala(red, letra + codigo() + codigo().slice(0, 2), true, c => alListo(bonito(c)), senal); } catch (e) { if (!e.sinServidor || senal?.aborted) throw e; fallo = e; }
+    }
+    throw fallo;
+  }
+  const entrar = (cod, senal, op = {}) => sala(internet(op), limpio(cod), false, null, senal);
+  const hayInternet = () => typeof WebSocket === "function" && !!g.crypto?.subtle && typeof CompressionStream === "function";
+
+  g.Red = { Enlace, sala, codigo, internet, crearSala, entrar, hayInternet, SERVIDORES, empacar, abrir }; if (typeof module === "object") module.exports = g.Red;
 })(globalThis);

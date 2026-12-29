@@ -168,7 +168,7 @@
       const ops = (k, t, x) => `<fieldset class="op"><legend>${t}</legend>${Object.entries(x).map(([v, [n, d]]) => `<label><input type="radio" name="j-${k}" id="j-${k}-${v}" data-j="${k}" value="${v}"${prep[k] === v ? " checked" : ""}><b>${n}</b>${d ? `<small>${d}</small>` : ""}</label>`).join("")}</fieldset>`;
       const nA = prep.modo === "ia" || prep.modo === "linea" ? "Tu mazo" : prep.modo === "dos" ? "Mazo del jugador 1" : "Mazo de la IA 1", nB = prep.modo === "ia" ? "Mazo de la IA" : prep.modo === "dos" ? "Mazo del jugador 2" : "Mazo de la IA 2";
       const enL = prep.modo === "linea";
-      return `<div class="pag"><section><h2>Jugar</h2>${ops("modo", "Modo", { ia: ["Contra la IA", ""], dos: ["Dos personas", "En el mismo dispositivo, por turnos."], linea: ["Otra persona en línea", "Cada quien en su navegador."], ver: ["IA contra IA", "Para mirar cómo se juega."] })}<div class="dos"><label class="c"><span>${nA}</span><select id="j-a" data-j="a">${opMazos(o, prep.a)}</select></label>${enL ? "" : `<label class="c"><span>${nB}</span><select id="j-b" data-j="b">${opMazos(o, prep.b)}</select></label>`}<label class="c"><span>Empieza</span><select id="j-empieza" data-j="empieza">${opciones({ azar: "Al azar", 0: "El primero", 1: "El segundo" }, prep.empieza)}</select></label></div><div class="fila">${bot("masMazo", "Construir un mazo nuevo")}${bot("editarMazo", `Ver o cambiar ${prep.modo === "ia" || enL ? "mi" : "el primer"} mazo`)}</div>${no.length ? `<ul class="prob">${no.map(e => `<li class="g">${esc(e)}</li>`).join("")}</ul>` : ""}${enL ? panelRed(no.length) : `<div>${bot("jugar", "Empezar partida", no.length ? "disabled" : "", "fuerte")}</div>`}</section>
+      return `<div class="pag"><section><h2>Jugar</h2>${ops("modo", "Modo", { ia: ["Contra la IA", ""], dos: ["Dos personas", "En el mismo dispositivo, por turnos."], linea: ["En línea, con una sala", "Jugar, pasar mazos e intercambiar cartas."], ver: ["IA contra IA", "Para mirar cómo se juega."] })}<div class="dos"><label class="c"><span>${nA}</span><select id="j-a" data-j="a">${opMazos(o, prep.a)}</select></label>${enL ? "" : `<label class="c"><span>${nB}</span><select id="j-b" data-j="b">${opMazos(o, prep.b)}</select></label>`}<label class="c"><span>Empieza</span><select id="j-empieza" data-j="empieza">${opciones({ azar: "Al azar", 0: "El primero", 1: "El segundo" }, prep.empieza)}</select></label></div><div class="fila">${bot("masMazo", "Construir un mazo nuevo")}${bot("editarMazo", `Ver o cambiar ${prep.modo === "ia" || enL ? "mi" : "el primer"} mazo`)}</div>${no.length ? `<ul class="prob">${no.map(e => `<li class="g">${esc(e)}</li>`).join("")}</ul>` : ""}${enL ? panelRed(no.length) : `<div>${bot("jugar", "Empezar partida", no.length ? "disabled" : "", "fuerte")}</div>`}</section>
         <section><h2>Reverso de las cartas</h2>${filaReverso()}</section>
         <section><h2>Laboratorio de equilibrio</h2><p>La IA juega 200 partidas entre los dos mazos elegidos y mide qué pesa demasiado.</p><div>${lab?.va ? bot("parar", "Detener") : bot("simular", "Simular 200 partidas", no.length ? "disabled" : "")}</div><div id="lab">${informe()}</div></section></div>`;
     },
@@ -178,38 +178,72 @@
       <section><h2>Proyectos en este navegador</h2><div id="proyectos"><p>Cargando.</p></div></section><section><h2>Crear otro juego</h2><p>Sube las reglas y el listado de cartas.</p><div>${bot("importarTodo", "Subir reglas y cartas", "", "fuerte")}</div></section></div>`; },
   };
   /* --- En línea --- */
+  const hayRed = () => cap.room || !window.claude?.use && Red.hayInternet();
+  const nombreCarta = id => J.cartas.find(c => c.id === id)?.nombre || id;
+  const listaOferta = (o, quitar) => Object.entries(o).length ? `<ul>${Object.entries(o).map(([id, n]) => `<li>${n} × ${esc(nombreCarta(id))}${quitar ? " " + bot("redQuitar", "Quitar", `data-id="${esc(id)}"`) : ""}</li>`).join("")}</ul>` : "<p><small>Nada todavía.</small></p>";
+  /* La sala con las dos personas dentro: jugar, pasar mazos e intercambiar cartas. */
+  function panelSala(mal) {
+    const t = red.trato, mismo = red.suyo?.juego === J.id, c = colDe(), libres = Object.entries(c.cartas).filter(([id, n]) => n > (t.mia[id] || 0) && J.cartas.some(x => x.id === id)).map(([id, n]) => [id, `${nombreCarta(id)} (tienes ${n})`]).sort((x, y) => x[1].localeCompare(y[1]));
+    const partidas = `<div class="hab"><h3>Jugar</h3>${red.anfitrion ? `<p>Se juega con tu juego y tu mazo elegido arriba. La otra persona elige el suyo.</p><div>${bot("redJugar", "Empezar partida", mal || red.esperando ? "disabled" : "", "fuerte")}</div>` : "<p>Quien creó la sala empieza la partida.</p>"}${red.msg ? `<p role="status">${esc(red.msg)}</p>` : ""}</div>`;
+    const cambio = !red.suyo ? `<p role="status">Saludando</p>` : !mismo ? `<div class="hab"><p>La otra persona tiene abierto «${esc(red.suyo.nombre)}». Para pasar mazos o cartas, abran los dos el mismo juego.</p></div>` : `<div class="hab"><h3>Pasar un mazo</h3>${red.llegado ? `<p>Te llegó «${esc(red.llegado.nombre)}» (${Object.values(red.llegado.cartas).reduce((x, y) => x + y, 0)} cartas).</p><div class="fila">${bot("redGuardar", "Guardar", "", "fuerte")}${bot("redDescartar", "Descartar")}</div>` : ""}<label class="c"><span>Enviar una copia de</span><select id="red-enviar">${opciones(Object.fromEntries(J.mazos.map((m, i) => [i, m.nombre])), red.envia || 0)}</select></label><div>${bot("redEnviar", "Enviar mazo")}</div></div>
+      <div class="hab"><h3>Intercambiar cartas</h3><p><small>Son las cartas de tu colección, las de tus sobres. Ofrecer sin pedir nada es regalar.</small></p>${libres.length ? `<label class="c"><span>Tu carta</span><select id="red-carta">${opciones(Object.fromEntries(libres), red.carta)}</select></label><div>${bot("redAnadir", "Añadir a mi oferta")}</div>` : "<p>No te quedan cartas para ofrecer: abre algunos sobres.</p>"}<h4>Tú das</h4>${listaOferta(t.mia, true)}<h4>Tú recibes</h4>${listaOferta(t.suya)}<p role="status">${t.yo ? "Aceptaste. Falta la otra persona." : t.el ? "La otra persona ya aceptó." : ""}</p><div>${bot("redAceptarCambio", "Aceptar intercambio", t.yo || !Object.keys(t.mia).length && !Object.keys(t.suya).length ? "disabled" : "", "fuerte")}</div></div>`;
+    return `<p><b>Sala conectada</b></p><div class="dos">${partidas}${cambio}</div><div>${bot("redCancelar", "Salir de la sala")}</div>`;
+  }
   function panelRed(mal) {
-    if (red?.paso === "espera") return `<div class="hab"><h3>${esc(red.titulo)}</h3>${red.codigo ? `<label class="c"><span>${esc(red.pide)}</span><textarea id="red-cod" readonly rows="${red.codigo.length > 20 ? 3 : 1}" ${red.codigo.length > 20 ? "" : 'style="font-size:34px;font-weight:800;text-align:center;letter-spacing:.12em"'}>${esc(red.codigo)}</textarea></label><div class="fila">${bot("redCopiar", "Copiar código", "", "fuerte")}</div>` : ""}${red.vuelta ? `<label class="c"><span>Pega aquí el código que te devuelve</span><textarea id="red-vuelta" rows="3"></textarea></label><div class="fila">${bot("redAceptar", "Conectar", "", "fuerte")}</div>` : ""}${red.msg ? `<p role="status">${esc(red.msg)}</p>` : ""}<div>${bot("redCancelar", "Cancelar")}</div></div>`;
+    if (red?.paso === "espera") return `<div class="hab"><h3>${esc(red.titulo)}</h3>${red.codigo ? `<label class="c"><span>Pásale este código</span><input id="red-cod" readonly value="${esc(red.codigo)}" style="font-size:34px;font-weight:800;text-align:center;letter-spacing:.08em"></label><div class="fila">${bot("redCopiar", "Copiar código", "", "fuerte")}</div>` : ""}${red.msg ? `<p role="status">${esc(red.msg)}</p>` : ""}<div>${bot("redCancelar", "Cancelar")}</div></div>`;
+    if (red?.paso === "sala") return panelSala(mal);
     if (red?.paso === "mazo") return `<div class="hab"><h3>Conectado a «${esc(red.juego.nombre)}»</h3><p>${esc(red.juego.descripcion)}</p><label class="c"><span>Tu mazo</span><select id="red-mazo">${opciones(Object.fromEntries(red.mazos.map((m, i) => [i, m.nombre])), 0)}</select></label><div class="fila">${bot("redListo", "Listo para jugar", "", "fuerte")}${bot("redCancelar", "Salir")}</div></div>`;
-    if (!cap.room && (window.claude?.use || !Red.hayDirecto())) return `<p>El juego en línea no está disponible en esta vista. ${window.claude?.use ? "Necesitas haber iniciado sesión en claude.ai." : "Este navegador no permite conexiones directas."}</p>`;
-    return `${red?.error ? `<ul class="prob"><li class="g">${esc(red.error)}</li></ul>` : ""}<div class="dos"><div class="hab"><h3>Crear sala</h3><p>Juegan con tu juego y tus cartas. La otra persona no necesita tenerlos.</p><div>${bot("redCrear", "Crear sala", mal ? "disabled" : "", "fuerte")}</div></div><div class="hab"><h3>Unirme</h3><label class="c"><span>Código de invitación</span><input id="red-unir" autocomplete="off" autocapitalize="none" spellcheck="false"></label><div>${bot("redUnir", "Unirme", "", "fuerte")}</div></div></div><small>${cap.room ? "La otra persona abre esta misma página con su cuenta de Claude. Debes haberla compartido con ella con permiso de colaborador." : "La conexión es directa entre los dos navegadores: se copia un código de ida y otro de vuelta."}</small>`;
+    if (!hayRed()) return `<p>El juego en línea no está disponible en esta vista. ${window.claude?.use ? "Necesitas haber iniciado sesión en claude.ai." : "Ábrelo con la app o desde una dirección segura (https)."}</p>`;
+    return `${red?.error ? `<ul class="prob"><li class="g">${esc(red.error)}</li></ul>` : ""}<div class="dos"><div class="hab"><h3>Crear sala</h3><p>Sirve para jugar, pasar mazos e intercambiar cartas.</p><div>${bot("redCrear", "Crear sala", "", "fuerte")}</div></div><div class="hab"><h3>Entrar a una sala</h3><label class="c"><span>Código de la sala</span><input id="red-unir" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><div>${bot("redUnir", "Entrar", "", "fuerte")}</div></div></div><small>${cap.room ? "La otra persona abre esta misma página con su cuenta de Claude. Debes haberla compartido con ella con permiso de colaborador." : "Hace falta internet en los dos equipos. La sala pasa por un servidor público de mensajes; lo que se envía va cifrado."}</small>`;
   }
   const redPinta = x => { red = { ...red, ...x }; if (vista === "jugar" && !partida) pintar(); };
   const redFalla = e => { if (red?.enlace) red.enlace.cerrar(); red = { error: e?.message || "No se pudo conectar." }; if (vista === "jugar" && !partida) pintar(); };
-  function redCortar() { const x = red; red = null; if (x?.abort) x.abort.abort(); if (x?.pc) x.pc.cerrar(); if (x?.enlace) x.enlace.cerrar(); }
+  function redCortar() { const x = red; red = null; if (x?.abort) x.abort.abort(); if (x?.enlace) x.enlace.cerrar(); }
   function abrirMesa(op) { $("partida").hidden = false; $("vista").inert = document.querySelector("header").inert = true; if (lab) lab.va = false; partida = new Partida($("partida"), { alFinal: ["ia", "anfitrion", "invitado"].includes(op.modo) ? premio : null, ...op, salir }); window.partidaActual = partida; }
-  function comoAnfitrion(en) {
-    const j = C.normalizar(J), mio = j.mazos[+prep.a], buenos = j.mazos.filter(m => !C.validarMazo(j, m).length), us = new Set([j.tema.reverso, ...buenos.flatMap(m => Object.keys(m.cartas)).map(i => j.cartas.find(c => c.id === i)?.imagen)]), env = { ...j, mazos: buenos, imagenes: Object.fromEntries(Object.entries(j.imagenes).filter(([k]) => us.has(k))) };
-    if (j.cartas.length > 200) { const ids = new Set(buenos.flatMap(m => Object.keys(m.cartas))); for (const c of j.cartas) if (ids.has(c.id)) for (const h of c.habilidades) if (h.carta) ids.add(h.carta); env.cartas = j.cartas.filter(c => ids.has(c.id)); }
-    red = { paso: "espera", titulo: "Conectados", msg: "Enviando el juego. La otra persona está eligiendo mazo.", enlace: en }; pintar(); en.alCerrar = t => redFalla(new Error(t)); en.enviar({ t: "juego", juego: env });
-    en.escuchar(async m => { if (m.t !== "listo" || partida) return; const suyo = buenos[m.mazo]; if (!suyo) return; await Arte.cargar(j); await Arte.pedirMazos(j, [mio, suyo]); en.alRecibir = null; abrirMesa({ juego: j, modo: "anfitrion", mazos: [mio, suyo], empieza: prep.empieza === "azar" ? undefined : +prep.empieza, enlace: en }); });
+  /* Los dos entraron: se saludan y quedan en la sala hasta que empiece una partida. */
+  function enSala(en, anfitrion) {
+    const trato = new Canje.Trato({ anfitrion, enviar: m => en.enviar(m), existe: id => J.cartas.some(c => c.id === id), puedo: doy => Canje.puede(colDe(), doy), cambio: () => redPinta({}),
+      aplicar: (doy, recibo) => { if (!Canje.canjear(colDe(), doy, recibo)) return false; colGuarda(); nota("Intercambio hecho"); return true; } });
+    red = { paso: "sala", enlace: en, anfitrion, trato }; pintar(); en.alCerrar = t => redFalla(new Error(t));
+    en.alProgreso = p => { const x = document.querySelector("#vista [role=status]"); if (x && !red?.trato.yo) x.textContent = `Recibiendo: ${Math.round(p * 100)} %`; };
+    en.escuchar(async m => {
+      if (!red || red.enlace !== en) return;
+      if (m.t === "hola") return redPinta({ suyo: { juego: String(m.juego), nombre: String(m.nombre).slice(0, 50) } });
+      if (m.t === "juego" && !anfitrion) return recibirJuego(en, m.juego);
+      if (m.t === "listo" && anfitrion) return empezarSala(en, m.mazo);
+      if (m.juego !== J.id) return;
+      if (m.t === "mazo") { const cartas = Canje.limpia(m.cartas, id => J.cartas.some(c => c.id === id)); if (cartas) redPinta({ llegado: { nombre: String(m.nombre).slice(0, 40), cartas } }); return; }
+      if (red.suyo?.juego === J.id) trato.recibir(m);
+    });
+    /* Cada mensaje de cartas lleva el juego: si alguien cambia de juego, se ignora. */
+    trato.op.enviar = m => en.enviar({ ...m, juego: J.id });
+    en.enviar({ t: "hola", juego: J.id, nombre: J.nombre });
   }
-  function comoInvitado(en) {
-    red = { paso: "espera", titulo: "Conectados", msg: "Recibiendo el juego", enlace: en }; pintar(); en.alCerrar = t => redFalla(new Error(t)); en.alProgreso = p => { const x = document.querySelector("#vista [role=status]"); if (x) x.textContent = `Recibiendo el juego: ${Math.round(p * 100)} %`; };
-    en.escuchar(async m => { if (m.t !== "juego") return; let j; try { j = C.normalizar(m.juego); } catch (e) { return redFalla(e); } if (!j.mazos.length) return redFalla(new Error("El juego recibido no trae mazos.")); await Arte.cargar(j); en.alRecibir = null; redPinta({ paso: "mazo", juego: j, mazos: j.mazos }); });
+  function invitarAJugar() {
+    const en = red.enlace, j = C.normalizar(J), mio = j.mazos[+prep.a], buenos = j.mazos.filter(m => !C.validarMazo(j, m).length), us = new Set([j.tema.reverso, ...buenos.flatMap(m => Object.keys(m.cartas)).map(i => j.cartas.find(c => c.id === i)?.imagen)]), env = { ...j, mazos: buenos, imagenes: Object.fromEntries(Object.entries(j.imagenes).filter(([k]) => us.has(k))) };
+    if (j.cartas.length > 200) { const ids = new Set(buenos.flatMap(m => Object.keys(m.cartas))); for (const c of j.cartas) if (ids.has(c.id)) for (const h of c.habilidades) if (h.carta) ids.add(h.carta); env.cartas = j.cartas.filter(c => ids.has(c.id)); }
+    redPinta({ esperando: { j, mio, buenos }, msg: "Enviando el juego. La otra persona está eligiendo mazo." }); en.enviar({ t: "juego", juego: env });
+  }
+  async function empezarSala(en, mazo) {
+    const x = red.esperando; if (!x || partida) return; const suyo = x.buenos[mazo]; if (!suyo) return;
+    await Arte.cargar(x.j); await Arte.pedirMazos(x.j, [x.mio, suyo]); en.alRecibir = null; abrirMesa({ juego: x.j, modo: "anfitrion", mazos: [x.mio, suyo], empieza: prep.empieza === "azar" ? undefined : +prep.empieza, enlace: en });
+  }
+  async function recibirJuego(en, juego) {
+    let j; try { j = C.normalizar(juego); } catch (e) { return redFalla(e); } if (!j.mazos.length) return redFalla(new Error("El juego recibido no trae mazos."));
+    await Arte.cargar(j); en.alRecibir = null; vista = "jugar"; prep.modo = "linea"; redPinta({ paso: "mazo", juego: j, mazos: j.mazos });
   }
   async function redCrear() {
     try {
-      if (cap.room) { const ab = new AbortController(); red = { abort: ab }; const en = await Red.sala(cap.room, Red.codigo(), true, c => redPinta({ paso: "espera", titulo: "Sala creada", pide: "Pásale este código", codigo: c, msg: "Esperando a que se una" }), ab.signal); return comoAnfitrion(en); }
-      red = { paso: "espera", titulo: "Preparando la invitación" }; pintar(); const pc = await Red.invitar(); if (!red) return pc.cerrar(); redPinta({ titulo: "Invitación lista", pide: "1. Envíale este código", codigo: pc.codigo, vuelta: true, pc });
+      const ab = new AbortController(), listo = c => redPinta({ paso: "espera", titulo: "Sala creada", codigo: c, msg: "Esperando a que entre. No cierres esta pantalla." }); red = { abort: ab, paso: "espera", titulo: "Creando la sala" }; pintar();
+      enSala(cap.room ? await Red.sala(cap.room, Red.codigo(), true, listo, ab.signal) : await Red.crearSala(listo, ab.signal), true);
     } catch (e) { if (red) redFalla(e); }
   }
   async function redUnir() {
     const c = $("red-unir").value.trim(); if (!c) return nota("Escribe el código que te enviaron.");
     try {
-      if (cap.room) { if (!/^[a-z0-9]{4,8}$/i.test(c)) return nota("El código son cinco letras o números."); const ab = new AbortController(); red = { paso: "espera", titulo: "Buscando la sala", abort: ab }; pintar(); return comoInvitado(await Red.sala(cap.room, c, false, null, ab.signal)); }
-      const pc = await Red.responder(c); red = { paso: "espera", titulo: "Casi listo", pide: "Devuélvele este código", codigo: pc.codigo, msg: "Se conecta en cuanto lo pegue", pc }; pintar(); comoInvitado(await pc.conectado);
-    } catch (e) { redFalla(e); }
+      const ab = new AbortController(); red = { paso: "espera", titulo: "Buscando la sala", abort: ab }; pintar();
+      enSala(cap.room ? await Red.sala(cap.room, c, false, null, ab.signal) : await Red.entrar(c, ab.signal), false);
+    } catch (e) { if (red) redFalla(e); }
   }
 
   /* --- Importar reglas y listas --- */
@@ -519,8 +553,14 @@ const nivel = x => x.rareza === "epica" ? 3 : x.rareza === "rara" ? K.mito(J) ? 
     completar: () => (arriba = {}) && estructura(j => { editable(j); const i = j.mazos.findIndex(m => m.id === mazoSel); j.mazos[i] = C.completarMazo(j, j.mazos[i]); }), vaciar: () => estructura(j => editable(j).cartas = {}),
     jugar: async d => { if (impide().length) return; const j = C.normalizar(J), ms = [j.mazos[+prep.a], d?.mezcla || j.mazos[+prep.b]]; await Arte.cargar(j); if (j.galeria) { const t = setTimeout(() => nota("Trayendo las cartas"), 500); await Arte.pedirMazos(j, ms); clearTimeout(t); $("nota").classList.remove("va"); } abrirMesa({ juego: j, modo: prep.modo, mazos: ms, empieza: prep.empieza === "azar" ? undefined : +prep.empieza }); },
     importarLista: () => importador(true), imagenesLote, importarTodo: () => importador(false), redCrear, redUnir, redCancelar: () => { redCortar(); pintar(); },
-    redCopiar: async () => { try { await navigator.clipboard.writeText(red.codigo); nota("Código copiado"); } catch { $("red-cod").select(); nota("Selecciona el texto y cópialo."); } },
-    redAceptar: async () => { try { const f = red.pc.aceptar($("red-vuelta").value); redPinta({ vuelta: false, msg: "Conectando" }); comoAnfitrion(await f); } catch (e) { redFalla(e); } },
+    redCopiar: async () => { try { await navigator.clipboard.writeText(red.codigo); nota("Código copiado"); } catch { $("red-cod").select(); nota("Selecciona el código y cópialo."); } },
+    redJugar: () => invitarAJugar(),
+    redEnviar: () => { const i = +$("red-enviar").value, m = J.mazos[i]; if (!m) return; red.envia = i; red.enlace.enviar({ t: "mazo", juego: J.id, nombre: m.nombre, cartas: Object.fromEntries(Object.entries(m.cartas).filter(([, n]) => n > 0)) }); nota(`Enviaste «${m.nombre}»`); },
+    redGuardar: () => { const x = red.llegado; red.llegado = null; estructura(j => j.mazos.push({ id: "m_" + Date.now().toString(36), nombre: x.nombre, cartas: x.cartas, mio: true })); nota(`Guardaste «${x.nombre}» en tus mazos`); },
+    redDescartar: () => redPinta({ llegado: null }),
+    redAnadir: () => { const id = $("red-carta").value, t = red.trato; red.carta = id; t.ofrecer({ ...t.mia, [id]: (t.mia[id] || 0) + 1 }); },
+    redQuitar: d => { const t = red.trato, o = { ...t.mia }; if (!--o[d.id]) delete o[d.id]; t.ofrecer(o); },
+    redAceptarCambio: () => red.trato.aceptar(),
     redListo: () => { const i = +$("red-mazo").value, en = red.enlace; if (red.juego.galeria) Arte.pedirMazos(red.juego, [red.juego.mazos[i]]); abrirMesa({ juego: red.juego, modo: "invitado", mazos: [], enlace: en }); en.enviar({ t: "listo", mazo: i }); },
     masAtaque: d => estructura(() => leer(d.r).push({ nombre: "Golpe", coste: 1, propias: 0, dano: 20 })), efectoAtaque: d => estructura(() => { const a = leer(d.r); a.hab = a.hab ? null : { cuando: "al_atacar", efecto: "robar", n: 1 }; }), resuelto: d => estructura(() => leer(d.r).pendiente = ""),
     simular, parar: () => { if (lab) lab.va = false; pintar(); }, exportar, importar,

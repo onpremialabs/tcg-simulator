@@ -22,8 +22,21 @@ dependencias, y en Android sin conexión.
 - **Cambia y vuelve a probar**: los mazos quedan guardados y se editan cuando quieras.
 - **Mira jugar a la IA contra la IA** para ver cómo se comporta un mazo sin pilotarlo.
 
-También puedes jugar dos personas en el mismo dispositivo o en línea, abrir sobres y completar la
+También puedes jugar dos personas en el mismo dispositivo o a distancia, abrir sobres y completar la
 colección, y crear tus propios juegos.
+
+## Salas en línea
+
+En **Jugar → En línea, con una sala**, una persona crea la sala y la otra entra con su código de ocho
+caracteres. Dentro pueden:
+
+- **Jugar** una partida.
+- **Pasar mazos**: se envía una copia y la otra persona decide si la guarda.
+- **Intercambiar cartas** de la colección (las de los sobres). Solo se mueven cuando los dos aceptan las
+  mismas ofertas; ofrecer sin pedir nada es regalar.
+
+Funciona entre dos teléfonos con la app, a distancia, con internet en ambos. La sala pasa por un servidor
+público de mensajes (EMQX o HiveMQ) y lo que se envía va cifrado con una clave que sale del código.
 
 ## Cómo son las partidas
 
@@ -138,7 +151,7 @@ usa **Exportar archivo** en la versión web.
 python -m http.server -d web/creador 8000   # luego http://IP-DE-TU-PC:8000
 ```
 
-**App de Android sin internet:** se construye en Ubuntu o Debian con un JDK.
+**App de Android** (se juega sin internet; solo las salas lo usan): se construye en Ubuntu o Debian con un JDK.
 
 ```bash
 sudo apt-get install aapt apksigner zipalign dalvik-exchange android-sdk-platform-23
@@ -146,8 +159,8 @@ herramientas/android/construir.sh tcg-simulator.apk
 ```
 
 La app se firma con la llave `~/.taller-android.keystore` (o la que indique `$LLAVE`). Guárdala:
-para actualizar sin perder los mazos hay que firmar siempre con la misma. En la app no están el
-juego en línea, la importación desde PDF ni la exportación a archivo.
+para actualizar sin perder los mazos hay que firmar siempre con la misma. En la app no están la importación desde PDF ni la
+exportación a archivo.
 
 ## Estructura
 
