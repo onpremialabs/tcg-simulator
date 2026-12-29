@@ -137,7 +137,7 @@ test("ataques de defensa: Fire Wall, Shadow Images, Intimidate, Crystal Beam y A
 });
 test("ataques de daño con cuentas propias", () => {
   let P = mesa(["Blaine's Magmar", "Lava Burst"], CH).paga("Lava Burst"); const m = P.E.js[0].mazo; for (let k = 0; k < 3; k++) m.push({ uid: 4000 + k, c: de("Fire Energy") }); m.push({ uid: 4010, c: de("Bill") }, { uid: 4011, c: de("Bill") }); P.ataca("Lava Burst"); ok.equal(P.b.dano, 60);
-  P = mesa(["Blaine's Charizard", "Roaring Flames"], CH); P.une(P.a, "Fire", 3); P.une(P.a, "Water"); P.ataca("Roaring Flames"); ok.equal(P.b.dano, 80); ok.equal(P.a.energias.length, 1);
+  P = mesa(["Blaine's Charizard", "Roaring Flames"], CH); P.une(P.a, "Fire", 3); P.une(P.a, "Water"); P.ataca("Roaring Flames"); ok.equal(P.b.dano, 60, "descarta 2 Fuego (no la del coste): 20 + 20×2"); ok.equal(P.a.energias.length, 2, "conserva la Fuego del coste y la Water");
   P = mesa(["Blaine's Charmeleon", "Bonfire"], CH).paga("Bonfire"); const o = P.pon(1, CH); while (M.fase(P).tipo !== "combate") P.haz({ t: "pasar" }); P.sale([true, false, true]); P.ataca("Bonfire"); ok.deepEqual([P.b.dano, o.dano, P.a.energias.length], [20, 20, 1]);
   P = mesa(["Giovanni's Nidoqueen", "Love Lariat"], CH).paga("Love Lariat"); P.pon(0, ["Giovanni's Nidoking", "Intimidate"]); while (M.fase(P).tipo !== "combate") P.haz({ t: "pasar" }); P.sale([true]); P.ataca("Love Lariat"); ok.equal(P.b.dano, 100);
   P = mesa(["Sabrina's Golduck", "Damage Shift"], CH).paga("Damage Shift"); const x = P.pon(0, CH); x.dano = 30; P.a.dano = 10; P.ataca("Damage Shift"); ok.deepEqual([x.dano, P.a.dano, P.b.dano], [20, 0, 20]);
@@ -165,6 +165,11 @@ test("Metronome y ESP copian el ataque del defensor sin su coste", () => {
   let P = mesa(["Clefairy", "Metronome"], CH).paga("Metronome"); P.ataca("Metronome"); P.di("Double-edge"); ok.equal(P.b.dano, 80); ok.ok(!P.E.js[0].mesa.includes(P.a), "Double-edge también hace 80 a Clefairy");
   P = mesa(["Clefairy", "Metronome"], ["Clefairy", "Metronome"]).paga("Metronome"); P.ataca("Metronome"); ok.equal(P.E.activo, 1, "copia Sing, no otro Metronome");
   for (const [l, f] of [[[true, false, false], P => ok.equal(P.mano(0).length, 1)], [[true, true, false], P => ok.equal(P.b.dano, 20)], [[true, true, true], P => { P.di("Double-edge"); ok.equal(P.b.dano, 80); }]]) { P = mesa(["Misty's Psyduck", "ESP"], CH).paga("ESP"); while (M.fase(P).tipo !== "combate") P.haz({ t: "pasar" }); P.sale(l); P.ataca("ESP"); f(P); }
+});
+
+test("Metronome también hace los descartes del ataque copiado", () => {
+  const P = mesa("Clefable", "Zapdos"); P.une(P.a, "Water", 3); P.ataca("Metronome"); P.di("Thunderbolt"); while (P.E.pendiente) P.haz(M.acciones(P)[0]);
+  ok.equal(P.a.energias.length, 0, "copió Thunderbolt y descartó sus Energías");
 });
 
 test("IA contra IA con todas las cartas de Gym: nada se rompe, se pierde ni se duplica", () => {

@@ -59,13 +59,26 @@
   }
   /* La ilustración real todavía no llega: solo un hueco oscuro, nunca una carta inventada. */
   const enCamino = (juego, c, im) => !!(juego.galeria && c.imagen && !im);
-  const espera = x => { x.fillStyle = "#171b1e"; caja(x, 0, 0, W, H, 24); x.fill(); };
+  const espera = x => { x.fillStyle = "#171b1e"; caja(x, 0, 0, W, H, 16); x.fill(); };
+  /* Al ampliar un Pokémon en juego: energías unidas, vida/daño, estados y herramienta sobre la ilustración. */
+  function enJuego(x, c, x0) {
+    const es = x0.energias || [], est = (x0.estados || []).map(s => s.t), tool = x0.tool || [], cri = c.tipo === "criatura";
+    if (!es.length && !est.length && !tool.length && !cri) return;
+    /* Panel arriba, sobre la ilustración: así no tapa el texto de ataques, debilidad ni retirada. */
+    const y0 = 66, h = 94; x.fillStyle = "#0b0f12d6"; caja(x, 12, y0, W - 24, h, 14); x.fill(); x.textBaseline = "alphabetic";
+    const q = Math.min(40, (W - 64) / Math.max(1, es.length)); es.forEach((e, i) => { const a = 40 + i * q, b = y0 + 30; disco(x, a, b, 16, "#fbf6e9"); let col = e; if (e === "*") { const g = x.createLinearGradient(a - 14, b, a + 14, b); ["#d9502b", "#e8bd24", "#4c9a3c", "#2f86d1", "#8d4fa3"].forEach((z, k) => g.addColorStop(k / 4, z)); col = g; } disco(x, a, b, 12, col); });
+    if (!es.length) { x.textAlign = "left"; x.fillStyle = "#9aa4ab"; x.font = `500 18px ${F}`; x.fillText("Sin energías", 28, y0 + 36); }
+    if (cri) { x.textAlign = "right"; x.fillStyle = x0.vida < c.vida ? "#ff8a7a" : "#fff"; x.font = `700 28px ${F}`; x.fillText(`${x0.vida}/${c.vida} HP`, W - 26, y0 + 36); }
+    x.textAlign = "left"; x.font = `600 18px ${F}`; x.fillStyle = "#ffd27a"; if (est.length) x.fillText(est.join(" · "), 28, y0 + 70);
+    if (tool.length) { x.textAlign = "right"; x.fillStyle = "#bcd6ff"; x.font = `600 18px ${F}`; x.fillText("Tool: " + tool.join(", "), W - 26, y0 + 70); }
+  }
   function dibujar(cv, juego, c, x0 = {}) {
     const e0 = x0.escala || 1; cv.width = W * e0; cv.height = H * e0; const x = cv.getContext("2d"); x.scale(e0, e0); const fa = juego.facciones.find(f => f.id === c.faccion) || juego.facciones[0], col = fa.color, im = c.imagen && imgs.get(c.imagen);
     if (enCamino(juego, c, im)) return espera(x);
     if (im && c.completa) {
-      const e = Math.max(W / im.width, H / im.height); x.save(); caja(x, 0, 0, W, H, 24); x.clip(); x.drawImage(im, (W - im.width * e) / 2, (H - im.height * e) / 2, im.width * e, im.height * e); x.restore();
-      if (x0.fuerza !== undefined && x0.fuerza !== c.fuerza && c.tipo === "criatura") { x.textAlign = "center"; pildora(x, juego.galeria ? 42 : 46, juego.galeria ? 48 : 456, 34, 5, x0.fuerza > c.fuerza ? "#1f7d45" : "#a3252c", "#fbf6e9", x0.fuerza, "#fff", `700 46px ${F}`, .45); } return;
+      const e = Math.max(W / im.width, H / im.height); x.save(); caja(x, 0, 0, W, H, 16); x.clip(); x.drawImage(im, (W - im.width * e) / 2, (H - im.height * e) / 2, im.width * e, im.height * e); x.restore();
+      if (x0.mesa) enJuego(x, c, x0);
+      else if (x0.fuerza !== undefined && x0.fuerza !== c.fuerza && c.tipo === "criatura") { x.textAlign = "center"; pildora(x, juego.galeria ? 42 : 46, juego.galeria ? 48 : 456, 34, 5, x0.fuerza > c.fuerza ? "#1f7d45" : "#a3252c", "#fbf6e9", x0.fuerza, "#fff", `700 46px ${F}`, .45); } return;
     }
     if (im) { const e = Math.max(W / im.width, 372 / im.height); x.fillStyle = "#111"; x.fillRect(0, 0, W, H); x.drawImage(im, (W - im.width * e) / 2, (372 - im.height * e) / 2, im.width * e, im.height * e); } else fondo(x, col);
     const papel = "#fbf6e9", tinta = "#1c1a17", osc = mez(col, "#0c1216", .62);
@@ -81,7 +94,7 @@
       if (juego.reglas.choque === "dano" || pos) sello(W - 40, 464, 26, vi < c.vida ? "#a3252c" : "#25597d", vi);
     }
     if (c.rareza !== "comun") { x.save(); x.translate(W - 38, 38); x.rotate(Math.PI / 4); x.fillStyle = papel; x.fillRect(-15, -15, 30, 30); x.fillStyle = c.rareza === "epica" ? "#d8483a" : "#2d6f9e"; x.fillRect(-10, -10, 20, 20); x.restore(); }
-    x.lineWidth = 12; x.strokeStyle = mez(col, "#0c1216", .5); caja(x, 6, 6, W - 12, H - 12, 22); x.stroke();
+    x.lineWidth = 12; x.strokeStyle = mez(col, "#0c1216", .5); caja(x, 6, 6, W - 12, H - 12, 14); x.stroke();
     if (x0.mudo) { x.fillStyle = "#20242acc"; x.fillRect(12, 352, W - 24, 90); x.fillStyle = "#fff"; x.font = `600 26px ${F}`; x.fillText("Silenciada", W / 2, 405); }
     if (x0.barrera) { x.lineWidth = 9; x.strokeStyle = "#ffe9a8"; caja(x, 14, 14, W - 28, H - 28, 16); x.stroke(); }
   }
@@ -100,7 +113,7 @@
     cv.width = W; cv.height = H; const x = cv.getContext("2d"), col = (juego.facciones.find(f => f.id === c.faccion) || juego.facciones[0]).color, im = c.imagen && imgs.get(c.imagen), osc = mez(col, "#0c1216", .68), cri = c.tipo === "criatura", R0 = juego.reglas;
     if (enCamino(juego, c, im)) return espera(x);
     if (im && c.completa && juego.galeria) {
-      x.save(); caja(x, 0, 0, W, H, 20); x.clip(); x.drawImage(im, 0, 0, W, H); if (x0.mudo) { x.fillStyle = "#20242acc"; x.fillRect(0, 200, W, 90); } x.restore(); x.textAlign = "center";
+      x.save(); caja(x, 0, 0, W, H, 14); x.clip(); x.drawImage(im, 0, 0, W, H); if (x0.mudo) { x.fillStyle = "#20242acc"; x.fillRect(0, 200, W, 90); } x.restore(); x.textAlign = "center";
       const N = (a, r, f, v, tc) => pildora(x, a, r + 14, r, 7, f, "#fbf6e9", String(v), tc, `800 ${r * 1.55}px "Alegreya Sans","Gill Sans",sans-serif`, .5);
       if (R0.combate === "activa") {
         if (cri && x0.mesa) {
@@ -111,7 +124,7 @@
         }
       } else if (cri) N(66, 52, x0.fuerza > c.fuerza ? "#1f7d45" : x0.fuerza < c.fuerza ? "#7a1420" : "#c23a2a", x0.fuerza); if (!x0.mesa && c.tipo !== "recurso" && !C.sinCoste(R0)) N(W - 60, 46, juego.tema.borde, x0.coste ?? c.coste, "#1c1a17");
       if (x0.mudo) { x.fillStyle = "#fff"; x.font = `600 44px ${F}`; x.fillText("Sin habilidad", W / 2, 260); }
-      x.lineWidth = 12; x.strokeStyle = mez(col, "#ffffff", .25); caja(x, 6, 6, W - 12, H - 12, 18); x.stroke(); if (x0.barrera) { x.lineWidth = 16; x.strokeStyle = "#ffe9a8"; caja(x, 18, 18, W - 36, H - 36, 16); x.stroke(); } return;
+      x.lineWidth = 12; x.strokeStyle = mez(col, "#ffffff", .25); caja(x, 6, 6, W - 12, H - 12, 12); x.stroke(); if (x0.barrera) { x.lineWidth = 16; x.strokeStyle = "#ffe9a8"; caja(x, 18, 18, W - 36, H - 36, 12); x.stroke(); } return;
     }
     x.fillStyle = osc; x.fillRect(0, 0, W, H); x.save();
     if (im) { const e = Math.max(W / im.width, 400 / im.height); x.drawImage(im, (W - im.width * e) / 2, (400 - im.height * e) / 2, im.width * e, im.height * e); } else fondo(x, col);
@@ -122,7 +135,7 @@
     if (!x0.mesa && c.tipo !== "recurso" && (!C.sinCoste(R) || (R.tributos && cri))) sello(62, 62, 46, juego.tema.borde, c.coste, "#1c1a17");
     if (cri) { if (!act) sello(pos ? 58 : 66, pos ? 446 : 436, pos ? 38 : 52, x0.fuerza > c.fuerza ? "#1f7d45" : x0.fuerza < c.fuerza ? "#7a1420" : "#c23a2a", x0.fuerza); if (R.choque === "dano" || pos) sello(W - (pos ? 58 : 66), pos ? 446 : 436, pos ? 38 : 52, x0.vida < c.vida ? "#7a1420" : "#25597d", x0.vida); }
     (x0.energias || []).forEach((e, i) => { const a = 40 + (i % 7) * 46, b = 42 + Math.floor(i / 7) * 46; disco(x, a, b, 22, "#fbf6e9"); disco(x, a, b, 17, e); });
-    x.lineWidth = 14; x.strokeStyle = mez(col, "#ffffff", .25); caja(x, 7, 7, W - 14, H - 14, 22); x.stroke();
+    x.lineWidth = 14; x.strokeStyle = mez(col, "#ffffff", .25); caja(x, 7, 7, W - 14, H - 14, 14); x.stroke();
     if (x0.barrera) { x.lineWidth = 16; x.strokeStyle = "#ffe9a8"; caja(x, 18, 18, W - 36, H - 36, 16); x.stroke(); }
   }
   function dorso(cv, juego) {

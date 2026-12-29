@@ -146,7 +146,7 @@
     const cara = (P, quien) => { const c = azar(P.E) < .5; ev(P, "moneda", { c }); log(P, `Moneda: ${c ? "cara" : "cruz"}.`); return c; };
 
     /* Daño de un ataque de x a y, con debilidad, resistencia y protecciones. */
-    function golpear(P, x, y, n, { w = true, r = true, puro = false, directo = false, mas = 0, menos = 0 } = {}) {
+    function golpear(P, x, y, n, { w = true, r = true, puro = false, directo = false, mas = 0, menos = 0, ataque = true } = {}) {
       if (n <= 0 || !Y.destapar(P, y)) return 0; const cx = carta(P, x), cy = carta(P, y), es = estadio(P);
       if (!puro) {
         if (directo && cx.faccion !== "metal") n -= 10 * (x.energias || []).filter(e => N.espec(P, e).especial === "metal").length;
@@ -157,7 +157,7 @@
       if (directo) { for (const e of llevaEf(x, "mas_dano")) if (!e.con || cx.nombre.includes(e.con)) n += e.n; n += 10 * (x.energias || []).filter(e => N.espec(P, e).especial === "oscuridad").length; if (P.poderes && ladoDe(P, x) !== ladoDe(P, y) && poder(P, x, "frog_song") && P.E.js.reduce((a, J) => a + J.mesa.filter(i => ["Poliwag", "Poliwhirl", "Poliwrath", "Politoed"].includes(nom(P, i))).length, 0) > 3) n += 40; if (x.est && x.est.s === "confundido" && poderCrudo(P, x, "frenzy")) n += 30; }
       if (!puro) {
         if (directo) for (const e of llevaEf(x, "debil_golpe")) n -= e.n;
-        for (const e of llevaEf(y, "herida")) n += e.n; for (const e of llevaEf(y, "reduce")) n -= e.n; n -= 10 * (y.energias || []).filter(e => N.espec(P, e).especial === "metal").length; if (es === "incoloros_flojos" && cx.faccion === "incoloro") n -= 30;
+        for (const e of llevaEf(y, "herida")) n += e.n; for (const e of llevaEf(y, "reduce")) n -= e.n; if (ataque) n -= 10 * (y.energias || []).filter(e => N.espec(P, e).especial === "metal").length; if (es === "incoloros_flojos" && cx.faccion === "incoloro") n -= 30;
         if (P.poderes) {
           const k = ladoDe(P, y), l = (h, f) => cx.faccion === f && ladoDe(P, x) !== k && jug(P, k).mesa.filter(o => poder(P, o, h)).length === 1; if (l("unown_d", "oscuridad") || l("unown_m", "metal") || l("unown_n", "incoloro")) n -= 30;
           if (ladoDe(P, x) !== ladoDe(P, y) && cx.evolucionaDe && poder(P, y, "neutral_shield")) n = 0; if (aurora(P, y)) n = 0; if (poder(P, y, "shell_armor")) n -= 10; if (poder(P, y, "kabuto_armor")) n = Math.floor(n / 20) * 10; if (P.E.js.some(J => J.mesa.some(o => o.activa && poder(P, o, "relaxing_scent") && ladoDe(P, o) >= 0))) n = Math.ceil(n / 20) * 10;
@@ -243,7 +243,7 @@
       fallar(P, g) { g.n = 0; g.fallo = true; g.pila = g.pila.filter(s => s.sea); g.luego = g.luego.filter(s => s.sea); log(P, "El ataque no hace nada."); }, puro(P, g, s) { if (s.k === "todo") g.puro = true; else { g.r = false; if (s.k !== "r") g.w = false; } },
       pagar(P, g, s) {
         const x = enMesa(P, g.x); if (!x) return; let l; if (s.libre) { l = []; const hay = (x.energias || []).filter(e => da(P, x, e, s.f)); for (let k = 0; k < Math.min(s.tope || 99, hay.length); k++) { const u = elige(P, g, { ops: unicas(hay.filter(e => !l.includes(e))), libre: true, titulo: "Descarta Energías si quieres", mal: true }); if (u === null) break; l.push(hay.find(e => e.uid === u)); } }
-        else l = s.todo ? (x.energias || []).filter(e => da(P, x, e, s.f)) : eligeEnergias(P, g, x, s.n * veces(P, g, s.por), s.f); g.pagadas = l.length; if (s.falla && l.length < s.n) return HACER.fallar(P, g); soltarEnergias(P, g.j, x, l, s.mano ? "mano" : "cementerio");
+        else { l = s.todo ? (x.energias || []).filter(e => da(P, x, e, s.f)) : eligeEnergias(P, g, x, s.n * veces(P, g, s.por), s.f); if (s.salvo_coste) l = l.slice((g.a && g.a.pide && g.a.pide[s.f]) || 0); } g.pagadas = l.length; if (s.falla && l.length < s.n) return HACER.fallar(P, g); soltarEnergias(P, g.j, x, l, s.mano ? "mano" : "cementerio");
       },
       si(P, g, s) { g.pila.unshift(...((cumple(P, g, s.c) ? s.si : s.no) || [])); }, ya() {},
       atrapar_antes(P, g, s) { HACER.atrapar(P, g, s); },
@@ -257,15 +257,15 @@
       },
       limpiar(P, g, s) { const i = s.a === "activo" ? laActiva(P, g.j) : enMesa(P, s.a === "rival" ? g.y : g.x); if (!i || N.legendario(P, g, i)) return; if (!s.s) delete i.quema; if (!i.est) return; if (!s.s) delete i.est; else if (s.s.includes(i.est.s)) { i.est = { ...i.est }; delete i.est.s; if (!i.est.v) delete i.est; } },
       danar(P, g, s) {
-        const x = enMesa(P, g.x), q = s.n * veces(P, g, s.por); if (s.a === "yo" || s.a === "activo") { const i = s.a === "yo" ? x : laActiva(P, g.j); if (i) herir(P, i, q); return; }
+        const x = enMesa(P, g.x), q = s.n * veces(P, g, s.por); if (s.a === "yo" || s.a === "activo") { const i = s.a === "yo" ? x : laActiva(P, g.j); if (i) { const met = g.tipo === "ataque" ? (i.energias || []).filter(e => N.espec(P, e).especial === "metal").length : 0; herir(P, i, Math.max(0, q - 10 * met)); } return; }
         const l = { banca_rival: () => banca(P, 1 - g.j), banca_propia: () => banca(P, g.j), bancas: () => [...banca(P, 1 - g.j), ...banca(P, g.j)], rivales: () => [...jug(P, 1 - g.j).mesa], todos: () => P.E.js.flatMap(J => J.mesa), rival: () => [enMesa(P, g.y)].filter(Boolean) }[s.a]();
         if (s.moneda) g.cruces = 0; const tira = () => { const c = cara(P); if (!c) g.cruces++; return c; }, y0 = enMesa(P, g.y);
-        for (const i of l) if (i !== (s.a === "todos" && s.otros ? x : null) && (!s.f || carta(P, i).faccion === s.f) && (!s.no_f || carta(P, i).faccion !== s.no_f) && (!s.poder || carta(P, i).poderes.length) && (!s.l || s.l.includes(nom(P, i))) && (!s.mismo || y0 && carta(P, i).faccion === carta(P, y0).faccion) && (!s.moneda || tira())) { const m = s.porCada ? s.n * cuenta(P, i, s.porCada === "*" ? "" : s.porCada) : q; if (g.tipo === "ataque" && x) g.h2 = (g.h2 || 0) + golpear(P, x, i, m, { w: false, r: false }); else x && s.wr ? golpear(P, x, i, m) : herir(P, i, m); }
+        for (const i of l) if (i !== (s.a === "todos" && s.otros ? x : null) && (!s.f || carta(P, i).faccion === s.f) && (!s.no_f || carta(P, i).faccion !== s.no_f) && (!s.poder || carta(P, i).poderes.length) && (!s.l || s.l.includes(nom(P, i))) && (!s.mismo || y0 && carta(P, i).faccion === carta(P, y0).faccion) && (!s.moneda || tira())) { const m = s.porCada ? s.n * cuenta(P, i, s.porCada === "*" ? "" : s.porCada) : q; if (g.tipo === "ataque" && x) g.h2 = (g.h2 || 0) + golpear(P, x, i, m, { w: false, r: false }); else x && s.wr ? golpear(P, x, i, m, { ataque: false }) : herir(P, i, m); }
       },
       danar_a(P, g, s) {
         const x = enMesa(P, g.x), l = s.propio ? banca(P, g.j) : s.z === "banca" ? banca(P, 1 - g.j) : jug(P, 1 - g.j).mesa, sel = (s.fijos || []).map(u => enMesa(P, u)).filter(Boolean); if (s.por && !veces(P, g, s.por)) return; for (let k = 0; !s.fijos && k < (s.q || 1); k++) { const i = eligeMesa(P, g, l.filter(i => !sel.includes(i)), `Elige a quién dañar${s.q > 1 ? ` (${k + 1} de ${s.q})` : ""}`, { mal: !!s.propio }); if (!i) break; sel.push(i); }
         if (s.monedas && Y.puedeRepetir(P, g)) { g.pila.unshift({ e: "monedas", n: s.monedas }, { e: "danar_a", n: s.n, por: { k: "caras" }, fijos: sel.map(i => i.uid), puro: s.puro }); return; }
-        let q = s.n * veces(P, g, s.por); if (s.tope) q = Math.min(q, s.tope); if (s.monedas) { q = 0; for (let k = 0; k < s.monedas; k++) if (cara(P)) q += s.n; } for (const i of sel) if (x && g.tipo === "ataque") golpear(P, x, i, q, { w: false, r: false, puro: !!s.puro }); else x && s.wr ? golpear(P, x, i, q) : herir(P, i, q);
+        let q = s.n * veces(P, g, s.por); if (s.tope) q = Math.min(q, s.tope); if (s.monedas) { q = 0; for (let k = 0; k < s.monedas; k++) if (cara(P)) q += s.n; } for (const i of sel) if (x && g.tipo === "ataque") golpear(P, x, i, q, { w: false, r: false, puro: !!s.puro }); else x && s.wr ? golpear(P, x, i, q, { ataque: false }) : herir(P, i, q);
       },
       quitar(P, g, s) {
         const R = s.propio ? g.j : 1 - g.j, q = (s.n || 1) * veces(P, g, s.por); if (!q) return; let l = s.z === "elige" ? jug(P, R).mesa.filter(i => (i.energias || []).length && !Y.protegida(P, g, i)) : s.z === "cada" ? jug(P, R).mesa.filter(i => (i.energias || []).length) : [enMesa(P, g.y)].filter(i => i && (i.energias || []).length);
