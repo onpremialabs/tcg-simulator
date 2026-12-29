@@ -1,11 +1,54 @@
-# TCG SIMULATOR — Pokémon TCG Y Mitos y Leyendas en version web Android
+# TCG Simulator
 
-Juego de cartas coleccionables por turnos que corre entero en el navegador, sin servidor ni
-dependencias, y que también se instala en Android para jugar sin internet. Trae **Mitos y
-Leyendas** (1005 cartas, de El Reto a Espíritu de Dragón) y **Pokémon** (de Base Set a Neo
-Destiny), y permite crear juegos propios.
+Simulador de partidas de **Pokémon TCG** y **Mitos y Leyendas** para **probar mazos y estrategias** en
+combates realistas. Es un proyecto **sin fines comerciales**.
 
-## Pokémon
+Armas un mazo, lo enfrentas a la máquina o a otra persona y ves cómo responde: si las energías o los oros
+llegan a tiempo, qué cartas sobran y qué estrategia aguanta. Funciona en el navegador, sin servidor ni
+dependencias, y en Android sin conexión.
+
+| | Pokémon TCG | Mitos y Leyendas |
+|---|---|---|
+| Cartas | 1123 | 1005 |
+| Ediciones | De Base Set a Neo Destiny, con las promos | De El Reto a Espíritu de Dragón, ocho en total |
+| Mazo | 60 cartas, hasta 4 copias por nombre | 50 cartas, hasta 3 copias |
+| Se gana | Tomando los 6 premios, dejando al rival sin Pokémon o si no puede robar | Vaciando el castillo (el mazo) del rival |
+
+## Para probar mazos y estrategias
+
+- **Arma el mazo** carta a carta con filtros por tipo, rareza, raza o etapa y edición; pega una lista o
+  importa un `.txt`; complétalo automáticamente, o parte de un mazo preconstruido.
+- **Elige el rival**: la máquina con el mazo que quieras, para medir un enfrentamiento concreto.
+- **Cambia y vuelve a probar**: los mazos quedan guardados y se editan cuando quieras.
+- **Mira jugar a la IA contra la IA** para ver cómo se comporta un mazo sin pilotarlo.
+
+También puedes jugar dos personas en el mismo dispositivo o en línea, abrir sobres y completar la
+colección, y crear tus propios juegos.
+
+## Cómo son las partidas
+
+El motor resuelve las reglas y los textos de las cartas: tú decides las jugadas.
+
+**Pokémon TCG**
+
+- Sorteo de quién parte, Pokémon iniciales boca abajo, banca y 6 premios.
+- Una Energía por turno, evoluciones, retirada, debilidad y resistencia.
+- Ataques, Poderes, monedas y estados especiales (dormido, confundido, paralizado, envenenado…).
+- Entrenadores sin límite por turno, un solo Estadio en juego y una Herramienta por Pokémon.
+
+**Mitos y Leyendas**
+
+- Oro inicial, barajar y cortar, mano de 8 cartas y mulligan.
+- Fases de Agrupación, Vigilia, Batalla Mitológica, Fase final y Robar.
+- Aliados, Talismanes, Armas, Tótems y Oros, con sus habilidades.
+- Zonas separadas: líneas de defensa, ataque y apoyo, oro en reserva y pagado, cementerio y castillo.
+
+La máquina sirve para ensayar, pero no juega como un jugador de torneo: los resultados contra ella son
+una referencia, no una medida definitiva de un mazo.
+
+## Capturas
+
+### Pokémon TCG
 
 <table>
 <tr><th>Tablero</th><th>Construcción de mazos</th><th>Apertura de sobres</th></tr>
@@ -16,7 +59,7 @@ Destiny), y permite crear juegos propios.
 </tr>
 </table>
 
-## Mitos y Leyendas
+### Mitos y Leyendas
 
 <table>
 <tr><th>Tablero</th><th>Construcción de mazos</th><th>Apertura de sobres</th></tr>
@@ -26,14 +69,6 @@ Destiny), y permite crear juegos propios.
 <td><img src="docs/capturas/myl-sobres.jpg" alt="Apertura de sobres de Mitos y Leyendas" width="260"></td>
 </tr>
 </table>
-
-## Qué se puede hacer
-
-- **Jugar** contra la IA, dos personas en el mismo dispositivo, con otra persona en línea o mirar IA contra IA.
-- **Armar mazos**: carta a carta con filtros, desde una lista o un archivo `.txt`, completados
-  automáticamente o a partir de los sobres abiertos. Quedan guardados y se pueden editar.
-- **Abrir sobres** y completar la colección.
-- **Crear tu propio juego**: cartas, habilidades, reglas, fases y mazos, o importarlos desde Excel o CSV.
 
 ## Agregar cartas
 
@@ -128,6 +163,12 @@ juego en línea, la importación desde PDF ni la exportación a archivo.
 ```bash
 node --test web/creador/tests/*.test.js
 ```
+
+## Sin fines comerciales
+
+Este es un proyecto de aficionados para practicar. No vende nada y no está afiliado ni respaldado por
+Nintendo, Creatures, GAME FREAK, The Pokémon Company, Fénix Entertainment ni los actuales titulares de
+Mitos y Leyendas. Los nombres, textos, ilustraciones y marcas de las cartas pertenecen a sus dueños.
 
 ## Licencia
 
