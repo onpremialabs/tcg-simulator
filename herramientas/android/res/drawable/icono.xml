@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icono propio: una carta con un rombo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+  <path android:fillColor="#2C1B13" android:pathData="M4,4h40v40h-40z" />
+  <path android:fillColor="#E3B04B" android:pathData="M13,8h22v32h-22z" />
+  <path android:fillColor="#2C1B13" android:pathData="M24,15l7,9l-7,9l-7,-9z" />
+</vector>

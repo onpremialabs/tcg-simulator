@@ -1,0 +1,149 @@
+"use strict";
+/* Juegos pequeños e inventados que solo usan las pruebas: cubren las reglas que un juego subido puede elegir. */
+const C = require("../catalogo.js"), PL = require("../plantillas.js");
+const de = id => { const { tema, reglas, fases, facciones, palabras } = PL.bases.find(b => b.id === id).crear(); return { tema, reglas, fases, facciones, palabras }; };
+let s = 0;
+const h = (cuando, efecto, n, objetivo, x) => ({ cuando, efecto, n, objetivo, ...x });
+const k = (id, nombre, tipo, coste, fuerza, vida, faccion, motivo, palabras, habilidades, rareza, ambiente) => ({ id, nombre, tipo, coste, fuerza, vida, faccion, motivo, palabras: palabras || [], habilidades: habilidades || [], rareza: rareza || "comun", ambiente: ambiente || "", semilla: ++s * 37 });
+const E = "al_entrar";
+const mazo = (j, nombre, f) => C.completarMazo(j, { id: C.id("m"), nombre, cartas: {} }, f);
+function mitos() {
+  const j = C.normalizar({
+    id: "mitos_del_sur", nombre: "Mitos del Sur", descripcion: "Tu mazo es tu castillo: cada golpe bota cartas y pierdes cuando se vacía. Gana la criatura más fuerte y la diferencia daña al rival.",
+    ...de("mitos"),
+    cartas: [
+      k("oro", "Oro", "recurso", 0, 0, 1, "tierra", "cristal", [], [], "comun", "Riqueza de la tierra."),
+      k("cuero", "El Cuero", "criatura", 3, 4, 1, "bestia", "ola", [], [], "comun", "Se extiende sobre el lago como una manta."),
+      k("colocolo", "Colo Colo", "criatura", 1, 1, 1, "bestia", "ojo", [], [h("al_morir", "robar", 1)], "comun", "Nace de un huevo de gallo."),
+      k("alicanto", "Alicanto", "criatura", 2, 2, 1, "bestia", "cristal", [], [h(E, "robar", 1)], "rara", "Guía al minero honrado."),
+      k("camahueto", "Camahueto", "criatura", 5, 5, 1, "bestia", "ola", [], [h("al_atacar", "potenciar", 1, "si_misma")], "rara", "Baja al mar rompiéndolo todo."),
+      k("piuchen", "Piuchén", "criatura", 3, 3, 1, "bestia", "luna", ["drenar", "esquiva"], [], "rara", "Silba antes de morder."),
+      k("guallipen", "Guallipén", "criatura", 2, 3, 1, "bestia", "bosque", [], [], "comun", "Mitad oveja, mitad ternero."),
+      k("carbunclo", "Carbunclo", "criatura", 1, 1, 1, "bestia", "llama", ["prisa"], [], "comun", "Una luz que huye entre las piedras."),
+      k("pincoya", "La Pincoya", "criatura", 2, 1, 1, "espiritu", "ola", [], [h(E, "curar", 3, "propio")], "rara", "Si baila mirando al mar, habrá abundancia."),
+      k("anchimallen", "Anchimallén", "criatura", 2, 2, 1, "espiritu", "llama", ["prisa"], [], "comun", "Fuego pequeño que corre por el campo."),
+      k("caleuche", "El Caleuche", "criatura", 6, 6, 1, "espiritu", "barco", ["esquiva"], [h(E, "devolver", 0, "criatura_rival")], "epica", "Navega iluminado bajo el agua."),
+      k("pillan", "Pillán", "criatura", 5, 5, 1, "espiritu", "volcan", ["inmune"], [h("inicio_turno", "moler", 1)], "epica", "Vive en el volcán."),
+      k("llorona", "Llorona", "criatura", 3, 2, 1, "espiritu", "espectro", ["barrera"], [h(E, "descartar", 1)], "comun", "Su llanto se oye junto al río."),
+      k("trauco", "El Trauco", "criatura", 3, 3, 1, "brujo", "bosque", ["letal"], [], "rara", "Su mirada basta."),
+      k("fiura", "La Fiura", "criatura", 2, 2, 1, "brujo", "bosque", [], [h(E, "debilitar", 1, "criatura_rival")], "comun", "Aliento que tuerce los huesos."),
+      k("invunche", "Invunche", "criatura", 4, 5, 1, "brujo", "ojo", [], [h("al_morir", "moler", 2)], "rara", "Guarda la cueva de los brujos."),
+      k("voladora", "La Voladora", "criatura", 2, 2, 1, "brujo", "luna", ["esquiva"], [], "comun", "Lleva recados convertida en bauda."),
+      k("kalku", "Kalku", "criatura", 4, 3, 1, "brujo", "ojo", [], [h(E, "destruir", 0, "azar_rival")], "epica", "Heredó el oficio."),
+      k("caicai", "Cai-Cai Vilu", "criatura", 7, 8, 1, "serpiente", "serpiente", [], [h(E, "moler", 4)], "epica", "Levantó las aguas."),
+      k("trentren", "Tren-Tren Vilu", "criatura", 7, 7, 1, "serpiente", "serpiente", ["inmune"], [h(E, "curar", 5, "propio")], "epica", "Alzó los cerros para salvarlos."),
+      k("culebron", "Culebrón", "criatura", 4, 5, 1, "serpiente", "serpiente", [], [], "comun", "Cuida entierros de plata."),
+      k("basilisco", "Basilisco", "criatura", 3, 2, 1, "serpiente", "ojo", ["letal", "barrera"], [], "rara", "Cresta de gallo, cuerpo de culebra."),
+      k("lampalagua", "Lampalagua", "criatura", 2, 2, 1, "serpiente", "ola", [], [h(E, "moler", 1)], "comun", "Se bebe los ríos."),
+      k("machitun", "Machitún", "hechizo", 2, 0, 1, "tierra", "llama", [], [h(E, "curar", 5, "propio")], "comun", "El kultrún marca el paso."),
+      k("nguillatun", "Nguillatún", "hechizo", 2, 0, 1, "tierra", "bosque", [], [h(E, "robar", 2)], "comun", "Rogativa de toda la comunidad."),
+      k("maldicion", "Maldición", "hechizo", 3, 0, 1, "brujo", "ojo", [], [h(E, "destruir", 0, "criatura_rival")], "rara", "Nadie supo quién la echó."),
+      k("maremoto", "Maremoto", "hechizo", 4, 0, 1, "serpiente", "ola", [], [h(E, "debilitar", 2, "todas_rivales")], "epica", "Primero el mar se recoge."),
+      k("canelo", "Canelo sagrado", "reliquia", 3, 0, 1, "tierra", "bosque", [], [h("continua", "potenciar", 1, "todas_propias")], "rara", "El árbol de las machis."),
+    ],
+  });
+  j.mazos = [mazo(j, "Bestias y espíritus", ["bestia", "espiritu", "tierra"]), mazo(j, "Brujos y serpientes", ["brujo", "serpiente", "tierra"])];
+  return j;
+}
+function duelo() {
+  const j = C.normalizar({
+    id: "duelo_rapido", nombre: "Duelo Rápido", descripcion: "Partidas cortas a 20 puntos. La energía crece sola y cada criatura elige a quién ataca.",
+    ...de("duelo"), palabras: [...de("duelo").palabras, { id: "chatarra", nombre: "Chatarra", regla: "", habilidades: [h("al_morir", "invocar", 1, "", { carta: "tuerca" })] }],
+    cartas: [
+      k("tuerca", "Tuerca viva", "criatura", 1, 1, 1, "automata", "engranaje", [], [], "comun", "Lo que sobra, camina."),
+      k("centinela", "Centinela de bronce", "criatura", 2, 1, 4, "automata", "torre", ["guardian"], [], "comun", "No duerme, solo se oxida."),
+      k("chispero", "Chispero veloz", "criatura", 1, 2, 1, "automata", "llama", ["prisa"], [], "comun"),
+      k("forjador", "Forjador de chispas", "criatura", 3, 2, 3, "automata", "llama", [], [h("activada", "potenciar", 1, "criatura_propia", { coste: 1 })], "rara"),
+      k("coloso", "Coloso de hierro", "criatura", 5, 5, 6, "automata", "torre", ["guardian"], [], "rara"),
+      k("excavadora", "Excavadora", "criatura", 4, 5, 3, "automata", "engranaje", ["arrollar"], [], "comun"),
+      k("armadillo", "Armadillo mecánico", "criatura", 3, 3, 2, "automata", "engranaje", ["chatarra", "barrera"], [], "rara"),
+      k("titan", "Titán del ocaso", "criatura", 7, 7, 7, "automata", "volcan", ["arrollar", "chatarra"], [], "epica", "Su sombra llega antes."),
+      k("vigia", "Vigía espectral", "criatura", 3, 2, 3, "fantasma", "espectro", [], [h(E, "robar", 1)], "comun"),
+      k("asaltante", "Asaltante sombrío", "criatura", 2, 3, 2, "fantasma", "espada", [], [], "comun"),
+      k("susurro", "Susurro", "criatura", 2, 2, 2, "fantasma", "espectro", ["esquiva"], [], "comun"),
+      k("banshee", "Banshee", "criatura", 4, 3, 3, "fantasma", "luna", [], [h(E, "silenciar", 0, "criatura_rival")], "rara"),
+      k("vampiro", "Conde pálido", "criatura", 5, 4, 5, "fantasma", "luna", ["drenar"], [], "epica"),
+      k("eco", "Eco", "criatura", 1, 1, 2, "fantasma", "espectro", [], [h("al_morir", "robar", 1)], "comun"),
+      k("homunculo", "Homúnculo", "criatura", 2, 2, 3, "alquimia", "cristal", [], [], "comun"),
+      k("boticaria", "Boticaria", "criatura", 3, 2, 4, "alquimia", "cristal", [], [h("fin_turno", "curar", 1, "propio")], "rara"),
+      k("limo", "Limo corrosivo", "criatura", 3, 1, 3, "alquimia", "ojo", ["letal"], [], "rara"),
+      k("quimera", "Quimera", "criatura", 6, 5, 5, "alquimia", "serpiente", ["prisa"], [h(E, "danar", 2, "todas_rivales")], "epica"),
+      k("descarga", "Descarga", "hechizo", 2, 0, 1, "automata", "llama", [], [h(E, "danar", 3, "cualquiera")], "comun"),
+      k("purga", "Purga", "hechizo", 4, 0, 1, "alquimia", "volcan", [], [h(E, "destruir", 0, "criatura_rival")], "rara"),
+      k("centella", "Centella doble", "hechizo", 3, 0, 1, "fantasma", "luna", [], [h(E, "robar", 2)], "comun"),
+      k("tonico", "Tónico", "hechizo", 1, 0, 1, "alquimia", "cristal", [], [h(E, "curar", 4, "propio")], "comun"),
+      k("estandarte", "Estandarte de cobre", "reliquia", 3, 0, 1, "automata", "espada", [], [h("continua", "potenciar", 1, "todas_propias")], "epica"),
+      k("alambique", "Alambique", "reliquia", 2, 0, 1, "alquimia", "cristal", [], [h("activada", "danar", 1, "cualquiera", { coste: 2 })], "rara"),
+    ],
+  });
+  j.mazos = [mazo(j, "Taller de autómatas", ["automata"]), mazo(j, "Niebla y veneno", ["fantasma", "alquimia"])];
+  return j;
+}
+function liga() {
+  const at = (nombre, coste, propias, dano, hab) => ({ nombre, coste, propias, dano, hab: hab || null });
+  const b = (id, nombre, faccion, motivo, ps, debil, retirada, ataques, de, rareza) => ({ ...k(id, nombre, "criatura", 0, 0, ps, faccion, motivo, [], [], rareza || (de ? "rara" : "comun")), debil, retirada, ataques, evolucionaDe: de || "" });
+  const en = (id, n, f, m) => k(id, "Energía " + n, "recurso", 0, 0, 1, f, m), x = (id, n, f, m, ...hs) => k(id, n, "hechizo", 0, 0, 1, f, m, [], hs);
+  const j = C.normalizar({
+    id: "liga_de_bestias", nombre: "Liga de Bestias", descripcion: "Estilo Pokémon. Una criatura activa pelea y las demás esperan en la banca. Une energías para pagar ataques, evoluciona y toma los seis premios.",
+    ...de("liga"),
+    cartas: [
+      en("e_fuego", "fuego", "fuego", "llama"), en("e_agua", "agua", "agua", "ola"), en("e_planta", "planta", "planta", "bosque"), en("e_rayo", "rayo", "rayo", "cristal"),
+      b("brasin", "Brasín", "fuego", "llama", 60, "agua", 1, [at("Chispazo", 1, 1, 10), at("Mordisco tibio", 2, 1, 30)]),
+      b("fogarro", "Fogarro", "fuego", "llama", 90, "agua", 2, [at("Llamarada", 2, 2, 50)], "brasin"),
+      b("volcanteo", "Volcanteo", "fuego", "volcan", 130, "agua", 3, [at("Erupción", 4, 3, 110)], "fogarro", "epica"),
+      b("cenizo", "Cenizo", "fuego", "espectro", 70, "agua", 1, [at("Tizne", 1, 0, 20), at("Rescoldo", 3, 2, 50)]),
+      b("gotin", "Gotín", "agua", "ola", 60, "rayo", 1, [at("Salpicar", 1, 1, 10, h("al_atacar", "robar", 1)), at("Chorro", 2, 1, 30)]),
+      b("marejo", "Marejo", "agua", "ola", 100, "rayo", 2, [at("Marea", 3, 2, 60)], "gotin"),
+      b("buzarron", "Buzarrón", "agua", "ojo", 80, "rayo", 2, [at("Presión", 2, 1, 30), at("Hundir", 4, 2, 70)]),
+      b("hielaco", "Hielaco", "agua", "cristal", 70, "rayo", 1, [at("Escarcha", 1, 1, 20)]),
+      b("brotin", "Brotín", "planta", "bosque", 60, "fuego", 1, [at("Raicilla", 1, 1, 10, h("al_atacar", "curar", 10, "si_misma")), at("Hojazo", 2, 1, 30)]),
+      b("matorro", "Matorro", "planta", "bosque", 90, "fuego", 2, [at("Enredadera", 2, 1, 40), at("Espinas", 3, 2, 60)], "brotin"),
+      b("robledal", "Robledal", "planta", "torre", 140, "fuego", 4, [at("Aplastar", 4, 3, 100)], "matorro", "epica"),
+      b("esporal", "Esporal", "planta", "ojo", 70, "fuego", 1, [at("Esporas", 1, 0, 20), at("Drenaje", 3, 2, 40, h("al_atacar", "curar", 20, "si_misma"))]),
+      b("chispin", "Chispín", "rayo", "cristal", 50, "planta", 0, [at("Estática", 1, 1, 20), at("Descarga", 2, 2, 30)]),
+      b("tronador", "Tronador", "rayo", "espada", 90, "planta", 1, [at("Trueno", 3, 2, 80)], "chispin"),
+      b("voltiave", "Voltiave", "rayo", "luna", 70, "planta", 0, [at("Picada", 1, 0, 20), at("Relámpago", 3, 2, 50)]),
+      b("imanudo", "Imanudo", "rayo", "engranaje", 80, "planta", 2, [at("Imán", 2, 1, 30), at("Sobrecarga", 4, 2, 80)]),
+      x("profe", "Consejo del profesor", "rayo", "ojo", h(E, "robar", 3)), x("pocion", "Poción", "planta", "cristal", h(E, "curar", 30, "criatura_propia")),
+      x("entrenar", "Entrenamiento", "fuego", "espada", h(E, "robar", 2)), x("gran_pocion", "Venda de hojas", "agua", "bosque", h(E, "curar", 20, "todas_propias")),
+    ],
+  });
+  const m = (nombre, l) => ({ id: C.id("m"), nombre, cartas: l });
+  j.mazos = [
+    m("Brasas y hojas", { e_fuego: 11, e_planta: 11, brasin: 4, fogarro: 3, volcanteo: 2, cenizo: 3, brotin: 4, matorro: 3, robledal: 1, esporal: 3, profe: 4, entrenar: 4, pocion: 4, gran_pocion: 3 }),
+    m("Mareas y truenos", { e_agua: 11, e_rayo: 11, gotin: 4, marejo: 3, buzarron: 2, hielaco: 3, chispin: 4, tronador: 3, voltiave: 3, imanudo: 1, profe: 4, entrenar: 4, pocion: 4, gran_pocion: 3 }),
+  ];
+  return j;
+}
+function arcano() {
+  const m = (id, n, nivel, atk, def, f, mo, ps, hs, r) => k(id, n, "criatura", nivel, atk, def, f, mo, ps, hs, r), H = (id, n, f, mo, r, ...hs) => k(id, n, "hechizo", 0, 0, 1, f, mo, [], hs, r), T = (id, n, f, mo, r, ...hs) => k(id, n, "trampa", 0, 0, 1, f, mo, [], hs, r);
+  const j = C.normalizar({
+    id: "duelo_arcano", nombre: "Duelo Arcano", descripcion: "Estilo Yu-Gi-Oh. 8000 puntos, una invocación por turno, tributos para los niveles altos, posición de ataque o defensa y trampas boca abajo.",
+    ...de("arcano"),
+    cartas: [
+      m("cria", "Cría de dragón", 3, 1400, 1200, "dragon", "llama"), m("wyverno", "Wyverno rojo", 4, 1900, 1200, "dragon", "volcan", ["arrollar"]), m("sierpe", "Sierpe de cobre", 4, 1600, 1800, "dragon", "serpiente", [], [h(E, "danar", 200, "rival")]),
+      m("dracocorona", "Dragón de la corona", 6, 2400, 2000, "dragon", "volcan", [], [], "rara"), m("tirano", "Tirano del cielo rojo", 8, 3000, 2500, "dragon", "volcan", ["arrollar"], [], "epica"),
+      m("escudero", "Escudero de hierro", 3, 800, 2000, "guerrero", "torre"), m("lancera", "Lancera del alba", 4, 1700, 1000, "guerrero", "espada", ["arrollar"]), m("duelista", "Duelista errante", 4, 1900, 600, "guerrero", "espada"),
+      m("capitan", "Capitana del bastión", 5, 2200, 1800, "guerrero", "torre", [], [h(E, "potenciar", 300, "todas_propias")], "rara"),
+      m("aprendiz", "Aprendiz arcano", 3, 1200, 1100, "hechicero", "ojo", [], [h(E, "robar", 1)]), m("oraculo", "Oráculo velado", 4, 1400, 1600, "hechicero", "ojo", [], [h("activada", "danar", 200, "rival", { coste: 0 })], "rara"), m("ilusion", "Ilusionista", 4, 1000, 1000, "hechicero", "luna", ["esquiva"]),
+      m("archimago", "Archimago del eclipse", 7, 2600, 2100, "hechicero", "luna", ["inmune"], [h(E, "destruir", 0, "criatura_rival")], "epica"),
+      m("esqueleto", "Esqueleto centinela", 2, 700, 1500, "no_muerto", "espectro", ["barrera"]), m("necrofago", "Necrófago", 4, 1600, 800, "no_muerto", "espectro", [], [h("al_morir", "danar", 200, "rival")]), m("liche", "Liche antiguo", 6, 2300, 1900, "no_muerto", "espectro", [], [h("inicio_turno", "danar", 200, "rival")], "rara"), m("banshi", "Dama del cementerio", 4, 1500, 1400, "no_muerto", "luna", [], [h(E, "debilitar", 400, "criatura_rival")]),
+      H("rayo", "Fisura arcana", "hechicero", "cristal", "rara", h(E, "destruir", 0, "criatura_rival")), H("codicia", "Cofre de sabiduría", "hechicero", "ojo", "rara", h(E, "robar", 2)), H("filo", "Filo encantado", "guerrero", "espada", "comun", h(E, "potenciar", 500, "criatura_propia")), H("bola", "Bola de brasas", "dragon", "llama", "comun", h(E, "danar", 600, "rival")), H("curacion", "Cáliz de alivio", "hechicero", "cristal", "comun", h(E, "curar", 1000, "propio")),
+      T("foso", "Foso oculto", "guerrero", "torre", "comun", h("rival_invoca", "destruir", 0, "causante")), T("espejo", "Muro de espejos", "hechicero", "cristal", "epica", h("rival_ataca", "destruir", 0, "todas_rivales"), h("rival_ataca", "detener", 0)), T("cadenas", "Cadenas del sepulcro", "no_muerto", "espectro", "comun", h("rival_ataca", "debilitar", 700, "causante")), T("bastion", "Bastión fugaz", "guerrero", "torre", "comun", h("rival_ataca", "detener", 0), h("rival_ataca", "curar", 500, "propio")),
+    ],
+  });
+  const z = (nombre, cartas) => ({ id: C.id("m"), nombre, cartas }), comun = { rayo: 2, codicia: 2, filo: 2 };
+  j.mazos = [
+    z("Furia de dragones", { cria: 3, wyverno: 3, sierpe: 3, dracocorona: 2, tirano: 2, lancera: 3, duelista: 3, escudero: 1, capitan: 2, ...comun, rayo: 3, codicia: 3, bola: 1, foso: 3, bastion: 3, espejo: 2 }),
+    z("Noche del sepulcro", { esqueleto: 3, necrofago: 3, banshi: 3, liche: 2, aprendiz: 3, oraculo: 3, ilusion: 3, archimago: 2, sierpe: 1, ...comun, curacion: 2, filo: 3, cadenas: 3, foso: 3, espejo: 2 }),
+  ];
+  for (const q of j.mazos) { let n = Object.values(q.cartas).reduce((a, b) => a + b, 0); if (n < 40) Object.assign(q, C.completarMazo(j, q)); }
+  return j;
+}
+function blanco() {
+  const j = C.normalizar({ nombre: "Mi juego", descripcion: "", ...de("blanco"),
+    cartas: [k("a", "Recluta", "criatura", 1, 1, 2, "sol", "espada"), k("b", "Escudera", "criatura", 2, 2, 3, "sol", "torre", ["guardian"]), k("c", "Jinete", "criatura", 3, 3, 2, "sol", "volcan", ["prisa"]), k("d", "Acechador", "criatura", 2, 3, 1, "sombra", "luna"), k("e", "Bestia", "criatura", 4, 4, 5, "sombra", "bosque"), k("f", "Fuego breve", "hechizo", 2, 0, 1, "sol", "llama", [], [h(E, "danar", 2, "cualquiera")]), k("g", "Lectura", "hechizo", 2, 0, 1, "sombra", "ojo", [], [h(E, "robar", 2)])] });
+  j.mazos = [mazo(j, "Mazo A", ["sol"]), mazo(j, "Mazo B", ["sombra"])];
+  return j;
+}
+module.exports = [...PL, ...[["mitos", "Mitos del Sur", mitos], ["liga", "Liga de Bestias", liga], ["arcano", "Duelo Arcano", arcano], ["duelo", "Duelo Rápido", duelo], ["blanco", "Básico", blanco]].map(([id, nombre, crear]) => ({ id, nombre, crear }))];
