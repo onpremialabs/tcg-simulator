@@ -39,8 +39,6 @@ En un teléfono hace falta servirla: el archivo suelto no encuentra los demás.
   de cartas. Los que creas aparecen ahí mismo. La guía «Cómo se juega» se redacta sola desde las reglas.
 - **Jugar**: contra la IA, dos personas en un dispositivo, otra persona en línea o IA contra IA.
   El laboratorio simula 200 partidas y muestra qué mazo o carta pesa demasiado.
-- **Sobres**: se rasgan y se ven carta a carta, sin límite, por edición. Los de Pokémon traen 11: 7 comunes (2 Energías básicas si la expansión las tiene), 3 infrecuentes y 1 rara, holográfica en uno de cada tres; los de Mitos y Leyendas, 6 Vasallas, 1 Oro, 3 Cortesanas y 1 Real. `efectos.js` pone partículas, destello y sonido. El envoltorio es original y admite imagen propia. Con lo que sale se arma un mazo.
-  y uno por día. La colección es de este navegador y no limita los mazos.
 
 ## Subir reglas y cartas
 
@@ -58,7 +56,7 @@ El navegador de quien crea la sala manda: valida cada jugada y envía al otro so
   No hay servidor de retransmisión, así que algunas redes móviles pueden impedirla.
 
 Los proyectos se guardan en el navegador (IndexedDB). Exporta el JSON para respaldarlos.
-El formato es propio (`taller-tcg/1`) y todavía no es intercambiable con `juegos/<id>/juego.json`.
+El formato es propio (`taller-tcg/1`).
 
 ## Añadir un efecto
 
@@ -94,8 +92,7 @@ cartas extra por mano repetida y la muerte súbita salen de las otras dos fuente
 Se roban 8 cartas (la guía dice 7), se apartan 6 premios y se ponen activo y banca boca abajo; luego se lanza la moneda
 y quien gana elige si va primero. Las dos cosas se cambian en Reglas: cartas iniciales y «Moneda al principio».
 
-Diferencias con la mesa: el premio se toma solo (están boca abajo); si el atacante puede elegir estado, se aplica el más fuerte; los bebés no evolucionan a su básico; las
-promocionales no están. Nombres e ilustraciones son de Nintendo, Creatures, GAME FREAK y The Pokémon
+Diferencias con la mesa: el premio se toma solo (están boca abajo); si el atacante puede elegir estado, se aplica el más fuerte; los bebés no evolucionan a su básico. Nombres e ilustraciones son de Nintendo, Creatures, GAME FREAK y The Pokémon
 Company: solo para uso privado.
 
 ## Cartas de Primera Era

@@ -1,2 +1,0 @@
-# Herramientas de desarrollo (no necesarias para jugar)
-graphifyy>=0.9   # `graphify update .` genera el grafo de conocimiento del proyecto
