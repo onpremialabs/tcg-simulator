@@ -164,7 +164,7 @@
       copiar(P, g, s) {
         const R = 1 - g.j, sirve = a => !a.x && !/"copiar"/.test(JSON.stringify(a.pasos)) && (!a.si || cumple(P, g, a.si)) && (!a.banca || hueco(P, g.j)), de = i => ataquesEn(P, i).map(x => x.a).filter(sirve); const x = enMesa(P, g.x), u = x && (enMesa(P, g.y) || {}).ultimo, propio = s.a === "debajo" ? (x && x.debajo || []).flatMap(b => P.idx[b.c].ataques) : s.a === "ultimo" ? u && u.a && u.t === P.E.turno - 1 && !x.nueva ? [(P.idx[u.a.split(":")[0]] || { ataques: [] }).ataques[+u.a.split(":")[1]]].filter(Boolean) : [] : null; const y = propio ? null : s.a === "rivales" ? eligeMesa(P, g, jug(P, R).mesa.filter(i => de(i).length), "Elige de quién copias el ataque") : enMesa(P, g.y), l = propio ? propio.filter(sirve) : y ? de(y) : [];
         if (!l.length) { log(P, "No hay ningún ataque que copiar."); return; } const a = l[opcion(P, g, "Elige el ataque que copias", l.map(a => `${a.nombre}${a.cifra ? ": " + a.cifra : ""}`))]; if (!a) return;
-        g.n = a.dano; g.a = { coste: a.coste, pide: a.pide || {} }; log(P, `Copia ${a.nombre}.`); g.pila.unshift(...a.pasos.filter(p => s.todo || p.e !== "pagar" || p.libre || p.por));
+        g.n = a.dano; g.a = { coste: a.coste, pide: a.pide || {} }; log(P, `Copia ${a.nombre}.`); g.pila.unshift(...a.pasos);
       },
       /* --- Poderes --- */
       huir(P, g) { const y = enMesa(P, g.y), R = 1 - g.j; if (!y || !y.activa) return; const i = eligeMesa(P, g, banca(P, R), `Flee: ¿quién sustituye a ${nom(P, y)}?`, { j: R, libre: true }); if (!i || !frente(P, R, i)) return; y.efs = [...(y.efs || []), { r: "escudo", hasta: P.E.turno }]; g.y = 0; },

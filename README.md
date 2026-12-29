@@ -158,6 +158,10 @@ sudo apt-get install aapt apksigner zipalign dalvik-exchange android-sdk-platfor
 herramientas/android/construir.sh tcg-simulator.apk
 ```
 
+En **macOS**, con el Android SDK instalado (`~/Library/Android/sdk`), usa
+`herramientas/android/construir-mac.sh [salida.apk]`: arma el entorno (build-tools con `aapt` y
+`dx`, un `android.jar`, y certifi para bajar las tipografías) y llama al script anterior.
+
 La app se firma con la llave `~/.taller-android.keystore` (o la que indique `$LLAVE`). Guárdala:
 para actualizar sin perder los mazos hay que firmar siempre con la misma. En la app no están la importación desde PDF ni la
 exportación a archivo.

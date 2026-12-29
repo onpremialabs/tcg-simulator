@@ -189,6 +189,59 @@ test("Pilfer, Return Home, Incinerate, Prophecy, Terrorize y Sweet Scent", () =>
   P = ataque("Bayleef", "Sweet Scent"); P.a.dano = 30; P.b.dano = 30; P.ya([true]); ok.deepEqual([P.a.dano, P.b.dano], [10, 30]); P = ataque("Bayleef", "Sweet Scent"); P.a.dano = 30; P.b.dano = 30; P.ya([false]); ok.deepEqual([P.a.dano, P.b.dano], [30, 10]);
 });
 
+/* --- Metal Energy (reglas del formato Base a Neo) --- */
+test("Metal Energy también reduce en 10 el daño propio de un ataque (recoil)", () => {
+  const P = mesa("Chansey", "Chansey"); P.a.energias = [{ uid: 7001, c: de("Metal Energy") }]; P.paga("Double-edge"); combate(P); P.ataca("Double-edge");
+  ok.equal(P.b.dano, 70, "al defensor"); ok.equal(P.a.dano, 70, "a sí mismo");
+});
+test("Metal Energy no reduce el daño de un Poder (Dark Golbat)", () => {
+  const P = mesa("Zubat", "Chansey"); P.a.nueva = false; P.b.energias = [{ uid: 7002, c: de("Metal Energy") }];
+  const g = P.pon(0, "Dark Golbat", "mano"); P.haz({ t: "jugar", uid: g.uid, objetivo: P.a.uid }); while (P.E.pendiente) P.haz(M.acciones(P)[0]);
+  ok.equal(P.b.dano, 10);
+});
+
+/* --- Estadios y Herramientas de Neo que faltaban por cubrir --- */
+test("Healing Field: con cara cura 20 al activo, una vez por turno", () => {
+  const P = mesa(CH, CH); P.a.dano = 30; P.sale([true]); const s = P.lanza("Healing Field");
+  ok.ok(puede(P, s)); poder(P, s, "Healing Field"); ok.equal(P.a.dano, 10); ok.ok(!puede(P, s), "una vez por turno");
+  const Q = mesa(CH, CH); Q.a.dano = 30; Q.sale([false]); poder(Q, Q.lanza("Healing Field"), "Healing Field"); ok.equal(Q.a.dano, 30, "con cruz no cura");
+});
+test("Lucky Stadium: con cara roba una carta", () => {
+  const P = mesa(CH, CH); P.sale([true]); const n = P.mano(0).length; poder(P, P.lanza("Lucky Stadium"), "Lucky Stadium"); ok.equal(P.mano(0).length, n + 1);
+  const Q = mesa(CH, CH); Q.sale([false]); const m = Q.mano(0).length; poder(Q, Q.lanza("Lucky Stadium"), "Lucky Stadium"); ok.equal(Q.mano(0).length, m, "con cruz no roba");
+});
+test("Energy Stadium: con cara recupera una Energía básica del descarte", () => {
+  const P = mesa(CH, CH); basura(P, 0, "Fire Energy"); P.sale([true]); poder(P, P.lanza("Energy Stadium"), "Energy Stadium"); while (P.E.pendiente) P.haz(M.acciones(P)[0]);
+  ok.ok(P.mano(0).includes("Fire Energy")); ok.equal(P.E.js[0].cementerio.length, 0);
+});
+test("Radio Tower: mira el mazo sin cambiarlo, una vez por turno", () => {
+  const P = mesa(CH, CH); const mazo = P.E.js[0].mazo.length, mano = P.mano(0).length; const s = P.lanza("Radio Tower");
+  ok.ok(puede(P, s)); poder(P, s, "Radio Tower"); ok.equal(P.E.js[0].mazo.length, mazo); ok.equal(P.mano(0).length, mano); ok.ok(!puede(P, s), "una vez por turno");
+});
+test("Sprout Tower: los ataques de Pokémon incoloros hacen 30 menos", () => {
+  const sin = mesa("Fearow", CH); sin.paga("Drill Peck"); combate(sin); sin.ataca("Drill Peck"); ok.equal(sin.b.dano, 40);
+  const con = mesa("Fearow", CH); con.paga("Drill Peck"); con.lanza("Sprout Tower"); combate(con); con.ataca("Drill Peck"); ok.equal(con.b.dano, 10);
+});
+test("Broken Ground Gym: los básicos pagan una Energía más para retirarse", () => {
+  const P = mesa("Rattata", CH); ok.equal(M.retirada(P, 0), 0); P.lanza("Broken Ground Gym"); ok.equal(M.retirada(P, 0), 1);
+  const Q = mesa("Fearow", CH); const r = M.retirada(Q, 0); Q.lanza("Broken Ground Gym"); ok.equal(M.retirada(Q, 0), r, "las evoluciones no suben");
+});
+test("Rocket's Hideout: los Pokémon Oscuros ganan 20 de vida", () => {
+  const P = mesa("Dark Gyarados", CH); const base = M.vidaMax(P, 0, P.a); P.lanza("Rocket's Hideout"); ok.equal(M.vidaMax(P, 0, P.a), base + 20);
+});
+test("Miracle Berry quita los estados del Pokémon y se descarta", () => {
+  const P = mesa(CH, CH); P.a.armas = [{ uid: 4200, c: de("Miracle Berry"), de: 0 }]; P.a.est = { s: "confundido" }; P.turno();
+  ok.ok(!P.a.est, "sin estados"); ok.ok(!P.a.armas, "se descarta"); ok.ok(P.E.js[0].cementerio.some(i => i.uid === 4200));
+});
+test("Balloon Berry: retirarse no cuesta Energía y la carta se descarta", () => {
+  const P = mesa(CH, CH); const o = P.pon(0, PIKA); P.a.armas = [{ uid: 4300, c: de("Balloon Berry"), de: 0 }];
+  ok.equal(M.retirada(P, 0), 0); P.haz({ t: "retirar", uid: o.uid }); ok.ok(o.activa); ok.ok(P.E.js[0].cementerio.some(i => i.uid === 4300));
+});
+test("Counterattack Claws: al recibir daño, con cara hace 20 al atacante y se descarta", () => {
+  const P = mesa("Rattata", CH); P.b.armas = [{ uid: 4400, c: de("Counterattack Claws"), de: 1 }]; P.paga("Bite"); combate(P); P.sale([true]); P.ataca("Bite");
+  ok.equal(P.a.dano, 20, "el atacante recibe 20"); ok.ok(!P.b.armas, "se descarta"); ok.ok(P.E.js[1].cementerio.some(i => i.uid === 4400));
+});
+
 test("IA contra IA con mazos al azar de Neo y Base: nada se rompe, se pierde ni se duplica", () => {
   const cs = J.cartas.filter(c => /^(Neo|Base|Fossil|Team)/.test(c.edicion)), poke = cs.filter(c => c.tipo === "criatura" && !c.fosil), ent = cs.filter(c => c.tipo !== "criatura" && c.tipo !== "recurso"), en = J.cartas.filter(c => c.tipo === "recurso" && !c.da && c.edicion === "Base Set");
   const mazo = s => { const n = {}; let q = 0; const mas = (c, k) => { n[c.id] = (n[c.id] || 0) + k; q += k; }; for (let k = 0; k < 6; k++) { const l = [poke[(s * 37 + k * 101) % poke.length]]; while (l[0].evolucionaDe) l.unshift(porId[l[0].evolucionaDe]); l.forEach((c, z) => mas(c, z ? 2 : 3)); } for (let k = 0; k < 14; k++) mas(ent[(s * 11 + k * 7) % ent.length], 1); for (let k = 0; q < 60; k++) mas(en[k % en.length], 1); return { cartas: n }; };
