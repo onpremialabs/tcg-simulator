@@ -90,6 +90,12 @@
     x.font = letra; const w = Math.max(r * 2, x.measureText(String(v)).width + r * .9), x0 = a < W / 2 ? a - r : a + r - w; x.fillStyle = papel; caja(x, x0 - m, b - r - m, w + 2 * m, 2 * (r + m), r + m); x.fill(); x.fillStyle = f; caja(x, x0, b - r, w, 2 * r, r); x.fill(); x.fillStyle = tc || "#fff"; x.fillText(v, x0 + w / 2, b + r * dy);
   }
   /* Versión para mano y mesa: ilustración a toda carta y números legibles en un teléfono. */
+  /* Contadores de daño: fichas de 50 y de 10 sobre el Pokémon, como en la mesa. */
+  function fichas(x, dano = 0) {
+    if (!(dano >= 10)) return;
+    const l = [...Array(Math.floor(dano / 50)).fill(50), ...Array(Math.floor(dano % 50 / 10)).fill(10)].slice(0, 10), r = 36;
+    l.forEach((v, i) => { const fila = Math.floor(i / 4), n = Math.min(4, l.length - fila * 4), a = W / 2 + (i % 4 - (n - 1) / 2) * (r * 2 + 8), b = 392 - fila * (r * 2 + 4); x.save(); x.shadowColor = "#000a"; x.shadowBlur = 10; x.shadowOffsetY = 5; disco(x, a, b, r, v === 50 ? "#8e0f14" : "#e8461e"); x.restore(); disco(x, a, b, r - 7, v === 50 ? "#c4161c" : "#ff7a2f"); x.fillStyle = "#fff"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = `800 ${r}px "Alegreya Sans","Gill Sans",sans-serif`; x.fillText(v, a, b + 2); x.textBaseline = "alphabetic"; });
+  }
   function compacta(cv, juego, c, x0) {
     cv.width = W; cv.height = H; const x = cv.getContext("2d"), col = (juego.facciones.find(f => f.id === c.faccion) || juego.facciones[0]).color, im = c.imagen && imgs.get(c.imagen), osc = mez(col, "#0c1216", .68), cri = c.tipo === "criatura", R0 = juego.reglas;
     if (enCamino(juego, c, im)) return espera(x);
@@ -99,6 +105,7 @@
       if (R0.combate === "activa") {
         if (cri && x0.mesa) {
           N(W - 74, 58, x0.vida < c.vida ? "#7a1420" : "#25597d", x0.vida);
+          fichas(x, x0.dano);
           const es = x0.energias || [], q = Math.min(62, (W - 40) / Math.max(1, es.length)); es.forEach((e, i) => { const a = 46 + i * q, b = H - 46; disco(x, a, b, 31, "#fbf6e9"); if (e === "*") { const g2 = x.createLinearGradient(a - 25, b, a + 25, b); ["#d9502b", "#e8bd24", "#4c9a3c", "#2f86d1", "#8d4fa3"].forEach((z, k) => g2.addColorStop(k / 4, z)); e = g2; } disco(x, a, b, 25, e); });
           (x0.estados || []).forEach((s, i) => { const b = 190 + i * 74; x.fillStyle = { v: "#6a2c86", dormido: "#23407a", confundido: "#a34a12", paralizado: "#8a7400", tipo: "#2b5d4a" }[s.k]; x.fillRect(0, b, W, 64); x.fillStyle = "#fff"; x.font = `800 48px "Alegreya Sans","Gill Sans",sans-serif`; x.fillText(s.t, W / 2, b + 48); });
         }

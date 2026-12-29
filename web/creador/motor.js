@@ -99,19 +99,13 @@
   }
   /* Preparativos de Mitos y Leyendas, paso a paso: sorteo, Oro inicial, barajar y cortar, y robar la mano. */
   const conPreparativos = (r, op) => !!(op.preparativos && r.mulligan && r.recursoDelMazo);
-  const MANOS = ["piedra", "papel", "tijeras"], SORTEOS = ["dado", "moneda", ...MANOS];
   const oroDeInicio = c => c.tipo === "recurso" && (!c.habilidades.length || c.palabras.includes("oro_inicial"));
-  function ganaSorteo(P, j, como) {
-    const E = P.E; E.primero = E.activo = j; delete E.manoSorteo; ev(P, "preparativo", { txt: `${como} Empieza ${E.js[j].nombre}.` }); log(P, `${como} Empieza ${E.js[j].nombre}.`); oroInicial(P, j);
-  }
-  function sortearPrimero(P, j, con) {
-    const E = P.E;
-    if (con === "dado") { let a, b; do { a = 1 + Math.floor(azar(E) * 6); b = 1 + Math.floor(azar(E) * 6); } while (a === b); return ganaSorteo(P, a > b ? 0 : 1, `Dados: ${E.js[0].nombre} saca ${a} y ${E.js[1].nombre} saca ${b}.`); }
-    if (con === "moneda") { const x = azar(E) < .5 ? 0 : 1; return ganaSorteo(P, x, `La moneda sale ${x ? "cruz" : "cara"}.`); }
-    if (j === 0) { E.manoSorteo = con; E.pendiente = { t: "sorteo", j: 1, mano: true }; return; }
-    const a = E.manoSorteo, d = (MANOS.indexOf(a) - MANOS.indexOf(con) + 3) % 3, como = `${E.js[0].nombre} saca ${a} y ${E.js[1].nombre} saca ${con}.`;
-    if (!d) { delete E.manoSorteo; ev(P, "preparativo", { txt: `${como} Empate: otra vez.` }); log(P, `${como} Empate.`); E.pendiente = { t: "sorteo", j: 0 }; return; }
-    ganaSorteo(P, d === 1 ? 0 : 1, como);
+  /* Quién parte: cada uno corta su mazo por la mitad y muestra la carta del corte. Parte el primer jugador solo si
+     su coste es mayor que el del rival (los Oros cuestan 0); si no, parte el rival. El mazo queda como estaba. */
+  function sortearPrimero(P) {
+    const E = P.E, cs = E.js.map(J => { const n = J.mazo.length, k = Math.max(0, Math.min(n - 1, Math.floor(n / 2) + Math.floor(azar(E) * 7) - 3)), c = carta(P, J.mazo[k]); return { c: c.id, coste: c.tipo === "recurso" ? 0 : c.coste }; });
+    const j = cs[0].coste > cs[1].coste ? 0 : 1; E.primero = E.activo = j; ev(P, "corte", { cs, j });
+    log(P, `Corte: ${E.js.map((J, k) => `${J.nombre} muestra ${P.idx[cs[k].c].nombre} (coste ${cs[k].coste})`).join(" y ")}. Empieza ${E.js[j].nombre}.`); oroInicial(P, j);
   }
   /* Cada uno busca en su mazo un Oro Inicial o sin habilidad. Solo se pregunta si hay dos o más distintos. */
   function oroInicial(P, j) {
@@ -654,7 +648,7 @@
       if (E.pendiente.t === "descartar") return jug(P, E.pendiente.j).mano.filter(i => !i.bajo).map(i => ({ t: "descartar", uid: i.uid }));
       if (E.pendiente.t === "promover") return jug(P, E.pendiente.j).mesa.map(i => ({ t: "promover", uid: i.uid }));
       if (PASO[E.pendiente.t]) return [{ t: PASO[E.pendiente.t] }];
-      if (E.pendiente.t === "sorteo") return (E.pendiente.mano ? MANOS : SORTEOS).map(con => ({ t: "sorteo", con }));
+      if (E.pendiente.t === "sorteo") return [{ t: "sorteo" }];
       if (E.pendiente.t === "oroInicial") return E.pendiente.ops.map(o => ({ t: "oroInicial", uid: o.uid }));
       if (E.pendiente.t === "cortar") return ["arriba", "medio", "abajo"].map(donde => ({ t: "cortar", donde }));
       if (E.pendiente.t === "orden") return [{ t: "orden", primero: true }, { t: "orden", primero: false }];
@@ -698,7 +692,7 @@
         if (a.t === "pasar" && p.libre) { E.pendiente = p.antes; const m = L.MODOS[p.modo]; if (m && m.pasa) { m.pasa(P, p); comprobar(P); } return ""; } const u = a.uid ?? a.objetivo; if (a.t !== "elegir" || !p.ops.some(o => o.uid === u)) return "Elige una de las opciones";
         E.pendiente = p.antes; decidir(P, p, u); comprobar(P); return "";
       }
-      if (p.t === "sorteo") { if (a.t !== "sorteo" || !(p.mano ? MANOS : SORTEOS).includes(a.con)) return "Elige cómo sortear"; sortearPrimero(P, p.j, a.con); return ""; }
+      if (p.t === "sorteo") { if (a.t !== "sorteo") return "Falta cortar el mazo"; sortearPrimero(P); return ""; }
       if (p.t === "oroInicial") { if (a.t !== "oroInicial" || !p.ops.some(o => o.uid === a.uid)) return "Elige tu Oro inicial"; ponerOroInicial(P, p.j, a.uid); return ""; }
       if (p.t === "cortar") { if (a.t !== "cortar" || !["arriba", "medio", "abajo"].includes(a.donde)) return "Elige dónde cortar"; cortar(P, p.j, a.donde); return ""; }
       if (p.t === "mulligan") {
@@ -872,7 +866,7 @@
     const E = P.E, q = i => ({ uid: i.uid, c: "?" });
     const prep = E.pendiente && P.juego.reglas.bancaInicial && !E.turno && !E.volteadas;
     const p = E.pendiente, tapa = p && p.t === "elegir" && p.j !== j ? { ...p, ops: p.mesa ? p.ops : [], h: null } : p;
-    return { ...E, manoSorteo: undefined, ...(prep && !alInicio(P.juego.reglas) && E.pendiente.t !== "voltear" ? { primero: 0, activo: 0 } : {}), pendiente: tapa, guion: null, espera: [], rng: 0, log: [], ev: [], js: E.js.map((J, k) => ({ ...J, mazo: J.mazo.length, premios: J.premios.length, ...(J.premios.some(p => premioVisto(P, p)) ? { vistos: J.premios.map(p => premioVisto(P, p) ? p.c : "") } : {}), mesa: prep && k !== j ? J.mesa.map(i => ({ ...q(i), activa: i.activa, modF: 0, temF: 0, dano: 0 })) : k !== j && J.mesa.some(i => i.tapada) ? J.mesa.map(i => i.tapada ? { ...i, c: "?" } : i) : J.mesa, ...(J.apartada ? { apartada: J.apartada.map(q) } : {}), mano: k === j || !prep && manoAbierta(P, k) ? J.mano : J.mano.map(q), trampas: k === j ? J.trampas : J.trampas.map(q) })) };
+    return { ...E, ...(prep && !alInicio(P.juego.reglas) && E.pendiente.t !== "voltear" ? { primero: 0, activo: 0 } : {}), pendiente: tapa, guion: null, espera: [], rng: 0, log: [], ev: [], js: E.js.map((J, k) => ({ ...J, mazo: J.mazo.length, premios: J.premios.length, ...(J.premios.some(p => premioVisto(P, p)) ? { vistos: J.premios.map(p => premioVisto(P, p) ? p.c : "") } : {}), mesa: prep && k !== j ? J.mesa.map(i => ({ ...q(i), activa: i.activa, modF: 0, temF: 0, dano: 0 })) : k !== j && J.mesa.some(i => i.tapada) ? J.mesa.map(i => i.tapada ? { ...i, c: "?" } : i) : J.mesa, ...(J.apartada ? { apartada: J.apartada.map(q) } : {}), mano: k === j || !prep && manoAbierta(P, k) ? J.mano : J.mano.map(q), trampas: k === j ? J.trampas : J.trampas.map(q) })) };
   }
   function deVista(juego, v) {
     const P = preparar(juego, { ...v, js: v.js.map((J, k) => ({ ...J, mazo: Array.from({ length: J.mazo }, (_, i) => ({ uid: -1 - i - k * 1000, c: "?" })), premios: Array.from({ length: J.premios }, (_, i) => (J.vistos && J.vistos[i] ? { uid: -5001 - i - k * 1000, c: J.vistos[i], visto: true } : { uid: -5001 - i - k * 1000, c: "?" })) })) });

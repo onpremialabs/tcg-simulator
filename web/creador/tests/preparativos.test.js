@@ -8,19 +8,33 @@ const haz = (P, a) => ok.equal(M.aplicar(P, a), "");
 const hasta = (P, t) => { for (let n = 0; P.E.pendiente && P.E.pendiente.t !== t && n < 20; n++) haz(P, IA.elegir(P)); };
 const total = K => K.mazo.length + K.mano.length + K.recursos.length;
 
-test("se sortea antes de tocar los mazos", () => {
+test("antes de tocar los mazos se cortan para ver quién parte", () => {
   const P = nueva(); ok.equal(P.E.pendiente.t, "sorteo"); ok.deepEqual(P.E.js.map(K => [K.mano.length, K.recursos.length]), [[0, 0], [0, 0]]);
-  ok.deepEqual(M.acciones(P).map(a => a.con), ["dado", "moneda", "piedra", "papel", "tijeras"]);
+  ok.deepEqual(M.acciones(P), [{ t: "sorteo" }]);
 });
 
-test("cada forma de sortear decide quién empieza, y el empate repite", () => {
-  for (const con of ["dado", "moneda"]) { const v = new Set(); for (let s = 1; s < 40; s++) { const P = nueva(s); haz(P, { t: "sorteo", con }); v.add(P.E.primero); } ok.equal(v.size, 2, con); }
-  for (const [a, b, gana] of [["piedra", "tijeras", 0], ["papel", "piedra", 0], ["tijeras", "papel", 0], ["piedra", "papel", 1]]) { const P = nueva(); haz(P, { t: "sorteo", con: a }); ok.equal(M.decide(P), 1); ok.equal(M.vista(P, 1).manoSorteo, undefined); haz(P, { t: "sorteo", con: b }); ok.equal(P.E.primero, gana); }
-  const P = nueva(); haz(P, { t: "sorteo", con: "papel" }); haz(P, { t: "sorteo", con: "papel" }); ok.deepEqual(P.E.pendiente, { t: "sorteo", j: 0 });
+test("parte quien muestra mayor coste; con igual o menor, parte el rival", () => {
+  const vistos = new Set();
+  for (let s = 1; s < 80; s++) {
+    const P = nueva(s), antes = P.E.js.map(K => K.mazo.map(i => i.uid).join()); haz(P, { t: "sorteo" });
+    const e = P.E.ev.find(x => x.t === "corte"), [a, b] = e.cs.map(q => q.coste);
+    for (const q of e.cs) ok.equal(q.coste, P.idx[q.c].tipo === "recurso" ? 0 : P.idx[q.c].coste);
+    ok.equal(P.E.primero, a > b ? 0 : 1); ok.equal(e.j, P.E.primero); vistos.add(a > b ? "gana" : a < b ? "pierde" : "empata");
+    /* El corte solo muestra: ninguna carta cambia de sitio en el mazo (salvo el Oro inicial que se saca). */
+    for (const [k, K] of P.E.js.entries()) { const quedan = new Set(K.mazo.map(i => i.uid)); ok.equal(K.mazo.map(i => i.uid).join(), antes[k].split(",").map(Number).filter(u => quedan.has(u)).join()); }
+  }
+  ok.deepEqual([...vistos].sort(), ["empata", "gana", "pierde"]);
+});
+
+test("las 8 cartas salen de la parte superior del mazo", () => {
+  const P = nueva(5, { empieza: 0 }); hasta(P, "cortar"); haz(P, { t: "cortar", donde: "medio" });
+  /* El último corte es el del rival sobre el mazo 0: arriba es el final de la lista. */
+  const m = P.E.js[0].mazo.map(i => i.uid), k = Math.round(m.length / 2); haz(P, { t: "cortar", donde: "medio" });
+  ok.deepEqual(P.E.js[0].mano.map(i => i.uid), [...m.slice(-k), ...m.slice(0, -k)].slice(-8));
 });
 
 test("Oro sin habilidad en la reserva, corte del rival y 8 cartas", () => {
-  const P = nueva(5), antes = P.E.js.map(total); haz(P, { t: "sorteo", con: "dado" }); hasta(P, "cortar");
+  const P = nueva(5), antes = P.E.js.map(total); haz(P, { t: "sorteo" }); hasta(P, "cortar");
   for (const K of P.E.js) { ok.equal(K.recursos.length, 1); ok.equal(P.idx[K.recursos[0].c].habilidades.length, 0); ok.equal(K.mano.length, 0); }
   const j = M.decide(P), m = P.E.js[1 - j].mazo.map(i => i.uid); haz(P, { t: "cortar", donde: "medio" }); const d = P.E.js[1 - j].mazo.map(i => i.uid); ok.notDeepEqual(d, m); ok.deepEqual([...d].sort(), [...m].sort());
   haz(P, { t: "cortar", donde: "arriba" }); ok.equal(P.E.pendiente.t, "mulligan"); ok.equal(M.decide(P), P.E.primero); ok.deepEqual(P.E.js.map(K => K.mano.length), [8, 8]); ok.deepEqual(P.E.js.map(total), antes);

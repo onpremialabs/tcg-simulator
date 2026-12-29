@@ -40,7 +40,7 @@
       if (ev.length && this.esc) { const vez = this.vez, vivo = () => !this.fin && vez === this.vez; this.ocupado = this.animando = true; this.mostrarJugada(null, null, 0, ev, vivo).then(() => { if (!vivo()) return; this.ocupado = this.animando = false; this.seguir(); }); return; }
       this.sincronizar(); this.aviso(this.P.E.preparativos && !this.P.E.turno ? "Preparativos" : this.preparando() ? this.P.E.pendiente.t === "moneda" ? "¿Quién parte?" : "Preparación" : this.P.E.activo === this.yo && m !== "ver" ? "Empiezas tú" : `Empieza ${this.P.E.js[this.P.E.activo].nombre}`); this.seguir();
     }
-    limpiar() { this.sel = null; this.tributo = null; this.zoom = null; this.objetivo = null; this.manos = false; this.ataque = new Set(); this.pares = {}; this.$("elige").hidden = true; }
+    limpiar() { this.sel = null; this.tributo = null; this.zoom = null; this.objetivo = null; this.ataque = new Set(); this.pares = {}; this.$("elige").hidden = true; }
     tomarLog() { const l = this.P.E.log.splice(0); this.anotar(l); return l; }
     anotar(l) { this.historial.push(...l); if (this.historial.length > 400) this.historial.splice(0, 200); }
     miTurno() { return !this.ocupado && this.P.E.ganador === null && this.op.modo !== "ver" && M.decide(this.P) === this.yo; }
@@ -135,6 +135,7 @@
       else if (x.t === "muere") { const p = this.pos(x.uid); if (p) { E.chispas(...p, "#e8e0d0", 30, .8); const c = E.cartas.get("c" + x.uid); if (c) c.d.gris = 1; await esperar(140); } }
       else if (x.t === "moneda") await this.lanzarMoneda(!!x.c, 850, 450);
       else if (x.t === "reparte") await this.repartir(x);
+      else if (x.t === "corte") await this.cortarMazos(x);
       else if (x.t === "preparativo") { this.mensaje(x.txt); this.$("botones").innerHTML = ""; this.aviso(x.txt.split(". ").pop().replace(/\.$/, "")); await esperar(2200); }
       else if (x.t === "estado") { const i = M.buscar(this.P, x.uid), p = this.pos(x.uid), e = i && i.i.est; if (p && e) this.flotar(p, e.s ? g.Pasos.ESTADOS[e.s] : "Envenenado", "dano"); await esperar(220); }
       else if (x.t === "cambia") { this.sincronizar(); await esperar(260); }
@@ -147,12 +148,28 @@
       else if (x.t === "subita") { this.sincronizar(); this.aviso("Muerte súbita"); await esperar(1200); }
       else if (x.t === "turno") { this.sincronizar(); if (this.op.modo !== "dos" && this.op.modo !== "ver") this.aviso(x.j === this.yo ? "Tu turno" : this.op.modo === "ia" ? "Turno de la IA" : "Turno del rival"); else this.aviso("Turno de " + this.P.E.js[x.j].nombre); await esperar(350); }
     }
-    /* Moneda en 3D que sube, gira y cae por la cara que decidió el motor. Va por JS: así no la apaga el ajuste del sistema. */
+    /* Moneda que sube, gira y cae por la cara que decidió el motor. Solo usa transformaciones planas: las de 3D
+       no se dibujan bien en algunos teléfonos. Va por JS: así no la apaga el ajuste del sistema. */
     async lanzarMoneda(cara, ms, ver, quien) {
-      const m = document.createElement("div"), d = document.createElement("div"), t = document.createElement("p"), fin = 360 * (ms > 1200 ? 7 : 4) + (cara ? 0 : 180); m.className = "moneda" + (quien ? " grande" : ""); const q = this.r.querySelector(".toca"); if (q) q.remove();
-      d.innerHTML = [-4, -2, 0, 2, 4].map(z => `<i style="transform:translateZ(${z}px)"></i>`).join("") + '<b>Cara</b><b class="cruz">Cruz</b>'; d.style.transform = `rotateX(${fin}deg)`; t.textContent = quien ? "Se lanza la moneda" : "Moneda"; m.append(d, t); this.$("flota").append(m);
-      if (Partida.anima && d.animate) d.animate([{ transform: "translateY(150px) scale(.7) rotateX(0deg)", easing: "cubic-bezier(.15,.6,.4,1)" }, { transform: `translateY(-150px) scale(1.25) rotateX(${fin * .55}deg)`, offset: .45, easing: "cubic-bezier(.6,0,.85,.5)" }, { transform: `translateY(0) scale(1) rotateX(${fin}deg)`, offset: .88 }, { transform: `translateY(-16px) scale(1) rotateX(${fin}deg)`, offset: .94 }, { transform: `translateY(0) scale(1) rotateX(${fin}deg)` }], { duration: ms * Partida.ritmo });
-      await esperar(Partida.anima ? ms : 200); t.textContent = (cara ? "Cara" : "Cruz") + (quien ? ": " + quien : ""); await esperar(ver); m.remove();
+      const m = document.createElement("div"), d = document.createElement("div"), t = document.createElement("p"); m.className = "moneda grande"; const q = this.r.querySelector(".toca"); if (q) q.remove();
+      d.innerHTML = '<b>★<small>Cara</small></b><b class="cruz">✕<small>Cruz</small></b>'; t.textContent = "Se lanza la moneda"; m.append(d, t); this.$("flota").parentElement.append(m);
+      const [a, z] = d.children, vueltas = ms > 1200 ? 6 : 4, total = (vueltas * 2 + (cara ? 0 : 1)) * Math.PI, poner = k => { const giro = total * (1 - (1 - k) ** 2), c = Math.cos(giro); a.hidden = c < 0; z.hidden = c >= 0; d.style.transform = `translateY(${-170 * Math.sin(Math.PI * k)}px) scale(${1 + .3 * Math.sin(Math.PI * k)}) scaleY(${Math.max(.06, Math.abs(c))})`; };
+      if (Partida.anima) { const dura = Math.max(1200, ms) * Partida.ritmo, inicio = performance.now(); for (let k = 0; k < 1 && !this.fin;) { await new Promise(f => requestAnimationFrame(f)); k = dura ? Math.min(1, (performance.now() - inicio) / dura) : 1; poner(k); } }
+      poner(1); t.textContent = (cara ? "Cara" : "Cruz") + (quien ? ": " + quien : ""); await esperar(Math.max(ver, 1000)); m.remove();
+    }
+    /* Los dos mazos se cortan por la mitad y cada uno muestra la carta del corte. */
+    async cortarMazos(x) {
+      const P = this.P, dos = this.op.modo === "dos" || this.op.modo === "ver", caja = document.createElement("div"), pie = document.createElement("p"), orden = [1 - this.yo, this.yo], paso = Partida.anima ? 1 : 0;
+      caja.className = "corte"; this.mensaje(""); this.$("botones").innerHTML = "";
+      await Promise.all(x.cs.map(q => Arte.falta(this.juego, P.idx[q.c]) ? Arte.pedir(this.juego, P.idx[q.c]) : 0));
+      const lados = orden.map(j => { const l = document.createElement("div"), mazo = document.createElement("div"), bajo = document.createElement("canvas"), alto = document.createElement("canvas"), vista = document.createElement("canvas"), n = document.createElement("span"); mazo.className = "mazos"; bajo.className = "bajo"; alto.className = "alto"; vista.className = "vista"; Arte.dorso(bajo, this.juego); Arte.dorso(alto, this.juego); Arte.dibujar(vista, this.juego, P.idx[x.cs[j].c], { escala: 1 }); vista.hidden = true; mazo.append(bajo, vista, alto); n.textContent = P.E.js[j].nombre; l.append(n, mazo); caja.append(l); return { alto, vista, n, j }; });
+      pie.textContent = "Cortando los mazos"; caja.append(pie); this.$("flota").parentElement.append(caja);
+      await esperar(500 * paso);
+      for (const l of lados) { l.alto.classList.add("aparte"); l.vista.hidden = false; }
+      await esperar(1100 * paso);
+      for (const l of lados) { l.n.textContent += `: coste ${x.cs[l.j].coste}`; if (l.j === x.j) l.vista.classList.add("gana"); }
+      pie.textContent = dos ? `Empieza ${P.E.js[x.j].nombre}` : x.j === this.yo ? "Partes tú" : this.op.modo === "ia" ? "Parte la IA" : "Parte el rival";
+      await esperar(2600); caja.remove();
     }
     /* Reparto a la vista: robo carta a carta, manos sin básicos que se enseñan y se repiten, y premios. */
     async repartir(x) {
@@ -212,10 +229,10 @@
     oculta(i, j) { return !!i.tapada && (j !== this.yo || this.op.modo === "ver"); }
     ponerCarta(i, j, d, cara, grande) {
       const P = this.P, b = M.buscar(P, i.uid), en = b && b.z === "mesa", c = P.idx[en && this.oculta(i, j) ? "?t" : en && !i.tapada ? M.carta(P, i).id : i.c], nomF = f => (this.juego.facciones.find(z => z.id === f) || {}).nombre, tipo = en && i.fac && M.carta(P, i).faccion === i.fac ? [{ k: "tipo", t: "Tipo " + nomF(i.fac) }] : [], marcas = en ? [...(i.char ? [{ k: "tipo", t: "Marca Char" }] : []), ...(i.deb ? [{ k: "tipo", t: "Débil a " + nomF(i.deb) }] : []), ...(i.res ? [{ k: "tipo", t: "Resiste " + nomF(i.res) }] : [])] : [];
-      const x = { estados: en && i.est ? [...(i.est.s ? [{ k: i.est.s, t: g.Pasos.ESTADOS[i.est.s] }] : []), ...(i.est.v ? [{ k: "v", t: "Veneno " + i.est.v }] : []), ...tipo, ...marcas] : en && i.tapada ? [{ k: "tipo", t: "Boca abajo" }] : [...tipo, ...marcas], energias: en ? (P.guiones ? M.energiasDe(P, i) : (i.energias || []).map(e => (P.idx[e.c] || {}).faccion)).map(f => f === "*" ? f : (this.juego.facciones.find(z => z.id === f) || {}).color || "#888888") : [], fuerza: en ? M.fuerza(P, j, i) : c.fuerza, vida: en ? M.vidaDe(P, j, i) : c.vida, mudo: i.mudo, barrera: i.barrera, coste: b && b.z === "mano" ? M.costeDe(P, j, c) : c.coste, escala: grande ? 2 : 1, mesa: !!b && b.z !== "mano" };
+      const x = { estados: en && i.est ? [...(i.est.s ? [{ k: i.est.s, t: g.Pasos.ESTADOS[i.est.s] }] : []), ...(i.est.v ? [{ k: "v", t: "Veneno " + i.est.v }] : []), ...tipo, ...marcas] : en && i.tapada ? [{ k: "tipo", t: "Boca abajo" }] : [...tipo, ...marcas], energias: en ? (P.guiones ? M.energiasDe(P, i) : (i.energias || []).map(e => (P.idx[e.c] || {}).faccion)).map(f => f === "*" ? f : (this.juego.facciones.find(z => z.id === f) || {}).color || "#888888") : [], fuerza: en ? M.fuerza(P, j, i) : c.fuerza, vida: en ? M.vidaDe(P, j, i) : c.vida, dano: en ? i.dano || 0 : 0, mudo: i.mudo, barrera: i.barrera, coste: b && b.z === "mano" ? M.costeDe(P, j, c) : c.coste, escala: grande ? 2 : 1, mesa: !!b && b.z !== "mano" };
       const E = this.esc, T = { dorso: E.textura("dorso", cv => Arte.dorso(cv, this.juego)) };
       const sin = cara && Arte.falta(this.juego, c); if (sin && !(this.pedidas ||= new Set()).has(c.id)) { this.pedidas.add(c.id); Arte.pedir(this.juego, c).then(ok => ok && !this.fin && this.P && this.sincronizar()); }
-      if (cara) T.tex = E.textura([sin ? "~" + c.id : c.id, x.fuerza, x.vida, +x.mudo, +x.barrera, grande ? "g" : x.mesa, x.coste, x.energias.join(""), x.estados.map(s => s.t).join("")].join("|"), cv => Arte[grande ? "dibujar" : "compacta"](cv, this.juego, c, x));
+      if (cara) T.tex = E.textura([sin ? "~" + c.id : c.id, x.fuerza, x.vida, x.dano, +x.mudo, +x.barrera, grande ? "g" : x.mesa, x.coste, x.energias.join(""), x.estados.map(s => s.t).join("")].join("|"), cv => Arte[grande ? "dibujar" : "compacta"](cv, this.juego, c, x));
       const mz = { ...this.sitio(j, "mazo"), z: .2, ry: Math.PI };
       const fuera = b && b.z !== "mano" && !E.cartas.has("c" + i.uid) ? { x: 0, y: j === this.yo ? -2 : 2, z: 2, s: .4, alfa: 0 } : mz;
       return E.poner("c" + i.uid, { ...d, ...T, foil: cara ? FOIL[c.rareza] : 0, halo: d.halo || null, desde: fuera });
@@ -290,7 +307,7 @@
       else if (E.pendiente && E.pendiente.t === "guerra") { msg = `Guerra de ${this.juego.tipos ? "Talismanes" : "hechizos"}: juega uno o pasa`; bs = b("pasar", "Pasar", "fuerte") + b("hoja", "Menú"); }
       else if (E.pendiente && E.pendiente.t === "elegir") { msg = "Elige una carta"; bs = b("hoja", "Menú"); }
       else if (E.pendiente && E.pendiente.t === "extras") { const n = E.js[y].extras; msg = `El rival repitió la mano. Puedes robar hasta ${n}`; bs = [...new Set([n, n - 1, 0])].map(k => b("extras", k ? `Robar ${k}` : "No robar", k === n ? "fuerte" : "", `data-n="${k}"`)).join("") + b("hoja", "Menú"); }
-      else if (E.pendiente && E.pendiente.t === "sorteo") { const manos = E.pendiente.mano || this.manos; msg = manos ? "¿Piedra, papel o tijeras?" : "¿Quién empieza? Sortéalo como quieras"; bs = (manos ? ["piedra", "papel", "tijeras"].map(k => b("sorteo", k[0].toUpperCase() + k.slice(1), "fuerte", `data-c="${k}"`)).join("") : b("sorteo", "Dados", "fuerte", 'data-c="dado"') + b("sorteo", "Moneda", "", 'data-c="moneda"') + b("manos", "Piedra, papel o tijeras")) + b("hoja", "Menú"); }
+      else if (E.pendiente && E.pendiente.t === "sorteo") { msg = "Parte quien muestre la carta de mayor coste"; bs = b("sorteo", "Cortar el mazo", "fuerte") + b("hoja", "Menú"); }
       else if (E.pendiente && E.pendiente.t === "oroInicial") { msg = `Busca en tu mazo tu ${R.nombreRecurso} inicial (o uno sin habilidad)`; bs = (this.esc ? b("verOros", "Elegir Oro", "fuerte") : E.pendiente.ops.map((o, k) => b("elige", esc(this.P.idx[o.c].nombre), k ? "" : "fuerte", `data-u="${o.uid}"`)).join("")) + b("hoja", "Menú"); if (this.esc && this.$("elige").hidden) this.verOros(); }
       else if (E.pendiente && E.pendiente.t === "cortar") { msg = `Barajado. Corta el mazo de ${E.js[1 - y].nombre}`; bs = b("cortar", "Cortar arriba", "", 'data-c="arriba"') + b("cortar", "Por la mitad", "fuerte", 'data-c="medio"') + b("cortar", "Cortar abajo", "", 'data-c="abajo"') + b("hoja", "Menú"); }
       else if (E.pendiente && E.pendiente.t === "moneda") { msg = "Lanza la moneda: quien gana decide si parte"; bs = b("lanzar", "Lanzar moneda", "fuerte") + b("hoja", "Menú"); }
@@ -348,8 +365,7 @@
       if (!this.miTurno()) return;
       if (p === "elige") return this.hacer({ t: this.P.E.pendiente.t === "oroInicial" ? "oroInicial" : "elegir", uid: +d.u }); if (p === "ninguna") return this.hacer({ t: "pasar" }); if (p === "mantener" || p === "cambiar") return this.hacer({ t: p }); if (p === "responder") return this.hacer({ t: "jugar", uid: +d.u }); if (p === "rescatar") return this.hacer({ t: "rescatar" });
       if (p === "cancelar") { this.sel = this.zoom = this.objetivo = this.tributo = null; return this.sincronizar(); }
-      if (p === "manos") { this.manos = true; return this.pintar(); }
-      if (p === "verOros") return this.verOros(); if (p === "sorteo") return this.hacer({ t: "sorteo", con: d.c }); if (p === "cortar") return this.hacer({ t: "cortar", donde: d.c });
+      if (p === "verOros") return this.verOros(); if (p === "sorteo") return this.hacer({ t: "sorteo" }); if (p === "cortar") return this.hacer({ t: "cortar", donde: d.c });
       if (p === "lanzar") return this.hacer({ t: "lanzar" }); if (p === "primero" || p === "segundo") return this.hacer({ t: "orden", primero: p === "primero" }); if (p === "extras") return this.hacer({ t: "robar", n: +d.n }); if (p === "banca") return this.hacer({ t: "banca", uid: this.zoom });
       if (p === "inicial") return this.hacer({ t: "inicial", uid: this.zoom });
       if (p === "posicion" || p === "retirar") return this.hacer({ t: p, uid: this.zoom });
