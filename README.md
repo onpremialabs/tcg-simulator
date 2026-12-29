@@ -132,9 +132,3 @@ node --test web/creador/tests/*.test.js
 ## Licencia
 
 El código está bajo [Apache 2.0](LICENSE).
-
-**La licencia no cubre las cartas.** Sus nombres, textos e ilustraciones pertenecen a sus dueños (Fénix Entertainment;
-Nintendo, Creatures, GAME FREAK y The Pokémon Company). Están aquí **solo para uso privado**: no
-publiques ni redistribuyas el repositorio o la app sin su permiso.
-
-La versión anterior en Python y pygame se retiró del repositorio; sigue en el historial de git.
