@@ -31,14 +31,16 @@ El motor resuelve las reglas y los textos de las cartas: tú decides las jugadas
 
 **Pokémon TCG**
 
-- Sorteo de quién parte, Pokémon iniciales boca abajo, banca y 6 premios.
+- Lanzamiento de moneda, Pokémon iniciales boca abajo, banca y 6 premios.
+- Fichas de 10 y de 50 para contar el daño.
 - Una Energía por turno, evoluciones, retirada, debilidad y resistencia.
 - Ataques, Poderes, monedas y estados especiales (dormido, confundido, paralizado, envenenado…).
 - Entrenadores sin límite por turno, un solo Estadio en juego y una Herramienta por Pokémon.
 
 **Mitos y Leyendas**
 
-- Oro inicial, barajar y cortar, mano de 8 cartas y mulligan.
+- Cada uno corta su mazo y muestra la carta: parte quien tenga el mayor coste (con empate, el rival).
+- Oro inicial, barajar y cortar, mano de 8 cartas desde arriba del mazo y mulligan.
 - Fases de Agrupación, Vigilia, Batalla Mitológica, Fase final y Robar.
 - Aliados, Talismanes, Armas, Tótems y Oros, con sus habilidades.
 - Zonas separadas: líneas de defensa, ataque y apoyo, oro en reserva y pagado, cementerio y castillo.
