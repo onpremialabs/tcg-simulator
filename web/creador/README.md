@@ -49,14 +49,12 @@ Claude» pasa un manual libre a ese formato para que lo revises.
 
 ## Jugar en línea
 
-El navegador de quien crea la sala manda: valida cada jugada y envía al otro solo lo que puede ver.
+Una persona crea una sala y la otra entra con el código. En la sala se juega, se pasan mazos y se intercambian
+cartas (`canje.js`). Manda quien creó la sala; la otra persona recibe solo lo que puede ver.
 
-- En claude.ai: un código de cinco letras. Ambos necesitan cuenta y acceso de colaborador a la página.
-- En cualquier otro sitio: conexión directa (WebRTC) copiando un código de ida y otro de vuelta.
-  No hay servidor de retransmisión, así que algunas redes móviles pueden impedirla.
-
-Los proyectos se guardan en el navegador (IndexedDB). Exporta el JSON para respaldarlos.
-El formato es propio (`taller-tcg/1`).
+- Dentro de claude.ai se usa la sala del visor.
+- En la app y en una dirección `https` la sala pasa por un servidor público de mensajes (MQTT sobre WebSocket,
+  ver `SERVIDORES` en `enlace.js`), cifrada con AES-GCM y una clave derivada del código.
 
 ## Añadir un efecto
 

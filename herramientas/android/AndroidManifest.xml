@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Sin permiso de internet: todo el juego va dentro de la aplicación. -->
+<!-- Todo el juego va dentro de la aplicación; internet solo se usa para las salas en línea. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="cl.taller.tcg">
   <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
+  <uses-permission android:name="android.permission.INTERNET" />
   <application android:label="TCG Simulator" android:icon="@drawable/icono" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="true">
     <activity android:name=".Principal" android:exported="true" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode" android:windowSoftInputMode="adjustResize">
       <intent-filter>
