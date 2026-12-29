@@ -138,7 +138,15 @@ usa **Exportar archivo** en la versión web.
 python -m http.server -d web/creador 8000   # luego http://IP-DE-TU-PC:8000
 ```
 
-**App de Android sin internet:** se construye en Ubuntu o Debian con un JDK.
+**App de Android sin internet, desde GitHub:** en la pestaña **Actions**, elige **APK** y pulsa
+**Run workflow** (también se ejecuta solo al integrar cambios en `development`). Al terminar, descarga
+`tcg-simulator` al final de la ejecución: es un `.zip` con el APK dentro.
+
+Para que cada APK actualice al instalado sin borrar los mazos, guarda la llave de firma en
+**Settings → Secrets and variables → Actions** como `LLAVE_ANDROID`, en base64
+(`base64 -w0 ~/.taller-android.keystore`). Sin ese secreto, cada APK sale firmado con una llave distinta.
+
+**O en tu computador,** con Ubuntu o Debian y un JDK:
 
 ```bash
 sudo apt-get install aapt apksigner zipalign dalvik-exchange android-sdk-platform-23
