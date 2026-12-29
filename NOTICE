@@ -1,0 +1,9 @@
+Taller TCG
+Copyright 2026 Los autores de Taller TCG
+
+El código de este proyecto se distribuye bajo la licencia Apache, versión 2.0 (archivo LICENSE).
+
+Excepciones: la licencia NO cubre los nombres, textos, ilustraciones, reversos ni marcas de las cartas
+incluidas en web/creador/cartas/, en web/creador/plantillas.js ni en las capturas de docs/capturas/.
+Pertenecen a sus dueños (Fénix Entertainment; Nintendo, Creatures, GAME FREAK y The Pokémon Company)
+y están aquí solo para uso privado.

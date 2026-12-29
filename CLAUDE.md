@@ -7,10 +7,12 @@ la documentación van en **español**.
 ## Reglas del proyecto
 
 - El motor (`motor.js`, `leyendas.js`, `catalogo.js`) es independiente de la interfaz.
-- Las habilidades son datos; las de Mitos y Leyendas viven en `herramientas/primera_era/habilidades.js`.
+- Las habilidades son datos; las de Mitos y Leyendas viven en
+  `web/creador/cartas/mitos_y_leyendas/<edición>/habilidades.js`.
 - Manda el texto impreso en la carta. No se inventan reglas para textos incompletos.
 - Todo cambio de reglas lleva su prueba.
-- `primera_era.js`, `pokemon.js` y `galeria/` se generan; no se editan a mano.
+- En `web/creador/cartas/`, los `cartas.js`, `imagenes_*.js`, `todas.js` y `mazos.js` se generan; no se editan
+  a mano.
 - Flujo git: rama de trabajo → **PR hacia `development`** (nunca directo a `main`; `main` se
   promueve desde `development` por PR del dueño).
 

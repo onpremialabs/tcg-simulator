@@ -1,0 +1,3 @@
+"use strict";
+/* Generado: todas las ediciones en orden, para Node. La web carga cada cartas.js desde index.html. */
+module.exports = [...require("./01_base_set/cartas.js"), ...require("./02_jungle/cartas.js"), ...require("./03_fossil/cartas.js"), ...require("./04_base_set_2/cartas.js"), ...require("./05_team_rocket/cartas.js"), ...require("./06_gym_heroes/cartas.js"), ...require("./07_gym_challenge/cartas.js"), ...require("./08_neo_genesis/cartas.js"), ...require("./09_neo_discovery/cartas.js"), ...require("./10_neo_revelation/cartas.js"), ...require("./11_neo_destiny/cartas.js"), ...require("./12_promos/cartas.js")];

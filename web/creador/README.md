@@ -23,7 +23,7 @@ En un teléfono hace falta servirla: el archivo suelto no encuentra los demás.
   mano, Guerra de Talismanes, robo al final). Antes de empezar se sortea quién parte (dados, moneda o piedra, papel o tijeras), cada
   jugador busca su Oro Inicial o sin habilidad, baraja y el rival corta, y luego roba 8 con
   cambio de mano. Las 821 cartas con texto ejecutan su habilidad
-  completa; las reglas de mesa e interpretaciones están en `herramientas/primera_era/habilidades.js`.
+  completa; las reglas de mesa e interpretaciones están en la carpeta de cada edición (`cartas/mitos_y_leyendas/*/habilidades.js`).
 - **Pokémon**: las 1070 cartas de Base Set a Neo Destiny (once expansiones) con sus imágenes, las 53 promos, 29 mazos
   temáticos oficiales y las reglas de la época: Energías por tipo, estados, monedas, debilidad,
   resistencia, retirada, evolución por nombre y seis premios. Se ejecutan todos: 1405
@@ -72,7 +72,7 @@ El editor, el texto de la carta y la IA lo recogen solos.
 
 ## Cartas de Pokémon
 
-`pokemon.js` y `galeria/pk_*.js` se generan; no se editan a mano:
+`cartas/pokemon/*/cartas.js`, sus imágenes y `mazos.js` se generan; no se editan a mano:
 
 ```bash
 python herramientas/pokemon/descargar.py cartas_pokemon   # listado, imágenes y mazos (pokemon-tcg-data)
@@ -97,13 +97,13 @@ Company: solo para uso privado.
 
 ## Cartas de Primera Era
 
-`primera_era.js` y `galeria/` se generan; no se editan a mano:
+`cartas/mitos_y_leyendas/*/cartas.js` y sus imágenes se generan; no se editan a mano:
 
 ```bash
 python herramientas/primera_era/descargar.py descarga   # listado e imágenes (API oficial)
 node herramientas/primera_era/generar.js descarga       # escribe la web
 ```
 
-Las habilidades se traducen a datos en `herramientas/primera_era/habilidades.js`. Solo entra ahí una
+Las habilidades se traducen a datos en el `habilidades.js` de cada edición. Solo entra ahí una
 carta si se ejecuta entera. Textos e ilustraciones son de Fénix Entertainment: están para uso
 privado y hace falta su permiso para publicarlos.

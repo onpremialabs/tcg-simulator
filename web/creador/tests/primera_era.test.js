@@ -29,7 +29,7 @@ test("copias: hasta tres de cada carta, oros incluidos, y una de las únicas", (
   for (const z of J.mazos) for (const [k, q] of Object.entries(z.cartas)) ok.ok(q <= n(k), z.nombre + " " + k);
 });
 test("galería: cada carta tiene su imagen en el archivo que indica", () => {
-  const fs = require("fs"), dir = require("path").join(__dirname, "../galeria"); for (const f of fs.readdirSync(dir)) require("path").extname(f) === ".js" && !f.startsWith("pk_") && require(dir + "/" + f);
+  const fs = require("fs"), dir = require("path").join(__dirname, "../cartas/mitos_y_leyendas"); for (const d of fs.readdirSync(dir, { withFileTypes: true })) if (d.isDirectory()) for (const f of fs.readdirSync(dir + "/" + d.name)) if (f.startsWith("imagenes_")) require(dir + "/" + d.name + "/" + f);
   ok.deepEqual(J.cartas.filter(c => c.imagen && !/^data:image\/webp;base64,/.test(Galeria[c.imagen] || "")).map(c => c.id), []); ok.equal(Object.keys(Galeria).length, 1005);
 });
 test("inicio: ocho cartas, oro inicial fuera del mazo y cambio de mano por una menos", () => {
@@ -91,7 +91,7 @@ test("los ocho mazos se enfrentan entre sí sin jugadas ilegales ni cartas perdi
 
 test("ediciones nuevas: La Cofradía y Espíritu de Dragón con todas sus imágenes", () => {
   const de = e => J.cartas.filter(c => c.edicion === e), co = de("La Cofradía"), es = de("Espíritu de Dragón");
-  ok.ok(co.every(c => c.imagen === `${c.imagen.split("/")[0]}/${c.id}` && /^cofradia_\d+\//.test(c.imagen))); ok.ok(es.every(c => /^espiritu_del_dragon_\d+\//.test(c.imagen)));
+  ok.ok(co.every(c => c.imagen === `${c.imagen.split("/")[0]}/${c.id}` && /^co__\w+\//.test(c.imagen))); ok.ok(es.every(c => /^es__\w+\//.test(c.imagen)));
   for (const f of ["kami", "xian", "criaturas", "campeon"]) ok.ok(J.cartas.filter(c => c.faccion === f).length > 20, f);
 });
 test("Espíritu de Dragón: razas, armas y buscas condicionadas", () => {

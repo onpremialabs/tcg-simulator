@@ -29,7 +29,7 @@ test("catálogo: 1070 cartas de once expansiones, 53 promos y mazos legales de 6
   ok.deepEqual(C.normalizar(J), C.normalizar(C.normalizar(J)));
 });
 test("galería: cada carta tiene su imagen", () => {
-  const fs = require("fs"), dir = require("path").join(__dirname, "../galeria"); for (const f of fs.readdirSync(dir)) if (/^pk_.*\.js$/.test(f)) require(dir + "/" + f);
+  const fs = require("fs"), dir = require("path").join(__dirname, "../cartas/pokemon"); for (const d of fs.readdirSync(dir, { withFileTypes: true })) if (d.isDirectory()) for (const f of fs.readdirSync(dir + "/" + d.name)) if (f.startsWith("imagenes_")) require(dir + "/" + d.name + "/" + f);
   ok.deepEqual(J.cartas.filter(c => !/^data:image\/webp;base64,/.test(Galeria[c.imagen] || "")).map(c => c.id), []);
 });
 test("lo que no se ejecuta lo dice y no se puede usar", () => {

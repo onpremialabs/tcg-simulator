@@ -4,9 +4,9 @@
      python herramientas/primera_era/descargar.py descarga
      node herramientas/primera_era/generar.js descarga [carpeta_con_imágenes_propias]
 
-   Escribe web/creador/primera_era.js y web/creador/galeria/*.js: un archivo por mazo inicial
-   y el resto en tandas, para que una partida baje solo lo que usa. */
-const fs = require("fs"), path = require("path"), H = require("./habilidades.js");
+   Escribe web/creador/cartas/mitos_y_leyendas/<edición>/: cartas.js y, por mazo inicial y en
+   tandas, imagenes_*.js, para que una partida baje solo lo que usa. */
+const fs = require("fs"), path = require("path"), H = require("../../web/creador/cartas/mitos_y_leyendas/habilidades.js"), { escribir } = require("../escribir.js");
 const origen = process.argv[2] || "descarga", propias = process.argv[3] || "", web = path.join(__dirname, "../../web/creador");
 /* [fuerza, coste] que imprime la carta cuando el listado trae otros. */
 const IMPRESOS = { mu164: [0, 2], mu165: [1, 1] };
@@ -29,7 +29,7 @@ const nombre = s => s.split(" ").map((w, i) => { w = LETRAS[w] || w; return i &&
 const llano = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 const texo = s => llano(String(s ?? "")).replace(/[^a-z0-9]+/g, " ").trim(), previas = {}, calco = {};
-const cartas = [], foto = {}, slugs = {}; let ejecuta = 0, texto = 0; fs.mkdirSync(path.join(web, "galeria"), { recursive: true });
+const cartas = [], foto = {}, slugs = {}; let ejecuta = 0, texto = 0; 
 for (const [slug, pre, , ed] of EDICIONES) {
   const d = JSON.parse(fs.readFileSync(path.join(origen, slug + ".json"))), razas = Object.fromEntries(d.races.map(r => [r.id, llano(r.name)])), n = d.cards.length;
   for (const c of d.cards) {
@@ -54,17 +54,13 @@ for (const [slug, pre, , ed] of EDICIONES) {
   console.log(ed, n);
 }
 for (const id of Object.keys(H)) if (!cartas.some(c => c.id === id)) throw new Error("no existe " + id);
-globalThis.PrimeraEra = cartas; const mazos = require(path.join(web, "plantillas.js")).find(t => t.id === "primera").crear().mazos.filter(m => !m.id.startsWith("ed_")), TANDA = 24, grupos = {}, suelta = {};
+globalThis.PrimeraEra = cartas; const mazos = require(path.join(web, "plantillas.js")).find(t => t.id === "primera").crear().mazos.filter(m => !m.id.startsWith("ed_")), TANDA = 24, fotos = {}, suelta = {};
 for (const c of cartas) if (foto[c.id]) {
-  const m = mazos.find(m => m.cartas[c.id]), s = slugs[c.id]; const a = m ? m.id : `${s}_${Math.floor((suelta[s] = (suelta[s] ?? -1) + 1) / TANDA) + 1}`;
-  c.i = `${a}/${c.id}`; (grupos[a] ||= {})[c.i] = "data:image/webp;base64," + fs.readFileSync(foto[c.id]).toString("base64");
+  const m = mazos.find(m => m.cartas[c.id]), s = slugs[c.id], pre = c.id.slice(0, 2);
+  const grupo = m ? m.id : Math.floor((suelta[s] = (suelta[s] ?? -1) + 1) / TANDA) + 1;
+  c.i = `${pre}__${grupo}/${c.id}`; fotos[c.i] = "data:image/webp;base64," + fs.readFileSync(foto[c.id]).toString("base64");
 }
 const imagen = Object.fromEntries(cartas.map(c => [c.id, c.i])); for (const [a, b] of Object.entries(calco)) cartas.find(c => c.id === a).i = imagen[b];
-for (const f of fs.readdirSync(path.join(web, "galeria"))) if (!f.startsWith("pk_") && !grupos[f.replace(/\.js$/, "")]) console.log("sobra galeria/" + f);
-let peso = 0; for (const [a, o] of Object.entries(grupos)) { const s = `(globalThis.Galeria ||= {}),Object.assign(Galeria,${JSON.stringify(o)});\n`; peso += s.length; fs.writeFileSync(path.join(web, "galeria", a + ".js"), s); }
-console.log(Object.keys(grupos).length, "archivos de galería,", (peso / 1e6).toFixed(1), "MB");
-fs.writeFileSync(path.join(web, "primera_era.js"), `"use strict";
-/* Generado por herramientas/primera_era/generar.js: no editar a mano.
-   Mitos y Leyendas, de El Reto a Espíritu de Dragón. Textos e ilustraciones © Fénix Entertainment; uso privado. */
-(function (g) { const d = [\n${cartas.map(c => JSON.stringify(c)).join(",\n")}\n]; g.PrimeraEra = d; if (typeof module === "object") module.exports = d; })(globalThis);\n`);
+const r = escribir("mitos_y_leyendas", cartas, c => c.id.slice(0, 2), fotos, "(g.PrimeraEra ||= [])", "/* Generado por herramientas/primera_era/generar.js: no editar a mano.\n   Textos e ilustraciones © Fénix Entertainment; uso privado. */");
+console.log(r.archivos, "archivos de imágenes,", (r.peso / 1e6).toFixed(1), "MB");
 console.log(`${cartas.length} cartas, ${texto} con habilidad, ${ejecuta} ejecutables`);

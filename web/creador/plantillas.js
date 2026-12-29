@@ -24,7 +24,7 @@
   const MOT = { arma: ["espada"], recurso: ["cristal", "torre", "bosque"], reliquia: ["torre", "ojo", "engranaje", "cristal"], hechizo: ["llama", "ola", "cristal", "ojo", "luna"], kami: ["volcan", "ola", "luna", "bosque", "llama"], xian: ["bosque", "ola", "ojo", "volcan"], criaturas: ["serpiente", "espectro", "ojo", "bosque"], campeon: ["torre", "espada", "volcan", "barco"], criatura: ["luna", "bosque", "volcan", "espectro", "serpiente"] };
   const motivo = (c, i) => { const l = MOT[c.t === "criatura" && MOT[c.r] ? c.r : c.t]; return l[i % l.length]; };
   function primera() {
-    const datos = g.PrimeraEra || (typeof require === "function" ? require("./primera_era.js") : []);
+    const datos = g.PrimeraEra || (typeof require === "function" ? require("./cartas/mitos_y_leyendas/todas.js") : []);
     const oros = p => datos.filter(c => c.t === "recurso" && c.id.startsWith(p) && !c.x).map(c => c.id).slice(0, 6);
     return conEdiciones(C.normalizar({
       id: "primera_era", nombre: "Mitos y Leyendas", descripcion: "De El Reto a Espíritu de Dragón: 1005 cartas en ocho ediciones. Tu mazo es tu castillo y pierdes cuando se vacía.",
@@ -48,7 +48,7 @@
     }));
   }
   function pokemon() {
-    const d = g.Pokemon || (typeof require === "function" ? require("./pokemon.js") : { cartas: [], mazos: [] });
+    const d = g.Pokemon || (typeof require === "function" ? { cartas: require("./cartas/pokemon/todas.js"), mazos: require("./cartas/pokemon/mazos.js") } : { cartas: [], mazos: [] });
     const ataque = a => ({ nombre: a.n, coste: a.c, pide: a.pide, dano: a.d, cifra: a.s ? (a.v || a.d) + a.s : a.d || "", pasos: a.p || [], ...(a.x ? { x: a.x } : {}), ...(a.si ? { si: a.si } : {}), ...(a.b ? { banca: true } : {}) });
     return C.normalizar({
       id: "pokemon", nombre: "Pokémon", descripcion: "De Base Set a Neo Destiny, con sus promos: 1123 cartas. Un Pokémon activo pelea, los demás esperan en la banca. Toma tus seis premios.",

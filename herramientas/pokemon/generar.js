@@ -4,8 +4,8 @@
      python herramientas/pokemon/descargar.py descarga
      node herramientas/pokemon/generar.js descarga
 
-   Escribe web/creador/pokemon.js y web/creador/galeria/pk_*.js. */
-const fs = require("fs"), path = require("path"), { traducir, TIPO } = require("./traducir.js"), M = require("./cartas.js"), ALTURA = require("./alturas.js");
+   Escribe web/creador/cartas/pokemon/: una carpeta por expansión (cartas.js e imagenes_*.js) y mazos.js. */
+const fs = require("fs"), path = require("path"), { traducir, TIPO } = require("./traducir.js"), M = require("./cartas.js"), ALTURA = require("./alturas.js"), { escribir, base: CARTAS } = require("../escribir.js");
 const origen = process.argv[2] || "descarga", web = path.join(__dirname, "../../web/creador");
 const SETS = [["base1", "Base Set"], ["base2", "Jungle"], ["base3", "Fossil"], ["base4", "Base Set 2"], ["base5", "Team Rocket"], ["gym1", "Gym Heroes"], ["gym2", "Gym Challenge"], ["neo1", "Neo Genesis"], ["neo2", "Neo Discovery"], ["neo3", "Neo Revelation"], ["neo4", "Neo Destiny"], ["basep", "Promos"]];
 const lee = f => JSON.parse(fs.readFileSync(path.join(origen, f))), idDe = x => x.replace("-", "_"), llano = s => s.replace(/\s+/g, " ").trim();
@@ -47,16 +47,13 @@ const cartas = todas.map(c => {
 for (const [q, o] of [["entrenador", { ...M.ENTRENADORES, ...M.UTILES, ...M.ESTADIOS }], ["poder", M.PODERES], ["ataque", M.ATAQUES]]) for (const n of Object.keys(o)) if (!usados.has(n)) throw new Error(`${q} que no existe: ${n}`);
 const porId = Object.fromEntries(cartas.map(c => [c.id, c])), mazos = [];
 for (const [s, ed] of SETS) { const f = path.join(origen, "mazos", s + ".json"); if (!fs.existsSync(f)) continue; for (const m of JSON.parse(fs.readFileSync(f))) { const l = {}; let n = 0; for (const c of m.cards) { const id = idDe(c.id); if (!porId[id]) throw new Error("mazo con carta ajena " + c.id); l[id] = (l[id] || 0) + c.count; n += c.count; } if (n === 60) mazos.push({ id: "pk_" + m.name.toLowerCase().replace(/\W+/g, ""), nombre: `${m.name} (${ed})`, cartas: l }); else console.log("fuera", m.name, n); } }
-/* Galería: lo compartido por tres mazos o más, un archivo por mazo y el resto en tandas. */
-const TANDA = 24, grupos = {}, suelta = {}; let peso = 0;
+/* Imágenes, dentro de su expansión: lo compartido por tres mazos o más, un archivo por mazo y el resto en tandas. */
+const TANDA = 24, fotos = {}, suelta = {};
 for (const [i, c] of cartas.entries()) {
-  const ms = mazos.filter(m => m.cartas[c.id]), s = todas[i].s, a = ms.length > 2 ? "pk_comun" : ms.length ? ms[0].id : `pk_${s}_${Math.floor((suelta[s] = (suelta[s] ?? -1) + 1) / TANDA) + 1}`;
-  const f = path.join(origen, s, todas[i].number + ".webp"); c.i = `${a}/${c.id}`; (grupos[a] ||= {})[c.i] = "data:image/webp;base64," + fs.readFileSync(f).toString("base64");
+  const ms = mazos.filter(m => m.cartas[c.id]), s = todas[i].s, grupo = ms.length > 2 ? "comun" : ms.length ? ms[0].id.replace(/^pk_/, "") : Math.floor((suelta[s] = (suelta[s] ?? -1) + 1) / TANDA) + 1;
+  const f = path.join(origen, s, todas[i].number + ".webp"); c.i = `pk_${s}__${grupo}/${c.id}`; fotos[c.i] = "data:image/webp;base64," + fs.readFileSync(f).toString("base64");
 }
-for (const f of fs.readdirSync(path.join(web, "galeria"))) if (f.startsWith("pk_") && !grupos[f.replace(/\.js$/, "")]) console.log("sobra galeria/" + f);
-for (const [a, o] of Object.entries(grupos)) { const s = `(globalThis.Galeria ||= {}),Object.assign(Galeria,${JSON.stringify(o)});\n`; peso += s.length; fs.writeFileSync(path.join(web, "galeria", a + ".js"), s); }
-fs.writeFileSync(path.join(web, "pokemon.js"), `"use strict";
-/* Generado por herramientas/pokemon/generar.js: no editar a mano.
-   Pokémon TCG, de Base Set a Neo Destiny. Cartas © Nintendo, Creatures, GAME FREAK, The Pokémon Company, Wizards of the Coast; uso privado. */
-(function (g) { const d = { cartas: [\n${cartas.map(c => JSON.stringify(c)).join(",\n")}\n], mazos: [\n${mazos.map(m => JSON.stringify(m)).join(",\n")}\n] }; g.Pokemon = d; if (typeof module === "object") module.exports = d; })(globalThis);\n`);
-console.log(`${cartas.length} cartas, ${mazos.length} mazos, ${Object.keys(grupos).length} archivos de galería (${(peso / 1e6).toFixed(1)} MB)`); console.log(cuenta);
+const aviso = "Cartas © Nintendo, Creatures, GAME FREAK, The Pokémon Company, Wizards of the Coast; uso privado.";
+const r = escribir("pokemon", cartas, c => "pk_" + c.id.split("_")[0], fotos, "(g.Pokemon ||= { cartas: [], mazos: [] }).cartas", `/* Generado por herramientas/pokemon/generar.js: no editar a mano.\n   ${aviso} */`);
+fs.writeFileSync(path.join(CARTAS, "pokemon/mazos.js"), `"use strict";\n/* Generado: los mazos temáticos. */\n(function (g) { const d = [\n${mazos.map(m => JSON.stringify(m)).join(",\n")}\n]; (g.Pokemon ||= { cartas: [], mazos: [] }).mazos.push(...d); if (typeof module === "object") module.exports = d; })(globalThis);\n`);
+console.log(`${cartas.length} cartas, ${mazos.length} mazos, ${r.archivos} archivos de imágenes (${(r.peso / 1e6).toFixed(1)} MB)`); console.log(cuenta);

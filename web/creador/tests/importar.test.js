@@ -28,3 +28,18 @@ test("solo quedan dos juegos y las bases traen reglas, no cartas", () => {
   const PL = require("../plantillas.js"); ok.deepEqual(PL.map(p => p.nombre), ["Mitos y Leyendas", "Pokémon"]);
   for (const b of PL.bases) { const j = I.reglas("", b.id).juego; ok.equal(j.cartas.length + j.mazos.length, 0, b.id); const x = I.cartas(j, I.csv("nombre,tipo,coste,fuerza,vida\n" + Array.from({ length: 24 }, (_, i) => `Bicho ${i},criatura,${1 + i % 3},${2 + i % 3},${30 + i}`).join("\n")), "reemplazar"); ok.deepEqual(C.revisar(x.juego).filter(p => p.grave), [], b.id); juega(x.juego); }
 });
+
+test("el ejemplo de juego propio se carga entero, sin avisos ni texto pendiente", () => {
+  const D = path.join(__dirname, "../../../ejemplos/mi_juego/"), leer = f => fs.readFileSync(D + f, "utf8");
+  const r = I.reglas(leer("juego.txt"));
+  ok.deepEqual(r.informe, []);
+  const x = I.cartas(r.juego, I.csv(leer("cartas.csv")), "reemplazar");
+  ok.equal(x.total, 11); ok.equal(x.pend, 0); ok.equal(x.juego.reglas.tamanoMazo, 40);
+});
+
+test("añadir una carta a un juego grande no avisa de cartas omitidas", () => {
+  const PL = require("../plantillas.js"), J = PL.find(t => t.id === "primera").crear();
+  const x = I.cartas(J, I.csv("nombre,tipo,coste,fuerza\nCarta Nueva,Aliado,2,3"), "agregar");
+  ok.equal(x.juego.cartas.length, J.cartas.length + 1);
+  ok.ok(!x.informe.some(l => /Solo caben/.test(l)), x.informe.join(" | "));
+});

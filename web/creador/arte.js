@@ -12,10 +12,11 @@
     const gr = x.createLinearGradient(0, 0, 0, 360); gr.addColorStop(0, mez(col, "#0c1216", .25)); gr.addColorStop(1, mez(col, "#ffffff", .3)); x.fillStyle = gr; x.fillRect(0, 0, W, H);
   }
   /* Espera a que las imágenes subidas estén decodificadas. */
-  /* Galería: las imágenes de un juego grande viven en galeria/<archivo>.js y se piden al necesitarlas. La clave es "archivo/id". */
+  /* Galería: las imágenes de un juego grande viven en la carpeta de su edición (cartas/indice.js) y se piden al
+     necesitarlas. La clave es "<código>__<grupo>/<carta>". */
   const guiones = new Map();
   function archivo(a) {
-    if (!guiones.has(a)) guiones.set(a, new Promise(f => { const s = document.createElement("script"); s.src = `galeria/${a}.js`; s.onload = () => f(true); s.onerror = () => { guiones.delete(a); s.remove(); f(false); }; document.head.append(s); }));
+    if (!guiones.has(a)) guiones.set(a, new Promise(f => { const s = document.createElement("script"); const [cod, grupo] = a.split("__"), dir = (g.Ediciones || {})[cod]; if (!dir) return f(false); s.src = `cartas/${dir}/imagenes_${grupo}.js`; s.onload = () => f(true); s.onerror = () => { guiones.delete(a); s.remove(); f(false); }; document.head.append(s); }));
     return guiones.get(a);
   }
   const abrir = (k, u) => new Promise(f => { const im = new Image(); im.onload = () => { imgs.set(k, im); f(true); }; im.onerror = () => f(false); im.src = u; });
