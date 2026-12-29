@@ -127,10 +127,10 @@
       const cp = entero(v("copias")); if (cp) (mapaM[v("mazo") || "Mazo importado"] ||= {})[c.id] = cp;
     }
     if (!nuevas.length) throw new Error("La lista no tiene ninguna carta."); for (const c of nuevas) { const b = c._de && j.cartas.find(x => llano(x.nombre) === llano(c._de)); if (c._de && !b) inf.push(`${c.nombre}: no encuentro la carta de la que evoluciona, «${c._de}»`); c.evolucionaDe = b ? b.id : c.evolucionaDe || ""; delete c._de; }
-    if (j.cartas.length > 400) inf.push(`Solo caben 400 cartas; se omitieron ${j.cartas.length - 400}.`);
     const archivos = Object.fromEntries(nuevas.map(c => [c.id, [c._ar, c.nombre].filter(Boolean)])); nuevas.forEach(c => delete c._ar);
     const r = j.reglas; if ((r.recurso === "cartas" || r.recurso === "unidas") && !j.cartas.some(c => c.tipo === "recurso")) { for (const f of r.recurso === "unidas" ? j.facciones.slice(0, 12) : j.facciones.slice(0, 1)) j.cartas.unshift({ id: C.id("c"), nombre: r.recurso === "unidas" ? `${r.nombreRecurso} ${f.nombre}` : r.nombreRecurso, tipo: "recurso", coste: 0, faccion: f.id, motivo: "cristal", semilla: 3 }); inf.push(`La lista no traía recursos: se crearon cartas de ${r.nombreRecurso}.`); }
     for (const [n, q] of Object.entries(mapaM)) j.mazos.push({ id: C.id("m"), nombre: n, cartas: q }); const J = C.normalizar(j);
+    if (j.cartas.length > J.cartas.length) inf.push(`Solo caben ${J.cartas.length} cartas; se omitieron ${j.cartas.length - J.cartas.length}.`);
     if (!J.mazos.length) { const us = J.facciones.filter(f => J.cartas.some(c => c.faccion === f.id && c.tipo === "criatura")).map(f => f.id); for (const k of [0, 1]) J.mazos.push(C.completarMazo(J, { id: C.id("m"), nombre: "Mazo " + "AB"[k], cartas: {} }, us.filter((_, i) => i % 2 === k))); inf.push("Se armaron dos mazos automáticos para poder jugar."); }
     if (pend) inf.unshift(`${pend} de ${nuevas.length} cartas tienen texto que el motor todavía no ejecuta. Se ve en cada carta como «Texto pendiente».`);
     return { juego: J, informe: inf, archivos, total: nuevas.length, nuevas: nuevas.length - act, act, conHab: nuevas.filter(c => c.habilidades.length || c.palabras.length).length, pend };

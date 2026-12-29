@@ -1,0 +1,10 @@
+Estilo: Mitos y Leyendas
+Nombre: Guardianes del Sur
+Vida: el mazo es el castillo
+Mazo: 40
+Copias: 3
+Mano inicial: 7
+Límite de mano: 8
+Recurso: cartas
+Nombre del recurso: Oro
+Razas: Bosque, Mar

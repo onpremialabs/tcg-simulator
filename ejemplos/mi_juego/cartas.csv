@@ -1,0 +1,12 @@
+nombre,tipo,coste,fuerza,raza,rareza,habilidad,descripción,archivo
+Moneda del Bosque,Oro,0,,Bosque,comun,,Brilla entre las raíces.,
+Zorro Andante,Aliado,1,1,Bosque,comun,,Conoce todos los senderos.,
+Ciervo de Musgo,Aliado,2,3,Bosque,comun,,,
+Guardiana del Roble,Aliado,3,3,Bosque,rara,"Cuando entra en juego, roba una carta.",,
+Oso de la Niebla,Aliado,5,6,Bosque,epica,,,
+Gaviota Vigía,Aliado,1,1,Mar,comun,,,
+Lobo Marino,Aliado,2,2,Mar,comun,,,
+Marinera del Faro,Aliado,3,3,Mar,rara,"Cuando entra en juego, el rival bota 3 cartas.",,
+Ballena Antigua,Aliado,5,5,Mar,epica,"Cuando entra en juego, roba 2 cartas.",,
+Red de Pesca,Talismán,2,,Mar,comun,Devuelve un aliado rival a su mano.,,
+Rayo en el Monte,Talismán,3,,Bosque,rara,Destruye un aliado rival.,,
