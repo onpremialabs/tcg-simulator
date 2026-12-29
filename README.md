@@ -1,4 +1,4 @@
-# Taller TCG — Mitos y Leyendas y Pokémon en el navegador y en Android
+# TCG SIMULATOR — Pokémon TCG Y Mitos y Leyendas en version web Android
 
 Juego de cartas coleccionables por turnos que corre entero en el navegador, sin servidor ni
 dependencias, y que también se instala en Android para jugar sin internet. Trae **Mitos y
