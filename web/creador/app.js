@@ -294,7 +294,7 @@ const nivel = x => x.rareza === "epica" ? 3 : x.rareza === "rara" ? K.mito(J) ? 
   const minis = () => document.querySelectorAll("[data-mini],[data-dorso],[data-muestra],[data-sobre]").forEach(c => obs.observe(c));
   function tema() {
     const s = document.documentElement.style, lum = c => { const [r, g, b] = Arte.hex(c).map(v => (v /= 255) <= .04 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
-    s.setProperty("--mesa", J.tema.mesa); s.setProperty("--borde", J.tema.borde); s.setProperty("--sm", lum(J.tema.mesa) > .2 ? "#14191a" : "#fff"); s.setProperty("--sb", lum(J.tema.borde) > .2 ? "#1b1a17" : "#fff"); $("titulo").textContent = J.nombre || "Taller TCG";
+    s.setProperty("--mesa", J.tema.mesa); s.setProperty("--borde", J.tema.borde); s.setProperty("--sm", lum(J.tema.mesa) > .2 ? "#14191a" : "#fff"); s.setProperty("--sb", lum(J.tema.borde) > .2 ? "#1b1a17" : "#fff"); $("titulo").textContent = J.nombre || "TCG Simulator";
   }
   function pintar() {
     const f = document.activeElement?.id, st = $("vista").scrollTop, ab = [...document.querySelectorAll("#vista details")].map(d => d.open), mismo = $("vista").dataset.v === vista, colF = document.querySelector(".ficha")?.scrollTop, colI = document.querySelector(".indice")?.scrollTop;
