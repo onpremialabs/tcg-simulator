@@ -72,13 +72,23 @@ Rayo en el Monte,Talismán,3,,Bosque,rara,Destruye un aliado rival.,,
 | `archivo` | Nombre del archivo de su imagen; si se deja vacío, se busca por el nombre de la carta |
 | `copias`, `mazo` | Opcionales: arman un mazo al importar |
 
-**3. Cargarlos en el juego:**
+**3. Cargarlos en el juego.** Para que aparezcan **para todos al abrir**, pon los archivos en
+[`web/creador/propias/`](web/creador/propias/README.md) y ejecuta:
+
+```bash
+node herramientas/propias.js
+```
+
+- `propias/mitos_y_leyendas/cartas.csv` y `propias/pokemon/cartas.csv` suman cartas a esos juegos.
+- Otra carpeta con `juego.txt` y `cartas.csv` aparece en Inicio como un juego nuevo.
+
+Si solo las quieres en tu equipo, sin tocar el repositorio:
 
 - **Un juego nuevo:** en Inicio, **Subir reglas y cartas**, y elige los dos archivos y las imágenes.
 - **Cartas nuevas en un juego que ya existe** (también Mitos y Leyendas o Pokémon): en **Crear →
   Cartas → Importar lista**, con la opción **Añadir**.
 
-Lo importado se guarda en ese navegador (hasta 1500 cartas por juego). Para llevarlo a otro equipo,
+Lo importado desde la aplicación se guarda en ese navegador (hasta 1500 cartas por juego). Para llevarlo a otro equipo,
 usa **Exportar archivo** en la versión web.
 
 ## Cómo jugar

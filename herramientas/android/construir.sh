@@ -12,6 +12,8 @@ llave=${LLAVE:-$HOME/.taller-android.keystore}
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
+# Con Node instalado, recoge los cambios de los CSV de cartas propias.
+if command -v node >/dev/null; then node "$aqui/../propias.js"; fi
 mkdir -p "$tmp/assets/web" "$tmp/clases"
 (cd "$aqui/../../web/creador" && tar -c --exclude=./tests --exclude=./README.md .) | tar -x -C "$tmp/assets/web"
 python3 "$aqui/fuentes.py" "$tmp/assets/web"

@@ -13,6 +13,7 @@ la documentación van en **español**.
 - Todo cambio de reglas lleva su prueba.
 - En `web/creador/cartas/`, los `cartas.js`, `imagenes_*.js`, `todas.js` y `mazos.js` se generan; no se editan
   a mano.
+- Las cartas añadidas por CSV van en `web/creador/propias/`; tras cambiarlas, `node herramientas/propias.js`.
 - Flujo git: rama de trabajo → **PR hacia `development`** (nunca directo a `main`; `main` se
   promueve desde `development` por PR del dueño).
 
