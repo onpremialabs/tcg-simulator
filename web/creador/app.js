@@ -117,13 +117,15 @@
       <div class="c"><span>Ilustración</span><div class="dos"><div class="fila" style="align-self:end">${c.imagen ? bot("sinImagen", "Quitar imagen", `data-r="${r}"`) : ""}${bot("subir", c.imagen ? "Cambiar imagen" : "Subir imagen")}</div></div>${c.imagen ? marca(r + ".completa", "La imagen ya es la carta completa") : ""}</div>
       ${area(r + ".ambiente", "Texto de ambiente", 160)}<div class="fila">${bot("duplicar", "Duplicar carta")}${bot("borrarCarta", "Eliminar carta", "", "malo")}</div>`;
   }
+  /* Los juegos de fábrica y los de la carpeta propias/. */
+  const elegibles = () => [...Plantillas, ...Propias.juegos()];
   const portada = j => { const v = j.cartas.filter(c => c.tipo === "criatura" && (!j.galeria || !j.mazos[0] || j.mazos[0].cartas[c.id])), o = { epica: 0, rara: 1, comun: 2 }; return [...v].sort((a, b) => o[a.rareza] - o[b.rareza]).slice(0, 3); };
   let muestras = null;
   const V = {
     inicio: () => {
-      const c = colDe(), p = K.progreso(J, c), f = portada(J); muestras ||= Object.fromEntries(Plantillas.map(t => [t.id, t.crear()]));
+      const c = colDe(), p = K.progreso(J, c), f = portada(J); muestras ||= Object.fromEntries(elegibles().map(t => [t.id, t.crear()]));
       return `<div class="hero"><div class="heroT"><h2>${esc(J.nombre)}</h2>${J.descripcion ? `<p>${esc(J.descripcion)}</p>` : ""}<div class="fila">${bot("yaJugar", "Jugar ahora", "", "fuerte gran")}${bot("enLinea", "Jugar en línea", "", "gran")}</div><div class="fila sec">${bot("masMazo", "Crear mi mazo")}${bot("guia", "Cómo se juega")}${bot("ir", "Abrir sobres", 'data-v="sobres"')}</div></div><div class="abanico n${f.length}" aria-hidden="true">${f.map(x => `<canvas data-mini="${x.id}"></canvas>`).join("")}</div></div>
-        <div class="pag"><section><h2>Elige un juego</h2><div class="juegos">${Plantillas.map(t => `<button type="button" data-a="base" data-id="${t.id}" ${J.id === "base_" + t.id ? 'aria-current="true"' : ""} style="--m:${muestras[t.id].tema.mesa}"><canvas data-muestra="${t.id}"></canvas><span><b>${t.nombre}</b><small>${t.estilo}. ${t.texto}</small></span></button>`).join("")}</div></section>
+        <div class="pag"><section><h2>Elige un juego</h2><div class="juegos">${elegibles().map(t => `<button type="button" data-a="base" data-id="${t.id}" ${J.id === "base_" + t.id ? 'aria-current="true"' : ""} style="--m:${muestras[t.id].tema.mesa}"><canvas data-muestra="${t.id}"></canvas><span><b>${t.nombre}</b><small>${t.estilo}. ${t.texto}</small></span></button>`).join("")}</div></section>
         <section><h2>Crea otro juego</h2><p>Sube las reglas y el listado de cartas. Lo que crees se juega aquí mismo, contra la IA o en línea.</p><div id="mios"></div><div class="fila">${bot("importarTodo", "Subir reglas y cartas", "", "fuerte")}</div></section>
         <section><h2>Tu colección</h2><p>${p.tengo} de ${p.total} cartas. ${c.ganadas ? `${c.ganadas} ${c.ganadas === 1 ? "partida ganada" : "partidas ganadas"}.` : ""}</p><progress max="${p.total || 1}" value="${p.tengo}" aria-label="Cartas conseguidas"></progress></section></div>`;
     },
@@ -347,7 +349,7 @@ const nivel = x => x.rareza === "epica" ? 3 : x.rareza === "rara" ? K.mito(J) ? 
   }
 
   /* --- Proyectos y archivos --- */
-  async function abrir(j, ok) { if (reloj) await guardar(); J = alDia(C.normalizar(j)); atras = []; alante = []; sel = mazoSel = lab = null; prep.a = 0; prep.b = 1; filtro = { q: "", tipo: "", fac: "", ed: "" }; tope = 60; await Arte.cargar(J); luego(); pintar(); if (ok) nota(ok); }
+  async function abrir(j, ok) { if (reloj) await guardar(); J = Propias.poner(alDia(C.normalizar(j))); atras = []; alante = []; sel = mazoSel = lab = null; prep.a = 0; prep.b = 1; filtro = { q: "", tipo: "", fac: "", ed: "" }; tope = 60; await Arte.cargar(J); luego(); pintar(); if (ok) nota(ok); }
   /* Copias guardadas de los juegos de muestra que ya no están. */
   const RETIRADO = /^base_(mitos|liga|arcano|duelo|blanco)$/;
   async function proyectos() { let l = []; try { l = (await tx("readonly", s => s.getAll())).filter(p => !RETIRADO.test(p.id)); } catch { } const m = $("mios"), d = $("proyectos"), pro = l.filter(p => !/^base_/.test(p.id)); if (m) m.innerHTML = pro.length ? `<p><b>Tus juegos</b></p><div class="fila">${pro.sort((a, b) => b.fecha - a.fecha).slice(0, 12).map(p => p.id === J.id ? `<button type="button" disabled>${esc(p.nombre)} (abierto)</button>` : bot("abrir", esc(p.nombre), `data-id="${esc(p.id)}"`)).join("")}</div>` : ""; if (!d) return; d.innerHTML = l.sort((a, b) => b.fecha - a.fecha).map(p => `<div class="fase"><div><b>${esc(p.nombre)}</b><br><small>${new Date(p.fecha).toLocaleString("es")}</small></div><div class="fila">${p.id === J.id ? "<small>Abierto</small>" : bot("abrir", "Abrir", `data-id="${esc(p.id)}"`) + bot("borrarProy", "Eliminar", `data-id="${esc(p.id)}" data-n="${esc(p.nombre)}"`, "malo")}</div></div>`).join("") || "<p>Aún no hay ninguno guardado.</p>"; }
@@ -457,7 +459,7 @@ const nivel = x => x.rareza === "epica" ? 3 : x.rareza === "rara" ? K.mito(J) ? 
     },
     enLinea: () => { prep.modo = "linea"; vista = "jugar"; pintar(); },
     guia: () => dialogo(`<h2>Cómo se juega</h2>${K.guia(J).map(s => `<h3>${esc(s.t)}</h3>${(s.p || []).map(p => `<p>${esc(p)}</p>`).join("")}${s.l ? `<dl class="gl">${s.l.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl>` : ""}`).join("")}<div class="fila"><button class="fuerte" value="si">Jugar ahora</button><button value="no">Cerrar</button></div>`, () => { setTimeout(() => A.yaJugar()); }),
-    base: async d => { const id = "base_" + d.id; if (J.id === id) return $("vista").scrollTo({ top: 0, behavior: "smooth" }); let p = null; try { p = await tx("readonly", s => s.get(id)); } catch { } await abrir(p ? p.juego : { ...Plantillas.find(t => t.id === d.id).crear(), id }); $("vista").scrollTop = 0; },
+    base: async d => { const id = "base_" + d.id; if (J.id === id) return $("vista").scrollTo({ top: 0, behavior: "smooth" }); let p = null; try { p = await tx("readonly", s => s.get(id)); } catch { } await abrir(p ? p.juego : { ...elegibles().find(t => t.id === d.id).crear(), id }); $("vista").scrollTop = 0; },
     masCartas: () => { tope += 60; pintar(); },
     abrirSobre: d => { const c = colDe(), n = +d.n || 1, ids = Array.from({ length: n }, () => K.abrirSobre(J, Math.random, edSobre)).flat(); if (!ids.length) return nota("Este juego aún no tiene cartas para los sobres."); const tenia = { ...c.cartas }, nuevas = new Set(); ids.forEach((x, i) => { if (!tenia[x]) { nuevas.add(i); tenia[x] = 1; } }); K.sumar(c, ids); colGuarda(); sobre = { id: J.id, ids, nuevas, vistas: new Set(), k: 0, paso: n > 1 ? "todas" : "cerrado" }; pintar(); $("vista").scrollTop = 0; },
     rasgar: () => { const p = document.querySelector("button.paquete"); if (!p || sobre?.paso !== "cerrado" || p.classList.contains("roto")) return; p.classList.add("roto"); Efectos.rasga(p); const s = sobre; setTimeout(() => { if (sobre !== s) return; s.paso = "pila"; if (vista === "sobres" && !partida) { pintar(); sale(); } }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 150 : 1150); },
@@ -545,7 +547,7 @@ const nivel = x => x.rareza === "epica" ? 3 : x.rareza === "rara" ? K.mito(J) ? 
     let j = null; try { if (d?.juego && !RETIRADO.test(d.juego.id)) j = C.normalizar(d.juego); } catch { }
     if (j) { vista = Object.hasOwn(VISTAS, d.vista) ? d.vista : vista; sel = d.sel; mazoSel = d.mazo; } else { try { const id = localStorage.getItem("taller-ultimo"), p = id && await tx("readonly", s => s.get(id)); const visto = localStorage.getItem("taller-primera"); localStorage.setItem("taller-primera", "1"); if (p && !RETIRADO.test(id) && (visto || !/^base_/.test(id))) j = C.normalizar(p.juego); } catch { } }
     if (!j) { j = Plantillas[0].crear(); j.id = "base_" + Plantillas[0].id; sel = portada(j)[0]?.id; }
-    J = alDia(j); const letras = ['600 30px "Grenze Gotisch"', '500 20px Grenze', '700 20px Grenze', 'italic 500 20px Grenze'];
+    J = Propias.poner(alDia(j)); const letras = ['600 30px "Grenze Gotisch"', '500 20px Grenze', '700 20px Grenze', 'italic 500 20px Grenze'];
     await Arte.cargar(J); pintar(); Promise.allSettled(letras.map(l => document.fonts.load(l, "aáñ"))).then(() => { if (vista === "cartas") mostrar(); minis(); });
   }
   const hot = window.claude?.hot; if (hot?.snapshot) hot.snapshot(() => ({ juego: podar(J), vista, sel, mazo: mazoSel }));
