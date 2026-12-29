@@ -48,9 +48,10 @@ juego en línea, la importación desde PDF ni la exportación a archivo.
 
 | Carpeta | Contenido |
 |---|---|
-| `web/creador/` | El juego: motor, IA, interfaz, cartas y pruebas. [Más detalles](web/creador/README.md) |
+| `web/creador/` | El juego: motor, IA, interfaz y pruebas. [Más detalles](web/creador/README.md) |
+| `web/creador/cartas/` | Las cartas, una carpeta por edición. [Índice](web/creador/cartas/README.md) |
 | `herramientas/android/` | Empaquetado de la app |
-| `herramientas/primera_era/` | Genera las cartas de Mitos y Leyendas y define sus habilidades |
+| `herramientas/primera_era/` | Genera las cartas de Mitos y Leyendas y traduce el listado oficial |
 | `herramientas/pokemon/` | Genera las cartas de Pokémon |
 
 ## Pruebas
@@ -59,9 +60,11 @@ juego en línea, la importación desde PDF ni la exportación a archivo.
 node --test web/creador/tests/*.test.js
 ```
 
-## Derechos
+## Licencia
 
-Los nombres, textos e ilustraciones de las cartas pertenecen a sus dueños (Fénix Entertainment;
+El código está bajo [Apache 2.0](LICENSE).
+
+**La licencia no cubre las cartas.** Sus nombres, textos e ilustraciones pertenecen a sus dueños (Fénix Entertainment;
 Nintendo, Creatures, GAME FREAK y The Pokémon Company). Están aquí **solo para uso privado**: no
 publiques ni redistribuyas el repositorio o la app sin su permiso.
 
