@@ -623,10 +623,12 @@
     if (c.tipo === "recurso" && requisito(P, j, i)) return requisito(P, j, i);
     if (c.tipo === "recurso") return r.recurso !== "cartas" && r.recurso !== "unidas" ? "Este juego no usa cartas de recurso" : J.bajo && !(P.guiones && G.gym.segunda(P, j, c)) && !oroExtra(P, j) ? "Ya bajaste un recurso este turno" : r.recursoPrimero && J.turno ? `${r.nombreRecurso}: solo antes de jugar otra carta` : r.recurso === "unidas" && !J.mesa.length ? "Necesitas una criatura a la que unirlo" : "";
     const rq = requisito(P, j, i); if (rq) return rq;
+    /* Un Estadio no reemplaza a otro con su mismo nombre. */
+    if (c.estadio && E.js.some(K => K.reliquias.some(o => carta(P, o).nombre === c.nombre))) return `Ya hay un ${c.nombre} en juego`;
     /* Gnomos Burlones: destruir un Aliado es la condición para que entre. */
     if (habs(P, i).some(h => h.exige) && !(objetivosJugar(P, i) || []).length) return "Necesitas un Aliado en juego que destruir";
     if (P.guiones && (c.tipo !== "criatura" || c.fosil)) { const no = G.jugableCarta(P, j, i); if (no) return no; if (c.tipo === "hechizo" || c.tipo === "reliquia") return ""; }
-    if (c.tipo === "arma") return portadores(P, j, c).length ? "" : J.mesa.length || c.enRival ? "Nadie puede llevarla ahora" : "Necesitas una criatura que la lleve";
+    if (c.tipo === "arma") return portadores(P, j, c).length ? "" : P.guiones && c.util && J.mesa.length && J.mesa.every(b => (b.armas || []).length) ? "Cada Pokémon lleva solo una Herramienta" : J.mesa.length || c.enRival ? "Nadie puede llevarla ahora" : "Necesitas una criatura que la lleve";
     const cu = costeDe(P, j, c); if (cu > disponible(P, j, c)) return `Cuesta ${cu} y tienes ${disponible(P, j, c)}`;
     if (c.tipo === "trampa" && J.trampas.length >= 5) return "No te caben más trampas";
     if (c.tipo === "criatura") {
