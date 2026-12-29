@@ -140,7 +140,7 @@ python -m http.server -d web/creador 8000   # luego http://IP-DE-TU-PC:8000
 
 ```bash
 sudo apt-get install aapt apksigner zipalign dalvik-exchange android-sdk-platform-23
-herramientas/android/construir.sh taller-tcg.apk
+herramientas/android/construir.sh tcg-simulator.apk
 ```
 
 La app se firma con la llave `~/.taller-android.keystore` (o la que indique `$LLAVE`). Guárdala:
