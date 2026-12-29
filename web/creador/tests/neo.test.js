@@ -195,3 +195,11 @@ test("IA contra IA con mazos al azar de Neo y Base: nada se rompe, se pierde ni 
   for (let s = 0; s < 10; s++) { const P = M.crear(J, mazo(s), mazo(s + 53), { semilla: s + 1 }); let n = 0, tot = 0; const cuenta = () => { const u = [], ve = i => { u.push(i.uid); for (const z of ["energias", "debajo", "armas"]) (i[z] || []).forEach(ve); }; for (const K of P.E.js) for (const z of ["mazo", "mano", "cementerio", "premios", "reliquias", "mesa", "apartada"]) (K[z] || []).forEach(ve); if (P.E.guion?.carta) ve(P.E.guion.carta); return u; }; tot = cuenta().length;
     while (P.E.ganador === null && n++ < 3000) { const a = IA.elegir(P); ok.equal(M.aplicar(P, a), "", JSON.stringify(a)); const u = cuenta(); ok.equal(u.length, tot, P.E.log.slice(-4).join(" / ")); ok.equal(new Set(u).size, tot); } ok.notEqual(P.E.ganador, null); }
 });
+
+/* --- Reglas de los tipos de Entrenador --- */
+test("Entrenadores normales: sin límite por turno y van al descarte", () => { const P = mesa(CH, CH); P.lanza("Bill"); P.lanza("Bill"); ok.deepEqual(nombres(P.E.js[0].cementerio), ["Bill", "Bill"]); });
+test("Estadio: uno solo en juego, otro lo descarta y no se repite el mismo nombre", () => {
+  const P = mesa(CH, CH); P.lanza("Sprout Tower"); ok.equal(M.jugable(P, P.pon(0, "Sprout Tower", "mano")), "Ya hay un Sprout Tower en juego");
+  P.lanza("Ecogym"); ok.deepEqual(nombres(P.E.js[0].reliquias), ["Ecogym"]); ok.ok(nombres(P.E.js[0].cementerio).includes("Sprout Tower"));
+});
+test("Herramienta: una por Pokémon", () => { const P = mesa(CH, CH); P.lanza("Focus Band", { objetivo: P.a.uid }); const g = P.pon(0, "Gold Berry", "mano"); ok.equal(M.jugable(P, g), "Cada Pokémon lleva solo una Herramienta"); ok.deepEqual(M.objetivosJugar(P, g), []); P.pon(0, PIKA); ok.equal(M.jugable(P, g), ""); });
