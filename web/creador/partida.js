@@ -33,11 +33,13 @@
       if (op.enlace) { this.cola = Promise.resolve(); op.enlace.escuchar(m => this.cola = this.cola.then(() => this.fin ? 0 : op.modo === "anfitrion" ? this.pedida(m) : this.estado(m)).catch(e => console.error(e))); op.enlace.alCerrar = t => !this.fin && this.cortado(t); }
       if (op.modo === "invitado") { this.yo = 1; this.vez = 1; this.historial = []; this.ocupado = true; this.limpiar(); this.mensaje("Esperando al anfitrión"); } else this.nueva();
     }
+    /* Dejar un combate sin terminar (salir o reiniciar) se avisa; si se cortó la conexión, no. */
+    abandono() { if (this.P && this.P.E.ganador === null && !this.cortada && this.op.alAbandonar) this.op.alAbandonar(); }
     cerrar() { this.fin = true; if (this.alVer) this.alVer(); this.vez = 0; if (this.esc) this.esc.cerrar(); this.r.classList.remove("limpia"); this.r.innerHTML = ""; this.r.onclick = null; }
     nueva() {
       const m = this.op.modo, n = m === "dos" ? ["Jugador 1", "Jugador 2"] : m === "ver" ? ["IA 1", "IA 2"] : m === "anfitrion" ? ["Anfitrión", "Invitado"] : ["Tú", "La IA"];
       this.vez = (this.vez || 0) + 1; this.rep = null; this.P = M.crear(this.juego, ...this.op.mazos, { nombres: n, empieza: this.op.empieza, preparativos: true });
-      this.historial = []; this.yo = m === "dos" ? M.decide(this.P) : 0; this.limpiar(); this.ocupado = false;
+      this.premio = undefined; this.historial = []; this.yo = m === "dos" ? M.decide(this.P) : 0; this.limpiar(); this.ocupado = false;
       if (this.esc) { this.esc.cartas.clear(); this.esc.puntos = []; }
       this.$("hoja").hidden = this.$("cortina").hidden = true; const log = this.tomarLog(), ev = this.P.E.ev.splice(0).filter(x => x.t === "reparte"); this.difundir({ inicio: 1, log, ev });
       if (ev.length && this.esc) { const vez = this.vez, vivo = () => !this.fin && vez === this.vez; this.ocupado = this.animando = true; this.mostrarJugada(null, null, 0, ev, vivo).then(() => { if (!vivo()) return; this.ocupado = this.animando = false; this.seguir(); }); return; }
@@ -79,12 +81,12 @@
     }
     async estado(m) {
       if (m.t !== "estado" || !m.E) return; const N = M.deVista(this.juego, m.E);
-      if (m.inicio || !this.P) { this.P = N; this.historial = []; this.limpiar(); if (this.esc) { this.esc.cartas.clear(); } this.$("cortina").hidden = true; this.anotar(m.log || []); this.aviso(N.E.preparativos && !N.E.turno ? "Preparativos" : this.preparando() ? N.E.pendiente.t === "moneda" ? "¿Quién parte?" : "Preparación" : M.decide(N) === 1 ? "Empiezas tú" : "Empieza el anfitrión"); }
+      if (m.inicio || !this.P) { this.premio = undefined; this.P = N; this.historial = []; this.limpiar(); if (this.esc) { this.esc.cartas.clear(); } this.$("cortina").hidden = true; this.anotar(m.log || []); this.aviso(N.E.preparativos && !N.E.turno ? "Preparativos" : this.preparando() ? N.E.pendiente.t === "moneda" ? "¿Quién parte?" : "Preparación" : M.decide(N) === 1 ? "Empiezas tú" : "Empieza el anfitrión"); }
       else if (!m.error) { this.ocupado = true; if ((m.ev || []).some(x => x.t === "reparte")) this.P = N; if (this.esc) await this.mostrarJugada(m.a, m.c, m.j, m.ev || []); this.P = N; this.anotar(m.log || []); }
       if (m.inicio && (m.ev || []).length && this.esc) { this.ocupado = true; await this.mostrarJugada(null, null, 0, m.ev); }
       if (this.fin) return; this.limpiar(); this.ocupado = false; this.sincronizar(); if (m.error) this.mensaje(m.error); if (this.P.E.ganador !== null) this.final();
     }
-    cortado(t) { this.ocupado = true; this.vez++; const c = this.$("cortina"); c.hidden = false; c.innerHTML = `<h2>Partida interrumpida</h2><p>${esc(t)}</p><button type="button" class="fuerte" data-p="salir">Salir</button>`; }
+    cortado(t) { this.cortada = true; this.ocupado = true; this.vez++; const c = this.$("cortina"); c.hidden = false; c.innerHTML = `<h2>Partida interrumpida</h2><p>${esc(t)}</p><button type="button" class="fuerte" data-p="salir">Salir</button>`; }
 
     /* --- Ciclo --- */
     preparando() { return !!this.juego.reglas.bancaInicial && !this.P.E.turno; }
@@ -418,11 +420,12 @@
     cortina(d) { const c = this.$("cortina"); c.hidden = false; this.$("hoja").hidden = !!this.esc; this.sincronizar(); if (this.esc) for (const k of this.P.E.js[this.yo].mano) { const x = this.esc.cartas.get("c" + k.uid); if (x) x.ry = x.d.ry = Math.PI; } c.innerHTML = `<h2>Pasa el dispositivo a ${esc(this.P.E.js[d].nombre)}</h2><p>${this.P.E.pendiente ? this.preparando() ? this.P.E.pendiente.t === "orden" ? "Ganó la moneda y elige si parte." : this.P.E.pendiente.t === "moneda" ? "Lanza la moneda." : "Le toca preparar su mesa." : this.P.E.pendiente.t === "bloquear" ? "Le toca decidir sus bloqueos." : "Le toca decidir." : "Es su turno."}</p><button type="button" class="fuerte" data-p="listo">Ya lo tengo</button>`; }
     final() { const E = this.P.E; this.limpiar(); this.sincronizar(); const c = this.$("cortina"); c.hidden = false; const t = E.ganador < 0 ? "Empate" : this.op.modo === "ia" ? E.ganador === 0 ? "Ganaste" : "Ganó la IA" : this.op.enlace ? E.ganador === this.yo ? "Ganaste" : "Perdiste" : `Ganó ${E.js[E.ganador].nombre}`;
       if (this.esc && E.ganador === this.yo) for (let i = 0; i < 6; i++) setTimeout(() => !this.fin && this.esc.chispas((Math.random() - .5) * 4, (Math.random() - .5) * 5, 1, this.juego.tema.borde, 40, 1.6), i * 220);
-      const pr = this.op.alFinal && !this.op.verLista ? this.op.alFinal(E.ganador === this.yo) : ""; c.innerHTML = `<h2>${esc(t)}</h2><p>En ${E.turno} ${E.turno === 1 ? "turno" : "turnos"}.${pr ? " " + esc(pr) : ""}</p><button type="button" class="fuerte" data-p="nueva">Otra partida</button><button type="button" data-p="salir">Salir</button>`; }
+      /* El premio se entrega una sola vez por combate. */
+      if (this.premio === undefined) this.premio = this.op.alFinal && !this.op.verLista ? this.op.alFinal(E.ganador === this.yo) : ""; const pr = this.premio; c.innerHTML = `<h2>${esc(t)}</h2><p>En ${E.turno} ${E.turno === 1 ? "turno" : "turnos"}.${pr ? " " + esc(pr) : ""}</p><button type="button" class="fuerte" data-p="nueva">Otra partida</button><button type="button" data-p="salir">Salir</button>`; }
 
     boton(p, d) {
       const P = this.P;
-      if (p === "salir") return this.op.salir(); if (p === "nueva") { if (this.op.modo === "invitado") { this.op.enlace.enviar({ t: "otra" }); return this.mensaje("Pidiendo otra partida"); } return this.nueva(); }
+      if (p === "salir") return this.op.salir(); if (p === "nueva") { if (this.op.modo === "invitado") { this.op.enlace.enviar({ t: "otra" }); return this.mensaje("Pidiendo otra partida"); } this.abandono(); return this.nueva(); }
       if (p === "hoja") return this.hoja(); if (p === "anima") { Partida.anima = !Partida.anima; try { localStorage.setItem("taller-anima", Partida.anima ? "si" : "no"); } catch { } if (this.esc) this.esc.calma = !Partida.anima; return this.hoja(); } if (p === "cerrarHoja") { this.$("hoja").hidden = true; return; }
       if (p === "listo") { this.$("cortina").hidden = true; this.yo = M.decide(P); this.ocupado = false; if (this.esc) this.esc.cartas.clear(); this.sincronizar(); return this.seguir(); }
       if (p === "visto") { if (this.alVer) this.alVer(); return; }

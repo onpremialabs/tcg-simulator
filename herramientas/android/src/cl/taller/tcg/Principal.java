@@ -2,9 +2,13 @@ package cl.taller.tcg;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ContentValues;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -15,6 +19,7 @@ import android.webkit.WebViewClient;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.OutputStream;
 
 /**
  * Muestra el juego guardado en assets/web. Se sirve desde un origen fijo
@@ -60,8 +65,46 @@ public class Principal extends Activity {
                 return true;
             }
         });
+        // Solo se cargan páginas de la propia app, así que nadie más alcanza este puente.
+        vista.addJavascriptInterface(new Respaldo(), "AndroidRespaldo");
         setContentView(vista);
         vista.loadUrl("https://" + ORIGEN + "/index.html");
+    }
+
+    /**
+     * Copia del avance en la carpeta Descargas: sigue ahí aunque se desinstale la app.
+     * Android 10 o posterior, sin pedir permisos. La primera vez crea el archivo y luego lo reescribe.
+     */
+    private class Respaldo {
+        @JavascriptInterface
+        public synchronized boolean guardar(String json) {
+            if (Build.VERSION.SDK_INT < 29) return false;
+            SharedPreferences ajustes = getSharedPreferences("respaldo", MODE_PRIVATE);
+            String anterior = ajustes.getString("uri", null);
+            if (anterior != null && escribir(Uri.parse(anterior), json)) return true;
+            ContentValues datos = new ContentValues();
+            datos.put("_display_name", "tcg-simulator-respaldo.json");
+            datos.put("mime_type", "application/json");
+            datos.put("relative_path", "Download");
+            try {
+                Uri nuevo = getContentResolver().insert(Uri.parse("content://media/external/downloads"), datos);
+                if (nuevo == null || !escribir(nuevo, json)) return false;
+                ajustes.edit().putString("uri", nuevo.toString()).apply();
+                return true;
+            } catch (RuntimeException e) {
+                return false;
+            }
+        }
+
+        private boolean escribir(Uri destino, String json) {
+            try (OutputStream salida = getContentResolver().openOutputStream(destino, "wt")) {
+                if (salida == null) return false;
+                salida.write(json.getBytes("UTF-8"));
+                return true;
+            } catch (IOException | RuntimeException e) {
+                return false;
+            }
+        }
     }
 
     private WebResourceResponse servir(String ruta) {
