@@ -50,9 +50,9 @@
     for (let i = 0; i < TAM - 1; i++) saca(rar.length && azar() < .12 ? rar : base);
     const alta = epi.length && (!rar.length || azar() < .25) ? epi : rar; saca(alta.length ? alta : todas); return r.map(c => c.id);
   }
-  const VACIA = () => ({ cartas: {}, sobres: 1, dia: "", ganadas: 0 });
+  const VACIA = () => ({ cartas: {}, sobres: 1, dia: "", ganadas: 0, perdidas: 0, monedas: 0, inv: {}, mazos: [], inicio: false });
   function leer(o, hoy) {
-    const v = VACIA(); if (o && typeof o === "object") { for (const [k, n] of Object.entries(o.cartas || {})) if (Number.isInteger(n) && n > 0) v.cartas[k] = Math.min(n, 9999); if (Number.isInteger(o.sobres) && o.sobres >= 0) v.sobres = Math.min(o.sobres, 999); if (typeof o.dia === "string") v.dia = o.dia; if (Number.isInteger(o.ganadas)) v.ganadas = Math.max(0, o.ganadas); }
+    const v = VACIA(); if (o && typeof o === "object") { for (const [k, n] of Object.entries(o.cartas || {})) if (Number.isInteger(n) && n > 0) v.cartas[k] = Math.min(n, 9999); if (Number.isInteger(o.sobres) && o.sobres >= 0) v.sobres = Math.min(o.sobres, 999); if (typeof o.dia === "string") v.dia = o.dia; if (Number.isInteger(o.ganadas)) v.ganadas = Math.max(0, o.ganadas); if (Number.isInteger(o.perdidas)) v.perdidas = Math.max(0, o.perdidas); if (Number.isInteger(o.monedas) && o.monedas >= 0) v.monedas = Math.min(o.monedas, 9999999); for (const [k, n] of Object.entries(o.inv || {})) if (typeof k === "string" && Number.isInteger(n) && n > 0) v.inv[k.slice(0, 30)] = Math.min(n, 999); if (Array.isArray(o.mazos)) v.mazos = [...new Set(o.mazos.filter(x => typeof x === "string"))].slice(0, 200); if (o.inicio === true) v.inicio = true; }
     if (hoy && v.dia !== hoy) { if (v.dia) v.sobres++; v.dia = hoy; } return v;
   }
   const sumar = (col, ids) => { const nuevas = []; for (const i of ids) { if (!col.cartas[i]) nuevas.push(i); col.cartas[i] = (col.cartas[i] || 0) + 1; } return nuevas; };

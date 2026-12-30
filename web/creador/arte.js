@@ -168,9 +168,10 @@
     x.fillStyle = a; x.textAlign = "center"; x.font = `600 46px ${T}`; x.fillText([...juego.nombre.trim()][0] || "T", W / 2, H / 2 + 15);
   }
   /* Envoltorio original de cada edición: color, emblema y rayos salen de su nombre. Con imagen propia, se usa esa. */
-  function sobre(cv, juego, edicion, n) {
+  function sobre(cv, juego, edicion, n, seed = 0) {
     const A = 500, B = 840, x = cv.getContext("2d"); cv.width = A; cv.height = B; let h = 7; for (const c of edicion || juego.nombre) h = (h * 31 + c.charCodeAt(0)) >>> 0; const az = () => ((h = (h * 48271 + 11) % 2147483647) / 2147483647), t0 = Math.floor(az() * 360), t1 = (t0 + 40 + az() * 80) % 360, puntas = 5 + Math.floor(az() * 7), giro = az() * 3;
-    const im = imgs.get(((juego.tema.sobres || []).find(s => s.e === edicion) || {}).k);
+    /* Una portada al azar entre los artes de la edición (la semilla la fija quien dibuja, para que no parpadee). */
+    const sob = (juego.tema.sobres || []).filter(s => s.e === edicion), im = imgs.get((sob[sob.length ? (seed >>> 0) % sob.length : 0] || {}).k);
     if (im) { const e = Math.max(A / im.width, B / im.height); x.drawImage(im, (A - im.width * e) / 2, (B - im.height * e) / 2, im.width * e, im.height * e); }
     else {
       if (EMBLEMA[edicion]) return envoltorio(x, A, B, edicion, n), plastico(x, A, B);
