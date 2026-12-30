@@ -1,6 +1,6 @@
 "use strict";
-/* Genera web/creador/sobres.js: un arte de sobre por edición de Pokémon, en base64,
-   para que el juego lo pinte al abrir sobres. Lee imagenes_sets/<slug>/<slug>-pack-0.jpg.
+/* Genera web/creador/sobres.js: todos los artes de sobre por edición de Pokémon, en base64,
+   para que el juego pinte una portada al azar al abrir sobres. Lee imagenes_sets/<slug>/<slug>-pack-N.jpg.
    Uso: node herramientas/sobres.js */
 const fs = require("fs");
 const path = require("path");
@@ -25,10 +25,14 @@ const EDICIONES = [
 
 const sobres = [];
 for (const [slug, e, k] of EDICIONES) {
-  const f = path.join(dir, slug, `${slug}-pack-0.jpg`);
-  if (!fs.existsSync(f)) { console.warn("Falta la imagen:", f); continue; }
-  const u = "data:image/jpeg;base64," + fs.readFileSync(f).toString("base64");
-  sobres.push({ e, k, u });
+  const sub = path.join(dir, slug);
+  const files = fs.readdirSync(sub).filter(f => /-pack-\d+\.jpg$/.test(f)).sort();
+  if (!files.length) { console.warn("Sin artes de sobre:", slug); continue; }
+  for (const f of files) {
+    const n = f.match(/-pack-(\d+)\.jpg$/)[1];
+    const u = "data:image/jpeg;base64," + fs.readFileSync(path.join(sub, f)).toString("base64");
+    sobres.push({ e, k: `${k}_${n}`, u });
+  }
 }
 
 const salida = path.join(raiz, "web", "creador", "sobres.js");
@@ -44,4 +48,4 @@ ${cuerpo}
   if (typeof module === "object") module.exports = g.SobresPokemon;
 })(globalThis);
 `);
-console.log(`sobres.js: ${sobres.length} ediciones, ${(fs.statSync(salida).size / 1024).toFixed(0)} KB`);
+console.log(`sobres.js: ${sobres.length} artes, ${new Set(sobres.map(s => s.e)).size} ediciones, ${(fs.statSync(salida).size / 1024).toFixed(0)} KB`);
