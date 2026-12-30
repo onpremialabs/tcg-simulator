@@ -25,6 +25,28 @@ dependencias, y en Android sin conexión.
 También puedes jugar dos personas en el mismo dispositivo o a distancia, abrir sobres y completar la
 colección, y crear tus propios juegos.
 
+Al abrirlo pregunta qué quieres simular (Pokémon, Mitos y Leyendas o un juego tuyo) y solo muestra ese.
+
+## Premios, logros y gimnasios
+
+Contra la IA o en una sala, ganar da **10.000 monedas y un sobre**; perder, **1.000 monedas**. Los premios
+quedan en **Colección**. Salir o reiniciar un combate sin terminarlo corta la racha.
+
+| Logro | Premio (además de las monedas de cada victoria) |
+|---|---|
+| 3 victorias seguidas | 1 mazo a elección y 30.000 monedas |
+| 5 victorias seguidas | 2 mazos a elección, 1 sobre y 50.000 monedas |
+| 10 victorias seguidas | 1 caja de 36 sobres a elección y 100.000 monedas |
+| 25 combates jugados | 2 cajas y 250.000 monedas |
+| 50 victorias seguidas | 100 sobres de una edición y 500.000 monedas |
+| 100 combates jugados | 1 colección completa y 1.000.000 de monedas |
+| 200 combates jugados | 3 colecciones completas y 2.000.000 de monedas |
+
+En Pokémon, con 200 combates eres **Entrenador Pokémon**: las monedas por victoria valen x10 y pones nombre a
+tu gimnasio. Quien te venza en una sala se lleva tu **medalla**. Con 5 medallas de otros líderes eres **líder
+de todos los gimnasios**: x20, y solo combates en sala contra otro que también lo sea. Todo se guarda en cada
+teléfono, sin servidor que lo verifique.
+
 ## Salas en línea
 
 En **Jugar → En línea, con una sala**, una persona crea la sala y la otra entra con su código de ocho
@@ -134,9 +156,9 @@ node herramientas/propias.js
 
 Si solo las quieres en tu equipo, sin tocar el repositorio:
 
-- **Un juego nuevo:** en Inicio, **Subir reglas y cartas**, y elige los dos archivos y las imágenes.
-- **Cartas nuevas en un juego que ya existe** (también Mitos y Leyendas o Pokémon): en **Crear →
-  Cartas → Importar lista**, con la opción **Añadir**.
+- **Un juego nuevo:** en la pantalla de elección, **Crear nuevo juego**, y elige los dos archivos y las imágenes.
+- **Cartas nuevas en un juego tuyo:** en **Crear → Cartas → Importar lista**, con la opción **Añadir**. En
+  Pokémon y Mitos y Leyendas las cartas no se editan desde la aplicación.
 
 Lo importado desde la aplicación se guarda en ese navegador (hasta 1500 cartas por juego). Para llevarlo a otro equipo,
 usa **Exportar archivo** en la versión web.
@@ -163,7 +185,9 @@ En **macOS**, con el Android SDK instalado (`~/Library/Android/sdk`), usa
 `dx`, un `android.jar`, y certifi para bajar las tipografías) y llama al script anterior.
 
 La app se firma con la llave `~/.taller-android.keystore` (o la que indique `$LLAVE`). Guárdala:
-para actualizar sin perder los mazos hay que firmar siempre con la misma. En la app no están la importación desde PDF ni la
+para actualizar sin desinstalar hay que firmar siempre con la misma. Además, la app copia el avance a
+`Descargas/tcg-simulator-respaldo.json` (Android 10 o posterior): tras reinstalar se recupera con
+**Restaurar un respaldo**. En la app no están la importación desde PDF ni la
 exportación a archivo.
 
 ## Estructura

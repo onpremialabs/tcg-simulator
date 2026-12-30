@@ -5,7 +5,7 @@
   let J, vista = "inicio", sel = null, mazoSel = null, editando = true, filtro = { q: "", tipo: "", fac: "", ed: "" }, atras = [], alante = [], ultimo = {}, partida = null, lab = null, guardable = true;
   let red = null, edSobre = "", rival = "", sobreArte = Math.floor(Math.random() * 1e6);
   const prep = { modo: "ia", a: 0, b: 1, empieza: "azar" };
-  const VISTAS = { inicio: "Inicio", jugar: "Jugar", coleccion: "Colección", sobres: "Sobres", mazos: "Mazos", cartas: "Cartas", reglas: "Reglas", juego: "Juego" }, CREAR = ["cartas", "reglas", "juego"], K = Coleccion, PRECIO_SOBRE = 10000, PRECIO_MAZO = 50000;
+  const VISTAS = { portada: "Elegir juego", inicio: "Inicio", jugar: "Jugar", coleccion: "Colección", sobres: "Sobres", mazos: "Mazos", cartas: "Cartas", reglas: "Reglas", juego: "Juego" }, CREAR = ["cartas", "reglas", "juego"], K = Coleccion, L = Logros, PRECIO_SOBRE = 10000, PRECIO_MAZO = 50000;
   let col = null, sobre = null, crear = "cartas";
 
   /* Capacidades de claude.ai; fuera de allí quedan en null y la página funciona igual. */
@@ -16,20 +16,60 @@
   const tx = async (modo, f) => { const d = await bd(); try { return await new Promise((si, no) => { const t = d.transaction("juegos", modo), r = f(t.objectStore("juegos")); t.oncomplete = () => si(r.result); t.onerror = t.onabort = () => no(t.error); }); } finally { d.close(); } };
   let reloj = 0;
   const podar = j => { const u = new Set([...j.cartas.map(c => c.imagen), j.tema.reverso, ...(j.tema.sobres || []).map(s => s.k)]); return { ...j, imagenes: Object.fromEntries(Object.entries(j.imagenes).filter(([k]) => u.has(k))) }; };
-  async function guardar() { clearTimeout(reloj); reloj = 0; const j = podar(J); try { await tx("readwrite", s => s.put({ id: j.id, nombre: j.nombre, fecha: Date.now(), juego: j })); try { localStorage.setItem("taller-ultimo", j.id); } catch { } if (!guardable) { guardable = true; } } catch { if (guardable) { guardable = false; nota("Este navegador no deja guardar aquí. Exporta el juego para no perderlo."); } } }
+  async function guardar() { clearTimeout(reloj); reloj = 0; const j = podar(J); try { await tx("readwrite", s => s.put({ id: j.id, nombre: j.nombre, fecha: Date.now(), juego: j })); try { localStorage.setItem("taller-ultimo", j.id); } catch { } if (!guardable) { guardable = true; } programarRespaldo(); } catch { if (guardable) { guardable = false; nota("Este navegador no deja guardar aquí. Exporta el juego para no perderlo."); } } }
   const luego = () => { clearTimeout(reloj); reloj = setTimeout(guardar, 500); };
   addEventListener("pagehide", () => reloj && guardar()); document.addEventListener("visibilitychange", () => document.hidden && reloj && guardar());
 
   /* --- Colección de este navegador, una por juego --- */
   const hoy = () => new Date().toLocaleDateString("sv"), memoria = {};
-  function colDe() { if (col?.id === J.id) return col; let o = memoria[J.id]; try { o = JSON.parse(localStorage.getItem("taller-col-" + J.id)) || o; } catch { } col = { id: J.id, ...K.leer(o, hoy()) }; colGuarda(); return col; }
-  function colGuarda() { const { id, ...o } = col; memoria[id] = o; try { localStorage.setItem("taller-col-" + id, JSON.stringify(o)); } catch { } }
-  /* Al terminar un combate: ganar da 1000 monedas y un sobre gratis; perder o empatar, 50 monedas. Rendirse (salir antes del final) no llama aquí: 0. */
-  const premio = gano => {
-    const c = colDe();
-    if (gano) { c.ganadas++; c.monedas += 1000; const ed = J.cartas.some(x => x.edicion === "Base Set 2") ? "Base Set 2" : (eds()[0] || ""); if (ed) c.inv[ed] = (c.inv[ed] || 0) + 1; colGuarda(); return `Ganaste 1000 monedas${ed ? " y un sobre de " + ed : ""}.`; }
-    c.perdidas++; c.monedas += 50; colGuarda(); return "Recibiste 50 monedas.";
+  function colDe() { if (col?.id === J.id) return col; let o = memoria[J.id]; try { o = JSON.parse(localStorage.getItem("taller-col-" + J.id)) || o; } catch { } col = { id: J.id, ...K.leer(o, hoy()) }; col.jugador ||= C.id("j"); colGuarda(); return col; }
+  function colGuarda() { const { id, ...o } = col; memoria[id] = o; try { localStorage.setItem("taller-col-" + id, JSON.stringify(o)); } catch { } programarRespaldo(); }
+  /* Al terminar un combate. Las reglas de premios están en logros.js. rival: la ficha de la otra persona en una sala. */
+  const esPokemon = () => J.id === "base_pokemon", deFabrica = id => /^base_(primera|pokemon)$/.test(id), miles = n => n.toLocaleString("es");
+  const premio = (gano, rival) => {
+    const c = colDe(), r = L.registrar(c, { gano, pokemon: esPokemon(), ediciones: eds(), rival }); colGuarda();
+    const s = r.sobres.length ? ` y ${r.sobres.map(e => "un sobre de " + e).join(" y ")}` : "";
+    return `${gano ? "Ganaste" : "Recibiste"} ${miles(r.monedas)} monedas${s}.${r.medalla ? ` Te llevas la medalla de «${r.medalla}».` : ""}${r.logros.map(l => ` Logro: ${L.nombre(l)} (${l.texto}).`).join("")}${r.sobres.length || r.logros.length ? " Está todo en «Colección»." : ""}`;
   };
+
+  /* --- Respaldo del avance. En la app de Android se copia solo a la carpeta Descargas, que no se borra al desinstalar. --- */
+  let relojR = 0;
+  function programarRespaldo() { if (!window.AndroidRespaldo) return; clearTimeout(relojR); relojR = setTimeout(async () => { try { const t = await juntar(); if (t) window.AndroidRespaldo.guardar(t); } catch { } }, 1500); }
+  const propios = m => m.mio || /^m_/.test(m.id);
+  async function juntar() {
+    const juegos = {};
+    for (const k of Object.keys(localStorage)) {
+      if (!k.startsWith("taller-col-")) continue; const id = k.slice(11); let c; try { c = K.leer(JSON.parse(localStorage.getItem(k))); } catch { continue; }
+      let j = J.id === id ? J : null; if (!j) try { j = (await tx("readonly", s => s.get(id)))?.juego; } catch { }
+      const mazos = (j?.mazos || []).filter(propios); if (Respaldo.conAvance(c) || mazos.length) juegos[id] = { col: c, mazos };
+    }
+    return Object.keys(juegos).length ? Respaldo.crear(juegos, Date.now()) : "";
+  }
+  async function descargarRespaldo() {
+    const t = await juntar(); if (!t) return nota("Todavía no hay avance que respaldar.");
+    if (window.AndroidRespaldo) return nota(window.AndroidRespaldo.guardar(t) ? "Respaldo guardado en la carpeta Descargas." : "No se pudo guardar el respaldo. Necesita Android 10 o posterior.");
+    const n = "tcg-simulator-respaldo.json", b = new Blob([t], { type: "application/json" });
+    if (window.claude?.use) { const d = await Promise.race([window.claude.use("downloads"), new Promise(f => setTimeout(f, 6000, null))]); if (!d) return nota("Aquí no se puede descargar."); try { await d.save({ filename: n, data: b }); nota("Respaldo guardado"); } catch { nota("No se guardó el archivo."); } return; }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = n; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  function restaurarRespaldo() {
+    const i = document.createElement("input"); i.type = "file";
+    i.onchange = async () => {
+      const f = i.files[0]; if (!f) return; let r; try { if (f.size > 5e6) throw new Error("El archivo es demasiado grande."); r = Respaldo.leer(await f.text()); } catch (e) { return nota(e.message); }
+      confirmar(`¿Restaurar el respaldo${r.fecha ? " del " + new Date(r.fecha).toLocaleString("es") : ""}? Reemplaza las monedas, cartas y logros de este dispositivo.`, "Restaurar", async () => {
+        for (const [id, x] of Object.entries(r.juegos)) {
+          memoria[id] = x.col; try { localStorage.setItem("taller-col-" + id, JSON.stringify(x.col)); } catch { return nota("No se pudo restaurar: no hay espacio."); }
+          let j = J.id === id ? J : null; if (!j) try { j = (await tx("readonly", s => s.get(id)))?.juego; } catch { }
+          if (!j && deFabrica(id)) { j = Plantillas.find(t => "base_" + t.id === id).crear(); j.id = id; }
+          if (!j) continue; j.mazos = [...j.mazos.filter(m => !x.mazos.some(n => n.id === m.id)), ...x.mazos];
+          if (j === J) luego(); else try { await tx("readwrite", s => s.put({ id, nombre: j.nombre, fecha: Date.now(), juego: podar(j) })); } catch { }
+        }
+        col = null; programarRespaldo(); pintar(); nota("Avance restaurado");
+      });
+    };
+    i.click();
+  }
+
   /* Elección inicial, gratis y por única vez: un mazo preconstruido (sus cartas pasan a la colección) o crear uno desde una lista. */
   function inicioMazo() {
     const pre = J.mazos.map((m, i) => [i, m]).filter(([, m]) => !esMio(m) && !C.validarMazo(J, m).length);
@@ -137,12 +177,26 @@
   const elegibles = () => [...Plantillas, ...Propias.juegos()];
   const portada = j => { const v = j.cartas.filter(c => c.tipo === "criatura" && (!j.galeria || !j.mazos[0] || j.mazos[0].cartas[c.id])), o = { epica: 0, rara: 1, comun: 2 }; return [...v].sort((a, b) => o[a.rareza] - o[b.rareza]).slice(0, 3); };
   let muestras = null;
+  const premiosHtml = c => c.premios.length ? `<section><h2>Premios por elegir</h2><div class="lista">${c.premios.map((t, i) => `<div class="fila" style="justify-content:space-between;align-items:center"><b>${L.PREMIOS[t]}</b>${bot("reclamar", "Elegir", `data-i="${i}"`, "fuerte")}</div>`).join("")}</div></section>` : "";
+  function logrosHtml(c) {
+    const n = L.partidas(c), pk = esPokemon(), medallas = c.medallas.length;
+    const lista = `<section><h2>Logros</h2><p>Racha: <b>${c.racha}</b> victorias seguidas · <b>${n}</b> combates jugados.</p><ul>${L.LOGROS.map(l => `<li>${c.logros.includes(l.id) ? "✓ " : ""}<b>${L.nombre(l)}</b>: ${l.texto}${c.logros.includes(l.id) ? "" : ` <small>(${l.racha ? Math.min(c.racha, l.racha) : Math.min(n, l.partidas)}/${l.racha || l.partidas})</small>`}</li>`).join("")}</ul></section>`;
+    if (!pk) return lista;
+    const titulo = L.maestro(c, pk) ? "Líder de todos los gimnasios" : L.entrenador(c, pk) ? "Entrenador Pokémon y líder de gimnasio" : "";
+    return lista + `<section><h2>Gimnasios y medallas</h2>${titulo ? `<p><b>${titulo}</b> · tus victorias pagan x${L.multiplicador(c, pk)}.</p><label class="c"><span>Nombre de tu gimnasio</span><input id="g-nom" maxlength="30" value="${esc(c.gimnasio)}"></label><div class="fila">${bot("gimnasio", "Guardar nombre", "", "fuerte")}</div>` : `<p>Al llegar a ${L.PARTIDAS_ENTRENADOR} combates serás Entrenador Pokémon: monedas x10 y tu propio gimnasio. Llevas ${n}.</p>`}<p>Medallas: <b>${medallas}</b> de ${L.MEDALLAS_MAESTRO}. ${medallas ? esc(c.medallas.map(m => m.gimnasio).join(", ")) + "." : "Se ganan venciendo en una sala a un líder de gimnasio."}</p></section>`;
+  }
   const V = {
+    /* Lo primero: qué se quiere simular. Lo que no se elige no aparece después. */
+    portada: () => {
+      muestras ||= Object.fromEntries(elegibles().map(t => [t.id, t.crear()])); const tarjeta = t => `<button type="button" data-a="elegir" data-id="${t.id}" style="--m:${muestras[t.id].tema.mesa}"><canvas data-muestra="${t.id}"></canvas><span><b>${t.nombre}</b><small>${t.estilo}. ${t.texto}</small></span></button>`;
+      return `<div class="pag"><section><h2>¿Qué quieres simular?</h2><div class="juegos">${["pokemon", "primera"].map(id => tarjeta(elegibles().find(t => t.id === id))).join("")}${elegibles().filter(t => t.id.startsWith("propio_")).map(tarjeta).join("")}</div></section>
+        <section><h2>Crear un juego nuevo</h2><p>Sube las reglas y el listado de cartas. Se juega aquí mismo, contra la IA o en línea.</p><div id="mios"></div><div class="fila">${bot("importarTodo", "Crear nuevo juego", "", "fuerte")}</div></section>
+        <section><h2>Tu avance</h2><p>¿Vienes de reinstalar la app o cambiaste de teléfono?</p><div class="fila">${bot("restaurar", "Restaurar un respaldo")}</div></section></div>`;
+    },
     inicio: () => {
-      const c = colDe(), p = K.progreso(J, c), f = portada(J); muestras ||= Object.fromEntries(elegibles().map(t => [t.id, t.crear()]));
-      return `<div class="hero"><div class="heroT"><h2>${esc(J.nombre)}</h2>${J.descripcion ? `<p>${esc(J.descripcion)}</p>` : ""}<div class="fila">${bot("yaJugar", "Jugar ahora", "", "fuerte gran")}${bot("enLinea", "Jugar en línea", "", "gran")}</div><div class="fila sec">${bot("masMazo", "Crear mi mazo")}${bot("guia", "Cómo se juega")}${bot("ir", "Abrir sobres", 'data-v="sobres"')}</div></div><div class="abanico n${f.length}" aria-hidden="true">${f.map(x => `<canvas data-mini="${x.id}"></canvas>`).join("")}</div></div>
-        <div class="pag"><section><h2>Elige un juego</h2><div class="juegos">${elegibles().map(t => `<button type="button" data-a="base" data-id="${t.id}" ${J.id === "base_" + t.id ? 'aria-current="true"' : ""} style="--m:${muestras[t.id].tema.mesa}"><canvas data-muestra="${t.id}"></canvas><span><b>${t.nombre}</b><small>${t.estilo}. ${t.texto}</small></span></button>`).join("")}</div></section>
-        <section><h2>Crea otro juego</h2><p>Sube las reglas y el listado de cartas. Lo que crees se juega aquí mismo, contra la IA o en línea.</p><div id="mios"></div><div class="fila">${bot("importarTodo", "Subir reglas y cartas", "", "fuerte")}</div></section>
+      const c = colDe(), p = K.progreso(J, c), f = portada(J);
+      return `<div class="hero"><div class="heroT"><h2>${esc(J.nombre)}</h2>${J.descripcion ? `<p>${esc(J.descripcion)}</p>` : ""}<div class="fila">${bot("yaJugar", "Jugar ahora", "", "fuerte gran")}${bot("enLinea", "Jugar en línea", "", "gran")}</div><div class="fila sec">${bot("masMazo", "Crear mi mazo")}${bot("guia", "Cómo se juega")}${bot("ir", "Abrir sobres", 'data-v="sobres"')}${bot("cambiarJuego", "Cambiar de juego")}</div></div><div class="abanico n${f.length}" aria-hidden="true">${f.map(x => `<canvas data-mini="${x.id}"></canvas>`).join("")}</div></div>
+        <div class="pag">
         <section><h2>Tu colección</h2><p>${p.tengo} de ${p.total} cartas · <b>${c.monedas.toLocaleString("es")} monedas</b>.${c.ganadas ? ` ${c.ganadas} ${c.ganadas === 1 ? "partida ganada" : "partidas ganadas"}.` : ""}</p><progress max="${p.total || 1}" value="${p.tengo}" aria-label="Cartas conseguidas"></progress></section></div>`;
     },
     sobres: () => {
@@ -171,9 +225,12 @@
       const num = x => K.numero(x) ? K.numero(x) + ". " : "";
       return `<div class="pag">
         <section><h2>Tu colección</h2><p><b>${c.monedas.toLocaleString("es")}</b> monedas · ${c.ganadas} ${c.ganadas === 1 ? "victoria" : "victorias"}, ${c.perdidas} ${c.perdidas === 1 ? "derrota" : "derrotas"} · ${tengo} de ${total} cartas · ${invTot} ${invTot === 1 ? "sobre sin abrir" : "sobres sin abrir"}</p></section>
+        ${premiosHtml(c)}
         <section><h2>Mis mazos</h2>${mios.length ? `<div class="lista">${mios.map(m => `<div class="fila" style="justify-content:space-between;align-items:center"><b>${esc(m.nombre)}</b><span class="fila">${bot("jugarMazo", "Jugar", `data-id="${esc(m.id)}"`, "fuerte")}${esMio(m) ? bot("editarEste", "Editar", `data-id="${esc(m.id)}"`) : ""}</span></div>`).join("")}</div>` : `<p>Aún no tienes mazos. ${bot("yaJugar", "Elegir mi mazo inicial", "", "fuerte")}</p>`}</section>
         ${tienda.length ? `<section><h2>Comprar mazos</h2><p>Cada mazo cuesta <b>${PRECIO_MAZO.toLocaleString("es")}</b> monedas; sus cartas pasan a tu colección.</p><div class="lista">${tienda.map(m => `<div class="fila" style="justify-content:space-between;align-items:center"><b>${esc(m.nombre)}</b>${bot("comprarMazo", `Comprar (${PRECIO_MAZO.toLocaleString("es")})`, `data-id="${esc(m.id)}"`, c.monedas >= PRECIO_MAZO ? "fuerte" : "")}</div>`).join("")}</div></section>` : ""}
-        <section><h2>Sobres</h2><p>Tienes <b>${invTot}</b> ${invTot === 1 ? "sobre sin abrir" : "sobres sin abrir"} · un sobre cuesta <b>${PRECIO_SOBRE.toLocaleString("es")}</b> monedas.</p><div class="fila">${bot("ir", "Comprar y abrir sobres", 'data-v="sobres"', "fuerte")}</div></section>
+        <section><h2>Sobres sin abrir</h2>${invTot ? `<div class="lista">${Object.entries(c.inv).filter(([, n]) => n > 0).map(([e, n]) => `<div class="fila" style="justify-content:space-between;align-items:center"><b>${n} × ${esc(e)}</b>${bot("abrirDe", "Abrir", `data-ed="${esc(e)}"`, "fuerte")}</div>`).join("")}</div>` : "<p>No tienes sobres guardados. Cada victoria regala uno.</p>"}<p>Un sobre cuesta <b>${miles(PRECIO_SOBRE)}</b> monedas.</p><div class="fila">${bot("ir", "Comprar sobres", 'data-v="sobres"')}</div></section>
+        ${logrosHtml(c)}
+        <section><h2>Respaldo</h2><p>${window.AndroidRespaldo ? "Tu avance se copia solo a la carpeta Descargas (tcg-simulator-respaldo.json). Si reinstalas la app, restáuralo desde ahí." : "Tu avance se guarda en este navegador. Descarga una copia para no perderlo."}</p><div class="fila">${bot("respaldar", "Guardar respaldo ahora", "", "fuerte")}${bot("restaurar", "Restaurar un respaldo")}</div></section>
         <section><h2>Mis cartas</h2><input id="c-q" type="search" placeholder="Buscar carta" aria-label="Buscar carta" value="${esc(filtro.q || "")}"><div class="dos" style="grid-template-columns:1fr 1fr;gap:8px"><select id="c-tipo" aria-label="Tipo">${opciones({ "": "Todo tipo", ...tipos() }, filtro.tipo)}</select><select id="c-rar" aria-label="Rareza">${opciones({ "": "Toda rareza", comun: "Común", rara: "Rara", epica: "Épica" }, filtro.rar || "")}</select></div>${eds().length > 1 ? selEd("c-ed", filtro.ed, "Toda edición") : ""}<p><small>${cartas.length} ${cartas.length === 1 ? "carta" : "cartas"}</small></p><div class="rej col">${cartas.map(x => `<button type="button" data-a="verCarta" data-id="${x.id}" aria-label="${esc(x.nombre)}, tienes ${c.cartas[x.id]}"><canvas data-mini="${x.id}"></canvas><small>${num(x)}${esc(x.nombre)} ×${c.cartas[x.id]}</small></button>`).join("") || "<p>No hay cartas con ese filtro.</p>"}</div></section></div>`;
     },
     cartas: () => `<div class="mesaEd${editando ? " ed" : ""}"><div class="indice"><div class="fila">${bot("nuevaCarta", "Nueva carta", "", "fuerte")}${bot("importarLista", "Importar lista")}${bot("imagenesLote", "Subir imágenes")}<small id="cuenta">${J.cartas.length} cartas</small></div><input id="b-q" type="search" placeholder="Buscar por nombre o efecto" aria-label="Buscar carta" value="${esc(filtro.q)}"><div class="dos" style="grid-template-columns:1fr 1fr;gap:8px"><select id="b-tipo" aria-label="Tipo">${opciones({ "": "Todo tipo", ...tipos() }, filtro.tipo)}</select><select id="b-fac" aria-label="Facción">${opciones({ "": "Toda facción", ...facs() }, filtro.fac)}</select></div>${selEd("b-ed", filtro.ed, "Toda edición")}<div class="rej" id="rejilla">${rejilla()}</div></div><div class="foco" id="foco"></div><div class="ficha">${ficha()}</div></div>`,
@@ -213,7 +270,7 @@
   /* La sala con las dos personas dentro: jugar, pasar mazos e intercambiar cartas. */
   function panelSala(mal) {
     const t = red.trato, mismo = red.suyo?.juego === J.id, c = colDe(), libres = Object.entries(c.cartas).filter(([id, n]) => n > (t.mia[id] || 0) && J.cartas.some(x => x.id === id)).map(([id, n]) => [id, `${nombreCarta(id)} (tienes ${n})`]).sort((x, y) => x[1].localeCompare(y[1]));
-    const partidas = `<div class="hab"><h3>Jugar</h3>${red.anfitrion ? `<p>Se juega con tu juego y tu mazo elegido arriba. La otra persona elige el suyo.</p><div>${bot("redJugar", "Empezar partida", mal || red.esperando ? "disabled" : "", "fuerte")}</div>` : "<p>Quien creó la sala empieza la partida.</p>"}${red.msg ? `<p role="status">${esc(red.msg)}</p>` : ""}</div>`;
+    const partidas = `<div class="hab"><h3>Jugar</h3>${red.anfitrion ? `<p>Se juega con tu juego y tu mazo elegido arriba. La otra persona elige el suyo.</p><div>${bot("redJugar", "Empezar partida", mal || red.esperando || noSeJuega() ? "disabled" : "", "fuerte")}</div>` : "<p>Quien creó la sala empieza la partida.</p>"}${noSeJuega() ? `<p>${noSeJuega()}</p>` : ""}${red.suyo?.ficha.gimnasio ? `<p>Juegas contra el líder de «${esc(red.suyo.ficha.gimnasio)}».</p>` : ""}${red.msg ? `<p role="status">${esc(red.msg)}</p>` : ""}</div>`;
     const cambio = !red.suyo ? `<p role="status">Saludando</p>` : !mismo ? `<div class="hab"><p>La otra persona tiene abierto «${esc(red.suyo.nombre)}». Para pasar mazos o cartas, abran los dos el mismo juego.</p></div>` : `<div class="hab"><h3>Pasar un mazo</h3>${red.llegado ? `<p>Te llegó «${esc(red.llegado.nombre)}» (${Object.values(red.llegado.cartas).reduce((x, y) => x + y, 0)} cartas).</p><div class="fila">${bot("redGuardar", "Guardar", "", "fuerte")}${bot("redDescartar", "Descartar")}</div>` : ""}<label class="c"><span>Enviar una copia de</span><select id="red-enviar">${opciones(Object.fromEntries(J.mazos.map((m, i) => [i, m.nombre])), red.envia || 0)}</select></label><div>${bot("redEnviar", "Enviar mazo")}</div></div>
       <div class="hab"><h3>Intercambiar cartas</h3><p><small>Son las cartas de tu colección, las de tus sobres. Ofrecer sin pedir nada es regalar.</small></p>${libres.length ? `<label class="c"><span>Tu carta</span><select id="red-carta">${opciones(Object.fromEntries(libres), red.carta)}</select></label><div>${bot("redAnadir", "Añadir a mi oferta")}</div>` : "<p>No te quedan cartas para ofrecer: abre algunos sobres.</p>"}<h4>Tú das</h4>${listaOferta(t.mia, true)}<h4>Tú recibes</h4>${listaOferta(t.suya)}<p role="status">${t.yo ? "Aceptaste. Falta la otra persona." : t.el ? "La otra persona ya aceptó." : ""}</p><div>${bot("redAceptarCambio", "Aceptar intercambio", t.yo || !Object.keys(t.mia).length && !Object.keys(t.suya).length ? "disabled" : "", "fuerte")}</div></div>`;
     return `<p><b>Sala conectada</b></p><div class="dos">${partidas}${cambio}</div><div>${bot("redCancelar", "Salir de la sala")}</div>`;
@@ -228,7 +285,9 @@
   const redPinta = x => { red = { ...red, ...x }; if (vista === "jugar" && !partida) pintar(); };
   const redFalla = e => { if (red?.enlace) red.enlace.cerrar(); red = { error: e?.message || "No se pudo conectar." }; if (vista === "jugar" && !partida) pintar(); };
   function redCortar() { const x = red; red = null; if (x?.abort) x.abort.abort(); if (x?.enlace) x.enlace.cerrar(); }
-  function abrirMesa(op) { $("partida").hidden = false; $("vista").inert = document.querySelector("header").inert = true; if (lab) lab.va = false; partida = new Partida($("partida"), { alFinal: ["ia", "anfitrion", "invitado"].includes(op.modo) ? premio : null, ...op, salir }); window.partidaActual = partida; }
+  function abrirMesa(op) { $("partida").hidden = false; $("vista").inert = document.querySelector("header").inert = true; if (lab) lab.va = false; /* Solo hay premios jugando contra la IA o en una sala, y en el juego que tienes abierto. */
+    const vale = ["ia", "anfitrion", "invitado"].includes(op.modo) && op.juego.id === J.id, rival = op.enlace ? red?.suyo?.ficha : null;
+    partida = new Partida($("partida"), { alFinal: vale ? gano => premio(gano, rival) : null, alAbandonar: vale ? () => { L.abandonar(colDe()); colGuarda(); } : null, ...op, salir }); window.partidaActual = partida; }
   /* Los dos entraron: se saludan y quedan en la sala hasta que empiece una partida. */
   function enSala(en, anfitrion) {
     const trato = new Canje.Trato({ anfitrion, enviar: m => en.enviar(m), existe: id => J.cartas.some(c => c.id === id), puedo: doy => Canje.puede(colDe(), doy), cambio: () => redPinta({}),
@@ -237,7 +296,7 @@
     en.alProgreso = p => { const x = document.querySelector("#vista [role=status]"); if (x && !red?.trato.yo) x.textContent = `Recibiendo: ${Math.round(p * 100)} %`; };
     en.escuchar(async m => {
       if (!red || red.enlace !== en) return;
-      if (m.t === "hola") return redPinta({ suyo: { juego: String(m.juego), nombre: String(m.nombre).slice(0, 50) } });
+      if (m.t === "hola") { const f = m.ficha || {}; return redPinta({ suyo: { juego: String(m.juego), nombre: String(m.nombre).slice(0, 50), ficha: { jugador: String(f.jugador || "").slice(0, 40), gimnasio: String(f.gimnasio || "").slice(0, 30), maestro: f.maestro === true } } }); }
       if (m.t === "juego" && !anfitrion) return recibirJuego(en, m.juego);
       if (m.t === "listo" && anfitrion) return empezarSala(en, m.mazo);
       if (m.juego !== J.id) return;
@@ -246,9 +305,12 @@
     });
     /* Cada mensaje de cartas lleva el juego: si alguien cambia de juego, se ignora. */
     trato.op.enviar = m => en.enviar({ ...m, juego: J.id });
-    en.enviar({ t: "hola", juego: J.id, nombre: J.nombre });
+    en.enviar({ t: "hola", juego: J.id, nombre: J.nombre, ficha: L.ficha(colDe(), esPokemon()) });
   }
+  /* Por qué no se puede empezar la partida en esta sala, o "" si se puede. */
+  const noSeJuega = () => !red.suyo ? "Saludando…" : red.suyo.juego !== J.id && (deFabrica(J.id) || deFabrica(red.suyo.juego)) ? "Abran los dos el mismo juego." : !L.puedeRetar(L.ficha(colDe(), esPokemon()), red.suyo.ficha) ? "Un líder de todos los gimnasios solo combate contra otro líder de todos los gimnasios." : "";
   function invitarAJugar() {
+    if (noSeJuega()) return;
     const en = red.enlace, j = C.normalizar(J), mio = j.mazos[+prep.a], buenos = j.mazos.filter(m => !C.validarMazo(j, m).length), us = new Set([j.tema.reverso, ...buenos.flatMap(m => Object.keys(m.cartas)).map(i => j.cartas.find(c => c.id === i)?.imagen)]), env = { ...j, mazos: buenos, imagenes: Object.fromEntries(Object.entries(j.imagenes).filter(([k]) => us.has(k))) };
     if (j.cartas.length > 200) { const ids = new Set(buenos.flatMap(m => Object.keys(m.cartas))); for (const c of j.cartas) if (ids.has(c.id)) for (const h of c.habilidades) if (h.carta) ids.add(h.carta); env.cartas = j.cartas.filter(c => ids.has(c.id)); }
     redPinta({ esperando: { j, mio, buenos }, msg: "Enviando el juego. La otra persona está eligiendo mazo." }); en.enviar({ t: "juego", juego: env });
@@ -362,12 +424,13 @@ const nivel = x => x.rareza === "epica" ? 3 : x.rareza === "rara" ? K.mito(J) ? 
   function pintar() {
     const f = document.activeElement?.id, st = $("vista").scrollTop, ab = [...document.querySelectorAll("#vista details")].map(d => d.open), mismo = $("vista").dataset.v === vista, colF = document.querySelector(".ficha")?.scrollTop, colI = document.querySelector(".indice")?.scrollTop;
     if (!J.cartas.some(c => c.id === sel)) sel = (J.cartas.find(c => c.tipo === "criatura" && c.rareza === "epica") || J.cartas.find(c => c.tipo === "criatura") || J.cartas[0])?.id || null;
-    const ed = CREAR.includes(vista); if (ed) crear = vista; tema(); $("nav").innerHTML = ["inicio", "jugar", "coleccion", "sobres", "mazos", "crear"].map(k => bot("ir", VISTAS[k] || "Crear", `data-v="${k === "crear" ? crear : k}" ${k === vista || (k === "crear" && ed) ? 'aria-current="page"' : ""}`)).join("");
+    /* Las cartas de Pokémon y de Mitos y Leyendas no se editan: el editor es solo para juegos propios. */
+    if (J.galeria && CREAR.includes(vista)) vista = "inicio"; const ed = CREAR.includes(vista); if (ed) crear = vista; tema(); const enPortada = vista === "portada"; if (enPortada) $("titulo").textContent = "TCG Simulator"; $("nav").innerHTML = (enPortada ? [] : ["inicio", "jugar", "coleccion", "sobres", "mazos", ...(J.galeria ? [] : ["crear"])]).map(k => bot("ir", VISTAS[k] || "Crear", `data-v="${k === "crear" ? crear : k}" ${k === vista || (k === "crear" && ed) ? 'aria-current="page"' : ""}`)).join("");
     document.querySelector(".hist").hidden = !ed && vista !== "mazos"; $("sub").hidden = !ed; $("sub").innerHTML = CREAR.map(k => bot("ir", VISTAS[k], `data-v="${k}" ${k === vista ? 'aria-current="page"' : ""}`)).join("");
     $("vista").innerHTML = V[vista](); $("vista").dataset.v = vista; $("vista").scrollTop = mismo ? st : 0;
     if (mismo) { const d = document.querySelectorAll("#vista details"); if (d.length === ab.length) d.forEach((x, i) => x.open = ab[i] || x.open); const a = document.querySelector(".ficha"), b = document.querySelector(".indice"); if (a) a.scrollTop = colF; if (b) b.scrollTop = colI; }
     if (f && f !== "vista") $(f)?.focus({ preventScroll: true });
-    minis(); botones(); if (vista === "cartas") ponerPrevia(); if (vista === "juego" || vista === "inicio") proyectos();
+    minis(); botones(); if (vista === "cartas") ponerPrevia(); if (vista === "juego" || vista === "portada") proyectos();
   }
   function ponerPrevia() {
     const foco = $("foco"); if (!foco) return;
@@ -412,10 +475,10 @@ const nivel = x => x.rareza === "epica" ? 3 : x.rareza === "rara" ? K.mito(J) ? 
   }
 
   /* --- Proyectos y archivos --- */
-  async function abrir(j, ok) { if (reloj) await guardar(); J = Propias.poner(alDia(C.normalizar(j))); atras = []; alante = []; sel = mazoSel = lab = null; prep.a = 0; prep.b = 1; filtro = { q: "", tipo: "", fac: "", ed: "" }; tope = 60; await Arte.cargar(J); luego(); pintar(); if (ok) nota(ok); }
+  async function abrir(j, ok) { if (reloj) await guardar(); J = Propias.poner(alDia(C.normalizar(j))); atras = []; alante = []; sel = mazoSel = lab = null; prep.a = 0; prep.b = 1; filtro = { q: "", tipo: "", fac: "", ed: "" }; tope = 60; await Arte.cargar(J); if (vista === "portada") vista = "inicio"; luego(); pintar(); if (ok) nota(ok); }
   /* Copias guardadas de los juegos de muestra que ya no están. */
   const RETIRADO = /^base_(mitos|liga|arcano|duelo|blanco)$/;
-  async function proyectos() { let l = []; try { l = (await tx("readonly", s => s.getAll())).filter(p => !RETIRADO.test(p.id)); } catch { } const m = $("mios"), d = $("proyectos"), pro = l.filter(p => !/^base_/.test(p.id)); if (m) m.innerHTML = pro.length ? `<p><b>Tus juegos</b></p><div class="fila">${pro.sort((a, b) => b.fecha - a.fecha).slice(0, 12).map(p => p.id === J.id ? `<button type="button" disabled>${esc(p.nombre)} (abierto)</button>` : bot("abrir", esc(p.nombre), `data-id="${esc(p.id)}"`)).join("")}</div>` : ""; if (!d) return; d.innerHTML = l.sort((a, b) => b.fecha - a.fecha).map(p => `<div class="fase"><div><b>${esc(p.nombre)}</b><br><small>${new Date(p.fecha).toLocaleString("es")}</small></div><div class="fila">${p.id === J.id ? "<small>Abierto</small>" : bot("abrir", "Abrir", `data-id="${esc(p.id)}"`) + bot("borrarProy", "Eliminar", `data-id="${esc(p.id)}" data-n="${esc(p.nombre)}"`, "malo")}</div></div>`).join("") || "<p>Aún no hay ninguno guardado.</p>"; }
+  async function proyectos() { let l = []; try { l = (await tx("readonly", s => s.getAll())).filter(p => !RETIRADO.test(p.id)); } catch { } const m = $("mios"), d = $("proyectos"), pro = l.filter(p => !/^base_/.test(p.id)); if (m) m.innerHTML = pro.length ? `<p><b>Tus juegos</b></p><div class="fila">${pro.sort((a, b) => b.fecha - a.fecha).slice(0, 12).map(p => p.id === J.id && vista !== "portada" ? `<button type="button" disabled>${esc(p.nombre)} (abierto)</button>` : bot("abrir", esc(p.nombre), `data-id="${esc(p.id)}"`)).join("")}</div>` : ""; if (!d) return; d.innerHTML = l.sort((a, b) => b.fecha - a.fecha).map(p => `<div class="fase"><div><b>${esc(p.nombre)}</b><br><small>${new Date(p.fecha).toLocaleString("es")}</small></div><div class="fila">${p.id === J.id ? "<small>Abierto</small>" : bot("abrir", "Abrir", `data-id="${esc(p.id)}"`) + bot("borrarProy", "Eliminar", `data-id="${esc(p.id)}" data-n="${esc(p.nombre)}"`, "malo")}</div></div>`).join("") || "<p>Aún no hay ninguno guardado.</p>"; }
   const json = () => JSON.stringify(podar(C.normalizar(J)), null, 1);
   async function exportar() {
     /* En la app de Android (sin internet) no hay descargas de archivos. */
@@ -501,6 +564,21 @@ const nivel = x => x.rareza === "epica" ? 3 : x.rareza === "rara" ? K.mito(J) ? 
   { let x0 = null; document.addEventListener("pointerdown", e => x0 = e.target.closest?.("button.paquete") ? e.clientX : null); document.addEventListener("pointermove", e => { if (x0 !== null && Math.abs(e.clientX - x0) > 60) { x0 = null; A.rasgar(); } }); }
   /* --- Acciones --- */
   const A = {
+    cambiarJuego: () => { vista = "portada"; pintar(); $("vista").scrollTop = 0; },
+    elegir: async d => { await A.base(d); vista = "inicio"; pintar(); $("vista").scrollTop = 0; },
+    respaldar: () => descargarRespaldo(), restaurar: () => restaurarRespaldo(),
+    abrirDe: d => { edSobre = d.ed; sobre = null; vista = "sobres"; pintar(); $("vista").scrollTop = 0; },
+    gimnasio: () => { const c = colDe(); c.gimnasio = $("g-nom").value.trim().slice(0, 30); colGuarda(); nota("Nombre guardado"); pintar(); },
+    reclamar: d => {
+      const c = colDe(), i = +d.i, t = c.premios[i]; if (!t) return;
+      const ops = t === "mazo" ? J.mazos.filter(m => !tieneMazo(m) && !C.validarMazo(J, m).length).map(m => [m.id, m.nombre]) : eds().map(e => [e, e]);
+      if (!ops.length) return nota(t === "mazo" ? "Ya tienes todos los mazos del juego." : "Este juego no tiene ediciones.");
+      dialogo(`<h2>${L.PREMIOS[t]}</h2><label class="c"><span>${t === "mazo" ? "Mazo" : "Edición"}</span><select id="p-cual">${opciones(Object.fromEntries(ops))}</select></label><div class="fila"><button class="fuerte" value="si">Reclamar</button><button value="no">Después</button></div>`, dlg => {
+        const v = dlg.querySelector("#p-cual").value, m = t === "mazo" && J.mazos.find(x => x.id === v);
+        if (!L.reclamar(c, i, t === "mazo" ? { mazo: v, cartas: cartasDeMazo(m) } : t === "coleccion" ? { cartas: K.album(J, v).map(x => x.id) } : { edicion: v })) return;
+        colGuarda(); nota("Premio entregado"); pintar();
+      });
+    },
     /* Antes de jugar se elige con qué mazo y contra cuál. */
     yaJugar: () => {
       let ed = "";
@@ -534,7 +612,7 @@ const nivel = x => x.rareza === "epica" ? 3 : x.rareza === "rara" ? K.mito(J) ? 
     verSobre: () => { if (sobre) { sobre.paso = "todas"; pintar(); } }, subirSobre: () => subirImagen("Sobre cambiado", (j, k) => j.tema.sobres = [...(j.tema.sobres || []).filter(s => s.e !== edSobre), { e: edSobre, k }]), sinSobre: () => estructura(j => j.tema.sobres = (j.tema.sobres || []).filter(s => s.e !== edSobre)),
     
     verCarta: d => { const c = J.cartas.find(x => x.id === d.id); dialogo(`<canvas id="v-c" role="img" aria-label="${esc(c.nombre)}" style="width:min(100%,300px);justify-self:center;border-radius:14px"></canvas><h3>${esc(c.nombre)}</h3>${c.pendiente ? `<p>${esc(c.pendiente)}</p><p><small>Esta habilidad aún no se ejecuta en la partida.</small></p>` : ""}${c.poderes.length || c.pasos.length || c.ataques.some(a => a.pide) || c.ambiente && J.galeria && c.da ? Arte.lineas(J, c).map(l => `<p>${esc(l.t)}</p>`).join("") : c.habilidades.map(h => `<p>${esc(C.textoHabilidad(J, h))}</p>`).join("")}<div class="fila"><button value="no">Cerrar</button></div>`, () => { }); conImagen(J, c, () => $("v-c") && Arte.dibujar($("v-c"), J, c, { escala: 2 })); },
-    ir: d => { if (d.v === "cartas" && vista === "cartas") editando = false; vista = d.v; pintar(); }, carta: d => { sel = d.id; editando = true; pintar(); const f = document.querySelector(".ficha"); if (f) f.scrollTop = 0; $("vista").scrollTop = 0; }, todas: () => { editando = false; pintar(); },
+    ir: d => { if (d.v === "sobres") { const c = colDe(); if (!c.inv[edSobre]) edSobre = Object.keys(c.inv).find(e => c.inv[e] > 0) || edSobre; } if (d.v === "cartas" && vista === "cartas") editando = false; vista = d.v; pintar(); }, carta: d => { sel = d.id; editando = true; pintar(); const f = document.querySelector(".ficha"); if (f) f.scrollTop = 0; $("vista").scrollTop = 0; }, todas: () => { editando = false; pintar(); },
     otra: d => { const l = visibles(), i = l.findIndex(c => c.id === sel); if (l.length) sel = l[(i + +d.d + l.length) % l.length].id; pintar(); },
     filtra: d => { filtro[d.k] = d.v; if (d.k === "tipo") { const una = !d.v || d.v === "criatura"; if (!una) filtro.etapa = ""; if (!una && !(d.v === "recurso" && J.reglas.recurso === "unidas")) filtro.fac = ""; } tope = 60; pintar(); for (const b of document.querySelectorAll('[data-a="filtra"][aria-pressed="true"]')) { const f = b.closest(".corre"); if (f) f.scrollLeft = b.offsetLeft - f.offsetLeft - 60; if (b.dataset.k === d.k) b.focus({ preventScroll: true }); } },
     paso: d => { const i = $(idc(d.r)), v0 = leer(d.r), sal = v0 >= 1000 ? 100 : v0 >= 100 || (v0 >= 20 && +i.max > 999) ? 10 : 1, v = Math.min(+i.max, Math.max(+i.min, v0 + +d.d * sal)); if (v === leer(d.r)) return; cambiar(() => escribir(d.r, v), d.r); i.value = v; refrescar(d.r); },
@@ -619,8 +697,8 @@ const nivel = x => x.rareza === "epica" ? 3 : x.rareza === "rara" ? K.mito(J) ? 
   async function iniciar(d) {
     let j = null; try { if (d?.juego && !RETIRADO.test(d.juego.id)) j = C.normalizar(d.juego); } catch { }
     if (j) { vista = Object.hasOwn(VISTAS, d.vista) ? d.vista : vista; sel = d.sel; mazoSel = d.mazo; } else { try { const id = localStorage.getItem("taller-ultimo"), p = id && await tx("readonly", s => s.get(id)); const visto = localStorage.getItem("taller-primera"); localStorage.setItem("taller-primera", "1"); if (p && !RETIRADO.test(id) && (visto || !/^base_/.test(id))) j = C.normalizar(p.juego); } catch { } }
-    if (!j) { j = Plantillas[0].crear(); j.id = "base_" + Plantillas[0].id; sel = portada(j)[0]?.id; }
-    J = Propias.poner(alDia(j)); const letras = ['600 30px "Grenze Gotisch"', '500 20px Grenze', '700 20px Grenze', 'italic 500 20px Grenze'];
+    if (!j) { j = Plantillas[0].crear(); j.id = "base_" + Plantillas[0].id; j.revision = REVISION; sel = portada(j)[0]?.id; }
+    J = Propias.poner(alDia(j)); if (!d?.juego) vista = "portada"; const letras = ['600 30px "Grenze Gotisch"', '500 20px Grenze', '700 20px Grenze', 'italic 500 20px Grenze'];
     await Arte.cargar(J); pintar(); Promise.allSettled(letras.map(l => document.fonts.load(l, "aáñ"))).then(() => { if (vista === "cartas") mostrar(); minis(); });
   }
   const hot = window.claude?.hot; if (hot?.snapshot) hot.snapshot(() => ({ juego: podar(J), vista, sel, mazo: mazoSel }));
