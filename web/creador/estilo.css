@@ -69,3 +69,23 @@ dialog{border:0;border-radius:18px;padding:22px;width:min(560px,calc(100vw - 28p
 .paquete .luz{position:absolute;left:-12%;right:-12%;top:-42%;height:62%;opacity:0;background:radial-gradient(ellipse at 50% 100%,#fffbe0,#ffd76aaa 32%,#0000 70%);pointer-events:none}.roto .luz{animation:luz 1.1s .15s ease-out both}@keyframes luz{40%{opacity:1}to{opacity:0;transform:scaleY(1.3)}}
 .turno{position:relative}.turno>span{z-index:1}.aura{position:absolute;inset:-14%;z-index:0;border-radius:40%;background:radial-gradient(closest-side,#ffe08acc,#ffe08a00);pointer-events:none}.tapada .aura{animation:late 1.1s ease-in-out infinite alternate}.tapada>span{animation:tiembla .5s linear infinite}.n3 .aura{inset:-34%;border-radius:50%;background:repeating-conic-gradient(#ffd34d99 0 9deg,#0000 9deg 20deg);-webkit-mask:radial-gradient(closest-side,#000 40%,#0000);mask:radial-gradient(closest-side,#000 40%,#0000);animation:gira 14s linear infinite}#vista:has(.turno){overflow-x:hidden}@keyframes late{from{opacity:.35;transform:scale(.94)}to{opacity:1;transform:scale(1.06)}}@keyframes tiembla{25%{transform:rotate(-.7deg)}75%{transform:rotate(.7deg)}}@keyframes gira{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:reduce){.aura,.tapada .aura,.n3 .aura,.tapada>span,.turno i,button.paquete,.roto .luz{animation:none}}
+/* --- Mesa limpia (activa y banca): la mesa a toda pantalla y lo demás flotando encima. --- */
+.limpia .tablero{position:absolute;inset:0}
+.limpia #p-yo,.limpia .lado.mio{display:contents}.limpia #p-yo{display:none}
+.limpia #p-rival{display:none}.limpia #p-rival.diana{display:flex;position:absolute;top:8px;left:8px;width:auto;border-radius:20px;z-index:2}
+.limpia #p-mensaje{position:absolute;top:10px;left:50%;translate:-50% 0;z-index:2;max-width:calc(100% - 130px);width:max-content;height:auto;padding:6px 14px;border-radius:18px;background:#0b1220cc;font-size:15px;text-align:center;white-space:normal;pointer-events:none}.limpia #p-mensaje:empty{display:none}
+.limpia .menu-arena{min-height:40px;width:40px;padding:0;border-radius:50%;font-size:19px;background:#0b122099;color:#fff}
+.limpia #p-botones{position:absolute;z-index:2;left:8px;right:8px;bottom:17%;margin:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:none;min-height:0}
+.hud.grande .ps:not(.herido){display:none}
+.limpia #p-botones button{min-height:42px;padding:6px 18px;border-radius:22px;box-shadow:0 4px 12px #0007}
+.limpia #p-botones.turno{left:auto;right:4px;width:max-content;bottom:auto;top:47%;translate:0 -50%}.limpia #p-botones.turno button{max-width:104px;line-height:1.1;padding:6px 12px;font-size:15px}
+.limpia #p-botones.carta{bottom:3%;flex-direction:column;align-items:center}.limpia #p-botones.carta button{width:min(320px,86vw)}
+.limpia #p-botones .ataque{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left}.limpia #p-botones .ataque b{font-size:22px}
+#p-hud{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.hud,.hud-n{position:absolute}
+.hud .ps{position:absolute;right:-6%;top:0;translate:0 -58%;display:grid;justify-items:end;gap:1px}
+.hud .ps b{font-size:clamp(13px,calc(var(--w)*.21),32px);line-height:1;font-weight:900;color:#fff;-webkit-text-stroke:4px #10233d;paint-order:stroke fill}.hud .ps.herido b{color:#ffd1c9}
+.hud .ps i{display:block;width:calc(var(--w)*.55);height:clamp(4px,calc(var(--w)*.05),8px);background:#10233d;border-radius:6px;padding:1px}.hud .ps u{display:block;height:100%;background:#41e0a3;border-radius:6px}.hud .ps.herido u{background:#ffb02e}
+.hud .en{position:absolute;left:-10%;right:-10%;bottom:0;translate:0 55%;display:flex;justify-content:center;flex-wrap:wrap;gap:1px}.hud .en img{width:clamp(13px,calc(var(--w)*.2),30px);aspect-ratio:1;border-radius:50%;box-shadow:0 2px 4px #0008}
+.hud .est{position:absolute;left:-4%;top:12%;display:grid;gap:2px}.hud .est span{font-size:clamp(9px,calc(var(--w)*.11),15px);font-weight:800;background:#7b2d8e;color:#fff;border-radius:8px;padding:0 6px}
+.hud-n{display:flex;align-items:flex-end;justify-content:center;font-size:13px;font-weight:800;color:#fff;text-shadow:0 1px 3px #000,0 0 3px #000}

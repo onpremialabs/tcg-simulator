@@ -77,7 +77,8 @@
     if (enCamino(juego, c, im)) return espera(x);
     if (im && c.completa) {
       const e = Math.max(W / im.width, H / im.height); x.save(); caja(x, 0, 0, W, H, 16); x.clip(); x.drawImage(im, (W - im.width * e) / 2, (H - im.height * e) / 2, im.width * e, im.height * e); x.restore();
-      if (x0.mesa) enJuego(x, c, x0);
+      if (x0.mesa && !x0.limpia) enJuego(x, c, x0);
+      else if (x0.mesa) fichas(x, x0.dano);
       else if (x0.fuerza !== undefined && x0.fuerza !== c.fuerza && c.tipo === "criatura") { x.textAlign = "center"; pildora(x, juego.galeria ? 42 : 46, juego.galeria ? 48 : 456, 34, 5, x0.fuerza > c.fuerza ? "#1f7d45" : "#a3252c", "#fbf6e9", x0.fuerza, "#fff", `700 46px ${F}`, .45); } return;
     }
     if (im) { const e = Math.max(W / im.width, 372 / im.height); x.fillStyle = "#111"; x.fillRect(0, 0, W, H); x.drawImage(im, (W - im.width * e) / 2, (372 - im.height * e) / 2, im.width * e, im.height * e); } else fondo(x, col);
@@ -109,6 +110,25 @@
     const l = [...Array(Math.floor(dano / 50)).fill(50), ...Array(Math.floor(dano % 50 / 10)).fill(10)].slice(0, 10), r = 36;
     l.forEach((v, i) => { const fila = Math.floor(i / 4), n = Math.min(4, l.length - fila * 4), a = W / 2 + (i % 4 - (n - 1) / 2) * (r * 2 + 8), b = 392 - fila * (r * 2 + 4); x.save(); x.shadowColor = "#000a"; x.shadowBlur = 10; x.shadowOffsetY = 5; disco(x, a, b, r, v === 50 ? "#8e0f14" : "#e8461e"); x.restore(); disco(x, a, b, r - 7, v === 50 ? "#c4161c" : "#ff7a2f"); x.fillStyle = "#fff"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = `800 ${r}px "Alegreya Sans","Gill Sans",sans-serif`; x.fillText(v, a, b + 2); x.textBaseline = "alphabetic"; });
   }
+  /* Icono redondo de cada tipo de energía, con un símbolo propio. */
+  const SIMBOLOS = {
+    fuego: "M50 16C57 34 76 42 74 62A24 24 0 0 1 26 62C26 50 34 44 38 36C40 46 46 48 48 48C46 36 46 26 50 16Z",
+    agua: "M50 17C62 37 74 49 74 62A24 24 0 0 1 26 62C26 49 38 37 50 17Z",
+    planta: "M22 76C20 40 44 22 80 22C82 58 60 80 34 72L26 82Z",
+    rayo: "M58 14L28 56H46L40 86L74 40H54Z",
+    psiquico: "M14 50Q50 14 86 50Q50 86 14 50ZM50 37A13 13 0 1 0 50 63A13 13 0 1 0 50 37Z",
+    lucha: "M26 44H36V30H46V44H50V28H60V44H64V32H74V62C74 76 62 82 50 82S26 74 26 60Z",
+    oscuridad: "M62 18A34 34 0 1 0 82 66A28 28 0 0 1 62 18Z",
+    metal: "M50 16L82 74H18ZM50 42L38 64H62Z",
+    incoloro: "M50 15L59 39L85 41L65 58L72 83L50 69L28 83L35 58L15 41L41 39Z",
+  }, iconos = new Map();
+  function energia(tipo, color = "#888888") {
+    const k = tipo + color; if (iconos.has(k)) return iconos.get(k);
+    const cv = document.createElement("canvas"); cv.width = cv.height = 100; const x = cv.getContext("2d");
+    if (tipo === "*") { const g2 = x.createLinearGradient(0, 0, 100, 100); ["#d9502b", "#e8bd24", "#4c9a3c", "#2f86d1", "#8d4fa3"].forEach((z, k) => g2.addColorStop(k / 4, z)); color = g2; }
+    disco(x, 50, 50, 50, "#fff"); disco(x, 50, 50, 44, color); x.fillStyle = tipo === "incoloro" || tipo === "rayo" ? "#1c1a17" : "#fff"; x.fill(new Path2D(SIMBOLOS[tipo] || SIMBOLOS.incoloro), "evenodd");
+    const u = cv.toDataURL(); iconos.set(k, u); return u;
+  }
   function compacta(cv, juego, c, x0) {
     cv.width = W; cv.height = H; const x = cv.getContext("2d"), col = (juego.facciones.find(f => f.id === c.faccion) || juego.facciones[0]).color, im = c.imagen && imgs.get(c.imagen), osc = mez(col, "#0c1216", .68), cri = c.tipo === "criatura", R0 = juego.reglas;
     if (enCamino(juego, c, im)) return espera(x);
@@ -116,7 +136,8 @@
       x.save(); caja(x, 0, 0, W, H, 14); x.clip(); x.drawImage(im, 0, 0, W, H); if (x0.mudo) { x.fillStyle = "#20242acc"; x.fillRect(0, 200, W, 90); } x.restore(); x.textAlign = "center";
       const N = (a, r, f, v, tc) => pildora(x, a, r + 14, r, 7, f, "#fbf6e9", String(v), tc, `800 ${r * 1.55}px "Alegreya Sans","Gill Sans",sans-serif`, .5);
       if (R0.combate === "activa") {
-        if (cri && x0.mesa) {
+        if (cri && x0.mesa && x0.limpia) fichas(x, x0.dano);
+        else if (cri && x0.mesa) {
           N(W - 74, 58, x0.vida < c.vida ? "#7a1420" : "#25597d", x0.vida);
           fichas(x, x0.dano);
           const es = x0.energias || [], q = Math.min(62, (W - 40) / Math.max(1, es.length)); es.forEach((e, i) => { const a = 46 + i * q, b = H - 46; disco(x, a, b, 31, "#fbf6e9"); if (e === "*") { const g2 = x.createLinearGradient(a - 25, b, a + 25, b); ["#d9502b", "#e8bd24", "#4c9a3c", "#2f86d1", "#8d4fa3"].forEach((z, k) => g2.addColorStop(k / 4, z)); e = g2; } disco(x, a, b, 25, e); });
@@ -214,5 +235,5 @@
     x.textAlign = "center"; let t = 74; const [tit, sub] = ed.split(": "); do x.font = `600 ${t}px ${T}`; while (x.measureText(tit).width > A - 90 && --t > 24); x.lineJoin = "round"; x.lineWidth = 13; x.strokeStyle = osc; x.strokeText(tit, cx, 172); x.fillStyle = oro; x.fillText(tit, cx, 172); if (sub) { x.font = `600 40px ${T}`; x.lineWidth = 10; x.strokeText(sub, cx, 218); x.fillText(sub, cx, 218); }
     x.font = `700 30px ${F}`; x.lineWidth = 9; x.strokeText(`${n} cartas`, cx, B - 104); x.fillText(`${n} cartas`, cx, B - 104);
   }
-  g.Arte = { W, H, lineas, dibujar, compacta, dorso, sobre, cargar, falta, pedir, pedirMazos, mez, hex };
+  g.Arte = { W, H, lineas, dibujar, compacta, energia, dorso, sobre, cargar, falta, pedir, pedirMazos, mez, hex };
 })(globalThis);
